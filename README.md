@@ -10,7 +10,7 @@
 
 1. Clone the repo
    ```sh
-   git clone https://emiardila@bitbucket.org/emiardila/openlane-test.git
+   git clone https://github.com/PavoInsuranceSolutions/portal.git
    ```
 2. Install NPM packages
    ```sh
