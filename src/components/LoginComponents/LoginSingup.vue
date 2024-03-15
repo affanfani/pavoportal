@@ -1,5 +1,5 @@
 <script setup>
-import { useAuthStore } from '../stores/authStore'
+import { useAuthStore } from '../../stores/authStore'
 import { Form, Field, ErrorMessage } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod';
 import * as zod from 'zod';
@@ -13,15 +13,16 @@ const validationSchema = toTypedSchema(
   })
 )
 
-let linkSent = false
+// handle the Form Submit
 const onSubmit = (loginValues) => {
-  if (usersStore.loginSignupUser(loginValues)) linkSent = true
+  authStore.sendMagicLink(loginValues.email)
 }
 </script>
 
 
 <template>
   <div class="loginBox">
+    <!-- Welcome Text -->
     <h1 class="text-center">
       Welcome to the <br>
       Pavo Marketplace!
@@ -40,6 +41,7 @@ const onSubmit = (loginValues) => {
 
       <!-- Submit button -->
       <button type="submit" class="btn btn-primary w-100">Sign In / Sign Up</button>
+
     </form>
 
   </div>

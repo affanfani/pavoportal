@@ -1,6 +1,13 @@
 <script setup>
-import Loginsignup from '../components/LoginSingup.vue'
+import { useAuthStore } from '../stores/authStore'
+import Loginsignup from '../components/LoginComponents/LoginSingup.vue'
+import MagicLinkSent from '../components/LoginComponents/MagicLinkSent.vue'
 import PavoLogo from '../assets/img/pavo_logo.png'
+import { computed } from 'vue'
+
+const authStore = useAuthStore()
+const userWaitingForLink = computed(() => authStore.getUserWaitingMagicLink)
+
 </script>
 
 <template>
@@ -12,8 +19,10 @@ import PavoLogo from '../assets/img/pavo_logo.png'
         </div>
       </div>
       <div class="row">
-        <div class="col mt-5">
-          <Loginsignup />
+        <div class="col my-5">
+          <Loginsignup v-if="!userWaitingForLink" />
+          <MagicLinkSent v-if="userWaitingForLink" />
+
         </div>
       </div>
     </div>
@@ -22,6 +31,6 @@ import PavoLogo from '../assets/img/pavo_logo.png'
 
 <style scoped>
 .loginView {
-  margin-top: 100px;
+  margin-top: 50px;
 }
 </style>

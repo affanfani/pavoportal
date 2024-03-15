@@ -1,6 +1,15 @@
 
 /* Bootstrap Overrides */
-.btn-primary{
+
+.btn-primary,
+.btn-primary:hover{
   background-color: #006269;
   border-color: #006269;
+}
+
+.btn-link,
+.btn-link:hover{
+  color: #006269;
+  font-weight: 500;
+  text-decoration: none;
 }

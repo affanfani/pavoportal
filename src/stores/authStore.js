@@ -3,20 +3,44 @@ import { defineStore } from 'pinia'
 export const useAuthStore = defineStore('auth', {
   
   state: () => ({
-    authUser: null,
+
+    userAuthData: null,    
+
+    userLoginSignupEmail: null,
+    userWaitingMagicLink: false,
+
   }),
 
   actions: {
-    loginSignupUser(userEmail){ 
+    sendMagicLink(userEmail){
+      this.userLoginSignupEmail = userEmail
+      this.userWaitingMagicLink = true
+      return
       // userIsFound = axios Call to API
       if (userIsFound) {
-        this.loginUser(userIsFound)
+        this.signInUser(userIsFound)
       }
     },
 
-    loginUser(userFound){
-      this.authUser = true
+    signInUser(userFound){
+      this.userWaitingMagicLink = false
+      this.userAuthData = true
       router.push('/profile')
+    },
+
+    signOutUser(){
+      this.userWaitingMagicLink = false
+      this.userLoginSignupEmail = null
+      this.userAuthData = null
+    }
+  },
+
+  getters: {
+    getLoginSignupEmail(state){
+      return state.userLoginSignupEmail
+    },
+    getUserWaitingMagicLink(state){
+      return state.userWaitingMagicLink
     },
   },
 
