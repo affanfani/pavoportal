@@ -10,7 +10,7 @@ const loginSignupEmail = computed(() => authStore.getLoginSignupEmail)
 
 // handle resend magic link
 const handleResendMagicLink = () => {
-  authStore.sendMagicLink(loginSignupEmail)
+  authStore.reSendMagicLink()
 }
 
 // handle Signout 

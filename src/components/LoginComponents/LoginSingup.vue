@@ -9,7 +9,7 @@ const authStore = useAuthStore()
 // validation scheme using Zod
 const validationSchema = toTypedSchema(
   zod.object({
-    email: zod.string().min(3),
+    email: zod.string().min(6).email(),
   })
 )
 
@@ -32,8 +32,9 @@ const onSubmit = (loginValues) => {
 
       <!-- Email field -->
       <div class="my-4">
-        <label class="form-label">Agent Email</label>
-        <Field name="email" type="email" class="form-control" placeholder="you@company.com" autocomplete="off" />
+        <label for="email" class="form-label">Agent Email</label>
+        <Field id="email" name="email" type="email" class="form-control" placeholder="you@company.com"
+          autocomplete="off" />
         <small class="text-danger">
           <ErrorMessage name="email" />
         </small>

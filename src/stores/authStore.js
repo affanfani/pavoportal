@@ -8,6 +8,8 @@ export const useAuthStore = defineStore('auth', {
 
     userLoginSignupEmail: null,
     userWaitingMagicLink: false,
+    userHasBeenInvited: false,
+    userHasBeenApproved: false,
 
   }),
 
@@ -17,9 +19,17 @@ export const useAuthStore = defineStore('auth', {
       this.userWaitingMagicLink = true
       return
       // userIsFound = axios Call to API
-      if (userIsFound) {
-        this.signInUser(userIsFound)
-      }
+      // if (userIsFound) {
+      //   this.signInUser(userIsFound)
+      // }
+    },
+    reSendMagicLink(){
+      this.userLoginSignupEmail
+      return
+      // userIsFound = axios Call to API
+      // if (userIsFound) {
+      //   this.signInUser(userIsFound)
+      // }
     },
 
     signInUser(userFound){
