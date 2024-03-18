@@ -1,6 +1,6 @@
 <script setup>
-import { useAuthStore } from '../../stores/authStore'
-import magicLinkImg from '../../assets/img/magic_link.png'
+import { useAuthStore } from '@/stores/authStore'
+import magicLinkImg from '@/assets/img/magic_link.png'
 import { computed } from 'vue'
 
 const authStore = useAuthStore()
@@ -45,17 +45,9 @@ const handleSignOut = () => {
       <!-- Submit button -->
       <button @click="handleSignOut()" class="btn btn-link w-100">
         <i class="bi bi-box-arrow-left"></i>
-        Signout
+        Back to Sign In
       </button>
     </div>
 
   </div>
 </template>
-
-<style scoped>
-.magicLink {
-  max-width: 380px;
-  margin: auto;
-  min-height: 500px;
-}
-</style>

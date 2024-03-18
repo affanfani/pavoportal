@@ -1,11 +1,11 @@
 import { defineStore } from 'pinia'
+import router from '@/router'
 
 export const useAuthStore = defineStore('auth', {
   
   state: () => ({
 
-    userAuthData: null,    
-
+    userAuthData:true,
     userLoginSignupEmail: null,
     userWaitingMagicLink: false,
     userHasBeenInvited: false,
@@ -35,14 +35,32 @@ export const useAuthStore = defineStore('auth', {
     signInUser(userFound){
       this.userWaitingMagicLink = false
       this.userAuthData = true
-      router.push('/profile')
+      router.push('/portal')
     },
 
     signOutUser(){
       this.userWaitingMagicLink = false
       this.userLoginSignupEmail = null
       this.userAuthData = null
-    }
+      router.push('/')
+    },
+
+
+
+
+    fakeNotInvited(){
+      this.userAuthData = true
+      this.userWaitingMagicLink = false
+      this.userHasBeenInvited= false,
+      router.push('/agency')
+    },
+
+    fakeLogin(){
+      this.userAuthData = true
+      this.userWaitingMagicLink = false
+      this.userHasBeenInvited= true,
+      router.push('/portal')
+    },
   },
 
   getters: {

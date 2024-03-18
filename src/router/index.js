@@ -1,7 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { useAuthStore } from '../stores/authStore'
-import MainView  from  '../views/MainAppView.vue'
-import LoginView    from  '../views/LoginView.vue'
+import { useAuthStore } from '@/stores/authStore'
+import LoginView from  '@/views/LoginView.vue'
+import AgencyView from '@/views/AgencyView.vue'
+import PortalView from '@/views/PortalView.vue'
+
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -16,7 +18,16 @@ const router = createRouter({
       name: 'login',
       component: LoginView
     },
-
+    {
+      path: '/agency',
+      name: 'agency',
+      component: AgencyView
+    },
+    {
+      path: '/portal',
+      name: 'portal',
+      component: PortalView
+    },
   ]
 })
 
@@ -24,14 +35,27 @@ router.beforeEach(async (to) => {
 
   const authStore = useAuthStore()
 
-  var openRoutes = [
-    'home',
-    'login',
-  ]
+  var openRoutes = [ 'home','login']
 
-  if (authStore.authUser === null && !openRoutes.includes(to.name)) {
+  var waitingRoutes = ['agency']
+  
+
+  console.log(to.name)
+  console.log("AuthData:" + authStore.userAuthData)
+  console.log("Invited:" + authStore.userHasBeenInvited)
+  console.log("aproved:" + authStore.userHasBeenApproved)
+  console.log("magicLink:" + authStore.userWaitingMagicLink)
+
+  // User has not login Yet
+  if (authStore.userAuthData === null && !openRoutes.includes(to.name)) {
     return { name: 'home' }
   }
+
+  // User has not login Yet
+  if (authStore.userAuthData !== null && !authStore.userHasBeenInvited && !waitingRoutes.includes(to.name)) {
+    return { name: 'agency' }
+  }
+
 })
 
 export default router

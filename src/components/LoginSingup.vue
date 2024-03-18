@@ -1,5 +1,5 @@
 <script setup>
-import { useAuthStore } from '../../stores/authStore'
+import { useAuthStore } from '@/stores/authStore'
 import { Form, Field, ErrorMessage } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod';
 import * as zod from 'zod';
@@ -12,6 +12,15 @@ const validationSchema = toTypedSchema(
     email: zod.string().min(6).email(),
   })
 )
+
+
+const handleFakeNotInvited = () => {
+  authStore.fakeNotInvited()
+}
+
+const handleFakeLogin = () => {
+  authStore.fakeLogin()
+}
 
 // handle the Form Submit
 const onSubmit = (loginValues) => {
@@ -42,16 +51,10 @@ const onSubmit = (loginValues) => {
 
       <!-- Submit button -->
       <button type="submit" class="btn btn-primary w-100">Sign In / Sign Up</button>
-
     </form>
+
+    <button class=" mt-5 btn btn-primary w-100" @click="handleFakeLogin()">Fake login</button>
+    <button class=" mt-5 btn btn-primary w-100" @click="handleFakeNotInvited()">Fake Not Invited</button>
 
   </div>
 </template>
-
-<style scoped>
-.loginBox {
-  max-width: 350px;
-  margin: auto;
-  min-height: 500px;
-}
-</style>
