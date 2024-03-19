@@ -1,7 +1,13 @@
 <script setup>
+import router from '@/router'
 import { useAuthStore } from '@/stores/authStore'
 
 const authStore = useAuthStore()
+
+// handle Signout 
+const handleCreateAgency = () => {
+  router.push({ name: 'createagency' })
+}
 
 // handle Signout 
 const handleSignOut = () => {
@@ -25,7 +31,7 @@ const handleSignOut = () => {
     <!-- Create New Pavo Agency Account -->
     <div class="my-4 text-center">
       <p>Click bellow if you'd like to create an account for your agency.</p>
-      <button @click="handleResendMagicLink()" class="btn btn-primary w-100">
+      <button @click="handleCreateAgency()" class="btn btn-primary w-100">
         Create New Pavo Agency Account
       </button>
     </div>
@@ -35,7 +41,7 @@ const handleSignOut = () => {
       <!-- Submit button -->
       <button @click="handleSignOut()" class="btn btn-link w-100">
         <i class="bi bi-box-arrow-left"></i>
-        Back to Sign In
+        Sign Out
       </button>
     </div>
 

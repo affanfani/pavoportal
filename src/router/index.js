@@ -24,6 +24,16 @@ const router = createRouter({
       component: AgencyView
     },
     {
+      path: '/agency/create',
+      name: 'createagency',
+      component: AgencyView
+    },
+    {
+      path: '/agency/exist',
+      name: 'agencyexist',
+      component: AgencyView
+    },
+    {
       path: '/portal',
       name: 'portal',
       component: PortalView
@@ -37,7 +47,7 @@ router.beforeEach(async (to) => {
 
   var openRoutes = [ 'home','login']
 
-  var waitingRoutes = ['agency']
+  var waitingRoutes = ['agency', 'createagency', 'agencyexist' ]
   
 
   console.log(to.name)

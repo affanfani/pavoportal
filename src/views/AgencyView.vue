@@ -1,11 +1,22 @@
 <script setup>
-import { computed } from 'vue'
-import { useAuthStore } from '@/stores/authStore'
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import PavoLogo from '@/assets/img/pavo_logo.png'
 import NotYetInvited from '@/components/NotYetInvited.vue';
+import CreateAgency from '@/components/CreateAgency.vue';
+import AgencyExist from '@/components/AgencyExist.vue';
 
 
-const authStore = useAuthStore()
+
+const route = useRoute()
+const createAgency = computed(() => {
+  return route.name === 'createagency' ? true : false
+});
+const agencyExist = computed(() => {
+  return route.name === 'agencyexist' ? true : false
+});
+
+
 
 </script>
 
@@ -19,7 +30,10 @@ const authStore = useAuthStore()
       </div>
       <div class="row">
         <div class="col my-5">
-          <NotYetInvited />
+          <CreateAgency v-if="createAgency" />
+          <AgencyExist v-else-if="agencyExist" />
+          <NotYetInvited v-else />
+
         </div>
       </div>
     </div>
