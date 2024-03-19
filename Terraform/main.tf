@@ -1,3 +1,6 @@
+#----------------------------------------------
+# S3 Website
+#----------------------------------------------
 module "portal_web" {
   source  = "terraform-aws-modules/s3-bucket/aws"
   version = "4.1.1"
@@ -20,6 +23,9 @@ module "portal_web" {
 
 }
 
+#----------------------------------------------
+# S3 Bucket Policy
+#----------------------------------------------
 data "aws_iam_policy_document" "portal_web_bucket_policy" {
   statement {
     actions   = ["s3:GetObject"]
