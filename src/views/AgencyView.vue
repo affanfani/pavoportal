@@ -6,18 +6,17 @@ import NotYetInvited from '@/components/NotYetInvited.vue';
 import CreateAgency from '@/components/CreateAgency.vue';
 import AgencyExist from '@/components/AgencyExist.vue';
 
-
-
 const route = useRoute()
+
+// Option to create a new agency
 const createAgency = computed(() => {
   return route.name === 'createagency' ? true : false
 });
+
+// When Agency already exist
 const agencyExist = computed(() => {
   return route.name === 'agencyexist' ? true : false
 });
-
-
-
 </script>
 
 <template>
