@@ -1,15 +1,11 @@
 <script setup>
-import SideBar from "@/components/SideBar.vue";
-import NotYetApproved from '@/components/NotYetApproved.vue'
+import TopNavbar from "@/components/TopNavbar.vue";
+import NotYetApproved from "@/components/NotYetApproved.vue";
 </script>
 
 <template>
-  <div class="container-fluid">
-    <div class="row flex-nowrap">
-      <SideBar />
-      <div class="col p-3">
-        <NotYetApproved />
-      </div>
-    </div>
+  <TopNavbar />
+  <div class="container">
+    <NotYetApproved />
   </div>
 </template>

@@ -1,24 +1,26 @@
 <script setup>
-import { useAuthStore } from '@/stores/authStore'
+import { useAuthStore } from "@/stores/authStore";
 
-const authStore = useAuthStore()
+const authStore = useAuthStore();
 
-// handle Signout 
+// handle Signout
 const handleSignOut = () => {
-  authStore.signOutUser()
-}
+  authStore.signOutUser();
+};
 </script>
-
 
 <template>
   <div class="agency">
-
     <!-- Not Yet Invited Message -->
     <div class="my-5 text-center">
       <h4>You account has not yet been approved by Pavo</h4>
       <p>Most accounts get approved within 24hrs after signup.</p>
-      <p>If you do not hear back from us within that time, please contactus at <a target="_blank"
-          href="Mailto:hello@pavoinsure.com">hello@pavoinsure.com</a></p>
+      <p>
+        If you do not hear back from us within that time, please contactus at
+        <a target="_blank" href="Mailto:hello@pavoinsure.com"
+          >hello@pavoinsure.com</a
+        >
+      </p>
     </div>
 
     <!-- SignOut -->
@@ -28,7 +30,6 @@ const handleSignOut = () => {
         Sign Out
       </button>
     </div>
-
   </div>
 </template>
 
