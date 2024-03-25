@@ -34,10 +34,15 @@ const handleSignOut = () => {
         <!-- Menu Links and options -->
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <li class="nav-item">
-            <a class="nav-link active" aria-current="page" href="#">Home</a>
+            <button @click="" class="nav-link active" aria-current="page">
+              Dashboard
+            </button>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="#">Link</a>
+            <a class="nav-link" href="#">Applications</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">Users</a>
           </li>
         </ul>
         <!-- Search option -->

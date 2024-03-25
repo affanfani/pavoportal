@@ -47,20 +47,20 @@ router.beforeEach(async (to) => {
   var waitingRoutes = ["agency", "createagency", "agencyexist"];
 
   console.log(to.name);
-  console.log("AuthData:" + authStore.userAuthData);
-  console.log("Invited:" + authStore.userHasBeenInvited);
-  console.log("aproved:" + authStore.userHasBeenApproved);
-  console.log("magicLink:" + authStore.userWaitingMagicLink);
+  console.log("AuthData:" + authStore.userAuth.loginData);
+  console.log("Invited:" + authStore.userAuth.isInvited);
+  console.log("aproved:" + authStore.userAuth.isApproved);
+  console.log("magicLink:" + authStore.userAuth.waitingMagicLink);
 
   // User has not login Yet
-  if (authStore.userAuthData === null && !openRoutes.includes(to.name)) {
+  if (authStore.userAuth.loginData === null && !openRoutes.includes(to.name)) {
     return { name: "home" };
   }
 
-  // User has not login Yet
+  // User has clicked on magic link but not invited
   if (
-    authStore.userAuthData !== null &&
-    !authStore.userHasBeenInvited &&
+    authStore.userAuth.loginData !== null &&
+    !authStore.userAuth.isInvited &&
     !waitingRoutes.includes(to.name)
   ) {
     return { name: "agency" };
