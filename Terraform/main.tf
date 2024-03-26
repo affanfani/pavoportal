@@ -41,3 +41,4 @@ data "aws_iam_policy_document" "portal_web_bucket_policy" {
     }
   }
 }
+
