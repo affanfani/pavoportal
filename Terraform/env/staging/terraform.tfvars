@@ -1,1 +1,2 @@
-portal_web_bucket_name = "sub.api.portal.pavoinsure.com"
+portal_web_bucket_name = "sub.embed.portal.pavoinsure.com"
+environment            = "staging"

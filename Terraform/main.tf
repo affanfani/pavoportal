@@ -21,6 +21,11 @@ module "portal_web" {
   ignore_public_acls      = false
   restrict_public_buckets = false
 
+  tags = {
+    Name        = "portal_web"
+    Environment = var.environment
+  }
+
 }
 
 #----------------------------------------------
