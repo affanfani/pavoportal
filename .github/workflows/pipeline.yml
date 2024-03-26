@@ -7,9 +7,13 @@ on:
       - "fix/*"
       - develop
       - main
+    paths-ignore:
+      - 'Terraform/**'
   pull_request:
     branches:
       - main
+
+  
 
 jobs:
   build:
