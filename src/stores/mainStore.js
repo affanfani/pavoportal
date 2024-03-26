@@ -8,7 +8,7 @@ export const useMainStore = defineStore("main", {
 
   actions: {
     // Get Applications
-    async getApplicationsData() {
+    async getApplications() {
       await axios
         .get(`/getApplications.json`)
         .then((res) => {
@@ -26,7 +26,7 @@ export const useMainStore = defineStore("main", {
   },
 
   getters: {
-    getApplications(state) {
+    getApplicationsData(state) {
       return state.applications;
     },
   },

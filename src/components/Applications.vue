@@ -1,24 +1,30 @@
 <script setup>
 import { useMainStore } from "@/stores/mainStore";
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
 
 const mainStore = useMainStore();
 
-const applications = computed(() => mainStore.getApplications);
-console.log(applications);
+const applications = computed(() => mainStore.getApplicationsData);
+
+const handleNewQuote = () => {};
+
+onMounted(() => {
+  mainStore.getApplications();
+});
 </script>
 
 <template>
   <div class="card mt-5">
-    <h5 class="card-header">Applications</h5>
+    <h5 class="card-header">
+      <div class="float-start">Applications</div>
+      <div class="float-end">
+        <button @click="handleNewQuote" class="btn btn-primary btn-sm">
+          Start New Quote
+        </button>
+      </div>
+    </h5>
     <div class="card-body">
-      <!-- <h5 class="card-title">Special title treatment</h5>
-      <p class="card-text">
-        With supporting text below as a natural lead-in to additional content.
-      </p>
-      <a href="#" class="btn btn-primary">Go somewhere</a> -->
-
-      <table class="table">
+      <table class="table" v-if="applications.length">
         <thead>
           <tr>
             <th scope="col">Insured</th>
@@ -40,8 +46,30 @@ console.log(applications);
           </tr>
         </tbody>
       </table>
+
+      <!-- No Applications Message -->
+      <div class="text-center" v-else>
+        <h5>No Applications Yet</h5>
+        <p class="mt-4">
+          Wecome to your Pavo Broker Portal.<br /><br />Here you will see an
+          overview of all your applications. <br />Ready to get started? Start
+          your first quote now.
+        </p>
+      </div>
     </div>
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+button.btn-sm {
+  font-size: 12px;
+}
+table thead th {
+  font-size: 13px;
+  font-weight: 500;
+  color: #006269 !important;
+}
+table tbody {
+  font-size: 12px;
+}
+</style>

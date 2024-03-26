@@ -78,7 +78,7 @@ export const useAuthStore = defineStore("auth", {
           console.log(res);
           if (res.status === 200) {
             this.buildAuth(res.data);
-            router.push("/portal");
+            router.push("/portal/dashboard");
           }
         })
         .catch((e) => {
@@ -91,7 +91,7 @@ export const useAuthStore = defineStore("auth", {
       this.isAdmin = sessionData.isAdmin;
       this.isApproved = sessionData.isApproved;
       this.accountExists = sessionData.accountExists;
-      this.user.name = sessionData.user;
+      this.user = sessionData.user;
     },
   },
 

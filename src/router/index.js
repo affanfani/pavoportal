@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/authStore";
 import LoginView from "@/views/LoginView.vue";
 import AgencyView from "@/views/AgencyView.vue";
-import PortalView from "@/views/PortalView.vue";
+import Dashboard from "@/views/PortalView/Dashboard.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -33,13 +33,19 @@ const router = createRouter({
       component: AgencyView,
     },
     {
+      path: "/portal/dashboard",
+      name: "portal",
+      component: Dashboard,
+    },
+    {
+      // Catch Magic Link Auth redirect
       path: "/auth/magiclink",
       name: "authMagicLink",
     },
     {
-      path: "/portal",
-      name: "portal",
-      component: PortalView,
+      // Unrecognized path automatically matches 404
+      path: "/:catchAll(.*)",
+      redirect: "/portal/dashboard",
     },
   ],
 });
