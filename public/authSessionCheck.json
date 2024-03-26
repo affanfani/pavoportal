@@ -1,0 +1,10 @@
+{
+  "isApproved": true,
+  "isAdmin": true,
+  "accountExists": true,
+  "user": {
+    "name": "Rafa",
+    "email": "rafa@pavoinsure.com",
+    "agencyUID": ""
+  }
+}

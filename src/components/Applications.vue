@@ -1,6 +1,13 @@
 <script setup>
-import Applications from "@/assets/json/fakeApplications.json";
+import { useMainStore } from "@/stores/mainStore";
+import { computed } from "vue";
+
+const mainStore = useMainStore();
+
+const applications = computed(() => mainStore.getApplications);
+console.log(applications);
 </script>
+
 <template>
   <div class="card mt-5">
     <h5 class="card-header">Applications</h5>
@@ -22,7 +29,7 @@ import Applications from "@/assets/json/fakeApplications.json";
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(application, index) in Applications" :key="index">
+          <tr v-for="(application, index) in applications" :key="index">
             <td>{{ application.insuredName }}</td>
             <td>{{ application.policyLOBs }}</td>
             <td>{{ application.carrierName }}</td>

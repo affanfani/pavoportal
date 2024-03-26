@@ -10,7 +10,7 @@ const loginSignupEmail = computed(() => authStore.getLoginSignupEmail);
 
 // handle resend magic link
 const handleResendMagicLink = () => {
-  authStore.reSendMagicLink();
+  authStore.sendMagicLink();
 };
 
 // handle Signout
@@ -34,7 +34,7 @@ const handleSignOut = () => {
 
     <!-- Resend -->
     <div class="my-4 text-center">
-      <h5>Don’t see your magic link?</h5>
+      <h5>Don't see your magic link?</h5>
       <!-- Resend Magic Link -->
       <button @click="handleResendMagicLink()" class="btn btn-link w-100">
         Resend Magic Link

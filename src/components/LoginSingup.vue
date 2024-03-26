@@ -12,15 +12,6 @@ const validationSchema = toTypedSchema(
     email: zod.string().min(6).email(),
   })
 );
-
-const handleFakeNotInvited = () => {
-  authStore.fakeNotInvited();
-};
-
-const handleFakeLogin = () => {
-  authStore.fakeLogin();
-};
-
 // handle the Form Submit
 const onSubmit = (loginValues) => {
   authStore.sendMagicLink(loginValues.email);
@@ -57,12 +48,5 @@ const onSubmit = (loginValues) => {
         Sign In / Sign Up
       </button>
     </Form>
-
-    <button class="mt-5 btn btn-primary w-100" @click="handleFakeLogin()">
-      Fake login
-    </button>
-    <button class="mt-5 btn btn-primary w-100" @click="handleFakeNotInvited()">
-      Fake Not Invited
-    </button>
   </div>
 </template>

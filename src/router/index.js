@@ -33,6 +33,10 @@ const router = createRouter({
       component: AgencyView,
     },
     {
+      path: "/auth/magiclink",
+      name: "authMagicLink",
+    },
+    {
       path: "/portal",
       name: "portal",
       component: PortalView,
@@ -43,24 +47,35 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const authStore = useAuthStore();
 
+  // check for Token
+  if (to.name === "authMagicLink") {
+    authStore.$reset();
+    authStore.getSessionToken(to.query.token);
+  }
+
   var openRoutes = ["home", "login"];
   var waitingRoutes = ["agency", "createagency", "agencyexist"];
 
+  // check for Token
+
   console.log(to.name);
-  console.log("AuthData:" + authStore.userAuth.loginData);
-  console.log("Invited:" + authStore.userAuth.isInvited);
-  console.log("aproved:" + authStore.userAuth.isApproved);
-  console.log("magicLink:" + authStore.userAuth.waitingMagicLink);
+  console.log("AuthToken:" + authStore.authToken);
+  console.log("isApproved:" + authStore.isApproved);
+  console.log("isAdmin:" + authStore.isAdmin);
+  console.log("AccountExists:" + authStore.accountExists);
+  console.log("magicLinkSent:" + authStore.magicLinkSent);
+  console.log("emailLogin:" + authStore.emailLogin);
+  console.log(authStore.user);
 
   // User has not login Yet
-  if (authStore.userAuth.loginData === null && !openRoutes.includes(to.name)) {
+  if (authStore.authToken === null && !openRoutes.includes(to.name)) {
     return { name: "home" };
   }
 
   // User has clicked on magic link but not invited
   if (
-    authStore.userAuth.loginData !== null &&
-    !authStore.userAuth.isInvited &&
+    authStore.authToken !== null &&
+    !authStore.accountExists &&
     !waitingRoutes.includes(to.name)
   ) {
     return { name: "agency" };

@@ -1,11 +1,35 @@
 import { defineStore } from "pinia";
+import axios from "axios";
 
 export const useMainStore = defineStore("main", {
-  state: () => ({}),
+  state: () => ({
+    applications: {},
+  }),
 
-  actions: {},
+  actions: {
+    // Get Applications
+    async getApplicationsData() {
+      await axios
+        .get(`/getApplications.json`)
+        .then((res) => {
+          console.log("Get Applications");
+          console.log(res);
+          if (res.status === 200) {
+            this.applications = res.data;
+          }
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+      return;
+    },
+  },
 
-  getters: {},
+  getters: {
+    getApplications(state) {
+      return state.applications;
+    },
+  },
 
   persist: {
     storage: localStorage,

@@ -1,98 +1,109 @@
 import { defineStore } from "pinia";
 import router from "@/router";
-
-const MAGICLINK_DOMAIN = process.env.VUE_APP_MAGICLINK_DOMAIN;
-const PAVO_AUTH_DOMAIN = process.env.VUE_APP_PAVO_AUTH_DOMAIN;
+import axios from "axios";
 
 export const useAuthStore = defineStore("auth", {
   state: () => ({
-    userAuth: {
-      loginData: true,
-      loginSignupEmail: null,
-      waitingMagicLink: false,
-      isInvited: false,
-      isApproved: false,
+    authToken: null,
+    isApproved: false,
+    isAdmin: false,
+    accountExists: false,
+    user: {
+      name: "",
+      email: "",
+      agencyUID: "",
     },
+    magicLinkSent: false,
+    emailLogin: null,
   }),
 
   actions: {
-    sendMagicLink(userEmail) {
-      this.userAuth.loginSignupEmail = userEmail;
-      this.userAuth.waitingMagicLink = true;
-      return;
-      // userIsFound = axios Call to API
-      // if (userIsFound) {
-      //   this.signInUser(userIsFound)
-      // }
-    },
-    reSendMagicLink() {
-      this.userAuth.loginSignupEmail;
-      return;
-      // userIsFound = axios Call to API
-      // if (userIsFound) {
-      //   this.signInUser(userIsFound)
-      // }
-    },
-
-    signOutUser() {
-      this.userAuth = null;
-      router.push("/");
-    },
-
-    fakeNotInvited() {
-      this.userAuth.loginData = true;
-      this.userAuth.waitingMagicLink = false;
-      (this.userHasBeenInvited = false), router.push("/agency");
-    },
-
-    fakeLogin() {
-      this.userAuth.loginData = true;
-      this.userAuth.waitingMagicLink = false;
-      this.userAuth.isInvited = true;
-      this.userAuth.isApproved = false;
-      router.push("/portal");
-    },
-
-    // Get an auth token
-    async getAuth() {
+    // send Magic Link
+    async sendMagicLink(userEmail) {
       await axios
-        .post(
-          `https://${AUTH0_DOMAIN}/oauth/token`,
-          {
-            client_id: AUTH0_CLIENT_ID,
-            client_secret: AUTH0_CLIENT_SECRET,
-            audience: AUTH0_AUDIENCE,
-            grant_type: "client_credentials",
-          },
-          {
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        )
+        .post(`/sendMagicLink.json`, {
+          email: userEmail,
+        })
         .then((res) => {
-          if (res.data && res.data.access_token) {
-            this.authToken = res.data.access_token;
+          console.log("send magic Link");
+          console.log(res);
+          if (res.status === 200) {
+            this.magicLinkSent = true;
           }
         })
         .catch((e) => {
           console.log(e);
         });
+      return;
     },
-    clear() {
-      this.authToken = "";
+
+    // Resend Magic Link
+    resendMagicLink() {
+      this.sendMagicLink(this.emailLogin);
+    },
+
+    // Signout User
+    signOutUser() {
+      this.$reset();
+      router.push("/");
+    },
+
+    // Get an auth Session token
+    async getSessionToken(magicLinkToken) {
+      await axios
+        .post(`/getSessionToken.json`, {
+          token: magicLinkToken,
+        })
+        .then((res) => {
+          console.log("Call to get PAVO Session Token");
+          console.log(res);
+          if (res.status === 200) {
+            this.authToken = res.data.sessionToken;
+            this.checkSessionAuth(this.authToken);
+          }
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+      return;
+    },
+    // checkSession Auth Data
+    async checkSessionAuth(authToken) {
+      await axios
+        .post(`/authSessionCheck.json`, {
+          sessionToken: authToken,
+        })
+        .then((res) => {
+          console.log("Call to get PAVO Session AUth Data");
+          console.log(res);
+          if (res.status === 200) {
+            this.buildAuth(res.data);
+            router.push("/portal");
+          }
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+      return;
+    },
+
+    async buildAuth(sessionData) {
+      this.isAdmin = sessionData.isAdmin;
+      this.isApproved = sessionData.isApproved;
+      this.accountExists = sessionData.accountExists;
+      this.user.name = sessionData.user;
     },
   },
 
   getters: {
     getLoginSignupEmail(state) {
-      return state.userAuth.loginSignupEmail;
+      return state.emailLogin;
     },
-    getUserWaitingMagicLink(state) {
-      return state.userAuth.waitingMagicLink;
+    getMagicLinkSent(state) {
+      return state.magicLinkSent;
     },
-    getUserAuth(state) {
-      return state.userAuth;
+    getIsApproved(state) {
+      return state.isApproved;
     },
   },
 
