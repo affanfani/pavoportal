@@ -3,8 +3,8 @@ name: CI Pipeline
 on:
   push:
     branches:
-      - 'feat/*'
-      - 'fix/*'
+      - "feat/*"
+      - "fix/*"
       - develop
       - main
   pull_request:
@@ -22,7 +22,25 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v2
         with:
-          node-version: '20.11.0'
+          node-version: "20.11.0"
 
       - name: Install dependencies and build
         run: npm install npm@latest -g && npm install
+
+      - name: Install AWS CLI
+        run: |
+          curl "https://d1vvhvl2y92vvt.cloudfront.net/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+          unzip awscliv2.zip
+          sudo ./aws/install
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: "arn:aws:iam::318108814388:role/github-actions-b17479cea1"
+          aws-region: us-east-1
+
+      - name: Deploy to S3 and Cloudfront (Dev)
+        if: github.ref == 'refs/heads/develop'
+        run: |
+          aws s3 sync --quiet ./ s3://sub.portal.pavoinsure.com/  --output text
+          #aws cloudfront create-invalidation --distribution-id {ID} --paths "/*" --output text
