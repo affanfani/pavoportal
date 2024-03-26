@@ -8,7 +8,7 @@ on:
       - develop
       - main
     paths-ignore:
-      - 'Terraform/**'
+      - "Terraform/**"
   pull_request:
     branches:
       - main
@@ -42,7 +42,7 @@ jobs:
           aws-region: us-east-1
 
       - name: Deploy to S3 and Cloudfront (Dev)
-        if: github.ref == 'refs/heads/develop'
+        #if: github.ref == 'refs/heads/develop'
         run: |
           aws s3 sync --quiet ./ s3://sub.portal.pavoinsure.com/  --output text
           #aws cloudfront create-invalidation --distribution-id {ID} --paths "/*" --output text
