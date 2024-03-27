@@ -21,6 +21,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
+      - name: Delete dist folder,If exists
+        run: |
+          if [ -d "dist" ]; then
+            rm -rf dist
+          fi
+
       - name: Set up Node.js
         uses: actions/setup-node@v2
         with:
@@ -42,8 +48,21 @@ jobs:
           aws-region: us-east-1
 
       - name: Deploy to S3 and Cloudfront (Dev)
-        #if: github.ref == 'refs/heads/develop'
+        if: github.ref == 'refs/heads/develop'
         run: |
-          aws s3 sync --delete --quiet dist/ s3://sub.portal.pavoinsure.com/  --output text --exclude="Terraform/*" --exclude=".git/*"
+          aws s3 sync --delete --quiet dist/ s3://sub.portal.pavoinsure.com/  --output text
           aws cloudfront create-invalidation --distribution-id E14MK8425SLZ9R --paths "/*" --output text
-          rm -rf dist
+
+
+      - name: Configure AWS Credentials (Prod)
+        if: github.ref == 'refs/heads/main'
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: "arn:aws:iam::090120836790:role/github-actions-c6ac22180f"
+          aws-region: us-east-1
+
+      - name: Deploy to S3 and Cloudfront (Prod)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          aws s3 sync --delete --quiet dist/ s3://portal.pavoinsure.com/  --output text
+          aws cloudfront create-invalidation --distribution-id E1ZJZQZQZQZQZQ --paths "/*" --output text
