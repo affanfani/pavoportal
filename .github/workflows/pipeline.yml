@@ -34,9 +34,9 @@ jobs:
 
       - name: Install dependencies and build
         run: npm install npm@latest -g \
-         && npm install axios && \ 
-         npm install \
-         && npm run build
+          && npm install && \
+          npm install axios \
+          && npm run build
 
       - name: Install AWS CLI
         run: |
@@ -56,7 +56,6 @@ jobs:
           aws s3 sync --delete --quiet dist/ s3://sub.portal.pavoinsure.com/  --output text
           aws cloudfront create-invalidation --distribution-id E14MK8425SLZ9R --paths "/*" --output text
 
-
       - name: Configure AWS Credentials (Prod)
         if: github.ref == 'refs/heads/main'
         uses: aws-actions/configure-aws-credentials@v2
@@ -69,3 +68,4 @@ jobs:
         run: |
           aws s3 sync --delete --quiet dist/ s3://portal.pavoinsure.com/  --output text
           aws cloudfront create-invalidation --distribution-id E1ZJZQZQZQZQZQ --paths "/*" --output text
+
