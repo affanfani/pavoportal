@@ -44,5 +44,6 @@ jobs:
       - name: Deploy to S3 and Cloudfront (Dev)
         #if: github.ref == 'refs/heads/develop'
         run: |
-          aws s3 sync --delete --quiet ./ s3://sub.portal.pavoinsure.com/  --output text --exclude="Terraform/*" --exclude=".git/*"
+          aws s3 sync --delete --quiet dist/ s3://sub.portal.pavoinsure.com/  --output text --exclude="Terraform/*" --exclude=".git/*"
           aws cloudfront create-invalidation --distribution-id E14MK8425SLZ9R --paths "/*" --output text
+          rm -rf dist
