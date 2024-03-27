@@ -27,7 +27,7 @@ jobs:
           node-version: "20.11.0"
 
       - name: Install dependencies and build
-        run: npm install npm@latest -g && npm install
+        run: npm install npm@latest -g && npm install && npm run build
 
       - name: Install AWS CLI
         run: |
@@ -45,4 +45,4 @@ jobs:
         #if: github.ref == 'refs/heads/develop'
         run: |
           aws s3 sync --delete --quiet ./ s3://sub.portal.pavoinsure.com/  --output text --exclude="Terraform/*" --exclude=".git/*"
-          #aws cloudfront create-invalidation --distribution-id {ID} --paths "/*" --output text
+          aws cloudfront create-invalidation --distribution-id E14MK8425SLZ9R --paths "/*" --output text
