@@ -1,31 +1,26 @@
 <script setup>
-import router from '@/router'
-import { useAuthStore } from '@/stores/authStore'
+import router from "@/router";
+import { useAuthStore } from "@/stores/authStore";
 
-const authStore = useAuthStore()
+const authStore = useAuthStore();
 
-// handle Signout 
+// handle Signout
 const handleCreateAgency = () => {
-  router.push({ name: 'createagency' })
-}
+  router.push({ name: "createagency" });
+};
 
-// handle Signout 
+// handle Signout
 const handleSignOut = () => {
-  authStore.signOutUser()
-}
+  authStore.signOutUser();
+};
 </script>
-
 
 <template>
   <div class="agency">
-
     <!-- Not Yet Invited Message -->
     <div class="my-5 text-center">
       <h4>Your Agency already has an account on Pavo</h4>
-      <p>
-        Please reach out to your admin to get invited to an account.<br>
-
-      </p>
+      <p>Please reach out to your admin to get invited to an account.<br /></p>
     </div>
 
     <!-- Create New Pavo Agency Account -->
@@ -44,7 +39,6 @@ const handleSignOut = () => {
         Sign Out
       </button>
     </div>
-
   </div>
 </template>
 

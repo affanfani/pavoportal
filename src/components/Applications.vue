@@ -1,0 +1,75 @@
+<script setup>
+import { useMainStore } from "@/stores/mainStore";
+import { computed, onMounted } from "vue";
+
+const mainStore = useMainStore();
+
+const applications = computed(() => mainStore.getApplicationsData);
+
+const handleNewQuote = () => {};
+
+onMounted(() => {
+  mainStore.getApplications();
+});
+</script>
+
+<template>
+  <div class="card mt-5">
+    <h5 class="card-header">
+      <div class="float-start">Applications</div>
+      <div class="float-end">
+        <button @click="handleNewQuote" class="btn btn-primary btn-sm">
+          Start New Quote
+        </button>
+      </div>
+    </h5>
+    <div class="card-body">
+      <table class="table" v-if="applications.length">
+        <thead>
+          <tr>
+            <th scope="col">Insured</th>
+            <th scope="col">Policy Type</th>
+            <th scope="col">Carrier</th>
+            <th scope="col">Status</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(application, index) in applications" :key="index">
+            <td>{{ application.insuredName }}</td>
+            <td>{{ application.policyLOBs }}</td>
+            <td>{{ application.carrierName }}</td>
+            <td>{{ application.status.activated }}</td>
+            <td width="10px">
+              <a href="#">View&nbsp;Details</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- No Applications Message -->
+      <div class="text-center" v-else>
+        <h5>No Applications Yet</h5>
+        <p class="mt-4">
+          Wecome to your Pavo Broker Portal.<br /><br />Here you will see an
+          overview of all your applications. <br />Ready to get started? Start
+          your first quote now.
+        </p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+button.btn-sm {
+  font-size: 12px;
+}
+table thead th {
+  font-size: 13px;
+  font-weight: 500;
+  color: #006269 !important;
+}
+table tbody {
+  font-size: 12px;
+}
+</style>

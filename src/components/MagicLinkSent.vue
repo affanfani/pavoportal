@@ -1,39 +1,40 @@
 <script setup>
-import { useAuthStore } from '@/stores/authStore'
-import magicLinkImg from '@/assets/img/magic_link.png'
-import { computed } from 'vue'
+import { useAuthStore } from "@/stores/authStore";
+import magicLinkImg from "@/assets/img/magic_link.png";
+import { computed } from "vue";
 
-const authStore = useAuthStore()
+const authStore = useAuthStore();
 
 // Gets the email used from the store
-const loginSignupEmail = computed(() => authStore.getLoginSignupEmail)
+const loginSignupEmail = computed(() => authStore.getLoginSignupEmail);
 
 // handle resend magic link
 const handleResendMagicLink = () => {
-  authStore.reSendMagicLink()
-}
+  authStore.sendMagicLink();
+};
 
-// handle Signout 
+// handle Signout
 const handleSignOut = () => {
-  authStore.signOutUser()
-}
+  authStore.signOutUser();
+};
 </script>
-
 
 <template>
   <div class="magicLink">
     <!-- Magic link Image -->
-    <img class="img-fluid" :src=magicLinkImg alt="">
+    <img class="img-fluid" :src="magicLinkImg" alt="" />
 
     <!-- Magic Link Message -->
     <div class="my-5 text-center">
       <h4>Magic link sent!</h4>
-      <p>Check <b>{{ loginSignupEmail }}</b> to sign in.</p>
+      <p>
+        Check <b>{{ loginSignupEmail }}</b> to sign in.
+      </p>
     </div>
 
     <!-- Resend -->
     <div class="my-4 text-center">
-      <h5>Don’t see your magic link?</h5>
+      <h5>Don't see your magic link?</h5>
       <!-- Resend Magic Link -->
       <button @click="handleResendMagicLink()" class="btn btn-link w-100">
         Resend Magic Link
@@ -48,6 +49,5 @@ const handleSignOut = () => {
         Back to Sign In
       </button>
     </div>
-
   </div>
 </template>
