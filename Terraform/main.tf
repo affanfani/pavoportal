@@ -74,10 +74,10 @@ module "portal_acm" {
 
   domain_name = var.portal_web_bucket_name
 
-  subject_alternative_names = [
-    "*.${var.portal_web_bucket_name}",
-    "*.portal.pavoinsure.com"
-  ]
+  # subject_alternative_names = [
+  #   "*.${var.portal_web_bucket_name}",
+  #   "*.portal.pavoinsure.com"
+  # ]
 
   zone_id = module.portal_web_route53_zone.route53_zone_zone_id[var.portal_web_bucket_name]
 
@@ -95,4 +95,3 @@ module "portal_acm" {
 #----------------------------------------------
 # Cloudfront Distribution
 #----------------------------------------------
-
