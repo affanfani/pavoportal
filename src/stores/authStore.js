@@ -2,6 +2,8 @@ import { defineStore } from "pinia";
 import router from "@/router";
 import axios from "axios";
 
+const PORTAL_API = "http://127.0.0.1:8000";
+
 export const useAuthStore = defineStore("auth", {
   state: () => ({
     authToken: null,
@@ -21,9 +23,17 @@ export const useAuthStore = defineStore("auth", {
     // send Magic Link
     async sendMagicLink(userEmail) {
       await axios
-        .post(`/sendMagicLink.json`, {
-          email: userEmail,
-        })
+        .post(
+          PORTAL_API + "/api/v1/auth/login",
+          {
+            email: userEmail,
+          },
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        )
         .then((res) => {
           console.log("send magic Link");
           console.log(res);
@@ -112,3 +122,4 @@ export const useAuthStore = defineStore("auth", {
     key: "pavoAuth",
   },
 });
+// http://localhost:5173/auth/magiclink/?token=poi123poi123
