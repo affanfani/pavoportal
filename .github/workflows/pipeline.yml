@@ -27,10 +27,26 @@ jobs:
             rm -rf dist
           fi
 
+      - name: Cache Node.js setup
+        uses: actions/cache@v2
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
       - name: Set up Node.js
         uses: actions/setup-node@v2
         with:
           node-version: "20.11.0"
+
+      - name: Cache npm modules
+        uses: actions/cache@v2
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
 
       - name: Install dependencies and build
         run: npm install npm@latest -g && npm install axios && npm install && npm run build
@@ -71,3 +87,7 @@ jobs:
         run: |
           aws s3 sync --delete --quiet dist/ s3://portal.pavoinsure.com/  --output text
           aws cloudfront create-invalidation --distribution-id E1ZJZQZQZQZQZQ --paths "/*" --output text
+
+
+
+    
