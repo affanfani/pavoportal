@@ -33,7 +33,10 @@ jobs:
           node-version: "20.11.0"
 
       - name: Install dependencies and build
-        run: npm install npm@latest -g && npm install && npm run build
+        run: npm install npm@latest -g \
+         && npm install axios && \ 
+         npm install \
+         && npm run build
 
       - name: Install AWS CLI
         run: |
