@@ -1,13 +1,16 @@
 <script setup>
 import { useMainStore } from "@/stores/mainStore";
-import { computed, onMounted } from "vue";
+import { computed, onMounted, watch } from "vue";
 
 const mainStore = useMainStore();
 
+// Get Applications
 const applications = computed(() => mainStore.getApplicationsData);
 
+// When Clicking New Quote
 const handleNewQuote = () => {};
 
+// When loading component Run :
 onMounted(() => {
   mainStore.getApplications();
 });

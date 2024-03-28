@@ -2,8 +2,8 @@ import { defineStore } from "pinia";
 import router from "@/router";
 import axios from "axios";
 
-const PORTAL_API = "https://vi5i3evgf7.execute-api.us-east-1.amazonaws.com/dev";
-const PORTAL_API_LOCAL = "http://127.0.0.1:8000";
+const PORTAL_API = "http://127.0.0.1:8000";
+
 export const useAuthStore = defineStore("auth", {
   state: () => ({
     authToken: null,
@@ -23,7 +23,7 @@ export const useAuthStore = defineStore("auth", {
     // send Magic Link
     async sendMagicLink(userEmail) {
       await axios
-        .post(PORTAL_API_LOCAL + "/api/v1/auth/login", {
+        .post(PORTAL_API + "/api/v1/auth/login", {
           email: userEmail,
         })
         .then((res) => {
@@ -53,7 +53,7 @@ export const useAuthStore = defineStore("auth", {
     // Get an auth Session token
     async getSessionToken(magicLinkToken) {
       await axios
-        .post(`/getSessionToken.json`, {
+        .post(PORTAL_API + "/api/v1/auth/gettoken", {
           token: magicLinkToken,
         })
         .then((res) => {
@@ -72,8 +72,10 @@ export const useAuthStore = defineStore("auth", {
     // checkSession Auth Data
     async checkSessionAuth(authToken) {
       await axios
-        .post(`/authSessionCheck.json`, {
-          sessionToken: authToken,
+        .post(PORTAL_API + "/api/v1/session/check", "", {
+          headers: {
+            Authorization: "Bearer " + authToken,
+          },
         })
         .then((res) => {
           console.log("Call to get PAVO Session AUth Data");
@@ -107,6 +109,15 @@ export const useAuthStore = defineStore("auth", {
     getIsApproved(state) {
       return state.isApproved;
     },
+    getIsAdmin(state) {
+      return state.isAdmin;
+    },
+    getAuthUser(state) {
+      return state.user;
+    },
+    getAuthToken(state) {
+      return state.authToken;
+    },
   },
 
   persist: {
@@ -114,4 +125,3 @@ export const useAuthStore = defineStore("auth", {
     key: "pavoAuth",
   },
 });
-// http://localhost:5173/auth/magiclink/?token=poi123poi123
