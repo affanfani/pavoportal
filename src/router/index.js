@@ -1,8 +1,11 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/authStore";
-import LoginView from "@/views/LoginView.vue";
-import AgencyView from "@/views/AgencyView.vue";
-import Dashboard from "@/views/PortalView/Dashboard.vue";
+import LoginView from "@/views/Login.vue";
+import PendingView from "@/views/Pending/index.vue";
+import CreateNewAgencyView from "@/views/Pending/NewAgency.vue";
+import DashboardView from "@/views/Portal/Dashboard.vue";
+
+import LoadingPavo from "@/components/PavoLoading.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -18,29 +21,30 @@ const router = createRouter({
       component: LoginView,
     },
     {
-      path: "/agency",
-      name: "agency",
-      component: AgencyView,
+      path: "/pending",
+      name: "pending",
+      component: PendingView,
     },
     {
-      path: "/agency/create",
-      name: "createagency",
-      component: AgencyView,
+      path: "/pending/new-agency",
+      name: "newagency",
+      component: CreateNewAgencyView,
     },
-    {
-      path: "/agency/exist",
-      name: "agencyexist",
-      component: AgencyView,
-    },
+    // {
+    //   path: "/agency/exist",
+    //   name: "agencyexist",
+    //   component: AgencyView,
+    // },
     {
       path: "/portal/dashboard",
       name: "portal",
-      component: Dashboard,
+      component: DashboardView,
     },
     {
       // Catch Magic Link Auth redirect
       path: "/auth/magiclink",
       name: "authMagicLink",
+      component: LoadingPavo,
     },
     {
       // Unrecognized path automatically matches 404
@@ -57,10 +61,11 @@ router.beforeEach(async (to) => {
   if (to.name === "authMagicLink") {
     authStore.$reset();
     authStore.getSessionToken(to.query.token);
+    console.log("here");
   }
 
-  var openRoutes = ["home", "login"];
-  var waitingRoutes = ["agency", "createagency", "agencyexist"];
+  var openRoutes = ["home", "login", "authMagicLink"];
+  var waitingRoutes = ["pending", "newagency"];
 
   // check for Token
 
@@ -73,21 +78,23 @@ router.beforeEach(async (to) => {
   console.log("emailLogin:" + authStore.emailLogin);
   console.log(authStore.user);
 
-  // User has not login Yet
+  // User hasn't login nor click magic link
   if (authStore.authToken === null && !openRoutes.includes(to.name)) {
+    console.log("here2");
     return { name: "home" };
   }
 
-  // User has clicked on magic link but not invited
+  // User has clicked on magic link and is pending
   if (
     authStore.authToken !== null &&
     !authStore.accountExists &&
     !waitingRoutes.includes(to.name)
   ) {
-    return { name: "agency" };
+    return { name: "pending" };
   }
 });
 
 export default router;
 
+// rafa+st1@pavoinsure.com
 // https://stytch.com/v1/magic_links/redirect?public_token=public-token-live-1d293885-12d5-4a82-bcf9-97811cc52736&stytch_token_type=magic_links&token=vF5t0DE5nzJG8k3gZfs59RyCSC-8Lvzp_skbn9BAWYsC

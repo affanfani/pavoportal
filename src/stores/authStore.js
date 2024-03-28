@@ -52,6 +52,7 @@ export const useAuthStore = defineStore("auth", {
 
     // Get an auth Session token
     async getSessionToken(magicLinkToken) {
+      // Post to API to get Session token
       await axios
         .post(PORTAL_API + "/api/v1/auth/gettoken", {
           token: magicLinkToken,
@@ -66,12 +67,14 @@ export const useAuthStore = defineStore("auth", {
         })
         .catch((e) => {
           console.log(e);
+          this.signOutUser();
         });
       return;
     },
     // checkSession Auth Data
     async checkSessionAuth(authToken) {
       await axios
+        // Post to API to check session auth data
         .post(PORTAL_API + "/api/v1/session/check", "", {
           headers: {
             Authorization: "Bearer " + authToken,

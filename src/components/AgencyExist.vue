@@ -6,7 +6,7 @@ const authStore = useAuthStore();
 
 // handle Signout
 const handleCreateAgency = () => {
-  router.push({ name: "createagency" });
+  router.push({ name: "newagency" });
 };
 
 // handle Signout
@@ -44,7 +44,7 @@ const handleSignOut = () => {
 
 <style scoped>
 .agency {
-  max-width: 460px;
+  max-width: 480px;
   margin: auto;
   min-height: 500px;
 }
