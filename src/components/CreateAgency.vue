@@ -59,8 +59,12 @@ const handleGoBack = () => {
 // Gets form data son submit and post
 const onSubmit = (formParams) => {
   disableForm.value = true;
-  formParams.files.signature = "signature.png";
-  mainStore.createAgency(formParams);
+  
+  const formData = new FormData();
+  formData.append("agencyData", JSON.stringify(formParams.agencyData));
+  formData.append("eoFile", formParams.files.eoFile);
+  
+  mainStore.createAgency(formData);
 };
 </script>
 
