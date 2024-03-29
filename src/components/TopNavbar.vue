@@ -1,4 +1,5 @@
 <script setup>
+import router from "@/router";
 import { useAuthStore } from "@/stores/authStore";
 import PavoLogo from "@/assets/img/pavo_logo.png";
 

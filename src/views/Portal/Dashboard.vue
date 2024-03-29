@@ -2,7 +2,7 @@
 import { useAuthStore } from "@/stores/authStore";
 import { computed } from "vue";
 import NotYetApproved from "@/components/NotYetApproved.vue";
-import Applications from "@/components/Applications.vue";
+import AllApplications from "@/components/Applications/AllApplications.vue";
 
 const authStore = useAuthStore();
 
@@ -13,7 +13,7 @@ const isApproved = computed(() => authStore.getIsApproved);
   <div class="container">
     <NotYetApproved v-if="!isApproved" />
     <div class="main-container" v-else>
-      <Applications />
+      <AllApplications />
     </div>
   </div>
 </template>

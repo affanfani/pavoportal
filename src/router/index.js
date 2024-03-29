@@ -2,7 +2,8 @@ import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/authStore";
 import LoginView from "@/views/Login.vue";
 import PendingView from "@/views/Pending/index.vue";
-import CreateNewAgencyView from "@/views/Pending/NewAgency.vue";
+import AgencyCreateView from "@/views/Pending/NewAgency.vue";
+import ApplicationCreateView from "@/views/Portal/Applications/Create.vue";
 import DashboardView from "@/views/Portal/Dashboard.vue";
 
 import LoadingPavo from "@/components/PavoLoading.vue";
@@ -28,9 +29,13 @@ const router = createRouter({
     {
       path: "/pending/new-agency",
       name: "agencycreate",
-      component: CreateNewAgencyView,
+      component: AgencyCreateView,
     },
-
+    {
+      path: "/portal/aplications/create",
+      name: "applicationcreate",
+      component: ApplicationCreateView,
+    },
     {
       path: "/portal/dashboard",
       name: "dashboard",
