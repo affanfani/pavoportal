@@ -1,6 +1,6 @@
 <script setup>
 import PavoLogo from "@/assets/img/pavo_logo.png";
-import CreateAgency from "@/components/CreateAgency.vue";
+import AgencyCreate from "@/components/AgencyCreate.vue";
 </script>
 
 <template>
@@ -13,7 +13,7 @@ import CreateAgency from "@/components/CreateAgency.vue";
       </div>
       <div class="row">
         <div class="col my-5">
-          <CreateAgency />
+          <AgencyCreate />
         </div>
       </div>
     </div>

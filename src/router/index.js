@@ -27,17 +27,13 @@ const router = createRouter({
     },
     {
       path: "/pending/new-agency",
-      name: "newagency",
+      name: "agencycreate",
       component: CreateNewAgencyView,
     },
-    // {
-    //   path: "/agency/exist",
-    //   name: "agencyexist",
-    //   component: AgencyView,
-    // },
+
     {
       path: "/portal/dashboard",
-      name: "portal",
+      name: "dashboard",
       component: DashboardView,
     },
     {
@@ -65,7 +61,7 @@ router.beforeEach(async (to) => {
   }
 
   var openRoutes = ["home", "login", "authMagicLink"];
-  var waitingRoutes = ["pending", "newagency"];
+  var waitingRoutes = ["pending", "agencycreate"];
 
   // check for Token
 
@@ -80,7 +76,6 @@ router.beforeEach(async (to) => {
 
   // User hasn't login nor click magic link
   if (authStore.authToken === null && !openRoutes.includes(to.name)) {
-    console.log("here2");
     return { name: "home" };
   }
 

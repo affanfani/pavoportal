@@ -4,6 +4,11 @@ import PavoLogo from "@/assets/img/pavo_logo.png";
 
 const authStore = useAuthStore();
 
+// handle Go to Dashboard
+const handleGoToDashboard = () => {
+  router.push({ name: "dashboard" });
+};
+
 // handle Signout
 const handleSignOut = () => {
   authStore.signOutUser();
@@ -34,16 +39,20 @@ const handleSignOut = () => {
         <!-- Menu Links and options -->
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <li class="nav-item">
-            <button @click="" class="nav-link active" aria-current="page">
+            <button
+              @click="handleGoToDashboard()"
+              class="nav-link active"
+              aria-current="page"
+            >
               Dashboard
             </button>
           </li>
-          <li class="nav-item">
+          <!-- <li class="nav-item">
             <a class="nav-link" href="#">Applications</a>
           </li>
           <li class="nav-item">
             <a class="nav-link" href="#">Users</a>
-          </li>
+          </li> -->
         </ul>
 
         <!-- Search option -->

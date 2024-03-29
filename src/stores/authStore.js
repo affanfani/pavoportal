@@ -6,6 +6,7 @@ const PORTAL_API = "http://127.0.0.1:8000";
 
 export const useAuthStore = defineStore("auth", {
   state: () => ({
+    isLoggedIn: false,
     authToken: null,
     isApproved: false,
     isAdmin: false,
@@ -30,6 +31,7 @@ export const useAuthStore = defineStore("auth", {
           console.log("send magic Link");
           console.log(res);
           if (res.status === 200) {
+            this.emailLogin = userEmail;
             this.magicLinkSent = true;
           }
         })
@@ -120,6 +122,9 @@ export const useAuthStore = defineStore("auth", {
     },
     getAuthToken(state) {
       return state.authToken;
+    },
+    getAccountExists(state) {
+      return state.accountExists;
     },
   },
 

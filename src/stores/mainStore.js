@@ -12,7 +12,7 @@ export const useMainStore = defineStore("main", {
 
   actions: {
     // Create New Agency
-    async createAgency(formParams) {
+    async agencyCreate(formParams) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
