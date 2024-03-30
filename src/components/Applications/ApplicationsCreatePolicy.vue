@@ -1,11 +1,7 @@
 <script setup>
-import { ref } from "vue";
 import { Form, Field, ErrorMessage } from "vee-validate";
-import { useMainStore } from "@/stores/mainStore";
 import { toTypedSchema } from "@vee-validate/zod";
 import * as zod from "zod";
-
-const mainStore = useMainStore();
 
 const wholesalerOrGeneralAgent = ["Option1", "option2"];
 const daysToCancel = [

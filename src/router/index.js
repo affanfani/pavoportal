@@ -65,19 +65,9 @@ router.beforeEach(async (to) => {
     console.log("here");
   }
 
+  // Open routes
   var openRoutes = ["home", "login", "authMagicLink"];
   var waitingRoutes = ["pending", "agencycreate"];
-
-  // check for Token
-
-  console.log(to.name);
-  console.log("AuthToken:" + authStore.authToken);
-  console.log("isApproved:" + authStore.isApproved);
-  console.log("isAdmin:" + authStore.isAdmin);
-  console.log("AccountExists:" + authStore.accountExists);
-  console.log("magicLinkSent:" + authStore.magicLinkSent);
-  console.log("emailLogin:" + authStore.emailLogin);
-  console.log(authStore.user);
 
   // User hasn't login nor click magic link
   if (authStore.authToken === null && !openRoutes.includes(to.name)) {
