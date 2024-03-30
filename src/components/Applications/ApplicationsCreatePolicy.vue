@@ -1,23 +1,13 @@
 <script setup>
+import LOBs from "@/assets/json/lob.json";
+import Carriers from "@/assets/json/carriers.json";
+import Intermediaries from "@/assets/json/intermediaries.json";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import * as zod from "zod";
 
 const wholesalerOrGeneralAgent = ["Option1", "option2"];
-const daysToCancel = [
-  "1",
-  "2",
-  "3",
-  "4",
-  "5",
-  "6",
-  "7",
-  "8",
-  "9",
-  "10",
-  "11",
-  "12",
-];
+const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 
 const validationSchema = toTypedSchema(
   zod.object({
@@ -51,10 +41,18 @@ const onSubmit = (formData) => {};
           <div class="form-floating mb-3">
             <Field
               name="coverageType"
-              class="form-control"
+              as="select"
+              class="form-select"
               id="coverageType"
-              placeholder
-            />
+            >
+              <option
+                v-for="(option, key) in LOBs"
+                :key="key"
+                :value="option.lob_uid"
+              >
+                {{ option.lob_name }}
+              </option>
+            </Field>
             <label for="coverageType">Coverage Type</label>
             <ErrorMessage class="text-danger" name="coverageType" />
           </div>
@@ -149,10 +147,18 @@ const onSubmit = (formData) => {};
           <div class="form-floating mb-3">
             <Field
               name="insuranceCompany"
-              class="form-control"
+              as="select"
+              class="form-select"
               id="insuranceCompany"
-              placeholder
-            />
+            >
+              <option
+                v-for="(option, key) in Carriers"
+                :key="key"
+                :value="option.carrier_uid"
+              >
+                {{ option.carrier_name }}
+              </option>
+            </Field>
             <label for="insuranceCompany">Insurance Company</label>
             <ErrorMessage class="text-danger" name="insuranceCompany" />
           </div>
@@ -168,11 +174,11 @@ const onSubmit = (formData) => {};
               id="wholesalerAgent"
             >
               <option
-                v-for="(option, key) in wholesalerOrGeneralAgent"
+                v-for="(option, key) in Intermediaries"
                 :key="key"
-                :value="option"
+                :value="option.intermediary_uid"
               >
-                {{ option }}
+                {{ option.intermediary_name }}
               </option>
             </Field>
             <label for="wholesalerAgent">Wholesaler Or General Agent</label>

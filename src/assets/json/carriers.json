@@ -1,0 +1,3362 @@
+[
+  {
+    "carrier_uid": "car_2NhP8pD3AKhJ6ER6bP4LftRtfmB",
+    "carrier_name": "HARTFORD UNDERWRITERS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2Pq5XuZyY3mVARUVmkQLaofEWxd",
+    "carrier_name": "HANOVER INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2WDywhCGojGYqV6WgAAXSRneVAd",
+    "carrier_name": "KINSALE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2WDz1t5z7c9arDyXOlrpLOj9ABR",
+    "carrier_name": "HOMELAND INSURANCE CO OF DELAWARE"
+  },
+  {
+    "carrier_uid": "car_2WDz5iJar7QyxtHqzrmrQvh5pd5",
+    "carrier_name": "LEXINGTON INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5get3ygd9v1acNhqqPtW7t0",
+    "carrier_name": "21ST CENTURY CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5ghkig3qrGj3ipOlG125lD9",
+    "carrier_name": "A.I.M. MUTUAL INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5ghofqtv7SLPuWyEQsD76gT",
+    "carrier_name": "ACADIA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gi49x4rA5EJnSSRmzNxLIG",
+    "carrier_name": "ACCELERANT NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gi88epowiIv8DMNj3NbyXZ",
+    "carrier_name": "ACCELERANT SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5giB18VIk1cgD7nYGQ9KdnH",
+    "carrier_name": "ACCEPTANCE CASUALTY INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gibnapi0y6PToxr6NFeGVr",
+    "carrier_name": "ACCREDITED SURETY & CASUALTY CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5giDjB4Sg4A9mFQMj7mV6YC",
+    "carrier_name": "ACCEPTANCE INDEMNITY INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gieUR9q59XeErkSt7PWw3i",
+    "carrier_name": "ACE AMERICAN INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5giIucgenGRCztkDFG8qKSH",
+    "carrier_name": "ACCIDENT FUND GENERAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gik7rHE7UtEdbie64ZrUBU",
+    "carrier_name": "ACE AMERICAN INSURANCE CO (ASSIGNED RISK)"
+  },
+  {
+    "carrier_uid": "car_2YQp5gitUQBNR3DdMGcd5FY3Szf",
+    "carrier_name": "ACE FIRE UNDERWRITERS INS"
+  },
+  {
+    "carrier_uid": "car_2YQp5giVty4dG0rsPEsD2vwalZb",
+    "carrier_name": "ACCIDENT FUND INSURANCE CO OF AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5giwsutnhTIF48UOhrAWtbk",
+    "carrier_name": "ACE GROUP OF COMPANIES"
+  },
+  {
+    "carrier_uid": "car_2YQp5giZ1fM1r27mdK5jDHzeh9z",
+    "carrier_name": "ACCREDITED SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gj0g9ygLOr3CAAKTIPQ4tU",
+    "carrier_name": "ACE PROPERTY & CASUALTY INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gj3Wqq24SDeX65GKwFUaYq",
+    "carrier_name": "ACE USA"
+  },
+  {
+    "carrier_uid": "car_2YQp5gj79a4eEdqbIk2P1FAYa1A",
+    "carrier_name": "ACUITY A MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjbOB3tmDHdkgWfRm5kpDr",
+    "carrier_name": "AGENT ALLIANCE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjGjMTQFubTpcLptMVPukP",
+    "carrier_name": "ADMIRAL INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjgOYeGIeDPHnQoAIBuvZi",
+    "carrier_name": "AIG INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjjBY0iVqOfVa3ONEwdzK6",
+    "carrier_name": "AIG PROPERTY CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjJv3HXShaJMw1oI2x3y5z",
+    "carrier_name": "ADMIRAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjlqTx2LTHGg3y8DluDF4N",
+    "carrier_name": "AIG SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjMhXfCfE5TbpfSuaKOnbB",
+    "carrier_name": "ADRIATIC INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjol3ZyJ0Bn55ISE9K0A1v",
+    "carrier_name": "AIG TRUCK INSURANCE GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjPNRxC2aPTRrrMCLkiW7c",
+    "carrier_name": "AEGIS SECURITY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjruKh6gpflZHZA2WBPmpv",
+    "carrier_name": "AIU INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjS2hjm8NJOzubtIJDQexw",
+    "carrier_name": "AFFILIATED FM INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjuXaJQvb5sUOmGHBfsDos",
+    "carrier_name": "AIX SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjVeYyQ97sihhA0qpq2arA",
+    "carrier_name": "AGCS MARINE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjxKOFypx6fCWeiG7QR0zL",
+    "carrier_name": "ALABAMA MUNICIPAL INS CORP"
+  },
+  {
+    "carrier_uid": "car_2YQp5gjYYz7hiaFrzZRGtW1IwyB",
+    "carrier_name": "AGENCY INSURANCE CO OF MARYLAND  "
+  },
+  {
+    "carrier_uid": "car_2YQp5gk0EfXfaOkiIbcUAzHiZ4i",
+    "carrier_name": "ALASKA NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gk3Mo4mX3BUezk14MDrNtj",
+    "carrier_name": "ALLIANCE OF NONPROFITS FOR INSURANCE RISK RETENTION GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5gk7vUVpvfwoT1guK4Z1SsF",
+    "carrier_name": "ALLIANZ GLOBAL CORPORATE & SPECIALTY"
+  },
+  {
+    "carrier_uid": "car_2YQp5gkAdJaaT8K5uSS2nLzjpn7",
+    "carrier_name": "ALLIANZ GLOBAL RISK US"
+  },
+  {
+    "carrier_uid": "car_2YQp5gkaob4CCYCCIEHc86NqMQ3",
+    "carrier_name": "ALLMERICA FINANCIAL BENEFIT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gkdTarfWRfkip5M6wHpC5f",
+    "carrier_name": "ALLSTATE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gkg3IsvZAKa8ebswHpQ08A",
+    "carrier_name": "ALTERRA AMERICA INSURANCE CO / MARKEL"
+  },
+  {
+    "carrier_uid": "car_2YQp5gkGQijmCosDC1uLfZXUdPG",
+    "carrier_name": "ALLIANZ UNDERWRITERS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gkigv66uYkpcsBu9FZbAF6",
+    "carrier_name": "ALTERRA EXCESS & SURPLUS INSURANCE CO / MARKEL"
+  },
+  {
+    "carrier_uid": "car_2YQp5gkKBx2gy3JwHnthE2IWqKp",
+    "carrier_name": "ALLIED PROPERTY & CASUALTY INS.CO./NATIONWIDE"
+  },
+  {
+    "carrier_uid": "car_2YQp5gkMx2KA0HLTEysZItWoTse",
+    "carrier_name": "ALLIED WORLD ASSURANCE CO "
+  },
+  {
+    "carrier_uid": "car_2YQp5gkPdLqEnH8TEoO1QO9mBhU",
+    "carrier_name": "ALLIED WORLD INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gkSH5ryfTHC4dm0ZXkBKWC",
+    "carrier_name": "ALLIED WORLD NATIONAL ASSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gkt5N46a19rzBX6Dg6IaMC",
+    "carrier_name": "AMCO INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gkUvEqgQMTQVSepLzWKP7j",
+    "carrier_name": "ALLIED WORLD SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gkwKSvcCPCHAn8dNbDpXzb",
+    "carrier_name": "AMERICAN ALTERNATIVE INS CORP"
+  },
+  {
+    "carrier_uid": "car_2YQp5gkXzzHt7rI1pDZV0lm3iCX",
+    "carrier_name": "ALLIED WORLD SURPLUS LINES / DARWIN SELECT INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gkz4fAi6KxPbQjWjqVEH9J",
+    "carrier_name": "AMERICAN AUTOMOBILE INS CO. / FIREMAN'S FUND INS"
+  },
+  {
+    "carrier_uid": "car_2YQp5gl1kxaHEygt0SbZQNn8qZ0",
+    "carrier_name": "AMERICAN BANKERS INSURANCE CO OF FL"
+  },
+  {
+    "carrier_uid": "car_2YQp5gl4Y14vcrIOcMUvtfDBDKZ",
+    "carrier_name": "AMERICAN COMPENSATION INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gl7E3d3aKffDSvegYSwRN9",
+    "carrier_name": "AMERICAN CONTRACTORS INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gla3o8E7lEQTbKPMCeN3E2",
+    "carrier_name": "AMERICAN HALLMARK INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5glB2MYpuUOuHKDVDyr6i6z",
+    "carrier_name": "AMERICAN EMPIRE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gldsZ0JfUFrp1EQnTw8PSF",
+    "carrier_name": "AMERICAN HOME ASSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5glDy3Pu1XM7V0VG82CNROv",
+    "carrier_name": "AMERICAN EMPIRE SURPLUS LINES"
+  },
+  {
+    "carrier_uid": "car_2YQp5glGgUlm5qnaztggtI84Vcq",
+    "carrier_name": "AMERICAN FAMILY HOME INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5glgS5mVrk9yyf42CsmouHF",
+    "carrier_name": "AMERICAN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5glj9QxcPL9Ib1JFpD7jk3X",
+    "carrier_name": "AMERICAN INTER-FIDELITY EXCHANGE"
+  },
+  {
+    "carrier_uid": "car_2YQp5glJJU4RaCSy8IM2Ev1DVaA",
+    "carrier_name": "AMERICAN FAMILY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5glOEoGjhzLmCQ6EVWhgWo1",
+    "carrier_name": "AMERICAN FEDERATION INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5glRrhlkvBneha1MJZRMmsB",
+    "carrier_name": "AMERICAN FIDELITY ASSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5glUfL4lvCzSdQrW13dGPMq",
+    "carrier_name": "AMERICAN FIRE AND CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5glxHlGe582TlD3B2Lr4dpz",
+    "carrier_name": "AMERICAN INTERNATIONAL GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5glXMxyHn8H3pHmpt5RkKno",
+    "carrier_name": "AMERICAN GUARANTEE & LIABILITY INSUR. CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5gm14pqAGSCK6Bi81qoSnd6",
+    "carrier_name": "AMERICAN INTERNATIONAL SPECIALTY LINES INS CO C/O AIG"
+  },
+  {
+    "carrier_uid": "car_2YQp5gm3v6rc6yAEJeHRm2gmzl9",
+    "carrier_name": "AMERICAN INTERSTATE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gm7XfHnIluOMlxumIibwOu",
+    "carrier_name": "AMERICAN MODERN HOME INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gmCuRpF30tO5qFZyOuxO11",
+    "carrier_name": "AMERICAN MODERN LLOYDS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gmcWpFZ9c9m9ohMSbJr753",
+    "carrier_name": "AMERICAN RELIABLE INSURANCE COMAPANY"
+  },
+  {
+    "carrier_uid": "car_2YQp5gmfpR7Zar3Z2rlhxRv3fJg",
+    "carrier_name": "AMERICAN SAFETY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gmimmxUJh7UDVHwTHv4aLF",
+    "carrier_name": "AMERICAN SOU RN HOME INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gmlViL2KVQht80SKrthX7N",
+    "carrier_name": "AMERICAN SOU RN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gmoDHfIb8M5rsn60NYkUrb",
+    "carrier_name": "AMERICAN STATES INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gmqs0ApkEvb5sWlYlHhRpR",
+    "carrier_name": "AMERICAN STRATEGIC INSURANCE CORP"
+  },
+  {
+    "carrier_uid": "car_2YQp5gmR8hIUR1XVfGhm2dRuQ1B",
+    "carrier_name": "AMERICAN MODERN SELECT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gmtZkok5FmBR0QL2UbguwP",
+    "carrier_name": "AMERICAN SUMMIT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gmUFPexqAX1HKeQbEI3XNa",
+    "carrier_name": "AMERICAN NATIONAL GENERAL INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gmwEG2sH1yzunV0VO3py1w",
+    "carrier_name": "AMERICAN WESTERN HOME INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5gmX3TwvzC2s6OTd4K2NQUj",
+    "carrier_name": "AMERICAN NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gmz0tdbZzSnJ31aiwYRxgP",
+    "carrier_name": "AMERICAN ZURICH INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gmZnJr8ojxT2XEfgMzhLqK",
+    "carrier_name": "AMERICAN NATIONAL PROPERTY AND CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gn1ha5dD4mCvq2BFX2EXQX",
+    "carrier_name": "AMERISURE COMPANIES"
+  },
+  {
+    "carrier_uid": "car_2YQp5gn98WXJy69CLmel954YOZM",
+    "carrier_name": "AMERISURE MUTUAL INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5gnc5w7Ni2qMNn6JtUlomm0",
+    "carrier_name": "APOGEE INSURANCE GROUP, LLC"
+  },
+  {
+    "carrier_uid": "car_2YQp5gnCOlDuIfnhUg6f0JVzPkN",
+    "carrier_name": "AMERITRUST INSURANCE CORPORATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5gnF7anJXqg4DT0qcEyziWq",
+    "carrier_name": "AMFED NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gnfmGgsqj1sMxmu0EbTKFa",
+    "carrier_name": "APPALACHIAN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gnHnwjoTviQWZJ3Vu2pRps",
+    "carrier_name": "AMGUARD INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gnikQqnwkkwPpAgOB5jjGU",
+    "carrier_name": "ARBELLA INSURANCE GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5gnKdpZM3sGiDN6SwxqXD2m",
+    "carrier_name": "AMTRUST INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gnlSkQhUS9sYU3N0S9755U",
+    "carrier_name": "ARBELLA MUTUAL INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5gnNIiTcn16bjK3QSIBcJLb",
+    "carrier_name": "AMTRUST INSURANCE CO OF KANSAS"
+  },
+  {
+    "carrier_uid": "car_2YQp5gno9zw5eMf05uCLTlqLmbF",
+    "carrier_name": "ARCH INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gnPx4dLjBIrqa9nDKzqiCu",
+    "carrier_name": "AMTRUST NORTH AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5gnScNz2ncttDGqYFWJLczQ",
+    "carrier_name": "AMTRUST SECURITY NATIONAL INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5gnxyt8loyk14WxmcaTW8O6",
+    "carrier_name": "ARCH INSURANCE GROUP  "
+  },
+  {
+    "carrier_uid": "car_2YQp5go1Dt5zd6ATWMmevCg5Huq",
+    "carrier_name": "ARCH SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5go40H7oEnmW8dEdZRVPebW",
+    "carrier_name": "ARCH SPECIALTY INSURANCE/MAX SPECIALTY INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5goBlhqmR6fxGEzITaVwluJ",
+    "carrier_name": "ARGO GROUP US"
+  },
+  {
+    "carrier_uid": "car_2YQp5goc6Uei6L6tB0ySAt8pM1P",
+    "carrier_name": "ASCOT SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5goelRzOWAqJ4xVRSWTUROV",
+    "carrier_name": "ASPEN AMERICAN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5goGVMowtxeDJPWMQ70oZPL",
+    "carrier_name": "ARGO PRO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gohQd0HfuL6gVxVRo21AfA",
+    "carrier_name": "ASPEN INSURANCE UK LIMITED"
+  },
+  {
+    "carrier_uid": "car_2YQp5goJuWgFYSMGBOBueky0Qmu",
+    "carrier_name": "ARGONAUT GREAT CENTRAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5goMlgLONBaFeyPiXUKfOj7",
+    "carrier_name": "ARGONAUT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5goPR5etI9AhNBDXVIzcfOf",
+    "carrier_name": "ARGONAUT MIDWEST INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5goSAXT2FIbBCxrCt5JtRRv",
+    "carrier_name": "ARI INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gouo4dle5N4GSBN78auW2A",
+    "carrier_name": "ASPEN SPECIALTY INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5goUoWnYbWFdeNGJCtYzLo1",
+    "carrier_name": "ARTISAN & TRUCKERS CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5goxro3fgEuBTojrsnRYzup",
+    "carrier_name": "ASSOC ELEC & GAS INS SERVICES / AEGIS"
+  },
+  {
+    "carrier_uid": "car_2YQp5goZIm0iCJq4LU0HSleCAzL",
+    "carrier_name": "ASCOT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gp0pOyNDKmb8X6HsWcptw8",
+    "carrier_name": "ASSOCIATED EMPLOYERS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gp3aM7K49IXzYTPqzrOGR5",
+    "carrier_name": "ASSOCIATED INDUSTRIES INSURANCE CO  "
+  },
+  {
+    "carrier_uid": "car_2YQp5gp6Gr6SCosvWD80He4nHMm",
+    "carrier_name": "ASSOCIATED INDUSTRIES OF MA MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gpAgHVGOns97o9SpRBXmIT",
+    "carrier_name": "ASSURANCE CO OF AMERICA / ZURICH"
+  },
+  {
+    "carrier_uid": "car_2YQp5gpbMDsBZZkQvjbNbd33Y9H",
+    "carrier_name": "ATEGRITY SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gpe7UaXmUXrQ0opqXiDiSF",
+    "carrier_name": "ATLANTIC CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gphzGeT4XAVYntXK3jSClO",
+    "carrier_name": "ATLANTIC CHARTER INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gplIUaaauXSoBdaUhCmiPZ",
+    "carrier_name": "ATLANTIC SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gpsCVhlwzZOGds5qY5aUFp",
+    "carrier_name": "ATLANTIC SPECIALTY LINES  "
+  },
+  {
+    "carrier_uid": "car_2YQp5gpVBQB2VCczTrCEp3fbRll",
+    "carrier_name": "ATAIN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gpwBr7qsqkeZXQrzWCcBaH",
+    "carrier_name": "ATRADIUS TRADE CREDIT INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5gpYNleSgmmzQLabeXd2HHO",
+    "carrier_name": "ATAIN SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gpzSY1OnLcASbXQZrkc83H",
+    "carrier_name": "AUTO-OWNERS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gq2tj1SVF6OXaP0Y9Xaj0r",
+    "carrier_name": "AVEMCO INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gq5ogIH48grrE6AGryxlBC",
+    "carrier_name": "AXA CORPORATE SOLUTIONS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gq8ZzCnpY0TVvJIwUAt524",
+    "carrier_name": "AXA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqBLLhWLla7sH5ENyluL02",
+    "carrier_name": "AXA RE AMERICA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqbni6E1Ys2bLFjlBQJemO",
+    "carrier_name": "BEAZLEY AMERICA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqE2fTxZb8dSraIBbp5zft",
+    "carrier_name": "AXIS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqeWy054vrocCiXqSKPzDt",
+    "carrier_name": "BEAZLEY INSURANCE CO  "
+  },
+  {
+    "carrier_uid": "car_2YQp5gqGukxuGhoQW8jKb2P54kj",
+    "carrier_name": "AXIS SPECIALTY EUROPE SE"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqhDDY29cVrVdhSIA1pOPZ",
+    "carrier_name": "BENCHMARK INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqJhu003S7YiDVBycTjQ2u",
+    "carrier_name": "AXIS SURPLUS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqjwZcPIRnFnAaoDbq52zq",
+    "carrier_name": "BERKLEY ASSIGNED RISK SERVICES"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqmi7yyoyIFL3jpIzRNmXj",
+    "carrier_name": "BERKLEY ASSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqNUvgSzKtI09cllj747qQ",
+    "carrier_name": "AZGUARD INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqpQz3BXwqZ3Ux1752x1mp",
+    "carrier_name": "BERKLEY CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqQUAinjYYQHp5HNp7AtUY",
+    "carrier_name": "BADGER MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqsHMWiqjKQM1bYIGEz1JX",
+    "carrier_name": "BERKLEY FIRE & MARINE"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqTGM1fPYUMhOVqHUBYIYY",
+    "carrier_name": "BANKERS INSURANCE SERVICE"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqv6aRqVu814vaVQjsCzIG",
+    "carrier_name": "BERKLEY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqVuoHU69Rnic8I5ORLH6t",
+    "carrier_name": "BANKERS STANDARD INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqxraJo6cMlXLA59CCDP9G",
+    "carrier_name": "BERKLEY MANAGEMENT PROTECTION"
+  },
+  {
+    "carrier_uid": "car_2YQp5gqYvvJbmOsp7ve6FpSdtjD",
+    "carrier_name": "BCS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gr0c636Z5SUpnmFRy7Kvwx",
+    "carrier_name": "BERKLEY NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gr3FnP8O9Yoe8E9po80CEr",
+    "carrier_name": "BERKLEY PRIME TRANSPORTATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5gr5wLvhgz73c6W4rO5iRo1",
+    "carrier_name": "BERKLEY REGIONAL GROUP (W R BERKLEY)"
+  },
+  {
+    "carrier_uid": "car_2YQp5gr8nwgE62iZ1sAC4Ccqww9",
+    "carrier_name": "BERKLEY REGIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5grahDWDfBO70VLr1DYD49e",
+    "carrier_name": "BRICKSTREET MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5grBblAzspXf3FARt0nPrI0",
+    "carrier_name": "BERKLEY REGIONAL SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5grdP7ci0seZRbYcuswa8WW",
+    "carrier_name": "BRICKTOWN SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5grEMUWHGKovTv1ou7bxDAE",
+    "carrier_name": "BERKLEY SELECT"
+  },
+  {
+    "carrier_uid": "car_2YQp5grgJY3qLh5IwHxDVUxaVJM",
+    "carrier_name": "BRIDGEWAY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5grHASbXPdbomdZWpYWCEML",
+    "carrier_name": "BERKLEY SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5grj0cfHEAqCEJZxU6JlYgE",
+    "carrier_name": "BROOKWOOD INSURANCE CO (BERKSHIRE HATHAWAY)"
+  },
+  {
+    "carrier_uid": "car_2YQp5grK0wb4bKJf8GiBtJiYBpk",
+    "carrier_name": "BERKSHIRE HATHAWAY GUARD INSURANCE COMPANIES"
+  },
+  {
+    "carrier_uid": "car_2YQp5grlh57jaSxC4LvkcyLJgOG",
+    "carrier_name": "BUILDERS INSURANCE GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5grMmocKpzfTN9Pw38sxQbN",
+    "carrier_name": "BERKSHIRE HATHAWAY HOMESTATE COMPANIES"
+  },
+  {
+    "carrier_uid": "car_2YQp5groSAHGr2JIsDY2GHXPezf",
+    "carrier_name": "BUILDERS MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5grPdctAaQWuKSfke2oEOE7",
+    "carrier_name": "BERKSHIRE HATHAWAY INTERNATIONAL INSURANCE LIMITED"
+  },
+  {
+    "carrier_uid": "car_2YQp5grrB32wa0aSEg8TGzMYIiU",
+    "carrier_name": "BUILDERS PREMIER INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5grSRRtHnQUnKL1OBBPgkE7",
+    "carrier_name": "BERKSHIRE HATHAWAY SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5grualLqhFDmBIp2oRh3jUE",
+    "carrier_name": "BURLINGTON INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5grVHmf3X7xP48GZCfjnT4h",
+    "carrier_name": "BLACKBOARD INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5grxJNRHhY4A3SCWv3kVwAX",
+    "carrier_name": "CINCINNATI INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5grXzsPgRe28QxjW6lVKkji",
+    "carrier_name": "BLOOMINGTON COMPENSATION INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gs0AekKkqYoFKuyOJPIxXl",
+    "carrier_name": "CINCINNATI INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5gs2ptn8u4t4WgW7NhbrfCj",
+    "carrier_name": "CINCINNATI SPECIALTY UNDERWRITERS INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gs5Y7ltdgYKbJWlTaU64yp",
+    "carrier_name": "CALIFORNIA EARTHQUAKE AUTHORITY"
+  },
+  {
+    "carrier_uid": "car_2YQp5gs8ChYVVEcvvluXVCf2ZAG",
+    "carrier_name": "CANAL INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gsAuT3zWN9DVUHvP1CSQFl",
+    "carrier_name": "CANAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gscNZxIK2J1fTJ5nwuqvOi",
+    "carrier_name": "CATLIN SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gsf4giI6w7wbg3hAkX025h",
+    "carrier_name": "CELINA MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gsM0XfOnWJBlYJP80vSe61",
+    "carrier_name": "CANOPIUS US INSURANCE  "
+  },
+  {
+    "carrier_uid": "car_2YQp5gsnm9NzJx3QNWxVtwMnUKO",
+    "carrier_name": "CENTERLINE PROPERTY AND CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gsrNTwFQsBfSYQh76LzFVR",
+    "carrier_name": "CENTRAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gsTGbfNwIWXHiqaeWhN4iC",
+    "carrier_name": "CAPITOL INDEMNITY CORP"
+  },
+  {
+    "carrier_uid": "car_2YQp5gsufx2aZsISJyoLMCKB0Fk",
+    "carrier_name": "CENTRAL MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gsWn9ehJPoOtu0rQfOSqvP",
+    "carrier_name": "CAPITOL SPECIALTY INSURANCE CORP"
+  },
+  {
+    "carrier_uid": "car_2YQp5gsxOWIIRhljtTU9XqNwyOV",
+    "carrier_name": "CENTRAL STATES INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gsZeX4ilFvDSeAJPHoPTt6",
+    "carrier_name": "CAROLINA CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gt04Z3T3puzEO9zZHIfhJ9",
+    "carrier_name": "CENTURY NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gt2lrSlUfX5syqdA2WZFJv",
+    "carrier_name": "CENTURY SURETY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gt5Q8IPLuK42mk80NU6Trl",
+    "carrier_name": "CHAMPLAIN SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gtcjm83GbGmtFeea01Vq3U",
+    "carrier_name": "CHARTIS PROPERTY CASUALTY CO/AIG (NY)"
+  },
+  {
+    "carrier_uid": "car_2YQp5gtg49ujQz39an81ZAu9fQM",
+    "carrier_name": "CHARTIS SPECIALTY INSURANCE CO/AIG (NY)"
+  },
+  {
+    "carrier_uid": "car_2YQp5gtj9pb0ftpiL94tzEl60rb",
+    "carrier_name": "CHARTIS US INSURANCE GROUP/AIG (NJ)"
+  },
+  {
+    "carrier_uid": "car_2YQp5gtlzhoLU1BOaKOcdXKA96T",
+    "carrier_name": "CHARTIS US INSURANCE GROUP/AIG (TX)"
+  },
+  {
+    "carrier_uid": "car_2YQp5gtokkBPmYIZjTO9SId2Avj",
+    "carrier_name": "CHESAPEAKE EMPLOYERS' INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gtrXW6Z1rHzPmhD6VqlAHP",
+    "carrier_name": "CHICAGO INSURANCE CO/FIREMAN'S FUND INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gtuDRzG6SKaXt5wBxscYmD",
+    "carrier_name": "CHUBB"
+  },
+  {
+    "carrier_uid": "car_2YQp5gtWXCdQVNJk4sg1vtPV0cE",
+    "carrier_name": "CHARTER OAK FIRE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gtxQZpABwolWl7eKGAVZvy",
+    "carrier_name": "CHUBB CUSTOM INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gtZshD9qmSKSc8wpn23n7h",
+    "carrier_name": "CHARTIS AEROSPACE-EAST/AIG"
+  },
+  {
+    "carrier_uid": "car_2YQp5gu1CI9GMHWwAoUi9aNZUDA",
+    "carrier_name": "CHUBB EUROPEAN GROUP LIMITED"
+  },
+  {
+    "carrier_uid": "car_2YQp5gu4r7jmLMsuOpldAGZYiE9",
+    "carrier_name": "CHUBB GROUP OF INSURANCE COMPANIES"
+  },
+  {
+    "carrier_uid": "car_2YQp5gu7b7ax1HdNGD9uUxe74Df",
+    "carrier_name": "CHUBB INSURANCE COMPANIES"
+  },
+  {
+    "carrier_uid": "car_2YQp5guAGRVibXegwp6FIcftFjD",
+    "carrier_name": "CHUBB SPECIALTY INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5guauimUiYnMOVuCj7nzMQE",
+    "carrier_name": "CNA - COLUMBIA CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5guCv0R2FE4fwQVbZ5LmdJU",
+    "carrier_name": "CHURCH MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gudtXl2vYJDaugXJlCGAb1",
+    "carrier_name": "CNA - CONTINENTAL CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5guFWgmuobXhYcULYPcRV9k",
+    "carrier_name": "CITIZENS INSURANCE CO OF AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5gugUEOcs1dnmex8VFASqzD",
+    "carrier_name": "CNA - CONTINENTAL INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5guIBEtgpDJfiGRY4pEsgUB",
+    "carrier_name": "CITIZENS PROPERTY INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5guj5kQKJTvtq4oZTb1VNHK",
+    "carrier_name": "CNA - MARINE"
+  },
+  {
+    "carrier_uid": "car_2YQp5guKw8XacjfXV5DWwcHXLsO",
+    "carrier_name": "CLEAR BLUE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gulebN8lfNqhcEDuUPvhCZ",
+    "carrier_name": "CNA - NATIONAL FIRE INS CO OF HARTFORD"
+  },
+  {
+    "carrier_uid": "car_2YQp5guNbML2mH3HbWdXdQ9Nagi",
+    "carrier_name": "CLEAR BLUE SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5guojWDaZnGDubtOHSX32jQ",
+    "carrier_name": "CNA - TRANSPORTATION INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5guQFgg0smTrtXOTphd9K3l",
+    "carrier_name": "CLEAR SPRING PROPERTY AND CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gurTtUnbtvhg9NCqObMHQC",
+    "carrier_name": "CNA - VALLEY FORGE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5guStt3dFG2gE0fSHBDNF6M",
+    "carrier_name": "CLERMONT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5guuBm5bjWmiAXnPieRtXNr",
+    "carrier_name": "CNA - WESTERN SURETY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5guVYDpS9w2BJPbr185Pct6",
+    "carrier_name": "CM VANTAGE SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5guwpk4ts6fdEWK0AbjU9xE",
+    "carrier_name": "CNA (LIFE SCIENCE DIVISION)"
+  },
+  {
+    "carrier_uid": "car_2YQp5guYBVMm2zelHj4yPi2hLiy",
+    "carrier_name": "CNA - AMERICAN CASUALTY CO OF READING, PA"
+  },
+  {
+    "carrier_uid": "car_2YQp5guznUfpdCOxhBM7sQRWGGn",
+    "carrier_name": "CNA INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5gv2OjQjkJJP2az26f6OdyK",
+    "carrier_name": "CNA INSURANCE (WC ASSIGNED RISK)"
+  },
+  {
+    "carrier_uid": "car_2YQp5gv4zReR9o6OqoFSmXOduNX",
+    "carrier_name": "CNA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gv7ZIIsg1Bfoh1JiPlkdyz",
+    "carrier_name": "CNA US SPECIALTY LINES"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvAIRoUznt5if5iNbsp0K7",
+    "carrier_name": "COLONY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvbOpXtpXN08FYJPnZWpq6",
+    "carrier_name": "CONTINENTAL HERITAGE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvCsyXVKSQ9L9e6CB6Etv7",
+    "carrier_name": "COLONY NATIONAL INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gve8AM8xA7A24PlVpDkyMu",
+    "carrier_name": "CONTINENTAL INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvFVBtHYPT35DzeLn75W3U",
+    "carrier_name": "COLONY SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvgtCaB593OpPBOhGayrLo",
+    "carrier_name": "CONTINENTAL INSURANCE CO OF NEW JERSEY"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvJaYKRVOCORBIcUvf96hT",
+    "carrier_name": "COLUMBIA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvjiQyWq2lfrauoM9PdNNP",
+    "carrier_name": "CONTINENTAL WESTERN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvmQzVZ0vzJqcFdFZwbGVV",
+    "carrier_name": "CONTRACTORS BONDING AND INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvN7SfWnUq7ra65kC6Ptuz",
+    "carrier_name": "COMMERCE & INDUSTRY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvp6IAyOqahp8MlKKtkEdO",
+    "carrier_name": "CONVEX INSURANCE UK LIMITED"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvPrjkIpt6y6NcGpLThZk0",
+    "carrier_name": "COMMERCIAL ALLIANCE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvrlT5QnE5fJIAd1Um2ntp",
+    "carrier_name": "COREPOINTE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvScaU36Ex0Zgg6eZzjOQK",
+    "carrier_name": "CONCERT SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvv2R74S0MtwZQj02zDxHF",
+    "carrier_name": "CORNHUSKER CASUALTY CO/BERKSHIRE HATHAWAY HOMESTATE COMPANIES"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvVFiaA3mVQKtTAukIR2FE",
+    "carrier_name": "CONIFER INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvxmyy5hjguXSSgN5W3Wyh",
+    "carrier_name": "CORVUS INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5gvXqOHdeG071IXms2Qe8Sx",
+    "carrier_name": "CONTINENTAL DIVIDE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gw0YVeZLLvNsYaKIx7G4lz",
+    "carrier_name": "COVERYS SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gw3HsQqBDjGLD20rmdbFxg",
+    "carrier_name": "COVINGTON SPECIALTY INSURANCE CO/RSUI"
+  },
+  {
+    "carrier_uid": "car_2YQp5gw5v6iB9WJY3mQtxoQmZCe",
+    "carrier_name": "CRUM & FORSTER INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gw8b77DHfQU9NhSopAwAXo",
+    "carrier_name": "CRUM & FORSTER INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gwBEfC9AnTJL93ZO45sJ7W",
+    "carrier_name": "CRUM & FORSTER SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gwcOnvv3ICjiD0pj2Kz9Jg",
+    "carrier_name": "DISCOVER SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gwDvkWpj1kdYRhd968RYji",
+    "carrier_name": "CUMBERLAND INSURANCE GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5gwGhnrx4lGX2yI5q4AsPcp",
+    "carrier_name": "CUMIS SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gwJMo3yBHExPR0YSAZDGQg",
+    "carrier_name": "CYPRESS INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gwM2riKM4434AiivdvbUUx",
+    "carrier_name": "DAIRYLAND INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gwOfTSRsD1KGleYRYu0GWy",
+    "carrier_name": "DB INSURANCE CO, LTD"
+  },
+  {
+    "carrier_uid": "car_2YQp5gwRIKwAxUlWj39MSgOJkt8",
+    "carrier_name": "DELAWARE COMPENSATION RATING BUREAU"
+  },
+  {
+    "carrier_uid": "car_2YQp5gwUFk5qREWq1I4rN80UFmJ",
+    "carrier_name": "DEVELOPERS SURETY & INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gwupReSKdflbUznvb7RT0L",
+    "carrier_name": "DISTINGUISHED PROGRAMS"
+  },
+  {
+    "carrier_uid": "car_2YQp5gwX5V1hNBiLPgFUN1GLuC8",
+    "carrier_name": "DIAMOND STATE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gwyjgTfVnU56aO6tbIXiK0",
+    "carrier_name": "DOCTORS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gwZmuFB1CwoaopeUtM7wIp",
+    "carrier_name": "DISCOVER PROPERTY & CASUALTY INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gx1j5loaciVncIDcawdxMV",
+    "carrier_name": "DORCHESTER INSURANCE CO, LTD."
+  },
+  {
+    "carrier_uid": "car_2YQp5gx4TLimgacV05VXTtlgsYa",
+    "carrier_name": "EASTERN ALLIANCE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gx7NtGuhdyMPoSZzcCwcFN",
+    "carrier_name": "EASTERN ATLANTIC INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxbjw40JD2UxpRiSwb38Cy",
+    "carrier_name": "ENCOVA MUTUAL INSURANCE GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxCghlBy6v4VGmmJHJt5yD",
+    "carrier_name": "EMC INSURANCE COMPANIES"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxFb62Ku0GFhK5FCWL4wZr",
+    "carrier_name": "EMPIRE FIRE AND MARINE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxfMTxB34VbGGmRX0NhGNO",
+    "carrier_name": "ENDURANCE AMERICAN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxIK9URCL7gSt2LsIKEkEP",
+    "carrier_name": "EMPIRE INDEMNITY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxkANwvH4QvTnlZT6NVyO4",
+    "carrier_name": "ENDURANCE AMERICAN SPECIALTY INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxL47s9iWYuUVhotCMAN6Z",
+    "carrier_name": "EMPLOYERS ASSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxn0F259tjeYUhneOwY3Ev",
+    "carrier_name": "ENDURANCE ASSURANCE CORPORATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxNjIkNZIdsy9K2aAtPpQv",
+    "carrier_name": "EMPLOYERS COMPENSATION INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxpiUq4aETN5KSqoGiFL0f",
+    "carrier_name": "ENDURANCE RISK SOLUTIONS ASSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5gxQzVI48jZMavY2KcVxZci",
+    "carrier_name": "EMPLOYERS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxsRgTFJDcHA50qyL9mFTI",
+    "carrier_name": "ENDURANCE SPECIALTY INSURANCE LTD."
+  },
+  {
+    "carrier_uid": "car_2YQp5gxTk83Ujl94t5SOflo8la7",
+    "carrier_name": "EMPLOYERS INSURANCE CO OF WAUSAU"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxv7EmJ0C5XHqfKKuR2xe8",
+    "carrier_name": "ENDURANCE WORLDWIDE INSURANCE LIMITED"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxWQjuOKT46dhHzBik1fb9",
+    "carrier_name": "EMPLOYERS PREFERRED INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxxwjTN5DgUi8CJ8QVzsNH",
+    "carrier_name": "ERIE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gxZ4B1mGbPP0cmWAbolnYw",
+    "carrier_name": "ENCOMPASS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gy0x3PuozU9lBashdW6TL5",
+    "carrier_name": "ESSEX INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gy3YoI7oJb1QWnIqCkfWLH",
+    "carrier_name": "EULER HERMES NORTH AMERICA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gy68Bfhuys0FgBQ1XLdKiH",
+    "carrier_name": "EVEREST DENALI INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gy9GX8Sch9wyA6YcULVEpM",
+    "carrier_name": "EVEREST INDEMNITY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gya0RcEKyyi0axDsK1Mm8q",
+    "carrier_name": "FAIR AMERICAN SELECT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyBvAaELd6paJCJ6SCZfpU",
+    "carrier_name": "EVEREST NATIONAL INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyca1y2JDZuVPITULDEJ96",
+    "carrier_name": "FALLS LAKE FIRE AND CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyEh69RbYQz0vaHy0xxmFD",
+    "carrier_name": "EVEREST RE INDEMNITY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyfgfS3y4kdQt1UTGiEayK",
+    "carrier_name": "FALLS LAKE NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyHOiySDvfcNa4djYUt1q4",
+    "carrier_name": "EVERGREEN NATIONAL INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyiLXfSAEOlqXPt3URG3xs",
+    "carrier_name": "FARMER MUTUAL HAIL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyK4Poef7B2Ie2zUKYXP3A",
+    "carrier_name": "EVERSPAN INDEMNITY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyl5BJkv7bZ7yFINBaGlWZ",
+    "carrier_name": "FARMERS FIRE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyMyZoVLlnjrflCY0ARYxa",
+    "carrier_name": "EVERSPAN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gynmIfAjU7q9Ilx99W0AEL",
+    "carrier_name": "FARMERS INSURANCE CO OF FLEMINGTON"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyPZD3HBG9w4yifs2asLTV",
+    "carrier_name": "EXECUTIVE RISK INDEMNITY  "
+  },
+  {
+    "carrier_uid": "car_2YQp5gyqRu2DKETDNBp7jHwPfhw",
+    "carrier_name": "FARMERS MUTUAL FIRE INSURANCE CO OF SALEM COUNTY"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyS9WHKhWcUFuEWwkE1o3e",
+    "carrier_name": "EXECUTIVE RISK SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyt9CfzXHRDKz91P2TeOeS",
+    "carrier_name": "FARMINGTON CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyUpswchIXHEqJAsR9hOfT",
+    "carrier_name": "FACTORY MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyvp1Eq9suG0jq6rRsaOHV",
+    "carrier_name": "FARMLAND MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyXOOYNWgFYhPRXMC7fbrk",
+    "carrier_name": "FAIR AMERICAN INSURANCE AND REINSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gyyTiMRCLPtBnGXeQOsyLX",
+    "carrier_name": "FCCI COMMERCIAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gz3lfhob95neAZGVX45sHI",
+    "carrier_name": "FCCI INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gz6k5r49M8RRJF7kbfUlVA",
+    "carrier_name": "FEDERAL INSURANCE CO TX"
+  },
+  {
+    "carrier_uid": "car_2YQp5gz9THlGbIqLayEpUzP1OIP",
+    "carrier_name": "FEDERAL INSURANCE CO NJ"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzbYPjw5RTbWtO1wVBW1G8",
+    "carrier_name": "FIRST MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzC9jxQ1jgD5js0XTBhr5r",
+    "carrier_name": "FEDERATED MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzeNYUjW32YC6yJNSF5fT5",
+    "carrier_name": "FIRST NATIONAL INSURANCE CO OF AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzEpRnY8l6p05cXyCiIHQ8",
+    "carrier_name": "FFVA MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzh6t883lpE3F0NgccD3dD",
+    "carrier_name": "FIRST NON-PROFIT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzHz9SSQmvmNBHKgJYPuKO",
+    "carrier_name": "FIDELITY & DEPOSIT CO OF MARYLAND"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzjnozRK8ZQqqupRt6BIAb",
+    "carrier_name": "FIRST SPECIALTY INS CORP"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzKhiBGk9bBWdxg2NYKYPD",
+    "carrier_name": "FINANCIAL PACIFIC INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzmWXwkhunTymR5HQX7C0q",
+    "carrier_name": "FIRSTCOMP INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzNU72AMWnPq9izaSeXaPa",
+    "carrier_name": "FIREMANS FUND INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzpCOAGGDFMCkqvxz8DeC3",
+    "carrier_name": "FLORIDA WORKERS COMP JOINT UND. ASSOC."
+  },
+  {
+    "carrier_uid": "car_2YQp5gzQClJvcBUvNy1sLK3rtJ9",
+    "carrier_name": "FIRST CHICAGO INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzrt29jc28hzk9yiGoXW0l",
+    "carrier_name": "FM GLOBAL GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzSrBg5oORWyNYaqpn8hXe",
+    "carrier_name": "FIRST FINANCIAL INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzv0AYODQ5pwvcxKbkY0lk",
+    "carrier_name": "FOREMOST INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzVZ2cxf5vYHmld6P3aNUi",
+    "carrier_name": "FIRST LIBERTY INSURANCE CORPORATION/LIBERTY MUTUAL"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzyCsgGA6TZGNcyCW2aonP",
+    "carrier_name": "FORTEGRA FINANCIAL CORPORATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5gzYFDLXyStpNiVoYRuA1Sj",
+    "carrier_name": "FIRST MERCURY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h00qTonq3FHcJeR52wMxiu",
+    "carrier_name": "FORTEGRA SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h03Tm0iGWBiQCBHBLKhs5m",
+    "carrier_name": "FOUNDERS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h068YhgUGBwAc5GByp8wfn",
+    "carrier_name": "FRANK WINSTON CRUM INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h08nrf0oVU3pWrCPOKUtQC",
+    "carrier_name": "FRANKENMUTH MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0BREG5AqGZUjeNg7Ffxpn",
+    "carrier_name": "FRANKLIN MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0cM1DMiVPA21vypDOdpCj",
+    "carrier_name": "GENERAL STAR INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0ECDT8aCwWFU51DD9AATp",
+    "carrier_name": "FREEDOM SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0exEqoO1ZOIQjBGRWr1Y1",
+    "carrier_name": "GENERAL STAR NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0GszqquqI58dIthlbxQ40",
+    "carrier_name": "GEICO COUNTY MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0jspmzOrnYnc7n7E0a1Bv",
+    "carrier_name": "GENESIS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0JWpAGF3gsff6Yy4j4Cgk",
+    "carrier_name": "GEICO MARINE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0MCmnZtdgV9PbFjruuCbv",
+    "carrier_name": "GEMINI INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0mgDr5c1CopVMNMP7RfqI",
+    "carrier_name": "GEOVERA SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0Oq29FmQelRxBEKyzgH27",
+    "carrier_name": "GENERAL CASUALTY CO OF WISCONSIN/QBE"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0rKk2q6rmmRGCvyarv6lz",
+    "carrier_name": "GERBER LIFE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0Rsm1nq8ip2N6basCFjlZ",
+    "carrier_name": "GENERAL CASUALTY/QBE"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0uShLrYMyeDkchvS8WEFW",
+    "carrier_name": "GLENCAR INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0UZAOl3Plw8rSRd3zMCdU",
+    "carrier_name": "GENERAL INSURANCE CO OF AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0x8uXk60L7DIPEyetxZbi",
+    "carrier_name": "GOLDEN BEAR INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0X9vkpl29N5HZmilY7z1A",
+    "carrier_name": "GENERAL SECURITY INDEMNITY CO OF ARIZONA"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0ZlVkVDeC1iC8ORCjETZo",
+    "carrier_name": "GENERAL SECURITY NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h0zmqkrwWaq4IKTjQM44jB",
+    "carrier_name": "GOTHAM INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h12NG9EcOwN7vcIVIwXWVg",
+    "carrier_name": "GRAIN DEALERS MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h14yYNJzXI0B7Q4NwS7JA6",
+    "carrier_name": "GRANGE INDEMNITY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h1anFnVOENxLEMVG0ScmnK",
+    "carrier_name": "GREAT AMERICAN E&S INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h1BRTyCyUmXkOhdZp48vdC",
+    "carrier_name": "GRANITE STATE INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h1eBrL7oHJIUE8KDIpEi7V",
+    "carrier_name": "GREAT AMERICAN FIDELITY INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5h1H2Xfsq8RLH1gikjtxWqu",
+    "carrier_name": "GRAY SURPLUS LINES INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h1hgtT7vPorGX660FhPChV",
+    "carrier_name": "GREAT AMERICAN INS CO OF NY"
+  },
+  {
+    "carrier_uid": "car_2YQp5h1l0PMVoxhoqnm7Z2idAlk",
+    "carrier_name": "GREAT AMERICAN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h1LgLRIZ8RVairc0XRAzTC",
+    "carrier_name": "GREAT AMERICAN ALLIANCE INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h1nmP7nQsqNz5vKKQ0u1FU",
+    "carrier_name": "GREAT AMERICAN INSURANCE CO OF NY"
+  },
+  {
+    "carrier_uid": "car_2YQp5h1qWIarSbEd5uMfCv7KtsN",
+    "carrier_name": "GREAT DIVIDE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h1SV1hXtM07Wcj05DCv6no",
+    "carrier_name": "GREAT AMERICAN ASSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5h1v9EZDeHAjKipoGafyVbN",
+    "carrier_name": "GREAT LAKES INSURANCE SE"
+  },
+  {
+    "carrier_uid": "car_2YQp5h1VRpixBp9wNRyv730cKcJ",
+    "carrier_name": "GREAT AMERICAN CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h1yC7auUYJvalmcwnNnlsk",
+    "carrier_name": "GREAT LAKES REINSURANCE (UK)"
+  },
+  {
+    "carrier_uid": "car_2YQp5h215HwcuMQwgEbHm8BjHqY",
+    "carrier_name": "GREAT MIDWEST INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h26p2TTaJdLqxeJwwe5n5c",
+    "carrier_name": "GREAT NOR RN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2Aageqmx63yOLtccidy4D",
+    "carrier_name": "GREAT WEST CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2bqxrHdbmJdRHZgkMJFQt",
+    "carrier_name": "GUIDEONE NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2DR4CpfbGXePdLIuVgTsO",
+    "carrier_name": "GREATER NEW YORK MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2eaL7y6W5fQCzw8JHypF0",
+    "carrier_name": "GUIDEONE SPECIALTY MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2GAnKOAdICblXgQaYTAMG",
+    "carrier_name": "GREENWICH INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2Is5PIAvfHH7E0o3S7Al7",
+    "carrier_name": "GRINNELL MUTUAL REINSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2jSAaymhsPlnOT4LbGm1I",
+    "carrier_name": "GUILFORD INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2LkCelgchUMxQi6wQDoMl",
+    "carrier_name": "GRINNELL SELECT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2mJZF8oEk3DHWJR5NTBOU",
+    "carrier_name": "GUILFORD SPECIALTY GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2ORyHBCy6TdWHEwH5XP4t",
+    "carrier_name": "GUARD INSURANCE COMPANIES (BERKSHIRE HATHAWAY)"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2p3F31zNS2irhnO9BimYC",
+    "carrier_name": "HALLMARK COUNTY MUTUAL INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2R5QIlB0icYJ6K5u5jODI",
+    "carrier_name": "GUIDEONE AMERICA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2Tm94BHIToXn9CG1J4fqO",
+    "carrier_name": "GUIDEONE ELITE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2uveQDPgm4x3hT2wF0mqt",
+    "carrier_name": "HALLMARK E&S INSURANCE SERVICES, LLC."
+  },
+  {
+    "carrier_uid": "car_2YQp5h2WQdrMcUOPkT9tUb5r9VP",
+    "carrier_name": "GUIDEONE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2yTIf4QAaPhRVdLAUnhHW",
+    "carrier_name": "HALLMARK INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h2Z5jURgIUB4deHpZZbtlP",
+    "carrier_name": "GUIDEONE MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h31PA6tFN2p82WyfeVrGpX",
+    "carrier_name": "HALLMARK NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h347YxvBJ3lxSEtnDLf4ES",
+    "carrier_name": "HALLMARK SPECIALTY INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5h38evrinuw7KFNYWLzTKqF",
+    "carrier_name": "HAMILTON INSURANCE DESIGNATED ACTIVITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3aUCHBCuzPUgqLDGGrdxw",
+    "carrier_name": "HARLEYSVILLE MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3BW4JNswPDV4EXDTvPzOK",
+    "carrier_name": "HAMILTON SELECT INSURANCE  "
+  },
+  {
+    "carrier_uid": "car_2YQp5h3d8vMOfHU9Ju6pR02qjY9",
+    "carrier_name": "HARLEYSVILLE PREFERRED INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3EBSUDJbwggzSvmdUuAgi",
+    "carrier_name": "HAMILTON SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3fqrmMguwMe2oHclO28u1",
+    "carrier_name": "HARLEYSVILLE WORCESTER INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5h3HRRbZKX8gdFr1YHBXhpg",
+    "carrier_name": "HANOVER AMERICAN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3iZ13b0qOYChA6Y2CCqYL",
+    "carrier_name": "HARTFORD ACCIDENT AND INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3KH0pH8ulppOnrjfE50eo",
+    "carrier_name": "HANOVER ATLANTIC INSURANCE CO, LTD."
+  },
+  {
+    "carrier_uid": "car_2YQp5h3lF4pWsQe85DrTkQm2r7C",
+    "carrier_name": "HARTFORD CASUALTY INS"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3oEAcPDs6sXZ8FkbU5L9f",
+    "carrier_name": "HARTFORD FIRE INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3PiBfBqQjuPTIwiXPBq9f",
+    "carrier_name": "HANOVER PROFESSIONALS"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3qvVOgfk0W2cNQxhp93vQ",
+    "carrier_name": "HARTFORD INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3SMAs11AJpr4xMWhFWkQf",
+    "carrier_name": "HARCO NATIONAL INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3tZ3XKON18kXXDPfJY8ab",
+    "carrier_name": "HARTFORD INSURANCE CO OF MIDWEST"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3V1ZWxrPO0h6ntZT8ZLOJ",
+    "carrier_name": "HARLEYSVILLE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3wlyn3F8NgN7BGtIvk96E",
+    "carrier_name": "HARTFORD LIFE AND ACCIDENT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3Xf1AEcqAMD3T0sYQ980G",
+    "carrier_name": "HARLEYSVILLE LAKE STATES INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h3zQa7wiqQj3hnwbX3mhgT",
+    "carrier_name": "HARTFORD LIVESTOCK DEPT"
+  },
+  {
+    "carrier_uid": "car_2YQp5h428floUny3GGxrBWAMiYa",
+    "carrier_name": "HARTFORD STEAM BOILER"
+  },
+  {
+    "carrier_uid": "car_2YQp5h47aYWigzPSb5bYODiyo4y",
+    "carrier_name": "HASTINGS MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4AGdTtfKPJccz8iB3YwKz",
+    "carrier_name": "HCC SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4c8SFMCaYjZuJEAFLeajU",
+    "carrier_name": "HOMESITE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4CuQ8mUnM9gedqtDW4vt9",
+    "carrier_name": "HDI GLOBAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4f9fl59NJSwALVQ6Ex5gp",
+    "carrier_name": "HOMESITE INSURANCE CO OF FLORIDA"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4FYtcYBKXHSN4GmuKR69Q",
+    "carrier_name": "HDI GLOBAL SPECIALTY SE"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4hyfTq6hjBfBuaWxR2KJT",
+    "carrier_name": "HOUSING ENTERPRISE INSURANCE CO,  "
+  },
+  {
+    "carrier_uid": "car_2YQp5h4J3YvR2omZXJyZsyzoI0r",
+    "carrier_name": "HDI SPECIALTY INSURANCE COMAPNY"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4kaoDxeNRXB3UPVn87Z7I",
+    "carrier_name": "HOUSTON CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4M1ghZusrzKapbMLBNdWK",
+    "carrier_name": "HDI-GERLING AMERICA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4nxutor37AjTwvAKcDyac",
+    "carrier_name": "HOUSTON INTERNATIONAL INSURANCE GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4PIVtuphdT73XNDHUk90J",
+    "carrier_name": "HIGHLANDER SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4qf1VvkM9xIl4TitZIeSI",
+    "carrier_name": "HOUSTON SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4RxQGFb57MSFgZeaAKnSw",
+    "carrier_name": "HISCOX INSURANCE CO  "
+  },
+  {
+    "carrier_uid": "car_2YQp5h4tLr5vzmPPXP2khCUtn0D",
+    "carrier_name": "HSB SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4vzmztbBIqO0RorexumSB",
+    "carrier_name": "HUDSON EXCESS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4ygYQImMbAC9bwPCXP98S",
+    "carrier_name": "HUDSON INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h4ZGlHyfnwEptSlB5QPKzk",
+    "carrier_name": "HOMELAND INSURANCE CO OF NEW YORK"
+  },
+  {
+    "carrier_uid": "car_2YQp5h51Qpleg0LrXEi1TQWTxkO",
+    "carrier_name": "HUDSON SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h55v52idorjULq3E9q1alq",
+    "carrier_name": "HYUNDAI MARINE & FIRE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5h58nVW1Ow7pzlfacDvORJG",
+    "carrier_name": "IAT SPECIALTY A DIVISION OF IAT REINSURANCE CO LTD"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5BVxlTumLoM974qtt2Ngp",
+    "carrier_name": "ILLINOIS AUTOMOBILE INSURANCE PLAN"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5cUsE6P7Ais12GzXELARy",
+    "carrier_name": "INDIANA COMPENSATION RATING BUREAU (ICRB)"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5EAxO2sJbxiHvZ0wJIOMa",
+    "carrier_name": "ILLINOIS CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5fCmNVoJHSevPgOGd1EPJ",
+    "carrier_name": "INFINITY AUTO INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5GzCBTeEDD0Rr1nrjtu0m",
+    "carrier_name": "ILLINOIS NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5hsZAE7JsPDfnCbm39Azm",
+    "carrier_name": "INFINITY SELECT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5JfHiiVHw5JWK42oXLYZL",
+    "carrier_name": "ILLINOIS NATIONAL INSURANCE CO. / UNIVERSAL INSURANCE PROGRAMS"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5kX3qXjkR1p9bAyb2FqzP",
+    "carrier_name": "INSURANCE CO OF GREATER NEW YORK"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5MLQNRdYMASSSEfvhLeQi",
+    "carrier_name": "ILLINOIS UNION INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5nIYoBAM3i2TQXAjNgewG",
+    "carrier_name": "INSURANCE CO OF NORTH AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5P26Fs7g4ljKElzNdnqbv",
+    "carrier_name": "IMPERIUM INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5pxgx9fcyg8T6BmKrGfDW",
+    "carrier_name": "INSURANCE CO OF STATE OF PA"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5RiBDvyMoiagILVTZmq0c",
+    "carrier_name": "INDEMNITY INSURANCE CO OF NA"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5sev9kd26RcFYTxoW40QQ",
+    "carrier_name": "INSURANCE CO OF WEST (ICW)"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5UN5iNvoWlG0tAi66sEAi",
+    "carrier_name": "INDEMNITY NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5vIcEqHCAWcVXHNBR1Oio",
+    "carrier_name": "INTACT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5X99pzhysG2FwpOvyOWtH",
+    "carrier_name": "INDEPENDENT SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5xxN0NXl4x1QS4yV0ctlO",
+    "carrier_name": "INTEGON CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h5ZqMkCs9ze957jIssBSP1",
+    "carrier_name": "INDIAN HARBOR INSURANCE CO / XL CAPITOL"
+  },
+  {
+    "carrier_uid": "car_2YQp5h60cs9bC61AEJFvZMWAtFL",
+    "carrier_name": "INTEGON INDEMNITY CORPORATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5h63PaH75XDvePzAext4Bk0",
+    "carrier_name": "INTEGON NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h6674Lyo8R4N6uhYFJjcwo",
+    "carrier_name": "INTERNATIONAL FIDELITY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h68oo6Yj5QrLBUXmZZVvGW",
+    "carrier_name": "INTERNATIONAL INS CO OF HANNOVER LTD/HANNOVER RE SERVICES USA  "
+  },
+  {
+    "carrier_uid": "car_2YQp5h6bEO8LishydWHPC0pTIi8",
+    "carrier_name": "KENTUCKY EMPLOYERS MUTUAL INSURANCE (KEMI)"
+  },
+  {
+    "carrier_uid": "car_2YQp5h6BT3S7E9GN9eHg6biBYzd",
+    "carrier_name": "INTERSTATE FIRE & CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h6EB5qCuhkPs6Cxj5Kwmzg",
+    "carrier_name": "IRONSHORE INDEMNITY  "
+  },
+  {
+    "carrier_uid": "car_2YQp5h6eVFAxwYTjPyRu7QlZlHJ",
+    "carrier_name": "KEY RISK INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h6Gq6kQjeX33KZoyx7wLsN",
+    "carrier_name": "IRONSHORE INSURANCE LTD"
+  },
+  {
+    "carrier_uid": "car_2YQp5h6Jf2B36tS43kRDjf2i6W9",
+    "carrier_name": "IRONSHORE SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h6jzmceQfyAHNuScaeuN0Y",
+    "carrier_name": "KNIGHT BROOK INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h6mdZgKNSEKSw14PDpOebQ",
+    "carrier_name": "KNIGHT INSURANCE CO LTD."
+  },
+  {
+    "carrier_uid": "car_2YQp5h6NlPTQ3JggwBAQ2tkO7n7",
+    "carrier_name": "ISMIE INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h6pKELuwKiZvtCxCz13PWy",
+    "carrier_name": "KNIGHT SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h6Qmhlo0K1GQXnf0gEfA9J",
+    "carrier_name": "ISMIE MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h6rzlAKyL3eKdzFoVWonA2",
+    "carrier_name": "KOOKMIN BEST INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5h6TUjW8q4kHmkKfO1sXXQl",
+    "carrier_name": "JAMES RIVER INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h6ugEr8V1S7LlGRRJbAWWV",
+    "carrier_name": "KW SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h6WBUOPewmbYoinH8em99t",
+    "carrier_name": "KANSAS MEDICAL MUTUAL INSURANCE CO (KAMMCO)"
+  },
+  {
+    "carrier_uid": "car_2YQp5h6y3jitlzaX4PRJlCAMtHI",
+    "carrier_name": "LANCASHIRE INSURANCE CO LIMITED"
+  },
+  {
+    "carrier_uid": "car_2YQp5h70mWoeQaNJ5y2JbUF1H4N",
+    "carrier_name": "LANCER INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h73ShQkj7lDLFJxiH7iHGp",
+    "carrier_name": "LANCER INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h768EEaJu4484Hu5HFCkmx",
+    "carrier_name": "LANCER INSURANCE CO OF NEW JERSEY"
+  },
+  {
+    "carrier_uid": "car_2YQp5h78oVkylnu9XU8zg6k7ABC",
+    "carrier_name": "LANDMARK AMERICAN INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5h7BV4hna8sgV3my1ae9kpt",
+    "carrier_name": "LAWYERS MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5h7cXMp1SPuY9fkiAiCQsdC",
+    "carrier_name": "LIBERTY MUTUAL INSURANCE CO IL"
+  },
+  {
+    "carrier_uid": "car_2YQp5h7Gyb7z7aQTkjMu9ExAXFv",
+    "carrier_name": "LEXINGTON RISK SPECIALISTS CO OF NEW YORK"
+  },
+  {
+    "carrier_uid": "car_2YQp5h7JesnxgR2iFUpv2MNUjDd",
+    "carrier_name": "LIBERTY INSURANCE UNDERWRITERS  "
+  },
+  {
+    "carrier_uid": "car_2YQp5h7MM99l1VveRV89eT2fvq5",
+    "carrier_name": "LIBERTY INTERNATIONAL UNDERWRITERS"
+  },
+  {
+    "carrier_uid": "car_2YQp5h7P0NgpN8ylEBM18IgbhMG",
+    "carrier_name": "LIBERTY MUTUAL"
+  },
+  {
+    "carrier_uid": "car_2YQp5h7Rg9ZKPQXX1u7hEvjUyZQ",
+    "carrier_name": "LIBERTY MUTUAL (ASSIGNED RISK)"
+  },
+  {
+    "carrier_uid": "car_2YQp5h7UUezHu1vTZFBhhBp7J6a",
+    "carrier_name": "LIBERTY MUTUAL FIRE INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5h7XAzgbNTw4qXWy8jqmCvZ",
+    "carrier_name": "LIBERTY MUTUAL GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5h7ZrWWNT4a6wsADEPaXz2q",
+    "carrier_name": "LIBERTY MUTUAL INSURANCE CO MA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hAbYqnqe7Q4f15zHOERsZg",
+    "carrier_name": "LIBERTY SURPLUS INSURANCE CORP."
+  },
+  {
+    "carrier_uid": "car_2YQp5hAfYKuvOdsEVkLxAQB30QS",
+    "carrier_name": "LIFE INSURANCE CO OF NORTH AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hAiYyHT12fNzlL9GEuFpqM",
+    "carrier_name": "LINE CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hAVwAoUcmP14mqPEXMrtx3",
+    "carrier_name": "LIBERTY MUTUAL PROPERTY"
+  },
+  {
+    "carrier_uid": "car_2YQp5hB4BtaDlnNIlhnSAbpe3eq",
+    "carrier_name": "LLOYDS OF LONDON"
+  },
+  {
+    "carrier_uid": "car_2YQp5hB7lTj3EKTCLcjTpdzpGgx",
+    "carrier_name": "LOUISIANA CITIZENS PROPERTY INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBaBauoQLcBAuidPWhWfLP",
+    "carrier_name": "MARKEL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBAkz7PrV93BExbkG5uGWm",
+    "carrier_name": "LOUISIANA WORKERS COMPENSATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBcuSkpEErtt3k0R1hshhD",
+    "carrier_name": "MARKEL INTERNATIONAL INS CO LTD"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBDc975XFeaxc3VePljdJh",
+    "carrier_name": "LYNDON SOU RN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBGPvQ4V6xdSgzTddcDAkQ",
+    "carrier_name": "MAIN STREET AMERICA GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBhJy5YmTTHSWo0BFT4N1G",
+    "carrier_name": "MARKEL NORTH AMERICA INSURANCE GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBJOzCWpCYVrWLfIRMfJ11",
+    "carrier_name": "MANUFACTURERS ALLIANCE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBk9NibFK5276Spyvue8vt",
+    "carrier_name": "MARKEL UNDERWRITING MANAGERS  "
+  },
+  {
+    "carrier_uid": "car_2YQp5hBM8jMZx4zo9POiS7Jm9Nv",
+    "carrier_name": "MAPFRE INSURANCE CO OF FLORIDA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBmrMjMt6sXVyTmDTjp4YQ",
+    "carrier_name": "MARYLAND AUTOMOBILE INSURANCE FUND"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBP5ixnZ1aqfCnMODpL7gK",
+    "carrier_name": "MAPFRE PRAICO INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBpgCbqdDWP2v9kgXvnnIt",
+    "carrier_name": "MASSACHUSETTS BAY INSURANCE CO/HANOVER"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBRts27h4QaZGqErvgYIyz",
+    "carrier_name": "MARKEL AMERICAN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBsQohoZqHDfOIctEa5Vyd",
+    "carrier_name": "MAX AMERICA INSURANCE CO / ALTERRA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBUbZazcqxvjcpURKtgb1J",
+    "carrier_name": "MARKEL EVANSTON INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBwt1rp6i33QI1KjQL8Nkr",
+    "carrier_name": "MAX SPECIALTY INSURANCE CO / ALTERRA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBXJoBFUHrAwJmIGxNLldn",
+    "carrier_name": "MARKEL EVANSTON INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5hBzjyPZNOkgLpb1GMZFYHU",
+    "carrier_name": "MAXUM CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hC2PkpW20R0zh2pOITgYxt",
+    "carrier_name": "MAXUM INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hC5NhpDzPPPeGwKlHY6X4q",
+    "carrier_name": "MAXUM SPECIALTY INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hC84yIRkWf8EWDPhEmxR6u",
+    "carrier_name": "MEDICAL PROTECTIVE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hCaoOqoytncU0hirD12Eey",
+    "carrier_name": "MESA UNDERWRITERS SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hCBeXbYelWJ4980f70OU92",
+    "carrier_name": "MEDMARC CASUALTY INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hCdd3oTHyWzZTffmCOCj5j",
+    "carrier_name": "MICHIGAN MILLERS MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hCENDetTywE8CZ6W2jS4vp",
+    "carrier_name": "MEDMARC INSURANCE GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5hCgMFNvWlWBQrq53jUKlwS",
+    "carrier_name": "MID CONTINENT CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hCH3hxCVOah9V56LEhagpk",
+    "carrier_name": "MEMIC INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hCJhKD0rh53SxJeULxSLa8",
+    "carrier_name": "MERCER INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hCjKxer0hXxdUBsDbgG9Hs",
+    "carrier_name": "MID CONTINENT EXCESS & SURPLUS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hCm4XLTmlujAn7b6Edpi00",
+    "carrier_name": "MID CONTINENT GROUP / WHITE PINE INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5hCMMW5ijGEzJgAczU1fb5k",
+    "carrier_name": "MERCHANTS BONDING CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hColDeLCEUEk6iIrT1V41t",
+    "carrier_name": "MID CONTINENT INS. CO. TULSA, OK"
+  },
+  {
+    "carrier_uid": "car_2YQp5hCP0PsXCntgSDINTILwPDk",
+    "carrier_name": "MERCHANTS MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hCrpzzzr96OTYYIfqvvOFv",
+    "carrier_name": "MIDDLESEX INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5hCupjhqpu6TiAWNpBwHs5t",
+    "carrier_name": "MIDVALE INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hCX24QwQ8zcW0Q8XQXKtnS",
+    "carrier_name": "MERCHANTS NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hCxOUIY90td2wExwIziiSK",
+    "carrier_name": "MIDWEST EMPLOYERS CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hD0Xt9cXIVZ4XOmOkmnfrH",
+    "carrier_name": "MIDWEST FAMILY MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hD3Wy9rqSXJK8cpyU7KYuK",
+    "carrier_name": "MILFORD CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hD67gRO2XeKQNqGR8M1jZ1",
+    "carrier_name": "MILLERS CAPITAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hD8nGzC5tFBf6yJX1qn3I7",
+    "carrier_name": "MINNESOTA JOINT UNDERWRITING ASSOCIATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDBvLokL14tkMjJU8xBy88",
+    "carrier_name": "MINNESOTA WORKERS' COMPENSATION INSURERS ASSOCIATION (MWCIA)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDcTAhDfs3uQ7igOb8JjU0",
+    "carrier_name": "MUTUAL INSURANCE CO OF ARIZONA (MICA)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDEZ0zM5An5pdQTlG8g3oi",
+    "carrier_name": "MITSUI SUMITOMO INS CO OF AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDfCUylzm4CkEGpni9lVGF",
+    "carrier_name": "MUTUAL OF ENUMCLAW INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDHD9IpWxTCAZHzbnb6haQ",
+    "carrier_name": "MITSUI SUMITOMO MARINE MANAGEMENT"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDhparnRajTepgBzKZBvc8",
+    "carrier_name": "MUTUAL OF OMAHA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDJqvWu8zex2jJetK8fZRg",
+    "carrier_name": "MMIC INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDkUSxk8lvcd2BrHIF1dVu",
+    "carrier_name": "NAMIC INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDMX2l8llP1089GLNijvF8",
+    "carrier_name": "MOTORISTS MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDn89NMPRLlLQpsV4ZQoSC",
+    "carrier_name": "NATIONAL AMERICAN INSURANCE CO (NAICO)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDPIGB5Dc9QAjkB4KIPs2K",
+    "carrier_name": "MOUNT VERNON FIRE INS"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDpl5xYGWIn3bHLjoPlPBM",
+    "carrier_name": "NATIONAL BUILDERS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDRvXoaiPuKqsMTfaBUUiV",
+    "carrier_name": "MOUNT VERNON SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDsOMzliZcgwCp7bkHXWB8",
+    "carrier_name": "NATIONAL CASUALTY CO./SCOTTSDALE INS."
+  },
+  {
+    "carrier_uid": "car_2YQp5hDUb414z6jU0yLjvx04cai",
+    "carrier_name": "MSIG SPECIALTY INSURANCE USA  "
+  },
+  {
+    "carrier_uid": "car_2YQp5hDv8A5aCZTl6kLjwvwx83x",
+    "carrier_name": "NATIONAL CONTINENTAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDXDDjftgfqyO1pGyU7xJD",
+    "carrier_name": "MT HAWLEY INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDxnDHGxAf8j7WrR2nuKRT",
+    "carrier_name": "NATIONAL FIRE & MARINE INS"
+  },
+  {
+    "carrier_uid": "car_2YQp5hDZrejBg7ycsnSpehxYPJA",
+    "carrier_name": "MUNICH AMERICAN REASSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hE0l4yhipzm7Jr9UkkDTdf",
+    "carrier_name": "NATIONAL GENERAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hE3vwYnO4SX4bhFHYn9Auz",
+    "carrier_name": "NATIONAL INDEMNITY (OMAHA NE) / BERKSHIRE HATHAWAY CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5hE6dzH3kziD1hKObgmknxP",
+    "carrier_name": "NATIONAL INDEMNITY CO OF MID-AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hE9KfFALL8hRbaoiggGwpZ",
+    "carrier_name": "NATIONAL INDEMNITY CO OF SOUTH"
+  },
+  {
+    "carrier_uid": "car_2YQp5hEbBzJEcqCK5s1UHHMTWbr",
+    "carrier_name": "NATIONWIDE INSURANCE CO OF AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hEC8o8Ekdhw33ZYWczFJWM",
+    "carrier_name": "NATIONAL INDEPENDENT TRUCKERS INS CO, RRG"
+  },
+  {
+    "carrier_uid": "car_2YQp5hEdti39fw4fkNstQ9mH4gd",
+    "carrier_name": "NATIONWIDE MUTUAL FIRE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hEEq57l0eFD3ka1evzSUdD",
+    "carrier_name": "NATIONAL INTERSTATE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hEgZVxpJ2Jh2TOe6urnz4E",
+    "carrier_name": "NATIONWIDE MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hEHZoahjWbHVM7oxiYFp8S",
+    "carrier_name": "NATIONAL LIABILITY & FIRE INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hEjLeNDjOw8AoVZRkiY7E9",
+    "carrier_name": "NAUTILUS INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hEKrVyNQeVIySRRbpjDOH3",
+    "carrier_name": "NATIONAL LLOYDS INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hEm0C3N6eBm9xR37m1hvYc",
+    "carrier_name": "NAVIGATORS INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hENbxlprXvt2T9TJkLBMzg",
+    "carrier_name": "NATIONAL SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hEogWuxcrmETSIDRpgLh59",
+    "carrier_name": "NAVIGATORS INSURANCE SERVICES OF WASHINGTON  "
+  },
+  {
+    "carrier_uid": "car_2YQp5hEQIpruKpSOVgSEoDK3ghi",
+    "carrier_name": "NATIONAL SURETY CORPORATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5hErLb6f89ImynJW5e4p0kk",
+    "carrier_name": "NAVIGATORS SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hET6rLoCDb4w4DnND5Yq4M",
+    "carrier_name": "NATIONAL UNION FIRE"
+  },
+  {
+    "carrier_uid": "car_2YQp5hEu1kKaP1HWulGKp1EghrC",
+    "carrier_name": "NCCI"
+  },
+  {
+    "carrier_uid": "car_2YQp5hEVpqppy5ChQ7pnxmzEcSx",
+    "carrier_name": "NATIONAL UNION FIRE INSURANCE CO OF PITTSBURGH, PA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hEx0N1lWLWG9g5pxk47Qst",
+    "carrier_name": "NEVADA CAPITAL INSURANCE CO/CIG"
+  },
+  {
+    "carrier_uid": "car_2YQp5hEYYV9noAVOfdYt2awHYVW",
+    "carrier_name": "NATIONWIDE E & S SPECIALTY"
+  },
+  {
+    "carrier_uid": "car_2YQp5hF0EqaB6yf8aBfdojcgDbb",
+    "carrier_name": "NEW HAMPSHIRE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hF2tgRvhvW94i7OiBuXl9s",
+    "carrier_name": "NEW JERSEY CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hFj3IWqkJNaPMDQCyqNiCU",
+    "carrier_name": "NEW JERSEY WORKERS COMPENSATION INSURANCE PLAN (NJCRIB)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hFos98jiwWNT82IjcWzseX",
+    "carrier_name": "NEW MEXICO MUTUAL CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hFuR09By7yPP20CsMS7diq",
+    "carrier_name": "NEW YORK AUTOMOBILE INSURANCE PLAN (NYAIP)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hFxWVctvBFuqG8Uj5cwtHL",
+    "carrier_name": "NEW YORK CENTRAL MUTUAL FIRE INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hG2Dx2apzxIrhXHBfxvAdS",
+    "carrier_name": "NEW YORK MARINE AND GENERAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hG5DL7wdZncdE5RjxigYG8",
+    "carrier_name": "NGM INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGbB4qDMM2sdQNcir4MiVZ",
+    "carrier_name": "NORTHLAND CASUALTY CO "
+  },
+  {
+    "carrier_uid": "car_2YQp5hGBTCyiQV57zgmH74VyVlI",
+    "carrier_name": "NOETIC SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGdxH1UBL9gP93NYzVjK2C",
+    "carrier_name": "NORTHLAND INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGEkVemDqNXBks6u95c1gF",
+    "carrier_name": "NORGUARD INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGgf5ltxhYGDOj0SC5wZyj",
+    "carrier_name": "NORTHSTONE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGHWvDAVV8YRG2TuxITEkK",
+    "carrier_name": "NORTH AMERICAN CAPACITY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGjKjYR3qsyqoU8YOThiwH",
+    "carrier_name": "NOVA CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGKILx1X8z7sAarAhHmtD6",
+    "carrier_name": "NORTH AMERICAN ELITE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGm1GXbVpNTjosuZb1e2Ll",
+    "carrier_name": "NY STATE INSURANCE FUND WORKERS COMPENSATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGNAX2pJbxLWcwPVoRp6N6",
+    "carrier_name": "NORTH AMERICAN SPECIALITY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGohuADF62xmTmfIu9my7N",
+    "carrier_name": "OAK RIVER INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGQA9CYTlfOnG23J3SR2EG",
+    "carrier_name": "NORTH CAROLINA RATE BUREAU (NCRB)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGrMolttklzknZqcivWSU2",
+    "carrier_name": "OBSIDIAN SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGSlUIDSJHwDlKDTWZ7axr",
+    "carrier_name": "NORTH POINTE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGu5mJcQKM5arItW4jBiNC",
+    "carrier_name": "OCCIDENTAL FIRE & CAS OF NC"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGVMit110kGZLbxT15AV4i",
+    "carrier_name": "NORTH RIVER INSURANCE CO/CRUM & FORSTER"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGwnZwO1xA0iSaPoD9WUv9",
+    "carrier_name": "OCCIDENTAL FIRE & CAS OF NE"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGYVJaRyYHVLvM31nFY3Pc",
+    "carrier_name": "NORTHFIELD INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hGzUpE0ikZdxB3qSpZkw60",
+    "carrier_name": "OHIO AUTOMOBILE INSURANCE PLAN"
+  },
+  {
+    "carrier_uid": "car_2YQp5hH28yqdS1iYKmL6cMGU9cP",
+    "carrier_name": "OHIO CASUALTY INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hH4moBiGm37NiiwgqElRj2",
+    "carrier_name": "OHIO MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hH7QWgdV898mKnE0nyPW7y",
+    "carrier_name": "OHIO SECURITY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHA6ZgbrE5vRIpCHcAwmRU",
+    "carrier_name": "OKLAHOMA SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHavpiqFPQEPDGYMK33wLb",
+    "carrier_name": "OLD UNITED CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHCpNciYAlGc8gR1A8CIUS",
+    "carrier_name": "OLD DOMINION INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHdbn2X1J4K13SoTSf9H1v",
+    "carrier_name": "ONE BEACON INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5hHFVNO5DbPpDUiztLVhfWc",
+    "carrier_name": "OLD REPUBLIC AEROSPACE"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHgWS9PHjr8MR3I5HHvOIL",
+    "carrier_name": "OTSEGO MUTUAL FIRE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHI8d4CO4zjgTPSm3lftCj",
+    "carrier_name": "OLD REPUBLIC CONSTRUCTION PROGRAM GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHjE4Xs7Ep24qfiUDQW6TY",
+    "carrier_name": "OXFORD INSURANCE CO LLC"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHKoBMSeyzgIonMlCMtbwt",
+    "carrier_name": "OLD REPUBLIC GENERAL INSURANCE CORPORATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHm0kdOU70ttAacwg4n8TY",
+    "carrier_name": "PA FAIR PLAN / PA ASSIGNED RISK"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHNS6NnjC48niuJUF4wB6N",
+    "carrier_name": "OLD REPUBLIC INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHofrrC443s9M8p2VtMENP",
+    "carrier_name": "PACIFIC INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHrNcdZwWboOmG04Rr8Gkp",
+    "carrier_name": "PACIFIC INSURANCE CO, LTD"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHSK4cYDV0MVjR846Q62rw",
+    "carrier_name": "OLD REPUBLIC SPECIALTY INSURANCE UNDERWRITERS"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHu1ZwjFVBDVwHRCzLqBKk",
+    "carrier_name": "PACIFIC SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHVSAt3uqDhoYCKPoqNjCa",
+    "carrier_name": "OLD REPUBLIC SURETY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHwgX16vymPmr1R7MBiTOj",
+    "carrier_name": "PALMS INSURANCE CO, LIMITED"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHYCgNnN98DiVwTH42ijrr",
+    "carrier_name": "OLD REPUBLIC UNION INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hHzsG4mAStwT0STdY3B1SM",
+    "carrier_name": "PALOMAR EXCESS AND SURPLUS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hI2glXVJJYG5GDRZAnIxaX",
+    "carrier_name": "PALOMAR SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hI5VBt32cvGbHSYAy3vAk5",
+    "carrier_name": "PAN AMERICAN CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hI8CR5APBD965VBgus18No",
+    "carrier_name": "PAN AMERICAN LIFE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIAqGz6VmfZeHndjLLdave",
+    "carrier_name": "PEKIN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIblLDEtpJGEuG15vRqShq",
+    "carrier_name": "PHILADELPHIA CONTRIBUTIONSHIP INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIDVMhm4n5arRNMNQ22073",
+    "carrier_name": "PELEUS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIeRNB5m88HAtP6J6fJ218",
+    "carrier_name": "PHILADELPHIA INDEMNITY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIG9tVAADg01jxgaz9AjMO",
+    "carrier_name": "PENN AMERICA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIh6f3NEVovboGEvqWSDJP",
+    "carrier_name": "PHILADELPHIA INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIInAXe9VmeOWLlUgzRhWV",
+    "carrier_name": "PENN NATIONAL INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIjlemxhdfGIkIkgvigfJo",
+    "carrier_name": "PHOENIX INDEMNITY INSURANCE CO. (C/O HALLMARK INSURANCE CO)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hILY3jdADBDKm4TPyc0GBk",
+    "carrier_name": "PENN PATRIOT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hImSUwFHkafaZl2qSmKfDE",
+    "carrier_name": "PHOENIX INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIOG0foNSVXBtbWeXNTDyP",
+    "carrier_name": "PENN STAR INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIp8OZZ5cBMuyrzWhmsQYd",
+    "carrier_name": "PINNACLEPOINT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIQwZg6NgCRX6cAgYelLPO",
+    "carrier_name": "PENNSYLVANIA LUMBERMANS MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIrseyjEIUEiQN9UOyEeSE",
+    "carrier_name": "PINNACOL ASSUANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5hITaX7EXJFrrSPfY9zvMX4",
+    "carrier_name": "PENNSYLVANIA MANUFACTURERS ASSOC INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIuZ0ehj0xzjlDP8bERtd3",
+    "carrier_name": "PLATTE RIVER INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIWG41Iy0lGeOShsFwarDa",
+    "carrier_name": "PENNSYLVANIA MANUFACTURERS' ASSOCIATION (PMA)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIxVbN3Efd7ox1ctRnZ9Hf",
+    "carrier_name": "PLAZA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hIYwqQ1um3F2GFWSWOTFMN",
+    "carrier_name": "PENNSYLVANIA NATIONAL MUTUAL CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJ084HXYiuDQiOBoE8WliW",
+    "carrier_name": "PLYMOUTH ROCK ASSURANCE CORPORATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJ3FMAuySOwJ25LS6eTI8s",
+    "carrier_name": "PRAETORIAN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJ5zu0gMoJT805X4TW82ZR",
+    "carrier_name": "PRAETORIAN SPECIALTY INSURANCE CO/QBE"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJ8ktMAlscV53NQzvqiT5G",
+    "carrier_name": "PREFERRED MUTUAL INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJBQNsxvksKgQ7cfmc1F1r",
+    "carrier_name": "PREFERRED PROFESSIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJbXLFpgucdX2u05JamJzM",
+    "carrier_name": "PROFESSIONAL SECURITY INSURANCE CO/MAG MUTUAL"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJE7spTRsm5UqjTL7Z4FMy",
+    "carrier_name": "PRIME INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJeL5ipwQKnV57dMnVqdte",
+    "carrier_name": "PROFESSIONAL SOLUTIONS INSURANCE CO (PSIC)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJh0pUD4PV7zMEeyCajNno",
+    "carrier_name": "PROGRESSIVE CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJIIMalHKfd7R6IWjEbrop",
+    "carrier_name": "PRIMEONE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJjhZGKjUXwotUGuWH4JKh",
+    "carrier_name": "PROGRESSIVE HAWAII INSURANCE CORP"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJL3zBgnwTqO2HiX1vli7h",
+    "carrier_name": "PRINCETON EXCESS & SURPLUS LINES INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJmNLxqsc3nRlraJI76LZm",
+    "carrier_name": "PROGRESSIVE MOUNTAIN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJNqjJUtMsJJXJu4jwWyt6",
+    "carrier_name": "PRINCETON INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJQWhbHUv778iytwZ6AVVJ",
+    "carrier_name": "PROASSURANCE CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJtBTVpvPipYvHhys1NjpT",
+    "carrier_name": "PROGRESSIVE PALOVERDE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJTEpRmhN0c7oQoYteLfD3",
+    "carrier_name": "PROASSURANCE INSURANCE CO OF AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJW4WLFftyzAK0lJfnyv6K",
+    "carrier_name": "PROASSURANCE SPECIALTY INSURANCE CO  "
+  },
+  {
+    "carrier_uid": "car_2YQp5hJwvTQgv2LcSdoEmLvRpil",
+    "carrier_name": "PROPERTY AND CASUALTY INS CO OF HARTFORD"
+  },
+  {
+    "carrier_uid": "car_2YQp5hJYs85YOoEZ8q1ZuvS1rom",
+    "carrier_name": "PROCENTURY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hK00iqZhNGkSjKstac9rff",
+    "carrier_name": "PROTECTIVE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hK4kaNHvbqww2NxWrjKzyq",
+    "carrier_name": "PROTECTIVE SPECIALTY INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hK7eKlA1aPF2RNrqEJapJH",
+    "carrier_name": "PURE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKALsz4qu2wAtf7XUk0EVY",
+    "carrier_name": "QBE INSURANCE CORP."
+  },
+  {
+    "carrier_uid": "car_2YQp5hKcb68033YkT8VNWIWiH0R",
+    "carrier_name": "RENAISSANCE REINSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKEDnRU7apcDPPRDwptfuH",
+    "carrier_name": "QBE OPTIMA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKfanSrjctOxNi8mULiFQ8",
+    "carrier_name": "REPUBLIC FRANKLIN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKHQHYvvHDEn4pt64crH9D",
+    "carrier_name": "QBE SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKiffVuyNzK7jQVNP5PUPF",
+    "carrier_name": "REPUBLIC INDEMNITY CO OF AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKK2QCe03Eg8wLX2xQ46rg",
+    "carrier_name": "QUINCY MUTUAL FIRE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKlsuLYXr7ZoG14ybtSwG7",
+    "carrier_name": "REPUBLIC VANGUARD INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKMn7Tkc99chPkn4HZGds2",
+    "carrier_name": "RADNOR SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKoXgLa8Ij8KOvAkLgDgAI",
+    "carrier_name": "RESPONSE INDEMNITY CO OF CALIFORNIA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKPLo5s7X4luS1YXLdzMmb",
+    "carrier_name": "RAINIER INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKrAMXhajHuh3gnSOgBQyC",
+    "carrier_name": "RICHMOND NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKRxNGYsHGhcETf8D2fAzM",
+    "carrier_name": "RED SHIELD INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKtlZIESRqt6fyM01rxc1H",
+    "carrier_name": "RIVERPORT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKwT50OxliyRceo6gvMQgH",
+    "carrier_name": "RLI INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKWxNwYWrbGcohFmLe0kfu",
+    "carrier_name": "REDWOOD FIRE & CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hKZz5rfzDqC6JLr8tkep6w",
+    "carrier_name": "RELIABLE LLOYDS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hL0rYaf9ZWDYEQJq7XSE5B",
+    "carrier_name": "RLI MARINE"
+  },
+  {
+    "carrier_uid": "car_2YQp5hL3ZMyJgmOkcX9DwwvaRfq",
+    "carrier_name": "ROCHDALE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hL68hk80FBrjErMT18dlTO",
+    "carrier_name": "ROCK RIDGE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hL8ho04aARSEtAgLcyfoSp",
+    "carrier_name": "ROCKHILL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLBHQeVyoXmnsKufAPU2My",
+    "carrier_name": "ROCKINGHAM CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLcJU9uLh4oEfWI20afdsU",
+    "carrier_name": "SAFETY NATIONAL CASUALTY CORP"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLDo1L5R7SjASNGrPoak7n",
+    "carrier_name": "ROCKINGHAM INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLeyyMBuX9jggODuyvk9d9",
+    "carrier_name": "SAFETY SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLGTZ7IFwPLCqjK8p91LiS",
+    "carrier_name": "ROCKINGHAM SPECIALTY"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLiOnvOp7jScmegxrCXfFc",
+    "carrier_name": "SAGAMORE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLJ5TF2HmDtMzX0yxGc2gN",
+    "carrier_name": "ROCKWOOD CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLl6IbtdsK2rYvcZCP4U2a",
+    "carrier_name": "SAMSUNG FIRE & MARINE"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLLckiwPUQI0tAdKR4y1eE",
+    "carrier_name": "RSUI INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLnkOXzLSi89um3ZtDxisa",
+    "carrier_name": "SCOTTSDALE INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLP35ryre8zx6NglYV5fWT",
+    "carrier_name": "SAFECO INSURANCE CO OF AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLqVutispwbYPb9s2KC88A",
+    "carrier_name": "SCOTTSDALE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLRhhDiWXPnyBfpukWhaPz",
+    "carrier_name": "SAFECO NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLtBo5iLfWnyMTvGVI0XOi",
+    "carrier_name": "SCOTTSDALE SURPLUS LINES INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLUIY3ZmDj8OQTYbXCe7rt",
+    "carrier_name": "SAFECO SURPLUS LINES INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLvs9oMBUfzSuhxEOD4IRv",
+    "carrier_name": "SECURA INSURANCE COMPANIES"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLWw68pwGJEr7GUI0uizNV",
+    "carrier_name": "SAFETY FIRST INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLyWezfoIlYxKwgez7K6Ss",
+    "carrier_name": "SECURITY NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hLZekhPvqFaX8730tA3XGi",
+    "carrier_name": "SAFETY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hM19mcuS2uBgO4gm2GmpqZ",
+    "carrier_name": "SELECTIVE CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hM3mBv0FOOuLvyirBGMMqX",
+    "carrier_name": "SELECTIVE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hM6Tfe1y5899fOUNm7tc2n",
+    "carrier_name": "SENECA INSURANCE CO  "
+  },
+  {
+    "carrier_uid": "car_2YQp5hM99WQdlCe7SX9A6YFRVIH",
+    "carrier_name": "SENECA SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMBoFIHkpSQsSgEazaCw6c",
+    "carrier_name": "SENTINEL INSURANCE CO, LTD."
+  },
+  {
+    "carrier_uid": "car_2YQp5hMcYYd3C5CLfIIE4krMunb",
+    "carrier_name": "SOUTHERN INSURANCE CO/ REPUBLIC COMPANIES GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMEPNhP2nTxZQR4lDpdUiF",
+    "carrier_name": "SENTRY CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMfIPvOxZ3nB2wJNVl4zCw",
+    "carrier_name": "SOUTHERN PIONEER PROPERTY AND CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMHLOVasKfXD6IHYdBCK8N",
+    "carrier_name": "SENTRY SELECT INSURANCE "
+  },
+  {
+    "carrier_uid": "car_2YQp5hMhzM3RuEBLIkVD6opR4uE",
+    "carrier_name": "SOUTHLAKE SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMJtyCLXy6KfG1QnpWcjWN",
+    "carrier_name": "SFM MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMke3QgiIKB04A8dCohilX",
+    "carrier_name": "SOUTHWEST MARINE AND GENERAL INS CO/PROSIGHT SPECIALTY INS GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMMRvoHjHEmI99KTbZ5lgr",
+    "carrier_name": "SHIELD INDEMNITY  ORPORATED"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMoUtbHG2TuD8UfSBRjhuK",
+    "carrier_name": "SPECIALTY BUILDERS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMP6KpAmw7Wky6Xj3LRuy0",
+    "carrier_name": "SIRIUSPOINT AMERICA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMRfXcKI9gmx2DOlqfHF50",
+    "carrier_name": "SIRIUSPOINT SPECIALTY INSURANCE CORPORATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMrHy1WYQXQW1qzbWhIJ0J",
+    "carrier_name": "SPINNAKER INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMu2C5rzgwLpTa2AhFrpIl",
+    "carrier_name": "SPINNAKER SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMUGNwSUfmnhg7xUbM5jvi",
+    "carrier_name": "SOCIETY INSURANCE, A MUTUAL CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMwh8WXm22qR9QN8Rmxz8R",
+    "carrier_name": "ST PAUL FIRE & MARINE INS CO (ST PAUL)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMWpwGTxw8Suqjjft1N6Qc",
+    "carrier_name": "SOMPO AMERICA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMzLmWz361Mi73H3igIM6V",
+    "carrier_name": "ST PAUL TRAVELERS"
+  },
+  {
+    "carrier_uid": "car_2YQp5hMZwQYYabuyAAwhuj4hsVU",
+    "carrier_name": "SOMPO JAPAN INSURANCE CO OF AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hN21OBs7Q0gtflSBq25GeV",
+    "carrier_name": "STAR INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hN4gOsw6aYUJNTdDE7qYQS",
+    "carrier_name": "STARNET INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hN7Q7a8gUWY9BwzMitQgpN",
+    "carrier_name": "STARR INDEMNITY & LIABILITY"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNa10rR9pzBkEg3yzJf4UY",
+    "carrier_name": "STATE WORKERS' INSURANCE FUND (SWIF)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNA3ccFS48xpZ2Gu054Wji",
+    "carrier_name": "STARR SPECIALTY LINES/STARR INDEMNITY & LIAB CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNclG7upiR3RomdmxCHIXg",
+    "carrier_name": "STEADFAST INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNCxNL1vxT5XAHZUNde9eR",
+    "carrier_name": "STARR SURPLUS LINES INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNFhGLYqQ5mTrjHKyGDY2e",
+    "carrier_name": "STARSTONE NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNfU2TPzB8x5ZeKSSxQxrQ",
+    "carrier_name": "STONEWOOD INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNiGw9wWiktBwcKE8bJ7ct",
+    "carrier_name": "STONINGTON INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNILDekYtxVu9SZXjASVBs",
+    "carrier_name": "STARSTONE SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNkyvbLLRClH8vA4g39tVq",
+    "carrier_name": "STRATFORD INSURANCE COM"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNKz502v0uLb3w5agc26Gu",
+    "carrier_name": "STATE AUTO INSURANCE CO OF OHIO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNnc42r9gjxrU2qh8S6ROv",
+    "carrier_name": "SUMMIT SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNNeeHQwyP2KUEbXxCezpK",
+    "carrier_name": "STATE AUTO MUTUAL INSURANCE COMPANIES"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNqHp1EIcezs0kO7bGIxur",
+    "carrier_name": "SUPERIOR SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNQQWtS6kHBA7ES10t7BL9",
+    "carrier_name": "STATE FARM FIRE AND CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNt0Cft7wxcMyOYaj77JJy",
+    "carrier_name": "SURETEC INS. CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNT74pMYYNSTz89QGfAjkY",
+    "carrier_name": "STATE FARM MUTUAL AUTOMOBILE INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNveA1RPWesYkAuakq4cDQ",
+    "carrier_name": "SUTTON NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNVlpX4QkZxB3YNaVxP34z",
+    "carrier_name": "STATE NATIONAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hNyO0lsRcLPG88SkGuybw5",
+    "carrier_name": "SUTTON SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hO15S9ZVC4UrRjmbuXaPNM",
+    "carrier_name": "SWISS RE CORPORATE SOLUTIONS AMERICA INSURANCE CORPORATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5hO3lufOtUfbwC4N7j0HKYX",
+    "carrier_name": "SWISS REINSURANCE AMERICA CORPORATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5hO6SMm0gQSgurdBhuiRDj4",
+    "carrier_name": "T.H.E. INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hO96eUcAMrI8G2bQF1laIX",
+    "carrier_name": "TDC SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOBkAT81dS8IQ9V32KpzyQ",
+    "carrier_name": "TECHNOLOGY INSURANCE CO  "
+  },
+  {
+    "carrier_uid": "car_2YQp5hOcWI60KINawLPvMb2YtnI",
+    "carrier_name": "TORUS NATIONAL INSURANCE CO (STARSTONE)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOESnZqhF4x5OH1aMkCNTX",
+    "carrier_name": "TEXAS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOfDTytMtnKe8TnJzOFVu5",
+    "carrier_name": "TORUS SPECIALTY INSURANCE CO (STARSTONE)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOHAhrPQv2ZgqyvRw3tYsq",
+    "carrier_name": "TEXAS MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOhtr7ktLtmBJfpBppSehC",
+    "carrier_name": "TRANSGUARD INS CO OF AM"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOJpQefXBwu9FYvx72zhxv",
+    "carrier_name": "TEXAS WINDSTORM INSURANCE ASSOCIATION"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOkdumkxvlxePzzFKibohw",
+    "carrier_name": "TRANSPORTATION INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOMVlJfCMYhYmKHBAsXMRB",
+    "carrier_name": "THIRD COAST INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOnKnZiI2t7SNkckxoBhNS",
+    "carrier_name": "TRANSVERSE SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOP8xrC4sVyE8cd0OI0ehH",
+    "carrier_name": "TOKIO MARINE AMERICA INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOpzfKVvo54pXk94aJ0ZOn",
+    "carrier_name": "TRAVELERS"
+  },
+  {
+    "carrier_uid": "car_2YQp5hORmvffnFRVaiBUcYDBjea",
+    "carrier_name": "TOKIO MARINE HCC"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOsh6OR5x2KST0dK5WHjPZ",
+    "carrier_name": "TRAVELERS CASUALTY & SURETY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOUXaicQIPJhKsvydskMS7",
+    "carrier_name": "TOKIO MARINE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOvLaIfN4y6SOHSqMljekm",
+    "carrier_name": "TRAVELERS CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOXDK5InxzzIWMXzDAZ6lV",
+    "carrier_name": "TOKIO MARINE SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hOyKFNL2XQEhBCOcastIx3",
+    "carrier_name": "TRAVELERS COMMERCIAL INSURANCE CO "
+  },
+  {
+    "carrier_uid": "car_2YQp5hOZs5ibbEHTWVUNYA9zlht",
+    "carrier_name": "TOPA INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hP0tW2mZfw1Tff0JpLqWLQ",
+    "carrier_name": "TRAVELERS COMPANIES   (FORMERLY ST PAUL TRAVELERS)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hP4MShGZNPiEY5ZAAuxwaq",
+    "carrier_name": "TRAVELERS EXCESS AND SURPLUS LINES CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hP77CiGqfyli0Fwdh9SBZA",
+    "carrier_name": "TRAVELERS INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hP9p06RlQLqZQd7D5WQWQb",
+    "carrier_name": "TRAVELERS INDEMNITY CO OF CONNECTICUT (HARTFORD)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPCVxO7bRMWPWhiV4834je",
+    "carrier_name": "TRAVELERS PROPERTY CASUALTY CO OF AMERICA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPcW8KXKVkg7Vz9Z0054T9",
+    "carrier_name": "U.S. UNDERWRITERS INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPfAMeo8wuPWYReax9Td3b",
+    "carrier_name": "UNION MUTUAL FIRE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPFCPLtaxivXFYtHuzdTYn",
+    "carrier_name": "TRAVELERS PROPERTY CASUALTY CO OF AMERICA/ASSIGNED RISK WORKERS COMP"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPhqF2xxoT9uczrXDe38dU",
+    "carrier_name": "UNION STANDARD INSURANCE"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPI2RiGVAMkABl9tSbUxuc",
+    "carrier_name": "TRI-STATE INSURANCE CO OF MINNESOTA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPKjCQEesH7Cz2ByORPNxq",
+    "carrier_name": "TRISURA SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPkW4i1uQ5lanMropbMPXP",
+    "carrier_name": "UNITED FINANCIAL CASUALTY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPn9jAyDuRq8TOAIvy35bc",
+    "carrier_name": "UNITED FIRE & CASUALTY"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPOjsHIotjBvn1rODu7wAz",
+    "carrier_name": "TRUMBULL INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5hPpowijGkTLqErYbkHJkng",
+    "carrier_name": "UNITED FIRE & INDEMNITY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPRchVSsMywq7RAzr6ulgG",
+    "carrier_name": "TT CLUB MUTUAL INSURANCE LIMITED"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPsbKUbvmYbroNkbA5ZDJn",
+    "carrier_name": "UNITED FIRE GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPUJoNXe2Cs6I4uB4xZesv",
+    "carrier_name": "TUDOR INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPvHJhashUyoX0RwbvJdJo",
+    "carrier_name": "UNITED NATIONAL INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5hPWzFsQVvrg8twPgxUXZob",
+    "carrier_name": "TWIN CITY FIRE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPxwibzXkCFOlpmYm6iCRE",
+    "carrier_name": "UNITED SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hPZntTAU1awdB6ZnuJog2t",
+    "carrier_name": "U S SPECIALTY INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5hQ0dGAlipacyJbwAk6OXWJ",
+    "carrier_name": "UNITED STATES FIDELITY & GUARANTY CO (USF&G)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQ3Ka2wwIG5rhVXoFBA3mH",
+    "carrier_name": "UNITED STATES FIRE INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQ77G4rv6GwdguFbYpuTYQ",
+    "carrier_name": "UNITED STATES LIABILITY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQ9y3vNIM4wOEryFPi6SRS",
+    "carrier_name": "UNITED WISCONSIN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQarcTB18icmAwRLY538tQ",
+    "carrier_name": "UTICA SPECIALTY RISK INSURANCE CO."
+  },
+  {
+    "carrier_uid": "car_2YQp5hQCfuo3NlKSpuV7LwvUTg6",
+    "carrier_name": "UNIVERSAL FIRE & CASUALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQdW32c1kea9Se5co33U1s",
+    "carrier_name": "VALLEY FORGE INSURANCE CO / CNA"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQFMJqaCa44FJ8lXaDBuVf",
+    "carrier_name": "UNIVERSAL INSURANCE CO (NC)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQgHWLBp5UoJiQL6bRGkrg",
+    "carrier_name": "VANLINER INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQHzvdoiqtwKiIwoDPmhCv",
+    "carrier_name": "UPLAND SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQiyqXI6zkMzlpxHd3UWLA",
+    "carrier_name": "VANTAGE RISK SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQKhGi6qDKO9MEO4uc7ybv",
+    "carrier_name": "US SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQlc9do6YWVQHJ8ZheYkmS",
+    "carrier_name": "VANTAPRO SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQNObCvshFX0PeWaOshBtv",
+    "carrier_name": "US UNDERWRITERS INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQoIWmiFaZneyTUqwo0wKa",
+    "carrier_name": "VERLAN FIRE INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQQD9IEevXKcBHgdz3WBuh",
+    "carrier_name": "UTICA FIRST INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQqxczBo7tUjb1NJnv0Jom",
+    "carrier_name": "VIGILANT INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQSrpNG7W0aMsZWSsQ7iIC",
+    "carrier_name": "UTICA MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQu1N4jcMFHYcKXA7sNiQ3",
+    "carrier_name": "VIRGINIA SURETY CO  "
+  },
+  {
+    "carrier_uid": "car_2YQp5hQVWUNPdvgeW7s8h6RQTC3",
+    "carrier_name": "UTICA NATIONAL ASSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQwwP8QM9tg5ooT3djrIh6",
+    "carrier_name": "VOYAGER INDEMNITY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQYCoDftxjl8o1gYh9dx9p",
+    "carrier_name": "UTICA NATIONAL INSURANCE GROUP"
+  },
+  {
+    "carrier_uid": "car_2YQp5hQzcPh6TUiBMIeq3ZUVk79",
+    "carrier_name": "WATFORD INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hR2I6zuUThtnaIfclgg7Vw",
+    "carrier_name": "WATFORD SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hR4wzYIstcyoAs4wrTalUt",
+    "carrier_name": "WAUSAU GENERAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hR7cdjAHznSduADz4XrX4S",
+    "carrier_name": "WELLFLEET NEW YORK INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRAGg6wEMZKeKfbTu3r61Q",
+    "carrier_name": "WESCO INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRbHqCIjQiikxWttz8VS4m",
+    "carrier_name": "WESTMINSTER AMERICAN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRDxxSXHz3JEXFAOQVTtyG",
+    "carrier_name": "WEST AMERICAN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hReUju6aYE46DxSpZ7Il1C",
+    "carrier_name": "WESTPORT INSURANCE CORP"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRHBAPwq3th5jTleDUQP5u",
+    "carrier_name": "WEST BEND MUTUAL INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRhBKyaAt6M1OClG8svEMW",
+    "carrier_name": "WHITE PINE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRjs661dohdQXLQqpWOHCo",
+    "carrier_name": "WILLIAMSBURG NATIONAL INS CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRJvFKbEAfjtku1deQZHDH",
+    "carrier_name": "WESTCHESTER FIRE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRmVNa9DAyDwdSoRnGVadI",
+    "carrier_name": "WILSHIRE INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRMZf6SDLOfxUstUGGxLLo",
+    "carrier_name": "WESTCHESTER SURPLUS LINES INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRpANibZOvIADf43bGTvLF",
+    "carrier_name": "WINDSOR-MOUNT JOY MUTUAL INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRQYAJ85fiqzMfjsWoGQY5",
+    "carrier_name": "WESTERN SURETY CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRsA0nVT1ck1YzclS0wROQ",
+    "carrier_name": "WRIGHT NATIONAL FLOOD INSURANCE CO / FIDELITY NATIONAL INDEMNITY INS"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRuoyZnoKAsgIrSgQN0EYL",
+    "carrier_name": "XL CATLIN"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRVw7jnG8WsA77Y1t9krEE",
+    "carrier_name": "WESTERN WORLD INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hRxTOdEmWB8ktZ6v3WvQ5H",
+    "carrier_name": "XL INSURANCE AMERICA  "
+  },
+  {
+    "carrier_uid": "car_2YQp5hRYgqyd4A6LFp5WGJdsQZ4",
+    "carrier_name": "WESTFIELD INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hS01c6NllRYp8HSkLbvnGn",
+    "carrier_name": "XL SPECIALTY INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hS2ah9IlQkuNuzbbxTlxGx",
+    "carrier_name": "ZENITH INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hS5AmF16mmpP6LfOm6wiQr",
+    "carrier_name": "ZURICH AMERICAN INS CO (FLORIDA)"
+  },
+  {
+    "carrier_uid": "car_2YQp5hS8JaPgLi955X4Du4ZWU0H",
+    "carrier_name": "ZURICH AMERICAN INSURANCE CO"
+  },
+  {
+    "carrier_uid": "car_2YQp5hSBSjaM3LeLIjIkaQxWT1b",
+    "carrier_name": "ZURICH INSURANCE CO"
+  }
+]

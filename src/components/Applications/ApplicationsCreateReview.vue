@@ -56,7 +56,7 @@ const currentApplication = computed(
           </div>
 
           <!-- Insured Address State -->
-          <div class="col-sm-6 col-lg-2">
+          <div class="col-sm-3 col-lg-2">
             <h6 class="card-subtitle">State</h6>
             <div class="mb-4" v-if="currentApplication.insured.address">
               {{ currentApplication.insured.address.state }}
@@ -64,7 +64,7 @@ const currentApplication = computed(
           </div>
 
           <!-- Insured Address State -->
-          <div class="col-sm-6 col-lg-2">
+          <div class="col-sm-3 col-lg-2">
             <h6 class="card-subtitle">Zipcode</h6>
             <div class="mb-4" v-if="currentApplication.insured.address">
               {{ currentApplication.insured.address.zip }}
@@ -74,14 +74,72 @@ const currentApplication = computed(
       </div>
     </div>
 
-    {{ currentApplication.policies }}
     <!-- Policies Info -->
     <div
       class="card text-bg-light mb-4"
       v-for="(policy, key) in currentApplication.policies"
       :key="key"
     >
-      {{ policy[key].policy }}
+      <div class="card-header">Policy info {{ key + 1 }}</div>
+      <div class="card-body">
+        <div class="row">
+          <!-- Coverage Type -->
+          <div class="col-sm-6 col-lg-4">
+            <h6 class="card-subtitle">Coverage Type</h6>
+            <div class="mb-4" v-if="policy">
+              {{ policy.poliid }}
+            </div>
+          </div>
+
+          <!-- Policy Effective Date -->
+          <div class="col-sm-6 col-lg-4">
+            <h6 class="card-subtitle">Policy Effective Date</h6>
+            <div class="mb-4" v-if="policy">
+              {{ policy.poliid }}
+            </div>
+          </div>
+
+          <!-- Policy Term Month -->
+          <div class="col-sm-6 col-lg-4">
+            <h6 class="card-subtitle">Policy Term in Months</h6>
+            <div class="mb-4" v-if="policy">
+              {{ policy.poliid }}
+            </div>
+          </div>
+
+          <!-- Policy Premium -->
+          <div class="col-sm-6 col-lg-4">
+            <h6 class="card-subtitle">Policy Premium</h6>
+            <div class="mb-4" v-if="policy">
+              {{ policy.poliid }}
+            </div>
+          </div>
+
+          <!-- Taxes Fees -->
+          <div class="col-sm-4 col-lg-3">
+            <h6 class="card-subtitle">Taxes Fees</h6>
+            <div class="mb-4" v-if="policy">
+              {{ policy.poliid }}
+            </div>
+          </div>
+
+          <!-- Policy Fees -->
+          <div class="col-sm-4 col-lg-3">
+            <h6 class="card-subtitle">Policy Fees</h6>
+            <div class="mb-4" v-if="policy">
+              {{ policy.poliid }}
+            </div>
+          </div>
+
+          <!-- Broker Fees -->
+          <div class="col-sm-4 col-lg-2">
+            <h6 class="card-subtitle">Broker Fees</h6>
+            <div class="mb-4" v-if="policy">
+              {{ policy.poliid }}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
