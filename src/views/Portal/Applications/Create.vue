@@ -37,6 +37,7 @@ import ApplicationReview from "@/components/Applications/ApplicationsCreateRevie
             <h2 class="accordion-header">
               <button
                 class="accordion-button collapsed"
+                id="policyInfoBtn"
                 type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#collapseTwo"

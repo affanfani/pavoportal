@@ -2,11 +2,18 @@
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
 import Intermediaries from "@/assets/json/intermediaries.json";
+import { computed } from "vue";
+import { useApplicationStore } from "@/stores/applicationStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import * as zod from "zod";
 
-const wholesalerOrGeneralAgent = ["Option1", "option2"];
+const applicationsStore = useApplicationStore();
+
+const currentApplication = computed(
+  () => applicationsStore.getCurrentApplicationData
+);
+
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 
 const validationSchema = toTypedSchema(

@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/authStore";
 import LoginView from "@/views/Login.vue";
 import PendingView from "@/views/Pending/index.vue";
-import AgencyCreateView from "@/views/Pending/NewAgency.vue";
+import AgencyCreateView from "@/views/Pending/AgencyCreate.vue";
 import ApplicationCreateView from "@/views/Portal/Applications/Create.vue";
 import DashboardView from "@/views/Portal/Dashboard.vue";
 

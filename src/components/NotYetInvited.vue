@@ -5,8 +5,8 @@ import { useAuthStore } from "@/stores/authStore";
 const authStore = useAuthStore();
 
 // handle Create New Agency
-const handleCreateNewAgency = () => {
-  router.push({ name: "newagency" });
+const handleAgencyCreate = () => {
+  router.push({ name: "agencycreate" });
 };
 
 // handle Signout
@@ -26,7 +26,7 @@ const handleSignOut = () => {
     <!-- Create New Pavo Agency Account -->
     <div class="my-4 text-center">
       <p>Click below if you'd like to create an account for your agency.</p>
-      <button @click="handleCreateNewAgency()" class="btn btn-primary w-100">
+      <button @click="handleAgencyCreate()" class="btn btn-primary w-100">
         Create New Pavo Agency Account
       </button>
     </div>

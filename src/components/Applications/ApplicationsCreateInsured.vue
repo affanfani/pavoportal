@@ -1,11 +1,16 @@
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
+import { computed } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import * as zod from "zod";
 
 const applicationsStore = useApplicationStore();
+
+const currentApplication = computed(
+  () => applicationsStore.getCurrentApplicationData
+);
 
 // validation and Form scheme using Zod
 const validationSchema = toTypedSchema(
@@ -24,9 +29,18 @@ const validationSchema = toTypedSchema(
   })
 );
 
+// vanella javascript to click
+const openPolicyInfo = () => {
+  var policyInfoBtn = document.getElementById("policyInfoBtn");
+  policyInfoBtn.click();
+};
+
 // Gets form data son submit and post
 const onSubmit = (formData) => {
+  // Save insured information
   applicationsStore.saveInsuredInfo(formData);
+  // after validations and submit open the next option
+  openPolicyInfo();
 };
 </script>
 
@@ -38,6 +52,11 @@ const onSubmit = (formData) => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
+              :value="
+                currentApplication.insured.contact
+                  ? currentApplication.insured.contact.name
+                  : ''
+              "
               name="contact.name"
               class="form-control"
               id="insuredName"
@@ -52,6 +71,11 @@ const onSubmit = (formData) => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
+              :value="
+                currentApplication.insured.contact
+                  ? currentApplication.insured.contact.email
+                  : ''
+              "
               name="contact.email"
               class="form-control"
               id="insuredEmail"
@@ -66,6 +90,11 @@ const onSubmit = (formData) => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
+              :value="
+                currentApplication.insured.contact
+                  ? currentApplication.insured.contact.phone
+                  : ''
+              "
               name="contact.phone"
               class="form-control"
               id="insuredPhoneNumber"
@@ -80,6 +109,11 @@ const onSubmit = (formData) => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
+              :value="
+                currentApplication.insured.address
+                  ? currentApplication.insured.address.address1
+                  : ''
+              "
               name="address.address1"
               class="form-control"
               id="insuredAddress1"
@@ -94,6 +128,11 @@ const onSubmit = (formData) => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
+              :value="
+                currentApplication.insured.address
+                  ? currentApplication.insured.address.city
+                  : ''
+              "
               name="address.city"
               class="form-control"
               id="insuredAddressCity"
@@ -108,6 +147,11 @@ const onSubmit = (formData) => {
         <div class="col-sm-6 col-lg-2">
           <div class="form-floating mb-3">
             <Field
+              :value="
+                currentApplication.insured.address
+                  ? currentApplication.insured.address.state
+                  : ''
+              "
               name="address.state"
               as="select"
               class="form-select"
@@ -130,6 +174,11 @@ const onSubmit = (formData) => {
         <div class="col-sm-6 col-lg-2">
           <div class="form-floating mb-3">
             <Field
+              :value="
+                currentApplication.insured.address
+                  ? currentApplication.insured.address.zip
+                  : ''
+              "
               name="address.zip"
               class="form-control"
               id="insuredAddressZip"
@@ -142,14 +191,7 @@ const onSubmit = (formData) => {
 
         <!-- Submit button -->
         <div class="col text-center">
-          <button
-            data-bs-toggle="collapse"
-            data-bs-target="#collapseTwo"
-            aria-expanded="false"
-            aria-controls="collapseTwo"
-            type="submit"
-            class="btn btn-primary mt-2"
-          >
+          <button type="submit" class="btn btn-primary mt-2">
             Next Step - Enter Policy Info
           </button>
         </div>
