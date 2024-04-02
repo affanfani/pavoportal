@@ -1,13 +1,13 @@
 <script setup>
 import { computed } from "vue";
-import { useMainStore } from "@/stores/mainStore";
+import { useAgencyStore } from "@/stores/agencyStore";
 import PavoLogo from "@/assets/img/pavo_logo.png";
 import NotYetInvited from "@/components/NotYetInvited.vue";
 import AgencyExist from "@/components/AgencyExist.vue";
 
 // When Agency already exist
-const mainStore = useMainStore();
-const agencyExist = computed(() => mainStore.getAgencyExits);
+const agencyStore = useAgencyStore();
+const agencyExist = computed(() => agencyStore.getAgencyExits);
 </script>
 
 <template>

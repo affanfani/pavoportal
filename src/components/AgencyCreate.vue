@@ -2,13 +2,14 @@
 import UsaStates from "@/assets/json/US-states.json";
 import router from "@/router";
 import { computed, ref } from "vue";
-import { useMainStore } from "@/stores/mainStore";
+import { useAgencyStore } from "@/stores/agencyStore";
 import { useAuthStore } from "@/stores/authStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import * as zod from "zod";
 
-const mainStore = useMainStore();
+// main const
+const agencyStore = useAgencyStore();
 const authStore = useAuthStore();
 const anualFinanceVolumeOptions = ["25%", "50%", "75%+"];
 const brokerageTotalAnnualPremiumOptions = ["Below $10M", "Above $10M"];
@@ -16,7 +17,7 @@ const brokerageTotalAnnualPremiumOptions = ["Below $10M", "Above $10M"];
 // Agent Email
 const agentEmail = computed(() => authStore.getAuthUser.email);
 
-//
+// disable form when submit
 const disableForm = ref(false);
 
 // validation and Form scheme using Zod
@@ -57,14 +58,12 @@ const handleGoBack = () => {
 };
 
 // Gets form data son submit and post
-const onSubmit = (formParams) => {
-  disableForm.value = true;
+const onSubmit = (formData) => {
+  // disable form
+  // disableForm.value = true;
 
-  const formData = new FormData();
-  formData.append("agencyData", JSON.stringify(formParams.agencyData));
-  formData.append("eoFile", formParams.files.eoFile);
-
-  mainStore.agencyCreate(formData);
+  // Send Data to Store
+  agencyStore.agencySignature(formData);
 };
 </script>
 
