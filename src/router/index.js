@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/authStore";
+import { useSessionStore } from "@/stores/sessionStore";
 import LoginView from "@/views/Login.vue";
 import PendingView from "@/views/Pending/index.vue";
 import AgencyCreateView from "@/views/Pending/AgencyCreate.vue";
@@ -57,12 +58,23 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const authStore = useAuthStore();
+  const sessionStore = useSessionStore();
+
+  console.log("autyToken: " + authStore.authToken);
+  console.log("autyToken: " + authStore.isApproved);
+  console.log("autyToken: " + authStore.isAdmin);
+  console.log("autyToken: " + authStore.accountExists);
+  console.log("authTokenSession: " + sessionStore.authToken);
 
   // check for Token
   if (to.name === "authMagicLink") {
     authStore.$reset();
-    authStore.getSessionToken(to.query.token);
-    console.log("here");
+    sessionStore.$reset();
+    sessionStore.getSessionToken(to.query.token);
+  }
+
+  if (sessionStore.authToken && authStore.authToken === null) {
+    await authStore.checkSessionAuth();
   }
 
   // Open routes
@@ -85,6 +97,3 @@ router.beforeEach(async (to) => {
 });
 
 export default router;
-
-// rafa+st1@pavoinsure.com
-// https://stytch.com/v1/magic_links/redirect?public_token=public-token-live-1d293885-12d5-4a82-bcf9-97811cc52736&stytch_token_type=magic_links&token=vF5t0DE5nzJG8k3gZfs59RyCSC-8Lvzp_skbn9BAWYsC

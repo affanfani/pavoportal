@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { useSessionStore } from "@/stores/sessionStore";
 import router from "@/router";
 import axios from "axios";
 
@@ -6,7 +7,11 @@ const PORTAL_API = "http://127.0.0.1:8000";
 
 export const useAuthStore = defineStore("auth", {
   state: () => ({
-    isLoggedIn: false,
+    // Magiclink and login
+    magicLinkSent: false,
+    emailLogin: null,
+
+    // auth Session
     authToken: null,
     isApproved: false,
     isAdmin: false,
@@ -16,8 +21,6 @@ export const useAuthStore = defineStore("auth", {
       email: "",
       agencyUID: "",
     },
-    magicLinkSent: false,
-    emailLogin: null,
   }),
 
   actions: {
@@ -46,40 +49,21 @@ export const useAuthStore = defineStore("auth", {
       this.sendMagicLink(this.emailLogin);
     },
 
-    // Signout User
-    signOutUser() {
-      this.$reset();
-      router.push("/");
-    },
+    // startSessionFrom Magic Link
+    async magicLinkAuth() {},
 
-    // Get an auth Session token
-    async getSessionToken(magicLinkToken) {
-      // Post to API to get Session token
-      await axios
-        .post(PORTAL_API + "/api/v1/auth/gettoken", {
-          token: magicLinkToken,
-        })
-        .then((res) => {
-          console.log("Call to get PAVO Session Token");
-          console.log(res);
-          if (res.status === 200) {
-            this.authToken = res.data.sessionToken;
-            this.checkSessionAuth(this.authToken);
-          }
-        })
-        .catch((e) => {
-          console.log(e);
-          this.signOutUser();
-        });
-      return;
-    },
     // checkSession Auth Data
-    async checkSessionAuth(authToken) {
+    async checkSessionAuth() {
+      // get session Token if null
+      if (!this.authToken) {
+        const sessionStore = useSessionStore();
+        this.authToken = sessionStore.getAuthToken;
+      }
       await axios
         // Post to API to check session auth data
         .post(PORTAL_API + "/api/v1/session/check", "", {
           headers: {
-            Authorization: "Bearer " + authToken,
+            Authorization: "Bearer " + this.authToken,
           },
         })
         .then((res) => {
@@ -87,11 +71,11 @@ export const useAuthStore = defineStore("auth", {
           console.log(res);
           if (res.status === 200) {
             this.buildAuth(res.data);
-            router.push("/portal/dashboard");
           }
         })
         .catch((e) => {
           console.log(e);
+          this.signOutUser();
         });
       return;
     },
@@ -101,6 +85,14 @@ export const useAuthStore = defineStore("auth", {
       this.isApproved = sessionData.isApproved;
       this.accountExists = sessionData.accountExists;
       this.user = sessionData.user;
+    },
+
+    // Signout User
+    signOutUser() {
+      const sessionStore = useSessionStore();
+      sessionStore.$reset();
+      this.$reset();
+      router.push("/");
     },
   },
 
@@ -126,10 +118,13 @@ export const useAuthStore = defineStore("auth", {
     getAccountExists(state) {
       return state.accountExists;
     },
+    getState(state) {
+      return state;
+    },
   },
 
-  persist: {
-    storage: sessionStorage,
-    key: "pavoAuth",
-  },
+  // persist: {
+  //   storage: sessionStorage,
+  //   key: "pavoAuth",
+  // },
 });
