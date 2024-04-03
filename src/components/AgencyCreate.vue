@@ -1,26 +1,29 @@
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
 import router from "@/router";
-import { computed, ref } from "vue";
+import { ref, computed } from "vue";
 import { useAgencyStore } from "@/stores/agencyStore";
 import { useAuthStore } from "@/stores/authStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import * as zod from "zod";
 
-// main const
+// Loading Stores
 const agencyStore = useAgencyStore();
 const authStore = useAuthStore();
+
+// Main Const
+const minFileSize = 1;
+const agentEmail = authStore.getAuthUser.email;
 const anualFinanceVolumeOptions = ["25%", "50%", "75%+"];
 const brokerageTotalAnnualPremiumOptions = ["Below $10M", "Above $10M"];
-
-// Agent Email
-const agentEmail = computed(() => authStore.getAuthUser.email);
-// Agent Email
-const signatureURL = computed(() => agencyStore.getSignatureUrl);
-
-// disable form when submit
+const agencyExist = computed(() => authStore.getAgencyExits);
 const disableForm = ref(false);
+
+// Go Back in browser history
+const handleGoBack = () => {
+  router.go(-1);
+};
 
 // validation and Form scheme using Zod
 const validationSchema = toTypedSchema(
@@ -48,24 +51,25 @@ const validationSchema = toTypedSchema(
       agreement: zod.string().min(1),
     }),
     files: zod.object({
-      eoFile: zod.any().optional(),
-      signature: zod.any().optional(),
+      eoFile: zod
+        .any()
+        .refine((file) => file?.size >= minFileSize, `File is required`),
     }),
   })
 );
 
-// Go Back in browser history
-const handleGoBack = () => {
-  router.go(-1);
-};
-
 // Gets form data son submit and post
-const onSubmit = (formData) => {
+const onSubmit = async (formData) => {
   // disable form
   disableForm.value = true;
 
   // Send Data to Store
-  agencyStore.agencySignature(formData).then({});
+  await agencyStore.createAgency(formData);
+
+  // if agency exist
+  if (agencyExist) {
+    router.push({ name: "pending" });
+  }
 };
 </script>
 

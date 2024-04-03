@@ -7,7 +7,7 @@ import AgencyCreateView from "@/views/Pending/AgencyCreate.vue";
 import ApplicationCreateView from "@/views/Portal/Applications/Create.vue";
 import DashboardView from "@/views/Portal/Dashboard.vue";
 
-import LoadingPavo from "@/components/PavoLoading.vue";
+import MainLoading from "@/components/Loaders/MainLoading.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -46,8 +46,16 @@ const router = createRouter({
       // Catch Magic Link Auth redirect
       path: "/auth/magiclink",
       name: "authMagicLink",
-      component: LoadingPavo,
+      component: MainLoading,
     },
+
+    {
+      // Catch Magic Link Auth redirect
+      path: "/loading",
+      name: "loading",
+      component: MainLoading,
+    },
+
     {
       // Unrecognized path automatically matches 404
       path: "/:catchAll(.*)",
@@ -61,10 +69,11 @@ router.beforeEach(async (to) => {
   const sessionStore = useSessionStore();
 
   console.log("autyToken: " + authStore.authToken);
-  console.log("autyToken: " + authStore.isApproved);
-  console.log("autyToken: " + authStore.isAdmin);
-  console.log("autyToken: " + authStore.accountExists);
+  console.log("isApproved : " + authStore.isApproved);
+  console.log("isAdmin : " + authStore.isAdmin);
+  console.log("AccountExist : " + authStore.accountExists);
   console.log("authTokenSession: " + sessionStore.authToken);
+  console.log(authStore.user);
 
   // check for Token
   if (to.name === "authMagicLink") {
@@ -78,8 +87,8 @@ router.beforeEach(async (to) => {
   }
 
   // Open routes
-  var openRoutes = ["home", "login", "authMagicLink"];
-  var waitingRoutes = ["pending", "agencycreate"];
+  var openRoutes = ["home", "login", "authMagicLink", "loading"];
+  var waitingRoutes = ["pending", "agencycreate", "loading"];
 
   // User hasn't login nor click magic link
   if (authStore.authToken === null && !openRoutes.includes(to.name)) {
