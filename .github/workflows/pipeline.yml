@@ -67,13 +67,14 @@ jobs:
               echo "AWS CLI is already installed"
           fi
 
-      - name: Configure AWS Credentials
+      - name: Configure AWS Credentials (Staging)
+        if: github.ref == 'refs/heads/develop'
         uses: aws-actions/configure-aws-credentials@v2
         with:
           role-to-assume: "arn:aws:iam::318108814388:role/github-actions-b17479cea1"
           aws-region: us-east-1
 
-      - name: Deploy to S3 and Cloudfront (Dev)
+      - name: Deploy to S3 and Cloudfront (Staging)
         if: github.ref == 'refs/heads/develop'
         run: |
           aws s3 sync --delete --quiet dist/ s3://sub.portal.pavoinsure.com/  --output text
@@ -90,5 +91,5 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           aws s3 sync --delete --quiet dist/ s3://portal.pavoinsure.com/  --output text
-          aws cloudfront create-invalidation --distribution-id E1ZJZQZQZQZQZQ --paths "/*" --output text
+          aws cloudfront create-invalidation --distribution-id E20YLWLPKUQ86Z --paths "/*" --output text
 
