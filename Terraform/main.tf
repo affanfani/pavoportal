@@ -50,6 +50,8 @@ module "portal_web_route53_zone" {
   source  = "terraform-aws-modules/route53/aws//modules/zones"
   version = "2.9.0"
 
+  create = var.create_portal_web_route53_zone
+
   zones = {
     "${var.portal_web_bucket_name}" = {
       comment       = "Managed by Terraform for portal web"
@@ -72,6 +74,8 @@ module "portal_acm" {
   source  = "terraform-aws-modules/acm/aws"
   version = "5.0.1"
 
+  create_certificate = var.create_portal_acm
+
   domain_name = var.portal_web_bucket_name
 
   # subject_alternative_names = [
@@ -79,7 +83,7 @@ module "portal_acm" {
   #   "*.portal.pavoinsure.com"
   # ]
 
-  zone_id = module.portal_web_route53_zone.route53_zone_zone_id[var.portal_web_bucket_name]
+  zone_id = try(module.portal_web_route53_zone.route53_zone_zone_id[var.portal_web_bucket_name],null)
 
   validation_method = "DNS"
 
