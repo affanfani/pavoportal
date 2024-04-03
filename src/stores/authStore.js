@@ -41,12 +41,13 @@ export const useAuthStore = defineStore("auth", {
         .catch((e) => {
           console.log(e);
         });
-      return;
+      return true;
     },
 
     // Resend Magic Link
-    resendMagicLink() {
-      this.sendMagicLink(this.emailLogin);
+    async resendMagicLink() {
+      const sendMagicLink = await this.sendMagicLink(this.emailLogin);
+      return sendMagicLink ? true : false;
     },
 
     // startSessionFrom Magic Link

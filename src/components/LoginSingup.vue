@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from "vue";
 import { useAuthStore } from "@/stores/authStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
@@ -6,14 +7,20 @@ import * as zod from "zod";
 
 const authStore = useAuthStore();
 
+// disable form when submit
+const disableForm = ref(false);
+const signinBtnText = ref("Sign In / Sign Up");
+
 // validation scheme using Zod
 const validationSchema = toTypedSchema(
   zod.object({
-    email: zod.string().min(6).email(),
+    email: zod.string().min(6).email().toLowerCase(),
   })
 );
 // handle the Form Submit
 const onSubmit = (loginValues) => {
+  disableForm.value = true;
+  signinBtnText.value = "Sending..";
   authStore.sendMagicLink(loginValues.email);
 };
 </script>
@@ -37,6 +44,9 @@ const onSubmit = (loginValues) => {
           class="form-control"
           placeholder="you@company.com"
           autocomplete="off"
+          autocorrect="off"
+          autocapitalize="none"
+          :disabled="disableForm"
         />
         <small class="text-danger">
           <ErrorMessage name="email" />
@@ -44,8 +54,12 @@ const onSubmit = (loginValues) => {
       </div>
 
       <!-- Submit button -->
-      <button type="submit" class="btn btn-primary w-100">
-        Sign In / Sign Up
+      <button
+        :disabled="disableForm"
+        type="submit"
+        class="btn btn-primary w-100"
+      >
+        {{ signinBtnText }}
       </button>
     </Form>
   </div>
