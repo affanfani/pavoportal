@@ -30,7 +30,6 @@ const validationSchema = toTypedSchema(
 );
 
 // vanella javascript to click
-
 const openPolicyInfo = () => {
   var policyInfoBtn = document.getElementById("policyInfoBtn");
   policyInfoBtn.click();
