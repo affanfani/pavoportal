@@ -1,16 +1,29 @@
 <script setup>
 import { useAuthStore } from "@/stores/authStore";
 import magicLinkImg from "@/assets/img/magic_link.png";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 
 const authStore = useAuthStore();
 
 // Gets the email used from the store
 const loginSignupEmail = computed(() => authStore.getLoginSignupEmail);
 
+const resendLinkBtnText = ref("Resend Magic Link");
 // handle resend magic link
-const handleResendMagicLink = () => {
-  authStore.sendMagicLink();
+const handleResendMagicLink = async () => {
+  // change text to sending and send to store
+  resendLinkBtnText.value = "Sending";
+  const sentMagicLink = await authStore.resendMagicLink();
+
+  // await store response if is true then sent else something wrong
+  sentMagicLink
+    ? (resendLinkBtnText.value = "Sent")
+    : (resendLinkBtnText.value = "Somthing went wrong");
+
+  // change text back to resend after 10 seconds
+  setTimeout(() => {
+    resendLinkBtnText.value = "Resend Magic Link";
+  }, 10000);
 };
 
 // handle Signout
@@ -37,7 +50,7 @@ const handleSignOut = () => {
       <h5>Don't see your magic link?</h5>
       <!-- Resend Magic Link -->
       <button @click="handleResendMagicLink()" class="btn btn-link w-100">
-        Resend Magic Link
+        {{ resendLinkBtnText }}
       </button>
     </div>
 

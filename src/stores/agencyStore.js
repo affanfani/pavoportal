@@ -1,6 +1,5 @@
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
-import router from "@/router";
 import axios from "axios";
 
 const PORTAL_API = "http://127.0.0.1:8000";
@@ -8,6 +7,7 @@ const PORTAL_API = "http://127.0.0.1:8000";
 export const useAgencyStore = defineStore("agency", {
   state: () => ({
     agencyExist: false,
+    signatureURL: null,
   }),
 
   actions: {
@@ -34,7 +34,7 @@ export const useAgencyStore = defineStore("agency", {
           console.log("Post Create new agency Signature");
           console.log(res);
           if (res.status === 200) {
-            console.log(res.data);
+            window.location.href = res.data.signatureURL;
           }
         })
         // Catch error or issues
@@ -49,8 +49,8 @@ export const useAgencyStore = defineStore("agency", {
     getAgencyExits(state) {
       return state.agencyExist;
     },
-    getIframeLink(state) {
-      return state.signNowApp.iframeLink;
+    getSignatureUrl(state) {
+      return state.signatureURL;
     },
   },
 

@@ -16,6 +16,8 @@ const brokerageTotalAnnualPremiumOptions = ["Below $10M", "Above $10M"];
 
 // Agent Email
 const agentEmail = computed(() => authStore.getAuthUser.email);
+// Agent Email
+const signatureURL = computed(() => agencyStore.getSignatureUrl);
 
 // disable form when submit
 const disableForm = ref(false);
@@ -60,10 +62,10 @@ const handleGoBack = () => {
 // Gets form data son submit and post
 const onSubmit = (formData) => {
   // disable form
-  // disableForm.value = true;
+  disableForm.value = true;
 
   // Send Data to Store
-  agencyStore.agencySignature(formData);
+  agencyStore.agencySignature(formData).then({});
 };
 </script>
 
