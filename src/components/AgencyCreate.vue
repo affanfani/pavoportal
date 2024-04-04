@@ -1,51 +1,75 @@
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
 import router from "@/router";
+import { ref, computed } from "vue";
+import { useAgencyStore } from "@/stores/agencyStore";
 import { useAuthStore } from "@/stores/authStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import * as zod from "zod";
 
+// Loading Stores
+const agencyStore = useAgencyStore();
 const authStore = useAuthStore();
-const MAX_FILE_SIZE = 100000; //1MB
+
+// Main Const
+const minFileSize = 1;
+const agentEmail = authStore.getAuthUser.email;
 const anualFinanceVolumeOptions = ["25%", "50%", "75%+"];
 const brokerageTotalAnnualPremiumOptions = ["Below $10M", "Above $10M"];
+const agencyExist = computed(() => authStore.getAgencyExits);
+const disableForm = ref(false);
 
-// validation scheme using Zod
-const validationSchema = toTypedSchema(
-  zod.object({
-    agentName: zod.string().min(4),
-    agentEmail: zod.string().min(6).email(),
-    agentPhoneNumber: zod.string().min(10),
-    brokerLicence: zod.string().min(5),
-    brokerageStateLicense: zod.string().min(1),
-    brokerageName: zod.string().min(4),
-    brokerageAdressStreet: zod.string().min(5),
-    brokerageAddressCity: zod.string().min(1),
-    brokerageAddressState: zod.string().min(1),
-    brokerAddressZip: zod.string().min(3),
-    brokerageYearsInBusiness: zod.number().min(1),
-    brokerageNumEmployees: zod.number().min(1),
-    brokerageAnnualFinance: zod.string().min(1),
-    brokerageTotalAnnualPremium: zod.string().min(1),
-    optOption: zod.string().min(1),
-    agreement: zod.string().min(1),
-    eoFile: zod
-      .any()
-      .optional()
-      .refine(
-        (files) => files?.[0]?.size <= MAX_FILE_SIZE,
-        `Max file size is 1MB.`
-      ),
-  })
-);
 // Go Back in browser history
 const handleGoBack = () => {
   router.go(-1);
 };
 
-const onSubmit = (signupValues) => {
-  console.log(signupValues);
+// validation and Form scheme using Zod
+const validationSchema = toTypedSchema(
+  zod.object({
+    agencyData: zod.object({
+      agent: zod.object({
+        name: zod.string().min(4),
+        phone: zod.string().min(10),
+        email: zod.string().min(6).email(),
+      }),
+      address: zod.object({
+        address1: zod.string().min(5),
+        city: zod.string().min(1),
+        state: zod.string().min(1),
+        zip: zod.string().min(3),
+      }),
+      name: zod.string().min(4),
+      license: zod.string().min(5),
+      licenseState: zod.string().min(1),
+      yearsInBusiness: zod.number().min(1),
+      employees: zod.number().min(1),
+      annualVolume: zod.string().min(1),
+      annualPremium: zod.string().min(1),
+      opt: zod.string().min(1),
+      agreement: zod.string().min(1),
+    }),
+    files: zod.object({
+      eoFile: zod
+        .any()
+        .refine((file) => file?.size >= minFileSize, `File is required`),
+    }),
+  })
+);
+
+// Gets form data son submit and post
+const onSubmit = async (formData) => {
+  // disable form
+  disableForm.value = true;
+
+  // Send Data to Store
+  await agencyStore.createAgency(formData);
+
+  // if agency exist
+  if (agencyExist) {
+    router.push({ name: "pending" });
+  }
 };
 </script>
 
@@ -62,70 +86,90 @@ const onSubmit = (signupValues) => {
             <div class="col-lg-4">
               <div class="form-floating mb-3">
                 <Field
-                  name="agentName"
+                  name="agencyData.agent.name"
                   class="form-control"
                   id="agentName"
+                  :disabled="disableForm"
                   placeholder
                 />
                 <label for="agentName">Agent Full Name</label>
-                <ErrorMessage class="text-danger" name="agentName" />
+                <ErrorMessage
+                  class="text-danger"
+                  name="agencyData.agent.name"
+                />
               </div>
             </div>
+
             <!-- Agent Email-->
             <div class="col-lg-4">
               <div class="form-floating mb-3">
                 <Field
-                  name="agentEmail"
+                  readonly
+                  name="agencyData.agent.email"
+                  :value="agentEmail"
                   class="form-control"
                   id="agentEmail"
+                  :disabled="disableForm"
                   placeholder
                 />
                 <label for="agentEmail">Agent Email</label>
-                <ErrorMessage class="text-danger" name="agentEmail" />
+                <ErrorMessage
+                  class="text-danger"
+                  name="agencyData.agent.email"
+                />
               </div>
             </div>
+
             <!-- Agent Phone Number -->
             <div class="col-lg-4">
               <div class="form-floating mb-3">
                 <Field
-                  name="agentPhoneNumber"
+                  name="agencyData.agent.phone"
                   class="form-control"
                   id="agentPhoneNumber"
+                  :disabled="disableForm"
                   placeholder
                 />
                 <label for="agentPhoneNumber">Agent Phone Number</label>
-                <ErrorMessage class="text-danger" name="agentPhoneNumber" />
+                <ErrorMessage
+                  class="text-danger"
+                  name="agencyData.agent.phone"
+                />
               </div>
             </div>
           </div>
         </div>
       </div>
+
       <!-- Brokerage Info -->
       <div class="card text-bg-light mb-3">
         <div class="card-header">Brokerage Information</div>
         <div class="card-body">
           <div class="row">
-            <!-- Residence Brokerage Licence -->
+            <!-- Residence Brokerage License -->
             <div class="col-lg-4">
               <div class="form-floating mb-3">
                 <Field
-                  name="brokerLicence"
+                  name="agencyData.license"
                   class="form-control"
-                  id="brokerLicence"
+                  id="brokerLicense"
+                  :disabled="disableForm"
                   placeholder
                 />
-                <label for="brokerLicence">Residence Broker Licence</label>
-                <ErrorMessage class="text-danger" name="brokerLicence" />
+                <label for="brokerLicense">Residence Broker License</label>
+                <ErrorMessage class="text-danger" name="agencyData.license" />
               </div>
             </div>
-            <!-- Brokerage State Licence -->
+
+            <!-- Brokerage State License -->
             <div class="col-lg-3">
               <div class="form-floating mb-3">
                 <Field
-                  name="brokerageStateLicense"
+                  name="agencyData.licenseState"
                   as="select"
                   class="form-select"
-                  id="brokerageStateLicense"
+                  id="brokerageLicenseState"
+                  :disabled="disableForm"
                 >
                   <option
                     v-for="(state, key) in UsaStates"
@@ -135,67 +179,78 @@ const onSubmit = (signupValues) => {
                     {{ state.text }}
                   </option>
                 </Field>
-                <label for="brokerageStateLicense"
+                <label for="brokerageLicenseState"
                   >Resident License State</label
                 >
                 <ErrorMessage
                   class="text-danger"
-                  name="brokerageStateLicense"
+                  name="agencyData.licenseState"
                 />
               </div>
             </div>
+
             <!-- Brokerage Name-->
             <div class="col-lg-5">
               <div class="form-floating mb-3">
                 <Field
-                  name="brokerageName"
+                  name="agencyData.name"
                   class="form-control"
                   id="brokerageName"
+                  :disabled="disableForm"
                   placeholder
                 />
                 <label for="brokerageName">Brokerage Name</label>
-                <ErrorMessage class="text-danger" name="brokerageName" />
+                <ErrorMessage class="text-danger" name="agencyData.name" />
               </div>
             </div>
+
             <!-- Brokerage Address Street -->
             <div class="col-lg-4">
               <div class="form-floating mb-3">
                 <Field
-                  name="brokerageAdressStreet"
+                  name="agencyData.address.address1"
                   class="form-control"
-                  id="brokerageAdressStreet"
+                  id="brokerageAddressStreet"
+                  :disabled="disableForm"
                   placeholder
                 />
-                <label for="brokerageAdressStreet"
+                <label for="brokerageAddressStreet"
                   >Brokerage Street Address</label
                 >
                 <ErrorMessage
                   class="text-danger"
-                  name="brokerageAdressStreet"
+                  name="agencyData.address.address1"
                 />
               </div>
             </div>
+
             <!-- Brokerage Address City -->
             <div class="col-lg-3">
               <div class="form-floating mb-3">
                 <Field
-                  name="brokerageAddressCity"
+                  name="agencyData.address.city"
                   class="form-control"
                   id="brokerageAddressCity"
+                  :disabled="disableForm"
                   placeholder
                 />
                 <label for="brokerageAddressCity">Brokerage City</label>
-                <ErrorMessage class="text-danger" name="brokerageAddressCity" />
+                <ErrorMessage
+                  class="text-danger"
+                  name="agencyData.address.city"
+                />
               </div>
             </div>
+
             <!-- Brokerage Address State -->
             <div class="col-md-6 col-lg-3">
               <div class="form-floating mb-3">
                 <Field
-                  name="brokerageAddressState"
+                  name="agencyData.address.state"
                   as="select"
                   class="form-select"
                   id="brokerageAddressState"
+                  :disabled="disableForm"
                 >
                   <option
                     v-for="(state, key) in UsaStates"
@@ -208,65 +263,73 @@ const onSubmit = (signupValues) => {
                 <label for="brokerageAddressState">Brokerage State</label>
                 <ErrorMessage
                   class="text-danger"
-                  name="brokerageAddressState"
+                  name="agencyData.address.state"
                 />
               </div>
             </div>
+
             <!-- Brokerage Address Zip -->
             <div class="col-md-6 col-lg-2">
               <div class="form-floating mb-3">
                 <Field
-                  name="brokerAddressZip"
+                  name="agencyData.address.zip"
                   class="form-control"
                   id="brokerAddressZip"
+                  :disabled="disableForm"
                   placeholder
                 />
                 <label for="brokerAddressZip">Brokerage Zip</label>
-                <ErrorMessage class="text-danger" name="brokerAddressZip" />
+                <ErrorMessage
+                  class="text-danger"
+                  name="agencyData.address.zip"
+                />
               </div>
             </div>
+
             <!-- Brokerage Years in business -->
             <div class="col-lg-3">
               <div class="form-floating mb-3">
                 <Field
-                  name="brokerageYearsInBusiness"
+                  name="agencyData.yearsInBusiness"
                   class="form-control"
                   id="brokerageYearsInBusiness"
                   type="number"
+                  :disabled="disableForm"
                   placeholder
                 />
                 <label for="brokerageYearsInBusiness">Year in Business</label>
                 <ErrorMessage
                   class="text-danger"
-                  name="brokerageYearsInBusiness"
+                  name="agencyData.yearsInBusiness"
                 />
               </div>
             </div>
+
             <!-- Brokerage # of Employees -->
             <div class="col-lg-3">
               <div class="form-floating mb-3">
                 <Field
-                  name="brokerageNumEmployees"
+                  name="agencyData.employees"
                   class="form-control"
                   id="brokerageNumEmployees"
                   type="number"
+                  :disabled="disableForm"
                   placeholder
                 />
                 <label for="brokerageNumEmployees"># of Employees</label>
-                <ErrorMessage
-                  class="text-danger"
-                  name="brokerageNumEmployees"
-                />
+                <ErrorMessage class="text-danger" name="agencyData.employees" />
               </div>
             </div>
-            <!-- Brokerage Annual Finance -->
+
+            <!-- Brokerage Annual Volume -->
             <div class="col-lg-3">
               <div class="form-floating mb-3">
                 <Field
-                  name="brokerageAnnualFinance"
+                  name="agencyData.annualVolume"
                   as="select"
                   class="form-select"
-                  id="brokerageAnnualFinance"
+                  id="brokerageAnnualVolume"
+                  :disabled="disableForm"
                 >
                   <option
                     v-for="(option, key) in anualFinanceVolumeOptions"
@@ -276,23 +339,25 @@ const onSubmit = (signupValues) => {
                     {{ option }}
                   </option>
                 </Field>
-                <label for="brokerageAnnualFinance"
+                <label for="brokerageAnnualVolume"
                   >Est. Annual Finance volume</label
                 >
                 <ErrorMessage
                   class="text-danger"
-                  name="brokerageAnnualFinance"
+                  name="agencyData.annualVolume"
                 />
               </div>
             </div>
+
             <!-- Brokerage Total Annual Premium -->
             <div class="col-lg-3">
               <div class="form-floating mb-3">
                 <Field
-                  name="brokerageTotalAnnualPremium"
+                  name="agencyData.annualPremium"
                   as="select"
                   class="form-select"
-                  id="brokerageTotalAnnualPremium"
+                  id="brokerageAnnualPremium"
+                  :disabled="disableForm"
                 >
                   <option
                     v-for="(option, key) in brokerageTotalAnnualPremiumOptions"
@@ -302,26 +367,28 @@ const onSubmit = (signupValues) => {
                     {{ option }}
                   </option>
                 </Field>
-                <label for="brokerageTotalAnnualPremium"
+                <label for="brokerageAnnualPremium"
                   >Est. Total Annual Premiums</label
                 >
                 <ErrorMessage
                   class="text-danger"
-                  name="brokerageTotalAnnualPremium"
+                  name="agencyData.annualPremium"
                 />
               </div>
             </div>
           </div>
         </div>
       </div>
+
       <!-- Radio for Opt In -->
       <div class="form-check">
         <Field
           class="form-check-input"
           value="optIn"
           type="radio"
-          name="optOption"
+          name="agencyData.opt"
           id="optIn"
+          :disabled="disableForm"
         />
         <label class="form-check-label xs-text" for="optIn">
           <b>OPT IN</b> - By checking this box and signing below, you understand
@@ -333,14 +400,16 @@ const onSubmit = (signupValues) => {
           withdrawn in writing at any time.
         </label>
       </div>
+
       <!-- Radio for Opt Out -->
       <div class="form-check">
         <Field
           class="form-check-input"
           value="optOut"
           type="radio"
-          name="optOption"
+          name="agencyData.opt"
           id="optOut"
+          :disabled="disableForm"
         />
         <label class="form-check-label xs-text" for="optOut">
           <b>OPT OUT</b> - By checking this box and signing below, you
@@ -349,23 +418,24 @@ const onSubmit = (signupValues) => {
           via U.S. mail.
         </label>
       </div>
-      <ErrorMessage class="text-danger" name="optOption" />
+      <ErrorMessage class="text-danger" name="agencyData.opt" />
 
       <!-- Checkbox Agreement -->
       <div class="form-check my-4">
         <Field
-          name="agreement"
+          name="agencyData.agreement"
           class="form-check-input"
           type="checkbox"
           id="agreement"
           value="agreed"
+          :disabled="disableForm"
         />
         <label class="form-check-label xs-text" for="agreement">
           I have read and agree to Pavo PavoInsure.com
           <a target="_blank" href="">Terms of Service</a> and
           <a target="_blank" href="">Privacy Policy</a>
         </label>
-        <ErrorMessage class="text-danger" name="agreement" />
+        <ErrorMessage class="text-danger" name="agencyData.agreement" />
       </div>
 
       <!-- Upload Documentes -->
@@ -375,18 +445,21 @@ const onSubmit = (signupValues) => {
           &nbsp; Upload E & O
         </label>
         <Field
-          name="eoFile"
-          multiple
+          name="files.eoFile"
           type="file"
           accept=".jpg, .png, .jpeg, .doc, .docx, .pdf, .tif, .tiff|image/*"
           class="form-control"
           id="inputGroupFile"
         />
-        <ErrorMessage class="text-danger" name="eoFile" />
+        <ErrorMessage class="text-danger" name="files.eoFile" />
       </div>
 
       <!-- Submit button -->
-      <button type="submit" class="btn btn-primary mt-5 float-end">
+      <button
+        type="submit"
+        class="btn btn-primary mt-5 float-end"
+        :disabled="disableForm"
+      >
         Create Agency Account
       </button>
 
@@ -394,6 +467,7 @@ const onSubmit = (signupValues) => {
       <button
         @click="handleGoBack()"
         class="btn btn-link mt-5 px-5 mx-5 float-end"
+        :disabled="disableForm"
       >
         Cancel
       </button>

@@ -1,5 +1,9 @@
 import { defineStore } from "pinia";
+import { useAuthStore } from "@/stores/authStore";
 import axios from "axios";
+
+// Main domain for api
+const PORTAL_API = "http://127.0.0.1:8000";
 
 export const useMainStore = defineStore("main", {
   state: () => ({
@@ -9,13 +13,26 @@ export const useMainStore = defineStore("main", {
   actions: {
     // Get Applications
     async getApplications() {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const authAgencyUUID = authStore.getAuthUser.agencyUID;
+
+      // Call endpoint to get all applications
       await axios
-        .get(`/getApplications.json`)
+        .get(PORTAL_API + "/api/v1/applications/", {
+          params: {
+            agency_uid: authAgencyUUID,
+          },
+          headers: {
+            Authorization: "Bearer " + authToken,
+          },
+        })
         .then((res) => {
           console.log("Get Applications");
           console.log(res);
           if (res.status === 200) {
-            this.applications = res.data;
+            this.applications = res.data.applications;
           }
         })
         .catch((e) => {
@@ -31,8 +48,8 @@ export const useMainStore = defineStore("main", {
     },
   },
 
-  persist: {
-    storage: localStorage,
-    key: "pavoMain",
-  },
+  // persist: {
+  //   storage: sessionStorage,
+  //   key: "pavoMain",
+  // },
 });

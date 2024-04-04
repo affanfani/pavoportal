@@ -1,13 +1,19 @@
 <script setup>
+import router from "@/router";
 import { useMainStore } from "@/stores/mainStore";
 import { computed, onMounted } from "vue";
 
 const mainStore = useMainStore();
 
+// Get Applications
 const applications = computed(() => mainStore.getApplicationsData);
 
-const handleNewQuote = () => {};
+// When Clicking New Quote
+const handleNewQuote = () => {
+  router.push({ name: "applicationcreate" });
+};
 
+// When loading component Run :
 onMounted(() => {
   mainStore.getApplications();
 });

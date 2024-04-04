@@ -6,6 +6,8 @@ import PavoLogo from "@/assets/img/pavo_logo.png";
 import { computed } from "vue";
 
 const authStore = useAuthStore();
+
+// check when magic link is sent
 const magicLinkSent = computed(() => authStore.getMagicLinkSent);
 </script>
 

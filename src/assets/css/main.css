@@ -1,24 +1,31 @@
-.xs-text{
+.xs-text {
   font-size: 10px;
 }
 
-.clickable{
+.clickable {
   cursor: pointer;
 }
 
-
 /* Bootstrap Overrides */
-
 .btn-primary,
-.btn-primary:hover{
-  background-color: #006269;
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active,
+.btn-primary:disabled {
+  background-color: #006269 !important;
   border-color: #006269;
+  border: none;
+  outline: none;
 }
 
 .btn-link,
-.btn-link:hover{
-  color: #006269;
+.btn-link:hover,
+.btn-link:focus,
+.btn-link:active,
+.btn-link:disabled {
+  color: #006269 !important;
   font-weight: 500;
   text-decoration: none;
+  border: none;
+  outline: none;
 }
-

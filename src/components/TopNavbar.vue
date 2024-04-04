@@ -1,8 +1,18 @@
 <script setup>
+import router from "@/router";
 import { useAuthStore } from "@/stores/authStore";
 import PavoLogo from "@/assets/img/pavo_logo.png";
 
+// Loading Stores
 const authStore = useAuthStore();
+
+// get Username
+const userName = authStore.getAuthUser.name;
+
+// handle Go to Dashboard
+const handleGoToDashboard = () => {
+  router.push({ name: "dashboard" });
+};
 
 // handle Signout
 const handleSignOut = () => {
@@ -33,17 +43,21 @@ const handleSignOut = () => {
       <div class="collapse navbar-collapse" id="navbarSupportedContent">
         <!-- Menu Links and options -->
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-          <li class="nav-item">
-            <button @click="" class="nav-link active" aria-current="page">
+          <!-- <li class="nav-item">
+            <button
+              @click="handleGoToDashboard()"
+              class="nav-link active"
+              aria-current="page"
+            >
               Dashboard
             </button>
-          </li>
-          <li class="nav-item">
+          </li> -->
+          <!-- <li class="nav-item">
             <a class="nav-link" href="#">Applications</a>
           </li>
           <li class="nav-item">
             <a class="nav-link" href="#">Users</a>
-          </li>
+          </li> -->
         </ul>
 
         <!-- Search option -->
@@ -69,10 +83,9 @@ const handleSignOut = () => {
                 aria-expanded="false"
               >
                 <!-- USER Circle 1st Email letter -->
-                R Profile
+                {{ userName }}
               </a>
               <ul class="dropdown-menu">
-                <li class="dropdown-item">Profile</li>
                 <li><hr class="dropdown-divider" /></li>
                 <li class="dropdown-item clickable" @click="handleSignOut()">
                   Sign Out
