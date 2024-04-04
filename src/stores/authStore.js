@@ -5,6 +5,7 @@ import axios from "axios";
 
 export const useAuthStore = defineStore("auth", {
   state: () => ({
+    authIsLoading: false,
     // Magiclink and login
     magicLinkSent: false,
     emailLogin: null,
@@ -116,6 +117,9 @@ export const useAuthStore = defineStore("auth", {
     },
     getAccountExists(state) {
       return state.accountExists;
+    },
+    getAuthIsLoading(state) {
+      return state.authIsLoading;
     },
   },
 

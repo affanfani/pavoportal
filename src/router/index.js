@@ -68,13 +68,6 @@ router.beforeEach(async (to) => {
   const authStore = useAuthStore();
   const sessionStore = useSessionStore();
 
-  console.log("autyToken: " + authStore.authToken);
-  console.log("isApproved : " + authStore.isApproved);
-  console.log("isAdmin : " + authStore.isAdmin);
-  console.log("AccountExist : " + authStore.accountExists);
-  console.log("authTokenSession: " + sessionStore.authToken);
-  console.log(authStore.user);
-
   // check for Token
   if (to.name === "authMagicLink") {
     authStore.$reset();
@@ -82,8 +75,11 @@ router.beforeEach(async (to) => {
     sessionStore.getSessionToken(to.query.token);
   }
 
+  // Check user auth data
   if (sessionStore.authToken && authStore.authToken === null) {
+    authStore.authIsLoading = true;
     await authStore.checkSessionAuth();
+    authStore.authIsLoading = false;
   }
 
   // Open routes
