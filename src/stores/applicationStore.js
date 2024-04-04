@@ -2,8 +2,6 @@ import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
 import axios from "axios";
 
-const PORTAL_API = "http://127.0.0.1:8000";
-
 export const useApplicationStore = defineStore("application", {
   state: () => ({
     allApplicationsData: {},
@@ -26,7 +24,7 @@ export const useApplicationStore = defineStore("application", {
       const authAgencyUUID = authStore.getAuthUser.agencyUID;
 
       await axios
-        .get(PORTAL_API + "/api/v1/applications/", {
+        .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/", {
           params: {
             agency_uid: authAgencyUUID,
           },

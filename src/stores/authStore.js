@@ -3,10 +3,9 @@ import { useSessionStore } from "@/stores/sessionStore";
 import router from "@/router";
 import axios from "axios";
 
-const PORTAL_API = "http://127.0.0.1:8000";
-
 export const useAuthStore = defineStore("auth", {
   state: () => ({
+    authIsLoading: false,
     // Magiclink and login
     magicLinkSent: false,
     emailLogin: null,
@@ -27,7 +26,7 @@ export const useAuthStore = defineStore("auth", {
     // send Magic Link
     async sendMagicLink(userEmail) {
       await axios
-        .post(PORTAL_API + "/api/v1/auth/login", {
+        .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/auth/login", {
           email: userEmail,
         })
         .then((res) => {
@@ -62,7 +61,7 @@ export const useAuthStore = defineStore("auth", {
       }
       await axios
         // Post to API to check session auth data
-        .post(PORTAL_API + "/api/v1/session/check", "", {
+        .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/session/check", "", {
           headers: {
             Authorization: "Bearer " + this.authToken,
           },
@@ -119,8 +118,8 @@ export const useAuthStore = defineStore("auth", {
     getAccountExists(state) {
       return state.accountExists;
     },
-    getState(state) {
-      return state;
+    getAuthIsLoading(state) {
+      return state.authIsLoading;
     },
   },
 

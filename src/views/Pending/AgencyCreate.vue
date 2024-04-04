@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from "vue";
+import { computed, onBeforeMount } from "vue";
 import { useAgencyStore } from "@/stores/agencyStore";
 import PavoLogo from "@/assets/img/pavo_logo.png";
 import AgencyCreate from "@/components/AgencyCreate.vue";
@@ -9,6 +9,12 @@ import LoadingAgencyCreate from "@/components/Loaders/AgencyCreateLoader.vue";
 const agencyStore = useAgencyStore();
 
 const isLoading = computed(() => agencyStore.getIsLoadingCreate);
+
+// Do stuff before mounted
+onBeforeMount(() => {
+  // reset the agency store
+  agencyStore.$reset();
+});
 </script>
 
 <template>

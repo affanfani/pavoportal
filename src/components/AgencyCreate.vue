@@ -17,7 +17,7 @@ const minFileSize = 1;
 const agentEmail = authStore.getAuthUser.email;
 const anualFinanceVolumeOptions = ["25%", "50%", "75%+"];
 const brokerageTotalAnnualPremiumOptions = ["Below $10M", "Above $10M"];
-const agencyExist = computed(() => authStore.getAgencyExits);
+const agencyExist = computed(() => agencyStore.getAgencyExits);
 const disableForm = ref(false);
 
 // Go Back in browser history
@@ -67,7 +67,7 @@ const onSubmit = async (formData) => {
   await agencyStore.createAgency(formData);
 
   // if agency exist
-  if (agencyExist) {
+  if (agencyExist.value) {
     router.push({ name: "pending" });
   }
 };
@@ -432,8 +432,13 @@ const onSubmit = async (formData) => {
         />
         <label class="form-check-label xs-text" for="agreement">
           I have read and agree to Pavo PavoInsure.com
-          <a target="_blank" href="">Terms of Service</a> and
-          <a target="_blank" href="">Privacy Policy</a>
+          <a target="_blank" href="https://www.pavoinsure.com/terms"
+            >Terms of Service</a
+          >
+          and
+          <a target="_blank" href="https://www.pavoinsure.com/privacy"
+            >Privacy Policy</a
+          >
         </label>
         <ErrorMessage class="text-danger" name="agencyData.agreement" />
       </div>

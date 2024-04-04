@@ -24,7 +24,12 @@ const handleSignOut = () => {
   <nav class="navbar navbar-expand-lg bg-body-tertiary">
     <div class="container">
       <!-- Logo -->
-      <img class="navbar-brand" width="140px" :src="PavoLogo" />
+      <img
+        @click="handleGoToDashboard()"
+        class="navbar-brand"
+        width="140px"
+        :src="PavoLogo"
+      />
 
       <!-- Mobile Button -->
       <button
@@ -43,7 +48,7 @@ const handleSignOut = () => {
       <div class="collapse navbar-collapse" id="navbarSupportedContent">
         <!-- Menu Links and options -->
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-          <!-- <li class="nav-item">
+          <li class="nav-item">
             <button
               @click="handleGoToDashboard()"
               class="nav-link active"
@@ -51,7 +56,7 @@ const handleSignOut = () => {
             >
               Dashboard
             </button>
-          </li> -->
+          </li>
           <!-- <li class="nav-item">
             <a class="nav-link" href="#">Applications</a>
           </li>

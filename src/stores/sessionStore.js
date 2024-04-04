@@ -3,8 +3,6 @@ import { useAuthStore } from "@/stores/authStore";
 import router from "@/router";
 import axios from "axios";
 
-const PORTAL_API = "http://127.0.0.1:8000";
-
 export const useSessionStore = defineStore("session", {
   state: () => ({
     authToken: null,
@@ -17,7 +15,7 @@ export const useSessionStore = defineStore("session", {
       const authStore = useAuthStore();
       // Post to API to get Session token
       await axios
-        .post(PORTAL_API + "/api/v1/auth/gettoken", {
+        .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/auth/gettoken", {
           token: magicLinkToken,
         })
         .then(async (res) => {
