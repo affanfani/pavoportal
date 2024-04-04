@@ -7,12 +7,15 @@ const PORTAL_API = "http://127.0.0.1:8000";
 export const useAgencyStore = defineStore("agency", {
   state: () => ({
     agencyExist: false,
-    signatureURL: null,
+    isLoadingCreate: false,
   }),
 
   actions: {
     // Create New Agency
-    async agencySignature(formParams) {
+    async createAgency(formParams) {
+      // Show loader
+      this.isLoadingCreate = true;
+
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -29,7 +32,7 @@ export const useAgencyStore = defineStore("agency", {
             Authorization: "Bearer " + authToken,
           },
         })
-        // if response is 200ok
+        // if response is 200 ok
         .then((res) => {
           console.log("Post Create new agency Signature");
           console.log(res);
@@ -39,7 +42,11 @@ export const useAgencyStore = defineStore("agency", {
         })
         // Catch error or issues
         .catch((e) => {
-          console.log(e);
+          // if agency already exist
+          if (e.response.status === 409) {
+            this.agencyExist = true;
+            this.isLoadingCreate = false;
+          }
         });
       return;
     },
@@ -49,8 +56,8 @@ export const useAgencyStore = defineStore("agency", {
     getAgencyExits(state) {
       return state.agencyExist;
     },
-    getSignatureUrl(state) {
-      return state.signatureURL;
+    getIsLoadingCreate(state) {
+      return state.isLoadingCreate;
     },
   },
 

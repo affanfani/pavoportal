@@ -1,11 +1,20 @@
 <script setup>
+import { computed } from "vue";
+import { useAgencyStore } from "@/stores/agencyStore";
 import PavoLogo from "@/assets/img/pavo_logo.png";
 import AgencyCreate from "@/components/AgencyCreate.vue";
+import LoadingAgencyCreate from "@/components/Loaders/AgencyCreateLoader.vue";
+
+// Loading Stores
+const agencyStore = useAgencyStore();
+
+const isLoading = computed(() => agencyStore.getIsLoadingCreate);
 </script>
 
 <template>
   <div class="agencyView">
-    <div class="container">
+    <LoadingAgencyCreate v-if="isLoading" />
+    <div class="container" v-else>
       <div class="row mt-5">
         <div class="col text-center">
           <img :src="PavoLogo" width="200" alt="" />
