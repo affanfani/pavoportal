@@ -121,7 +121,7 @@ jobs:
           echo "[INFO] Invalidating Cloudfront cache"
           INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id E14MK8425SLZ9R --paths "/*" | jq .Invalidation.Id)
           echo "[INFO] Invalidation ID: $INVALIDATION_ID"
-          until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id E14MK8425SLZ9R | grep -q Completed; do sleep 30; done
+          #until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id E14MK8425SLZ9R | grep -q Completed; do sleep 30; done
           echo "[INFO] Deployment completed"
 
       - name: Configure AWS Credentials (Prod)
@@ -139,6 +139,6 @@ jobs:
           echo "[INFO] Invalidating Cloudfront cache"
           INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id E20YLWLPKUQ86Z --paths "/*" | jq .Invalidation.Id)
           echo "[INFO] Invalidation ID: $INVALIDATION_ID"
-          until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id E20YLWLPKUQ86Z | grep -q Completed; do sleep 30; done
+          #until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id E20YLWLPKUQ86Z | grep -q Completed; do sleep 30; done
           echo "[INFO] Deployment completed"
 
