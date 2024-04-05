@@ -19,8 +19,6 @@ export const useSessionStore = defineStore("session", {
           token: magicLinkToken,
         })
         .then(async (res) => {
-          console.log("Call to get PAVO Session Token");
-          console.log(res);
           if (res.status === 200) {
             this.authToken = res.data.sessionToken;
             // get Auth Variables

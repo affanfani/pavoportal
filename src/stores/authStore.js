@@ -30,8 +30,6 @@ export const useAuthStore = defineStore("auth", {
           email: userEmail,
         })
         .then((res) => {
-          console.log("send magic Link");
-          console.log(res);
           if (res.status === 200) {
             this.emailLogin = userEmail;
             this.magicLinkSent = true;
@@ -67,8 +65,6 @@ export const useAuthStore = defineStore("auth", {
           },
         })
         .then((res) => {
-          console.log("Call to get PAVO Session AUth Data");
-          console.log(res);
           if (res.status === 200) {
             this.buildAuth(res.data);
           }

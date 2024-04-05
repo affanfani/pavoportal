@@ -45,12 +45,9 @@ export const useApplicationStore = defineStore("application", {
 
     async saveInsuredInfo(insuredData) {
       this.newApplicationData.insured = insuredData;
-
-      console.log(this.newApplicationData);
     },
     async savePolicy(policyData) {
       this.newApplicationData.policies = insuredData;
-      console.log(this.newApplicationData);
     },
   },
 
