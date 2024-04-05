@@ -2,309 +2,418 @@
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
 import Intermediaries from "@/assets/json/intermediaries.json";
-import { computed } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
-import { Form, Field, ErrorMessage } from "vee-validate";
-import { toTypedSchema } from "@vee-validate/zod";
-import * as zod from "zod";
-
-const applicationsStore = useApplicationStore();
-
-const currentApplication = computed(
-  () => applicationsStore.getCurrentApplicationData
-);
+import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
+import * as yup from "yup";
 
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 
-const validationSchema = toTypedSchema(
-  zod.object({
-    coverageType: zod.string().min(4),
-    policyEffectiveDate: zod.string().min(5),
-    policyTerm: zod.string().min(1),
-    policyPremium: zod.number().min(1),
-    taxes: zod.number().min(1),
-    policyFees: zod.string().min(1),
-    insuranceCompany: zod.string().min(1),
-    wholesalerOrGeneralAgent: zod.string().min(1),
-    brokerFees: zod.string().min(1),
-    daysToCancel: zod.string().min(1),
-    miniumEarnedPremium: zod.string().min(1),
-  })
-);
-
-const handleAddPolicy = () => {
-  //Code goes here
+const initialData = {
+  policies: [
+    {
+      carrier: {
+        uid: "",
+      },
+      lob: "",
+      effectiveDate: "",
+      policyTerm: "",
+      premium: "",
+      wholesalerOrGeneralAgent: "",
+      fees: {
+        policyFee: "",
+        taxStampFee: "",
+        brokerFee: "",
+      },
+      daysToCancel: "",
+      minimumEarnedPercent: "",
+      auditablePolicy: false,
+      hasShortRateTerms: false,
+      hasFilings: false,
+    },
+  ],
 };
-// Gets form data son submit and post
-const onSubmit = (formData) => {};
+
+const schema = yup.object().shape({
+  policies: yup
+    .array()
+    .of(
+      yup.object().shape({
+        lob: yup.string().required().label("Coverage Type"),
+        effectiveDate: yup.string().required().label("Policy Effective Date"),
+        policyTerm: yup.number().required().label("Policy Term in Months"),
+        premium: yup.number().required().label("Policy Premium"),
+        carrier: yup.object({
+          uid: yup.string().required().label("Insurance Company"),
+        }),
+        wholesalerOrGeneralAgent: yup
+          .string()
+          .required()
+          .label("Wholesaler Or General Agent"),
+        fees: yup.object({
+          policyFee: yup.number().required().label("Policy Fees"),
+          taxStampFee: yup.number().required().label("Taxes"),
+          brokerFee: yup.number().required().label("Broker Fees"),
+        }),
+        daysToCancel: yup.number().required().label("Days To Cancel"),
+        minimumEarnedPercent: yup
+          .number()
+          .required()
+          .label("Minimum Earned Premium"),
+        auditablePolicy: yup.bool(),
+        hasShortRateTerms: yup.bool(),
+        hasFilings: yup.bool(),
+      })
+    )
+    .strict(),
+});
+
+// vanella javascript to click
+const openReviewInfo = () => {
+  var policyInfoBtn = document.getElementById("policyInfoBtn");
+  policyInfoBtn.click();
+};
+
+function onSubmit(values) {
+  values.policies.forEach((formData) => {
+    formData["policyNumber"] = "TBD";
+    formData["intermediaries"] = [];
+    formData["expirationDate"] = "";
+    formData["customGUID"] = "";
+  });
+
+  // Save insured information
+  applicationsStore.saveInsuredData(formData);
+  // after validations and submit open the next option
+  openReviewInfo();
+}
 </script>
 
 <template>
   <div>
-    <Form @submit="onSubmit" :validation-schema="validationSchema">
-      <div class="row">
-        <!-- Coverage Type -->
-        <div class="col-lg-4">
-          <div class="form-floating mb-3">
-            <Field
-              name="coverageType"
-              as="select"
-              class="form-select"
-              id="coverageType"
-            >
-              <option
-                v-for="(option, key) in LOBs"
-                :key="key"
-                :value="option.lob_uid"
-              >
-                {{ option.lob_name }}
-              </option>
-            </Field>
-            <label for="coverageType">Coverage Type</label>
-            <ErrorMessage class="text-danger" name="coverageType" />
-          </div>
-        </div>
-
-        <!-- Policy Effective Date -->
-        <div class="col-lg-4">
-          <div class="form-floating mb-3">
-            <Field
-              type="date"
-              name="policyEffectiveDate"
-              class="form-control"
-              id="policyEffectiveDate"
-              placeholder
-            />
-            <label for="policyEffectiveDate">Policy Effective Date</label>
-            <ErrorMessage class="text-danger" name="policyEffectiveDate" />
-          </div>
-        </div>
-
-        <!-- Policy Term Months -->
-        <div class="col-lg-4">
-          <div class="form-floating mb-3">
-            <Field
-              type="number"
-              name="policyTerm"
-              class="form-control"
-              id="policyTerm"
-              placeholder
-            />
-            <label for="policyTerm">Policy Terms in Months</label>
-            <ErrorMessage class="text-danger" name="policyTerm" />
-          </div>
-        </div>
-
-        <!-- Policy Premium -->
-        <div class="col-lg-4 mb-3">
-          <div class="input-group">
-            <span class="input-group-text">$</span>
-            <div class="form-floating">
-              <Field
-                type="number"
-                name="policyPremium"
-                class="form-control"
-                id="policyPremium"
-                placeholder
-              />
-              <label for="policyPremium">Policy Premium</label>
-            </div>
-          </div>
-          <ErrorMessage class="text-danger" name="policyPremium" />
-        </div>
-
-        <!-- Policy Taxes -->
-        <div class="col-lg-4 mb-3">
-          <div class="input-group">
-            <span class="input-group-text">$</span>
-            <div class="form-floating">
-              <Field
-                type="number"
-                name="taxes"
-                class="form-control"
-                id="taxes"
-                placeholder
-              />
-              <label for="taxes">Taxes</label>
-            </div>
-          </div>
-          <ErrorMessage class="text-danger" name="taxes" />
-        </div>
-
-        <!-- Policy Fees -->
-        <div class="col-lg-4 mb-3">
-          <div class="input-group">
-            <span class="input-group-text">$</span>
-            <div class="form-floating">
-              <Field
-                type="number"
-                name="policyFees"
-                class="form-control"
-                id="policyFees"
-                placeholder
-              />
-              <label for="policyFees">Policy Fees</label>
-            </div>
-          </div>
-          <ErrorMessage class="text-danger" name="policyFees" />
-        </div>
-
-        <!-- Insurance Company -->
-        <div class="col-lg-4">
-          <div class="form-floating mb-3">
-            <Field
-              name="insuranceCompany"
-              as="select"
-              class="form-select"
-              id="insuranceCompany"
-            >
-              <option
-                v-for="(option, key) in Carriers"
-                :key="key"
-                :value="option.carrier_uid"
-              >
-                {{ option.carrier_name }}
-              </option>
-            </Field>
-            <label for="insuranceCompany">Insurance Company</label>
-            <ErrorMessage class="text-danger" name="insuranceCompany" />
-          </div>
-        </div>
-
-        <!-- Wholesaler Or General Agent -->
-        <div class="col-lg-4">
-          <div class="form-floating mb-3">
-            <Field
-              name="wholesalerOrGeneralAgent"
-              as="select"
-              class="form-select"
-              id="wholesalerAgent"
-            >
-              <option
-                v-for="(option, key) in Intermediaries"
-                :key="key"
-                :value="option.intermediary_uid"
-              >
-                {{ option.intermediary_name }}
-              </option>
-            </Field>
-            <label for="wholesalerAgent">Wholesaler Or General Agent</label>
-            <ErrorMessage class="text-danger" name="wholesalerOrGeneralAgent" />
-          </div>
-        </div>
-
-        <!-- Broker Fees -->
-        <div class="col-lg-4 mb-3">
-          <div class="input-group">
-            <span class="input-group-text">$</span>
-            <div class="form-floating">
-              <Field
-                type="number"
-                name="brokerFees"
-                class="form-control"
-                id="brokerFees"
-                placeholder
-              />
-              <label for="brokerFees">Broker Fees</label>
-            </div>
-          </div>
-          <ErrorMessage class="text-danger" name="brokerFees" />
-        </div>
-
-        <!-- Days to Cancel -->
-        <div class="col-lg-4">
-          <div class="form-floating mb-3">
-            <Field
-              name="daysToCancel"
-              as="select"
-              class="form-select"
-              id="daysToCancel"
-            >
-              <option
-                v-for="(option, key) in daysToCancel"
-                :key="key"
-                :value="option"
-              >
-                {{ option }}
-              </option>
-            </Field>
-            <label for="daysToCancel">Days to Cancel</label>
-            <ErrorMessage class="text-danger" name="daysToCancel" />
-          </div>
-        </div>
-
-        <!-- Minimum Earned Premium-->
-        <div class="col-lg-4 mb-3">
-          <div class="input-group">
-            <div class="form-floating">
-              <Field
-                type="number"
-                name="miniumEarnedPremium"
-                class="form-control"
-                id="miniumEarnedPremium"
-                placeholder
-              />
-              <label for="miniumEarnedPremium">Minimum Earned Premium</label>
-            </div>
-            <span class="input-group-text">%</span>
-          </div>
-          <ErrorMessage class="text-danger" name="miniumEarnedPremium" />
-        </div>
-
-        <div class="col-lg-4">
-          <div class="mb-3">
-            <p>Does the policy have?</p>
-            <label for="auditablePolicy">
-              <Field
-                type="checkbox"
-                name="auditablePolicy"
-                class="form-check-input"
-                id="auditablePolicy"
-              />
-              Auditable Policy </label
-            ><br />
-            <label for="shortRateCancellation">
-              <Field
-                type="checkbox"
-                name="shortRateCancellation"
-                class="form-check-input"
-                id="shortRateCancellation"
-              />
-              Short Rate Cancellation </label
-            ><br />
-            <label for="pucDotAutoFilling">
-              <Field
-                type="checkbox"
-                name="pucDotAutoFilling"
-                class="form-check-input"
-                id="pucDotAutoFilling"
-              />
-              PUC or DOT Auto Filling
-            </label>
-          </div>
-        </div>
-      </div>
-      <div class="row">
-        <button
-          type="button"
-          class="btn btn-link my-4"
-          @click="handleAddPolicy()"
+    <Form
+      @submit="onSubmit"
+      :initial-values="initialData"
+      :validation-schema="schema"
+    >
+      <FieldArray name="policies" v-slot="{ fields, push, remove }">
+        <fieldset
+          class="InputGroup"
+          v-for="(field, idx) in fields"
+          :key="field.key"
         >
-          + Add Another Policy
-        </button>
-        <!-- Submit button -->
-        <div class="col text-center">
-          <button
-            data-bs-toggle="collapse"
-            data-bs-target="#collapseThree"
-            aria-expanded="false"
-            aria-controls="collapseThree"
-            type="submit"
-            class="btn btn-primary mt-2"
-          >
-            Confirm and Get Quotes
+          <div class="card mb-4">
+            <div class="card-header">
+              <div class="float-start">Policy {{ idx + 1 }}</div>
+              <div class="float-end">
+                <div class="btn-link clickable" @click="remove(idx)">
+                  <small class="text-danger">Remove</small>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-lg-4">
+                  <div class="form-floating mb-3">
+                    <Field
+                      :name="`policies[${idx}].lob`"
+                      :id="`lob_${idx}`"
+                      class="form-select"
+                      as="select"
+                    >
+                      <option
+                        v-for="(option, key) in LOBs"
+                        :key="key"
+                        :value="option.lob_name"
+                      >
+                        {{ option.lob_name }}
+                      </option>
+                    </Field>
+                    <label :for="`lob_${idx}`">Coverage Type</label>
+                    <ErrorMessage
+                      class="text-danger"
+                      :name="`policies[${idx}].lob`"
+                    />
+                  </div>
+                </div>
+
+                <!-- Policy Effective Date -->
+                <div class="col-lg-4">
+                  <div class="form-floating mb-3">
+                    <Field
+                      type="date"
+                      :name="`policies[${idx}].effectiveDate`"
+                      :id="`effectiveDate_${idx}`"
+                      class="form-control"
+                      placeholder
+                    />
+                    <label :for="`effectiveDate_${idx}`"
+                      >Policy Effective Date</label
+                    >
+                    <ErrorMessage
+                      class="text-danger"
+                      :name="`policies[${idx}].effectiveDate`"
+                    />
+                  </div>
+                </div>
+
+                <!-- Policy Term Months -->
+                <div class="col-lg-4">
+                  <div class="form-floating mb-3">
+                    <Field
+                      type="number"
+                      value="12"
+                      :name="`policies[${idx}].policyTerm`"
+                      :id="`policyTerm_${idx}`"
+                      class="form-control"
+                      placeholder
+                    />
+                    <label :for="`policyTerm_${idx}`"
+                      >Policy Terms in Months</label
+                    >
+                    <ErrorMessage
+                      class="text-danger"
+                      :name="`policies[${idx}].policyTerm`"
+                    />
+                  </div>
+                </div>
+
+                <!-- Policy Premium -->
+                <div class="col-lg-4 mb-3">
+                  <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <div class="form-floating">
+                      <Field
+                        type="number"
+                        :name="`policies[${idx}].premium`"
+                        :id="`premium_${idx}`"
+                        class="form-control"
+                        placeholder
+                      />
+                      <label :for="`premium_${idx}`">Policy Premium</label>
+                    </div>
+                  </div>
+                  <ErrorMessage
+                    class="text-danger"
+                    :name="`policies[${idx}].premium`"
+                  />
+                </div>
+
+                <!--  Taxes Fees -->
+                <div class="col-lg-4 mb-3">
+                  <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <div class="form-floating">
+                      <Field
+                        type="number"
+                        :name="`policies[${idx}].fees.taxStampFee`"
+                        :id="`taxStampFee_${idx}`"
+                        class="form-control"
+                        placeholder
+                      />
+                      <label :for="`taxStampFee_${idx}`">Taxes</label>
+                    </div>
+                  </div>
+                  <ErrorMessage
+                    class="text-danger"
+                    :name="`policies[${idx}].fees.taxStampFee`"
+                  />
+                </div>
+
+                <!-- Policy Fees -->
+                <div class="col-lg-4 mb-3">
+                  <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <div class="form-floating">
+                      <Field
+                        type="number"
+                        :name="`policies[${idx}].fees.policyFee`"
+                        :id="`policyFee_${idx}`"
+                        class="form-control"
+                        placeholder
+                      />
+                      <label :for="`policyFee_${idx}`">Policy Fees</label>
+                    </div>
+                  </div>
+                  <ErrorMessage
+                    class="text-danger"
+                    :name="`policies[${idx}].fees.policyFee`"
+                  />
+                </div>
+
+                <!-- Insurance Company -->
+                <div class="col-lg-4">
+                  <div class="form-floating mb-3">
+                    <Field
+                      :name="`policies[${idx}].carrier.uid`"
+                      :id="`insuranceCompany_${idx}`"
+                      as="select"
+                      class="form-select"
+                    >
+                      <option
+                        v-for="(option, key) in Carriers"
+                        :key="key"
+                        :value="option.carrier_uid"
+                      >
+                        {{ option.carrier_name }}
+                      </option>
+                    </Field>
+                    <label :for="`insuranceCompany_${idx}`"
+                      >Insurance Company</label
+                    >
+                    <ErrorMessage
+                      class="text-danger"
+                      :name="`policies[${idx}].carrier.uid`"
+                    />
+                  </div>
+                </div>
+
+                <!-- Wholesaler Or General Agent -->
+                <div class="col-lg-4">
+                  <div class="form-floating mb-3">
+                    <Field
+                      :name="`policies[${idx}].wholesalerOrGeneralAgent`"
+                      :id="`wholesalerAgent_${idx}`"
+                      as="select"
+                      class="form-select"
+                    >
+                      <option
+                        v-for="(option, key) in Intermediaries"
+                        :key="key"
+                        :value="option.intermediary_uid"
+                      >
+                        {{ option.intermediary_name }}
+                      </option>
+                    </Field>
+                    <label :for="`wholesalerAgent_${idx}`"
+                      >Wholesaler Or General Agent</label
+                    >
+                    <ErrorMessage
+                      class="text-danger"
+                      :name="`policies[${idx}].wholesalerOrGeneralAgent`"
+                    />
+                  </div>
+                </div>
+
+                <!-- Broker Fees -->
+                <div class="col-lg-4 mb-3">
+                  <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <div class="form-floating">
+                      <Field
+                        type="number"
+                        :name="`policies[${idx}].fees.brokerFee`"
+                        :id="`brokerFee_${idx}`"
+                        class="form-control"
+                        placeholder
+                      />
+                      <label :for="`brokerFee_${idx}`">Broker Fees</label>
+                    </div>
+                  </div>
+                  <ErrorMessage
+                    class="text-danger"
+                    :name="`policies[${idx}].fees.brokerFee`"
+                  />
+                </div>
+
+                <!-- Days to Cancel -->
+                <div class="col-lg-4">
+                  <div class="form-floating mb-3">
+                    <Field
+                      :name="`policies[${idx}].daysToCancel`"
+                      :id="`daysToCancel_${idx}`"
+                      as="select"
+                      class="form-select"
+                    >
+                      <option
+                        v-for="(option, key) in daysToCancel"
+                        :key="key"
+                        :value="option"
+                      >
+                        {{ option }}
+                      </option>
+                    </Field>
+                    <label :for="`daysToCancel_${idx}`">Days to Cancel</label>
+                    <ErrorMessage
+                      class="text-danger"
+                      :name="`policies[${idx}].daysToCancel`"
+                    />
+                  </div>
+                </div>
+
+                <!-- Minimum Earned Premium-->
+                <div class="col-lg-4 mb-3">
+                  <div class="input-group">
+                    <div class="form-floating">
+                      <Field
+                        type="number"
+                        :name="`policies[${idx}].minimumEarnedPercent`"
+                        :id="`minimumEarnedPercent_${idx}`"
+                        class="form-control"
+                        placeholder
+                      />
+                      <label :for="`minimumEarnedPercent_${idx}`"
+                        >Minimum Earned Premium</label
+                      >
+                    </div>
+                    <span class="input-group-text">%</span>
+                  </div>
+                  <ErrorMessage
+                    class="text-danger"
+                    :name="`policies[${idx}].minimumEarnedPercent`"
+                  />
+                </div>
+
+                <div class="col-lg-4">
+                  <div class="mb-3">
+                    <p>Does the policy have?</p>
+                    <label :for="`auditablePolicy_${idx}`">
+                      <Field
+                        type="checkbox"
+                        :name="`policies[${idx}].auditablePolicy`"
+                        :id="`auditablePolicy_${idx}`"
+                        :value="true"
+                        class="form-check-input"
+                      />
+                      Auditable Policy </label
+                    ><br />
+                    <label :for="`shortRateCancellation_${idx}`">
+                      <Field
+                        type="checkbox"
+                        :name="`policies[${idx}].hasShortRateTerms`"
+                        :id="`shortRateCancellation_${idx}`"
+                        :value="true"
+                        class="form-check-input"
+                      />
+                      Short Rate Cancellation </label
+                    ><br />
+                    <label :for="`pucDotAutoFilling_${idx}`">
+                      <Field
+                        type="checkbox"
+                        :name="`policies[${idx}].hasFilings`"
+                        :id="`pucDotAutoFilling_${idx}`"
+                        :value="true"
+                        class="form-check-input"
+                      />
+                      PUC or DOT Auto Filling
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+        <div class="row">
+          <button type="button" class="btn btn-link mb-3" @click="push({})">
+            + Add Another Policy
           </button>
         </div>
+      </FieldArray>
+
+      <!-- Submit button -->
+      <div class="col text-center">
+        <button type="submit" class="btn btn-primary mt-2">
+          Confirm and Get Quotes
+        </button>
       </div>
     </Form>
   </div>

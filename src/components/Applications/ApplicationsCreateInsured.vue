@@ -38,7 +38,7 @@ const openPolicyInfo = () => {
 // Gets form data son submit and post
 const onSubmit = (formData) => {
   // Save insured information
-  applicationsStore.saveInsuredInfo(formData);
+  applicationsStore.saveInsuredData(formData);
   // after validations and submit open the next option
   openPolicyInfo();
 };

@@ -3,7 +3,6 @@ import { useAuthStore } from "@/stores/authStore";
 import axios from "axios";
 
 // Main domain for api
-const PORTAL_API = "http://127.0.0.1:8000";
 
 export const useMainStore = defineStore("main", {
   state: () => ({
@@ -20,7 +19,7 @@ export const useMainStore = defineStore("main", {
 
       // Call endpoint to get all applications
       await axios
-        .get(PORTAL_API + "/api/v1/applications/", {
+        .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/", {
           params: {
             agency_uid: authAgencyUUID,
           },

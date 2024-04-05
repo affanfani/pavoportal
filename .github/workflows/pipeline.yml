@@ -13,6 +13,10 @@ on:
     branches:
       - main
 
+env:
+  PORTAL_API_STAGING: "https://sub.portal.api.pavoinsure.com"
+  PORTAL_API_PROD: "https://portal.api.pavoinsure.com"
+
 permissions:
   id-token: write # This is required for requesting the JWT
   contents: read # This is required for actions/checkout
@@ -25,11 +29,46 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
+      # cache jq to avoid downloading it every time
+
+
+      - name: Install jq
+        run: |
+          if ! command -v jq &> /dev/null
+          then
+              echo "jq not found, installing..."
+              sudo apt-get -y install jq
+          else
+              echo "jq is already installed"
+          fi
+
       - name: Delete dist folder,If exists
         run: |
           if [ -d "dist" ]; then
             rm -rf dist
           fi
+
+      - name: Check .env file exists
+        run: |
+          if [ -f ".env" ]; then
+          echo ".env file exists"
+          else
+            echo "Error: .env file not found"
+           exit 1
+          fi
+
+      - name: Update .env file for develop branch
+        if: github.ref == 'refs/heads/develop'
+        run: |
+          echo "VITE_PAVO_API_URL = $PORTAL_API_STAGING" > .env
+          
+      - name: Update .env file for main branch
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "VITE_PAVO_API_URL=$PORTAL_API_PROD" > .env
+
+      - name: print .env file
+        run: cat .env
 
       - name: Cache Node.js setup
         uses: actions/cache@v2
@@ -67,17 +106,23 @@ jobs:
               echo "AWS CLI is already installed"
           fi
 
-      - name: Configure AWS Credentials
+      - name: Configure AWS Credentials (Staging)
+        if: github.ref == 'refs/heads/develop'
         uses: aws-actions/configure-aws-credentials@v2
         with:
           role-to-assume: "arn:aws:iam::318108814388:role/github-actions-b17479cea1"
           aws-region: us-east-1
 
-      - name: Deploy to S3 and Cloudfront (Dev)
+      - name: Deploy to S3 and Cloudfront (Staging)
         if: github.ref == 'refs/heads/develop'
         run: |
+          echo "[INFO] Deploying to S3"
           aws s3 sync --delete --quiet dist/ s3://sub.portal.pavoinsure.com/  --output text
-          aws cloudfront create-invalidation --distribution-id E14MK8425SLZ9R --paths "/*" --output text
+          echo "[INFO] Invalidating Cloudfront cache"
+          INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id E14MK8425SLZ9R --paths "/*" | jq .Invalidation.Id)
+          echo "[INFO] Invalidation ID: $INVALIDATION_ID"
+          #until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id E14MK8425SLZ9R | grep -q Completed; do sleep 30; done
+          echo "[INFO] Deployment completed"
 
       - name: Configure AWS Credentials (Prod)
         if: github.ref == 'refs/heads/main'
@@ -89,6 +134,11 @@ jobs:
       - name: Deploy to S3 and Cloudfront (Prod)
         if: github.ref == 'refs/heads/main'
         run: |
+          echo "[INFO] Deploying to S3"
           aws s3 sync --delete --quiet dist/ s3://portal.pavoinsure.com/  --output text
-          aws cloudfront create-invalidation --distribution-id E1ZJZQZQZQZQZQ --paths "/*" --output text
+          echo "[INFO] Invalidating Cloudfront cache"
+          INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id E20YLWLPKUQ86Z --paths "/*" | jq .Invalidation.Id)
+          echo "[INFO] Invalidation ID: $INVALIDATION_ID"
+          #until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id E20YLWLPKUQ86Z | grep -q Completed; do sleep 30; done
+          echo "[INFO] Deployment completed"
 
