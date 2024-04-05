@@ -12,9 +12,6 @@ on:
   pull_request:
     branches:
       - main
-env:
-  PORTAL_API_STAGING: "https://sub.portal.api.pavoinsure.com"
-  PORTAL_API_PROD: "https://portal.api.pavoinsure.com"
 
 permissions:
   id-token: write # This is required for requesting the JWT
