@@ -29,6 +29,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
+      # cache jq to avoid downloading it every time
+
+
+      - name: Install jq
+        run: |
+          if ! command -v jq &> /dev/null
+          then
+              echo "jq not found, installing..."
+              sudo apt-get -y install jq
+          else
+              echo "jq is already installed"
+          fi
+
       - name: Delete dist folder,If exists
         run: |
           if [ -d "dist" ]; then
@@ -103,8 +116,13 @@ jobs:
       - name: Deploy to S3 and Cloudfront (Staging)
         if: github.ref == 'refs/heads/develop'
         run: |
+          echo "[INFO] Deploying to S3"
           aws s3 sync --delete --quiet dist/ s3://sub.portal.pavoinsure.com/  --output text
-          aws cloudfront create-invalidation --distribution-id E14MK8425SLZ9R --paths "/*" --output text
+          echo "[INFO] Invalidating Cloudfront cache"
+          INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id E14MK8425SLZ9R --paths "/*" | jq .Invalidation.Id)
+          echo "[INFO] Invalidation ID: $INVALIDATION_ID"
+          #until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id E14MK8425SLZ9R | grep -q Completed; do sleep 30; done
+          echo "[INFO] Deployment completed"
 
       - name: Configure AWS Credentials (Prod)
         if: github.ref == 'refs/heads/main'
@@ -116,6 +134,11 @@ jobs:
       - name: Deploy to S3 and Cloudfront (Prod)
         if: github.ref == 'refs/heads/main'
         run: |
+          echo "[INFO] Deploying to S3"
           aws s3 sync --delete --quiet dist/ s3://portal.pavoinsure.com/  --output text
-          aws cloudfront create-invalidation --distribution-id E20YLWLPKUQ86Z --paths "/*" --output text
+          echo "[INFO] Invalidating Cloudfront cache"
+          INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id E20YLWLPKUQ86Z --paths "/*" | jq .Invalidation.Id)
+          echo "[INFO] Invalidation ID: $INVALIDATION_ID"
+          #until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id E20YLWLPKUQ86Z | grep -q Completed; do sleep 30; done
+          echo "[INFO] Deployment completed"
 
