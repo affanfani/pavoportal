@@ -13,6 +13,10 @@ on:
     branches:
       - main
 
+env:
+  PORTAL_API_STAGING: "https://sub.portal.api.pavoinsure.com"
+  PORTAL_API_PROD: "https://portal.api.pavoinsure.com"
+
 permissions:
   id-token: write # This is required for requesting the JWT
   contents: read # This is required for actions/checkout
@@ -30,6 +34,28 @@ jobs:
           if [ -d "dist" ]; then
             rm -rf dist
           fi
+
+      - name: Check .env file exists
+        run: |
+          if [ -f ".env" ]; then
+          echo ".env file exists"
+          else
+            echo "Error: .env file not found"
+           exit 1
+          fi
+
+      - name: Update .env file for develop branch
+        if: github.ref == 'refs/heads/develop'
+        run: |
+          echo "VITE_PAVO_API_URL = $PORTAL_API_STAGING" > .env
+          
+      - name: Update .env file for main branch
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "VITE_PAVO_API_URL=$PORTAL_API_PROD" > .env
+
+      - name: print .env file
+        run: cat .env
 
       - name: Cache Node.js setup
         uses: actions/cache@v2
