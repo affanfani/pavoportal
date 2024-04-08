@@ -5,8 +5,7 @@ import { ref, computed } from "vue";
 import { useAgencyStore } from "@/stores/agencyStore";
 import { useAuthStore } from "@/stores/authStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
-import { toTypedSchema } from "@vee-validate/zod";
-import * as zod from "zod";
+import * as yup from "yup";
 
 // Loading Stores
 const agencyStore = useAgencyStore();
@@ -25,39 +24,53 @@ const handleGoBack = () => {
   router.go(-1);
 };
 
-// validation and Form scheme using Zod
-const validationSchema = toTypedSchema(
-  zod.object({
-    agencyData: zod.object({
-      agent: zod.object({
-        name: zod.string().min(4),
-        phone: zod.string().min(10),
-        email: zod.string().min(6).email(),
-      }),
-      address: zod.object({
-        address1: zod.string().min(5),
-        city: zod.string().min(1),
-        state: zod.string().min(1),
-        zip: zod.string().min(3),
-      }),
-      name: zod.string().min(4),
-      license: zod.string().min(5),
-      licenseState: zod.string().min(1),
-      yearsInBusiness: zod.number().min(1),
-      employees: zod.number().min(1),
-      annualVolume: zod.string().min(1),
-      annualPremium: zod.string().min(1),
-      opt: zod.string().min(1),
-      agreement: zod.string().min(1),
+// validation and Form scheme
+const validationSchema = yup.object({
+  agencyData: yup.object({
+    agent: yup.object({
+      name: yup.string().required().label("Full Name"),
+      phone: yup.string().min(10).required().label("Phone Number"),
+      email: yup.string().email().required(),
     }),
-    files: zod.object({
-      eoFile: zod
-        .any()
-        .refine((file) => file?.size >= minFileSize, `File is required`),
+    address: yup.object({
+      address1: yup.string().required().label("Address"),
+      city: yup.string().required().label("City"),
+      state: yup.string().required().label("State"),
+      zip: yup.string().required().label("Zipcode"),
     }),
-  })
-);
+    name: yup.string().required().label("Brokerage Name"),
+    license: yup.string().required().label("License"),
+    licenseState: yup.string().required().label("License State"),
+    yearsInBusiness: yup.number().required("Required"),
+    employees: yup.number().required("Required"),
+    annualVolume: yup.string().required("Required"),
+    annualPremium: yup.string().required("Required"),
+    opt: yup.string().required("Please select OPT"),
+    agreement: yup.string().required(" You must agree with Pavo Policies"),
+  }),
+  files: yup.object({
+    eoFile: yup.mixed().required(" EO File is required"),
+  }),
+});
 
+const rawPhoneNumber = ref("");
+
+const formattedPhoneNumber = computed({
+  get: () => {
+    const digitsOnly = rawPhoneNumber.value.replace(/\D/g, "");
+    if (digitsOnly.length >= 10) {
+      const areaCode = digitsOnly.slice(0, 3);
+      const firstPart = digitsOnly.slice(3, 6);
+      const secondPart = digitsOnly.slice(6, 10);
+      return `(${areaCode}) ${firstPart} ${secondPart}`;
+    } else {
+      return digitsOnly;
+    }
+  },
+  set: (newValue) => {
+    rawPhoneNumber.value = newValue;
+  },
+});
 // Gets form data son submit and post
 const onSubmit = async (formData) => {
   // disable form
@@ -86,6 +99,7 @@ const onSubmit = async (formData) => {
             <div class="col-lg-4">
               <div class="form-floating mb-3">
                 <Field
+                  label="Agent Name"
                   name="agencyData.agent.name"
                   class="form-control"
                   id="agentName"
@@ -123,13 +137,17 @@ const onSubmit = async (formData) => {
             <!-- Agent Phone Number -->
             <div class="col-lg-4">
               <div class="form-floating mb-3">
-                <Field
-                  name="agencyData.agent.phone"
-                  class="form-control"
-                  id="agentPhoneNumber"
-                  :disabled="disableForm"
-                  placeholder
-                />
+                <Field name="agencyData.agent.phone" v-slot="{ field }">
+                  <input
+                    v-bind="field"
+                    :value="formattedPhoneNumber"
+                    @input="formattedPhoneNumber = $event.target.value"
+                    class="form-control"
+                    id="agentPhoneNumber"
+                    :disabled="disableForm"
+                    placeholder
+                  />
+                </Field>
                 <label for="agentPhoneNumber">Agent Phone Number</label>
                 <ErrorMessage
                   class="text-danger"

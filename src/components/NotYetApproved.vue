@@ -16,7 +16,7 @@ const handleSignOut = () => {
       <h4 class="mb-3">You account has not yet been approved by Pavo</h4>
       <p>Most accounts get approved within 24hrs after signup.</p>
       <p>
-        If you do not hear back from us within that time, please contactus at
+        If you do not hear back from us within that time, please contact us at
         <a target="_blank" href="Mailto:hello@pavoinsure.com"
           >hello@pavoinsure.com</a
         >

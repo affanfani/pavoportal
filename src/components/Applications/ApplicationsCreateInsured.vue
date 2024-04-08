@@ -3,8 +3,7 @@ import UsaStates from "@/assets/json/US-states.json";
 import { computed } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
-import { toTypedSchema } from "@vee-validate/zod";
-import * as zod from "zod";
+import * as yup from "yup";
 
 const applicationsStore = useApplicationStore();
 
@@ -12,22 +11,20 @@ const currentApplication = computed(
   () => applicationsStore.getCurrentApplicationData
 );
 
-// validation and Form scheme using Zod
-const validationSchema = toTypedSchema(
-  zod.object({
-    contact: zod.object({
-      name: zod.string().min(4),
-      phone: zod.string().min(10),
-      email: zod.string().min(6).email(),
-    }),
-    address: zod.object({
-      address1: zod.string().min(5),
-      city: zod.string().min(1),
-      state: zod.string().min(1),
-      zip: zod.string().min(3),
-    }),
-  })
-);
+// validation and Form scheme
+const validationSchema = yup.object({
+  contact: yup.object({
+    name: yup.string().min(4),
+    phone: yup.string().min(10),
+    email: yup.string().min(6).email(),
+  }),
+  address: yup.object({
+    address1: yup.string().min(5),
+    city: yup.string().min(1),
+    state: yup.string().min(1),
+    zip: yup.string().min(3),
+  }),
+});
 
 // vanella javascript to click
 const openPolicyInfo = () => {

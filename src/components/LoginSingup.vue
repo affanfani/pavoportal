@@ -2,8 +2,7 @@
 import { ref } from "vue";
 import { useAuthStore } from "@/stores/authStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
-import { toTypedSchema } from "@vee-validate/zod";
-import * as zod from "zod";
+import * as yup from "yup";
 
 const authStore = useAuthStore();
 
@@ -11,17 +10,16 @@ const authStore = useAuthStore();
 const disableForm = ref(false);
 const signinBtnText = ref("Sign In / Sign Up");
 
-// validation scheme using Zod
-const validationSchema = toTypedSchema(
-  zod.object({
-    email: zod.string().min(6).email().toLowerCase(),
-  })
-);
+// validation scheme
+const validationSchema = yup.object({
+  email: yup.string().required().email().label("Email"),
+});
+
 // handle the Form Submit
 const onSubmit = (loginValues) => {
   disableForm.value = true;
   signinBtnText.value = "Sending..";
-  authStore.sendMagicLink(loginValues.email);
+  authStore.sendMagicLink(loginValues.email.toLowerCase());
 };
 </script>
 
