@@ -2,11 +2,20 @@
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
 import Intermediaries from "@/assets/json/intermediaries.json";
+import { computed } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 
+// Loading Stores
+const applicationsStore = useApplicationStore();
+
+// Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
+
+const currentApplication = computed(
+  () => applicationsStore.getCurrentApplicationData
+);
 
 const initialData = {
   policies: [
@@ -18,7 +27,7 @@ const initialData = {
       effectiveDate: "",
       policyTerm: "",
       premium: "",
-      wholesalerOrGeneralAgent: "",
+      intermediary: "",
       fees: {
         policyFee: "",
         taxStampFee: "",
@@ -40,12 +49,12 @@ const schema = yup.object().shape({
       yup.object().shape({
         lob: yup.string().required().label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
-        policyTerm: yup.number().required().label("Policy Term in Months"),
+        policyTerm: yup.string().required().label("Policy Term"),
         premium: yup.number().required().label("Policy Premium"),
         carrier: yup.object({
           uid: yup.string().required().label("Insurance Company"),
         }),
-        wholesalerOrGeneralAgent: yup
+        intermediary: yup
           .string()
           .required()
           .label("Wholesaler Or General Agent"),
@@ -73,16 +82,15 @@ const openReviewInfo = () => {
   policyInfoBtn.click();
 };
 
-function onSubmit(values) {
-  values.policies.forEach((formData) => {
-    formData["policyNumber"] = "TBD";
-    formData["intermediaries"] = [];
-    formData["expirationDate"] = "";
-    formData["customGUID"] = "";
+function onSubmit(formData) {
+  formData.policies.forEach((formDataValues) => {
+    formDataValues["policyNumber"] = "TBD";
+    formDataValues["expirationDate"] = "";
+    formDataValues["customGUID"] = "";
   });
 
   // Save insured information
-  applicationsStore.saveInsuredData(formData);
+  applicationsStore.savePolicy(formData.policies);
   // after validations and submit open the next option
   openReviewInfo();
 }
@@ -105,7 +113,11 @@ function onSubmit(values) {
             <div class="card-header">
               <div class="float-start">Policy {{ idx + 1 }}</div>
               <div class="float-end">
-                <div class="btn-link clickable" @click="remove(idx)">
+                <div
+                  class="btn-link clickable"
+                  v-if="idx > 0"
+                  @click="remove(idx)"
+                >
                   <small class="text-danger">Remove</small>
                 </div>
               </div>
@@ -271,8 +283,8 @@ function onSubmit(values) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].wholesalerOrGeneralAgent`"
-                      :id="`wholesalerAgent_${idx}`"
+                      :name="`policies[${idx}].intermediary`"
+                      :id="`intermediary_${idx}`"
                       as="select"
                       class="form-select"
                     >
@@ -284,12 +296,12 @@ function onSubmit(values) {
                         {{ option.intermediary_name }}
                       </option>
                     </Field>
-                    <label :for="`wholesalerAgent_${idx}`"
+                    <label :for="`intermediary_${idx}`"
                       >Wholesaler Or General Agent</label
                     >
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].wholesalerOrGeneralAgent`"
+                      :name="`policies[${idx}].intermediary`"
                     />
                   </div>
                 </div>

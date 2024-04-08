@@ -12,12 +12,30 @@ const agencyStore = useAgencyStore();
 const authStore = useAuthStore();
 
 // Main Const
-const minFileSize = 1;
 const agentEmail = authStore.getAuthUser.email;
 const anualFinanceVolumeOptions = ["25%", "50%", "75%+"];
 const brokerageTotalAnnualPremiumOptions = ["Below $10M", "Above $10M"];
 const agencyExist = computed(() => agencyStore.getAgencyExits);
 const disableForm = ref(false);
+
+// Phone Number Formatter
+const rawPhoneNumber = ref("");
+const formattedPhoneNumber = computed({
+  get: () => {
+    const digitsOnly = rawPhoneNumber.value.replace(/\D/g, "");
+    if (digitsOnly.length >= 10) {
+      const areaCode = digitsOnly.slice(0, 3);
+      const firstPart = digitsOnly.slice(3, 6);
+      const secondPart = digitsOnly.slice(6, 10);
+      return `(${areaCode}) ${firstPart} ${secondPart}`;
+    } else {
+      return digitsOnly;
+    }
+  },
+  set: (newValue) => {
+    rawPhoneNumber.value = newValue;
+  },
+});
 
 // Go Back in browser history
 const handleGoBack = () => {
@@ -53,24 +71,6 @@ const validationSchema = yup.object({
   }),
 });
 
-const rawPhoneNumber = ref("");
-
-const formattedPhoneNumber = computed({
-  get: () => {
-    const digitsOnly = rawPhoneNumber.value.replace(/\D/g, "");
-    if (digitsOnly.length >= 10) {
-      const areaCode = digitsOnly.slice(0, 3);
-      const firstPart = digitsOnly.slice(3, 6);
-      const secondPart = digitsOnly.slice(6, 10);
-      return `(${areaCode}) ${firstPart} ${secondPart}`;
-    } else {
-      return digitsOnly;
-    }
-  },
-  set: (newValue) => {
-    rawPhoneNumber.value = newValue;
-  },
-});
 // Gets form data son submit and post
 const onSubmit = async (formData) => {
   // disable form

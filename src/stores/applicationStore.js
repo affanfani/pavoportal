@@ -45,9 +45,11 @@ export const useApplicationStore = defineStore("application", {
 
     async saveInsuredData(insuredData) {
       this.newApplicationData.insured = insuredData;
+      console.log(this.newApplicationData);
     },
     async savePolicy(policyData) {
-      this.newApplicationData.policies = insuredData;
+      this.newApplicationData.policies = policyData;
+      console.log(this.newApplicationData);
     },
   },
 
@@ -61,8 +63,8 @@ export const useApplicationStore = defineStore("application", {
     },
   },
 
-  // persist: {
-  //   storage: sessionStorage,
-  //   key: "pavoApplications",
-  // },
+  persist: {
+    storage: sessionStorage,
+    key: "pavoApplications",
+  },
 });
