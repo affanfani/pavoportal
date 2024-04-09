@@ -13,10 +13,7 @@ const applicationsStore = useApplicationStore();
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 
-const currentApplication = computed(
-  () => applicationsStore.getCurrentApplicationData
-);
-
+// Initial Structure data
 const initialData = {
   policies: [
     {
@@ -42,6 +39,7 @@ const initialData = {
   ],
 };
 
+// validation and Form scheme
 const schema = yup.object().shape({
   policies: yup
     .array()
@@ -76,12 +74,13 @@ const schema = yup.object().shape({
     .strict(),
 });
 
-// vanella javascript to click
+// Open review and confirm
 const openReviewInfo = () => {
-  var policyInfoBtn = document.getElementById("policyInfoBtn");
-  policyInfoBtn.click();
+  var confirmReviewBtn = document.getElementById("confirmReviewBtn");
+  confirmReviewBtn.click();
 };
 
+// Gets form data on submit and post
 function onSubmit(formData) {
   formData.policies.forEach((formDataValues) => {
     formDataValues["policyNumber"] = "TBD";
@@ -91,6 +90,7 @@ function onSubmit(formData) {
 
   // Save insured information
   applicationsStore.savePolicy(formData.policies);
+
   // after validations and submit open the next option
   openReviewInfo();
 }
@@ -423,8 +423,12 @@ function onSubmit(formData) {
 
       <!-- Submit button -->
       <div class="col text-center">
-        <button type="submit" class="btn btn-primary mt-2">
-          Confirm and Get Quotes
+        <button
+          type="submit"
+          id="submitApplicationPolicy"
+          class="btn btn-primary mt-2"
+        >
+          Save & Review <i class="bi bi-arrow-bar-down"></i>
         </button>
       </div>
     </Form>

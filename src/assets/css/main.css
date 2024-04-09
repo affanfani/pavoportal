@@ -33,3 +33,7 @@
 .spinner-grow.text-success {
   color: #006269 !important;
 }
+
+.accordion-button:not(.collapsed) {
+  background-color: #00a0ae;
+}

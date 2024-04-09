@@ -6,10 +6,10 @@ import ApplicationReview from "@/components/Applications/ApplicationsCreateRevie
 
 <template>
   <div class="container">
-    <div class="card mt-5">
+    <div class="card my-5">
       <h5 class="card-header">Start New Application</h5>
       <div class="">
-        <div class="accordion accordion-flush" id="accordionExample">
+        <div class="accordion accordion-flush" id="accordionApplication">
           <div class="accordion-item">
             <h2 class="accordion-header">
               <button
@@ -26,7 +26,7 @@ import ApplicationReview from "@/components/Applications/ApplicationsCreateRevie
             <div
               id="collapseOne"
               class="accordion-collapse collapse show"
-              data-bs-parent="#accordionExample"
+              data-bs-parent="#accordionApplication"
             >
               <div class="accordion-body">
                 <InsuredInfoForm />
@@ -51,7 +51,7 @@ import ApplicationReview from "@/components/Applications/ApplicationsCreateRevie
             <div
               id="collapseTwo"
               class="accordion-collapse collapse"
-              data-bs-parent="#accordionExample"
+              data-bs-parent="#accordionApplication"
             >
               <div class="accordion-body">
                 <PoliciesInfoForm />
@@ -61,6 +61,7 @@ import ApplicationReview from "@/components/Applications/ApplicationsCreateRevie
           <div class="accordion-item">
             <h2 class="accordion-header">
               <button
+                id="confirmReviewBtn"
                 class="accordion-button collapsed"
                 type="button"
                 data-bs-toggle="collapse"
@@ -74,7 +75,7 @@ import ApplicationReview from "@/components/Applications/ApplicationsCreateRevie
             <div
               id="collapseThree"
               class="accordion-collapse collapse"
-              data-bs-parent="#accordionExample"
+              data-bs-parent="#accordionApplication"
             >
               <div class="accordion-body">
                 <ApplicationReview />

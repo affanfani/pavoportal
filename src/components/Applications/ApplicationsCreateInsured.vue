@@ -47,7 +47,7 @@ const formattedPhoneNumber = computed({
   },
 });
 
-// vanella javascript to click
+// Open policyInfo on submit
 const openPolicyInfo = () => {
   var policyInfoBtn = document.getElementById("policyInfoBtn");
   policyInfoBtn.click();
@@ -55,6 +55,8 @@ const openPolicyInfo = () => {
 
 // Gets form data son submit and post
 const onSubmit = (formData) => {
+  // Adding Name to insured as Business name
+  formData.name = formData.contact.name;
   // Save insured information
   applicationsStore.saveInsuredData(formData);
   // after validations and submit open the next option
@@ -213,8 +215,12 @@ const onSubmit = (formData) => {
 
         <!-- Submit button -->
         <div class="col text-center">
-          <button type="submit" class="btn btn-primary mt-2">
-            Next Step - Enter Policy Info
+          <button
+            type="submit"
+            id="submitApplicationInsured"
+            class="btn btn-primary mt-2"
+          >
+            Save & Continue <i class="bi bi-arrow-bar-down"></i>
           </button>
         </div>
       </div>
