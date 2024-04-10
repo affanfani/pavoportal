@@ -1,7 +1,7 @@
 <script setup>
 import router from "@/router";
 import { useMainStore } from "@/stores/mainStore";
-import { computed, onMounted } from "vue";
+import { computed, onBeforeMount } from "vue";
 
 const mainStore = useMainStore();
 
@@ -14,7 +14,7 @@ const handleNewQuote = () => {
 };
 
 // When loading component Run :
-onMounted(() => {
+onBeforeMount(() => {
   mainStore.getApplications();
 });
 </script>

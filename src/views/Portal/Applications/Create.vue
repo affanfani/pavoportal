@@ -2,83 +2,101 @@
 import InsuredInfoForm from "@/components/Applications/ApplicationsCreateInsured.vue";
 import PoliciesInfoForm from "@/components/Applications/ApplicationsCreatePolicy.vue";
 import ApplicationReview from "@/components/Applications/ApplicationsCreateReview.vue";
+import LoadingApplicationCreate from "@/components/Loaders/ApplicationCreateLoader.vue";
+import { useApplicationStore } from "@/stores/applicationStore";
+import { computed, onBeforeMount } from "vue";
+// Loading Stores
+const applicationStore = useApplicationStore();
+
+const isLoading = computed(
+  () => applicationStore.getIsLoadingCreateApplication
+);
+
+// Do stuff before mounted
+onBeforeMount(() => {
+  // reset the application store
+  applicationStore.$reset();
+});
 </script>
 
 <template>
-  <div class="container">
-    <div class="card my-5">
-      <h5 class="card-header">Start New Application</h5>
-      <div class="">
-        <div class="accordion accordion-flush" id="accordionApplication">
-          <div class="accordion-item">
-            <h2 class="accordion-header">
-              <button
-                class="accordion-button"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#collapseOne"
-                aria-expanded="true"
-                aria-controls="collapseOne"
+  <div class="agencyCreate">
+    <LoadingApplicationCreate v-if="isLoading" />
+    <div class="container" v-else>
+      <div class="card my-5">
+        <h5 class="card-header">Start New Application</h5>
+        <div class="">
+          <div class="accordion accordion-flush" id="accordionApplication">
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button
+                  class="accordion-button"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#collapseOne"
+                  aria-expanded="true"
+                  aria-controls="collapseOne"
+                >
+                  Insured Information
+                </button>
+              </h2>
+              <div
+                id="collapseOne"
+                class="accordion-collapse collapse show"
+                data-bs-parent="#accordionApplication"
               >
-                Insured Information
-              </button>
-            </h2>
-            <div
-              id="collapseOne"
-              class="accordion-collapse collapse show"
-              data-bs-parent="#accordionApplication"
-            >
-              <div class="accordion-body">
-                <InsuredInfoForm />
+                <div class="accordion-body">
+                  <InsuredInfoForm />
+                </div>
               </div>
             </div>
-          </div>
-          <div class="accordion-item">
-            <h2 class="accordion-header">
-              <button
-                class="accordion-button collapsed"
-                id="policyInfoBtn"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#collapseTwo"
-                aria-expanded="false"
-                aria-controls="collapseTwo"
-              >
-                Policy Information
-              </button>
-            </h2>
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button
+                  class="accordion-button collapsed"
+                  id="policyInfoBtn"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#collapseTwo"
+                  aria-expanded="false"
+                  aria-controls="collapseTwo"
+                >
+                  Policy Information
+                </button>
+              </h2>
 
-            <div
-              id="collapseTwo"
-              class="accordion-collapse collapse"
-              data-bs-parent="#accordionApplication"
-            >
-              <div class="accordion-body">
-                <PoliciesInfoForm />
+              <div
+                id="collapseTwo"
+                class="accordion-collapse collapse"
+                data-bs-parent="#accordionApplication"
+              >
+                <div class="accordion-body">
+                  <PoliciesInfoForm />
+                </div>
               </div>
             </div>
-          </div>
-          <div class="accordion-item">
-            <h2 class="accordion-header">
-              <button
-                id="confirmReviewBtn"
-                class="accordion-button collapsed"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#collapseThree"
-                aria-expanded="false"
-                aria-controls="collapseThree"
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button
+                  id="confirmReviewBtn"
+                  class="accordion-button collapsed"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#collapseThree"
+                  aria-expanded="false"
+                  aria-controls="collapseThree"
+                >
+                  Review and Confirm Information to Submit
+                </button>
+              </h2>
+              <div
+                id="collapseThree"
+                class="accordion-collapse collapse"
+                data-bs-parent="#accordionApplication"
               >
-                Review and Confirm Information to Submit
-              </button>
-            </h2>
-            <div
-              id="collapseThree"
-              class="accordion-collapse collapse"
-              data-bs-parent="#accordionApplication"
-            >
-              <div class="accordion-body">
-                <ApplicationReview />
+                <div class="accordion-body">
+                  <ApplicationReview />
+                </div>
               </div>
             </div>
           </div>

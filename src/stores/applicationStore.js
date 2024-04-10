@@ -6,8 +6,10 @@ export const useApplicationStore = defineStore("application", {
   state: () => ({
     isCreatingApplication: false,
     allApplicationsData: {},
+    applicationResponseUID: {},
+    applicationViewData: {},
 
-    newApplicationData: {
+    ApplicationCreateData: {
       agencyUID: "",
       brokerSignatureEmail: "",
       type: "Commercial",
@@ -49,8 +51,8 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      this.newApplicationData.agencyUID = authStore.getAuthUser.agencyUID;
-      this.newApplicationData.brokerSignatureEmail = brokerSignatureEmail;
+      this.ApplicationCreateData.agencyUID = authStore.getAuthUser.agencyUID;
+      this.ApplicationCreateData.brokerSignatureEmail = brokerSignatureEmail;
 
       // Start the loader
       this.isCreatingApplication = true;
@@ -59,7 +61,7 @@ export const useApplicationStore = defineStore("application", {
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/",
-          this.newApplicationData,
+          this.ApplicationCreateData,
           {
             headers: {
               Authorization: "Bearer " + authToken,
@@ -68,9 +70,7 @@ export const useApplicationStore = defineStore("application", {
         )
         .then((res) => {
           if (res.status === 200) {
-            console.log(res);
-            return;
-            this.applications = res.data.applications;
+            this.applicationResponseUID = res.data.uid;
           }
         })
         .catch((e) => {
@@ -81,13 +81,13 @@ export const useApplicationStore = defineStore("application", {
 
     // Saves insured data
     async saveInsuredData(insuredData) {
-      this.newApplicationData.insured = insuredData;
-      console.log(this.newApplicationData);
+      this.ApplicationCreateData.insured = insuredData;
+      console.log(this.ApplicationCreateData);
     },
 
     // saves policy array
     async savePolicy(policyData) {
-      this.newApplicationData.policies = policyData;
+      this.ApplicationCreateData.policies = policyData;
     },
   },
 
@@ -97,7 +97,19 @@ export const useApplicationStore = defineStore("application", {
     },
 
     getCurrentApplicationData(state) {
-      return state.newApplicationData;
+      return state.ApplicationCreateData;
+    },
+
+    getApplicationViewData(state) {
+      return state.ApplicationViewData;
+    },
+
+    getApplicationResponseUID(state) {
+      return state.applicationResponseUID;
+    },
+
+    getIsLoadingCreateApplication(state) {
+      return state.isCreatingApplication;
     },
   },
 

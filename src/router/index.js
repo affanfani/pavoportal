@@ -5,6 +5,7 @@ import LoginView from "@/views/Login.vue";
 import PendingView from "@/views/Pending/index.vue";
 import AgencyCreateView from "@/views/Pending/AgencyCreate.vue";
 import ApplicationCreateView from "@/views/Portal/Applications/Create.vue";
+import ApplicationViewView from "@/views/Portal/Applications/View.vue";
 import DashboardView from "@/views/Portal/Dashboard.vue";
 
 import MainLoading from "@/components/Loaders/MainLoading.vue";
@@ -15,7 +16,7 @@ const router = createRouter({
     {
       path: "/",
       name: "home",
-      component: LoginView,
+      component: DashboardView,
     },
     {
       path: "/login",
@@ -36,6 +37,11 @@ const router = createRouter({
       path: "/portal/aplications/create",
       name: "applicationcreate",
       component: ApplicationCreateView,
+    },
+    {
+      path: "/portal/aplications/view/:uid",
+      name: "applicationview",
+      component: ApplicationViewView,
     },
     {
       path: "/portal/dashboard",

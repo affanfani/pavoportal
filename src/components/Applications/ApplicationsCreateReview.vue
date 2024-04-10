@@ -1,7 +1,8 @@
 <script setup>
+import router from "@/router";
+import { computed } from "vue";
 import Carriers from "@/assets/json/carriers.json";
 import Intermediaries from "@/assets/json/intermediaries.json";
-import { computed } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
@@ -9,9 +10,14 @@ import * as yup from "yup";
 // Loading Stores
 const applicationsStore = useApplicationStore();
 
-// Get application data
+// Get Current application data
 const currentApplication = computed(
   () => applicationsStore.getCurrentApplicationData
+);
+
+// Get Response application data and UID
+const applicationResponseUID = computed(
+  () => applicationsStore.getApplicationResponseUID
 );
 
 // Find Carrier UID and display Name
@@ -36,8 +42,14 @@ const validationSchema = yup.object({
 });
 
 // Gets form data on submit and post
-const onSubmit = (formData) => {
-  applicationsStore.createApplication(formData.brokerSignatureEmail);
+const onSubmit = async (formData) => {
+  await applicationsStore.createApplication(formData.brokerSignatureEmail);
+  if (applicationResponseUID.value.length > 0) {
+    router.push({
+      name: "applicationview",
+      params: { uid: applicationResponseUID.value },
+    });
+  }
 };
 </script>
 
