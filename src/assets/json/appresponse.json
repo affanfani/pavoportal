@@ -1,0 +1,177 @@
+{
+  "uid": "app_2eI5HR3cFdGIqq2ftgD4luJveN6",
+  "partnerUID": "part_2cbXhlKYZgOajZXHk9pP45kgokg",
+  "agencyUID": "agcy_2eFPLdRXi2af8Zif21EpXjnRtF5",
+  "type": "Commercial",
+  "insured": {
+    "uid": "insd_2eI6UCsyJLvGddyp5RxpypOw5cU",
+    "name": "TEST Geoff Test",
+    "addresses": {
+      "business": {
+        "address1": "574 Springfield Avenues",
+        "city": "Westfield",
+        "state": "NJ",
+        "zip": "07090"
+      },
+      "riskMatchesBusinessAddress": true
+    },
+    "contact": {
+      "name": "Geoff Test",
+      "phone": "(888) 555-2364",
+      "email": "geoff+test@pavoinsure.com"
+    }
+  },
+  "policies": [
+    {
+      "policyNumber": "TBD",
+      "lob": "Cyber Liability",
+      "effectiveDate": "2024-04-09",
+      "expirationDate": "2025-04-09",
+      "policyTerm": 12,
+      "policyTermUnit": "months",
+      "premium": 2500.0,
+      "minimumEarnedPercent": 25,
+      "daysToCancel": 10,
+      "hasShortRateTerms": false,
+      "hasFilings": false,
+      "customGUID": "",
+      "uid": "pol_2eI6UCuZq0XXkxfYg8neA0JYKEf",
+      "carrier": {
+        "name": "HOMELAND INSURANCE CO OF DELAWARE",
+        "uid": "car_2WDz1t5z7c9arDyXOlrpLOj9ABR"
+      },
+      "fees": [
+        {
+          "type": "Policy Fee",
+          "amount": 199.0
+        },
+        {
+          "type": "Tax or Stamp Fee",
+          "amount": 150.0
+        },
+        {
+          "type": "Broker Fee",
+          "amount": 299.0
+        }
+      ]
+    }
+  ],
+  "brokerSignatureEmail": "geoff+signer@pavoinsure.com",
+  "insuredSignatureEmail": "geoff+test@pavoinsure.com",
+  "quotes": [
+    {
+      "uid": "qt_2eI6UD02WPq4u7bHMXwrVqYb1pX",
+      "verified": true,
+      "accepted": false,
+      "provider": "Capital Premium Financing",
+      "providerShortName": "capital",
+      "quoteTerms": {
+        "dueAtSigning": 1160.5,
+        "amountFinanced": 1987.5,
+        "numberOfPayments": 9,
+        "paymentAmount": 239.15,
+        "firstPaymentDue": "2024-05-09"
+      },
+      "policies": [
+        {
+          "uid": "pol_2eI6UCuZq0XXkxfYg8neA0JYKEf",
+          "fees": [
+            {
+              "type": "Policy Fee",
+              "amount": 199.0,
+              "financed": false
+            },
+            {
+              "type": "Tax or Stamp Fee",
+              "amount": 150.0,
+              "financed": true
+            },
+            {
+              "type": "Broker Fee",
+              "amount": 299.0,
+              "financed": false
+            }
+          ],
+          "dueAtSigning": 0,
+          "amountFinanced": 0
+        }
+      ]
+    },
+    {
+      "uid": "qt_2eI6UD09i7g6fcRwt5XKk1PRI6W",
+      "verified": true,
+      "accepted": false,
+      "provider": "Stetson Insurance Funding",
+      "providerShortName": "stetson",
+      "quoteTerms": {
+        "dueAtSigning": 1160.5,
+        "amountFinanced": 1987.5,
+        "numberOfPayments": 9,
+        "paymentAmount": 229.94,
+        "firstPaymentDue": "2024-05-09"
+      },
+      "policies": [
+        {
+          "uid": "pol_2eI6UCuZq0XXkxfYg8neA0JYKEf",
+          "fees": [
+            {
+              "type": "Policy Fee",
+              "amount": 199.0,
+              "financed": false
+            },
+            {
+              "type": "Tax or Stamp Fee",
+              "amount": 150.0,
+              "financed": true
+            },
+            {
+              "type": "Broker Fee",
+              "amount": 299.0,
+              "financed": false
+            }
+          ],
+          "dueAtSigning": 0,
+          "amountFinanced": 0
+        }
+      ]
+    },
+    {
+      "uid": "qt_2eI6UCzsp7YqS42JXQKgOg5O1Su",
+      "verified": true,
+      "accepted": false,
+      "provider": "Agile Premium Finance",
+      "providerShortName": "agile",
+      "quoteTerms": {
+        "dueAtSigning": 1160.5,
+        "amountFinanced": 1987.5,
+        "numberOfPayments": 10,
+        "paymentAmount": 212.43,
+        "firstPaymentDue": "2024-05-09"
+      },
+      "policies": [
+        {
+          "uid": "pol_2eI6UCuZq0XXkxfYg8neA0JYKEf",
+          "fees": [
+            {
+              "type": "Policy Fee",
+              "amount": 199.0,
+              "financed": false
+            },
+            {
+              "type": "Tax or Stamp Fee",
+              "amount": 150.0,
+              "financed": true
+            },
+            {
+              "type": "Broker Fee",
+              "amount": 299.0,
+              "financed": false
+            }
+          ],
+          "dueAtSigning": 0,
+          "amountFinanced": 0
+        }
+      ]
+    }
+  ]
+}

@@ -5,9 +5,8 @@ import axios from "axios";
 export const useApplicationStore = defineStore("application", {
   state: () => ({
     isCreatingApplication: false,
-    allApplicationsData: {},
-    applicationResponseUID: {},
-    applicationViewData: {},
+    allApplicationsData: null,
+    applicationViewData: null,
 
     ApplicationCreateData: {
       agencyUID: "",
@@ -19,33 +18,6 @@ export const useApplicationStore = defineStore("application", {
   }),
 
   actions: {
-    // Get Applications
-    async getAllApplications() {
-      // get Auth Variables
-      const authStore = useAuthStore();
-      const authToken = authStore.getAuthToken;
-      const authAgencyUUID = authStore.getAuthUser.agencyUID;
-
-      await axios
-        .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/", {
-          params: {
-            agency_uid: authAgencyUUID,
-          },
-          headers: {
-            Authorization: "Bearer " + authToken,
-          },
-        })
-        .then((res) => {
-          if (res.status === 200) {
-            this.applications = res.data.applications;
-          }
-        })
-        .catch((e) => {
-          console.log(e);
-        });
-      return;
-    },
-
     // Creates Application
     async createApplication(brokerSignatureEmail) {
       // get Auth Variables
@@ -70,7 +42,37 @@ export const useApplicationStore = defineStore("application", {
         )
         .then((res) => {
           if (res.status === 200) {
-            this.applicationResponseUID = res.data.uid;
+            this.applicationResponseViewData = res.data;
+          }
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+      return;
+    },
+
+    // GET Application
+    async getApplication(applicationUID) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/applications/" +
+            applicationUID,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          console.log("Get Application");
+          console.log(res);
+          if (res.status === 200) {
+            this.applicationViewData = res.data;
           }
         })
         .catch((e) => {
@@ -82,7 +84,6 @@ export const useApplicationStore = defineStore("application", {
     // Saves insured data
     async saveInsuredData(insuredData) {
       this.ApplicationCreateData.insured = insuredData;
-      console.log(this.ApplicationCreateData);
     },
 
     // saves policy array
@@ -101,11 +102,11 @@ export const useApplicationStore = defineStore("application", {
     },
 
     getApplicationViewData(state) {
-      return state.ApplicationViewData;
+      return state.applicationViewData;
     },
 
     getApplicationResponseUID(state) {
-      return state.applicationResponseUID;
+      return state.applicationResponseViewData.uid;
     },
 
     getIsLoadingCreateApplication(state) {

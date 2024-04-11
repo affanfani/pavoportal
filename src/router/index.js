@@ -89,12 +89,12 @@ router.beforeEach(async (to) => {
   }
 
   // Open routes
-  var openRoutes = ["home", "login", "authMagicLink", "loading"];
+  var openRoutes = ["login", "authMagicLink", "loading"];
   var waitingRoutes = ["pending", "agencycreate", "loading"];
 
   // User hasn't login nor click magic link
   if (authStore.authToken === null && !openRoutes.includes(to.name)) {
-    return { name: "home" };
+    return { name: "login" };
   }
 
   // User has clicked on magic link and is pending
