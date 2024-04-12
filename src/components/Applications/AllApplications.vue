@@ -13,6 +13,13 @@ const handleNewQuote = () => {
   router.push({ name: "applicationcreate" });
 };
 
+const handleViewDetails = (applicationUID) => {
+  router.push({
+    name: "applicationview",
+    params: { uid: applicationUID },
+  });
+};
+
 // When loading component Run :
 onBeforeMount(() => {
   mainStore.getApplications();
@@ -47,7 +54,12 @@ onBeforeMount(() => {
             <td>{{ application.carrierName }}</td>
             <td>{{ application.status.activated }}</td>
             <td width="10px">
-              <a href="#">View&nbsp;Details</a>
+              <button
+                @click="handleViewDetails(application.uid)"
+                class="btn btn-link btn-sm"
+              >
+                View&nbsp;Details
+              </button>
             </td>
           </tr>
         </tbody>
