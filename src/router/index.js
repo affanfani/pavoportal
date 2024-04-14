@@ -6,6 +6,7 @@ import PendingView from "@/views/Pending/index.vue";
 import AgencyCreateView from "@/views/Pending/AgencyCreate.vue";
 import ApplicationCreateView from "@/views/Portal/Applications/Create.vue";
 import ApplicationViewView from "@/views/Portal/Applications/View.vue";
+import ApplicationEditView from "@/views/Portal/Applications/Edit.vue";
 import DashboardView from "@/views/Portal/Dashboard.vue";
 
 import MainLoading from "@/components/Loaders/MainLoading.vue";
@@ -42,6 +43,11 @@ const router = createRouter({
       path: "/portal/aplications/view/:uid",
       name: "applicationview",
       component: ApplicationViewView,
+    },
+    {
+      path: "/portal/aplications/edit/:uid",
+      name: "applicationedit",
+      component: ApplicationEditView,
     },
     {
       path: "/portal/dashboard",

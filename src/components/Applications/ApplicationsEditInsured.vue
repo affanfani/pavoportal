@@ -1,0 +1,230 @@
+<script setup>
+import UsaStates from "@/assets/json/US-states.json";
+import { computed, ref, onBeforeMount } from "vue";
+import { useRoute } from "vue-router";
+import { useApplicationStore } from "@/stores/applicationStore";
+import { Form, Field, ErrorMessage } from "vee-validate";
+import * as yup from "yup";
+
+// Loading Stores
+const applicationsStore = useApplicationStore();
+
+// load route data
+const route = useRoute();
+
+// Get application data
+const applicationData = computed(
+  () => applicationsStore.getApplicationViewData
+);
+
+// validation and Form scheme
+const validationSchema = yup.object({
+  contact: yup.object({
+    name: yup.string().required().label("Name"),
+    phone: yup.string().required().label("Phone"),
+    email: yup.string().email().required().label("Email"),
+  }),
+  address: yup.object({
+    address1: yup.string().required("Required"),
+    city: yup.string().required("Required"),
+    state: yup.string().required("Required"),
+    zip: yup.string().required("Required"),
+  }),
+});
+
+// Phone Number Formatter
+const rawPhoneNumber = ref("");
+const formattedPhoneNumber = computed({
+  get: () => {
+    const digitsOnly = rawPhoneNumber.value.replace(/\D/g, "");
+    if (digitsOnly.length >= 10) {
+      const areaCode = digitsOnly.slice(0, 3);
+      const firstPart = digitsOnly.slice(3, 6);
+      const secondPart = digitsOnly.slice(6, 10);
+      return `(${areaCode}) ${firstPart} ${secondPart}`;
+    } else {
+      return digitsOnly;
+    }
+  },
+  set: (newValue) => {
+    rawPhoneNumber.value = newValue;
+  },
+});
+
+// Open policyInfo on submit
+const openPolicyInfo = () => {
+  var policyInfoBtn = document.getElementById("policyInfoBtn");
+  policyInfoBtn.click();
+};
+
+// Gets form data son submit and post
+const onSubmit = (formData) => {
+  // Adding Name to insured as Business name
+  formData.name = formData.contact.name;
+  // Save insured information
+  applicationsStore.saveInsuredData(formData);
+  // after validations and submit open the next option
+  openPolicyInfo();
+};
+
+// Before Mount
+onBeforeMount(async () => {
+  // reset the application store
+  applicationsStore.$reset();
+
+  // get uid from param
+  applicationsStore.getApplication(route.params.uid);
+});
+</script>
+
+<template>
+  <div>
+    <Form @submit="onSubmit" :validation-schema="validationSchema">
+      <div class="row" v-if="applicationData">
+        <!-- Insured Full Name -->
+        <div class="col-lg-4">
+          <div class="form-floating mb-3">
+            <Field
+              :value="applicationData.insured.contact.name"
+              name="contact.name"
+              class="form-control"
+              id="insuredName"
+              placeholder
+            />
+            <label for="insuredName">Insured Name</label>
+            <ErrorMessage class="text-danger" name="contact.name" />
+          </div>
+        </div>
+
+        <!-- Insured Email -->
+        <div class="col-lg-4">
+          <div class="form-floating mb-3">
+            <Field
+              :value="applicationData.insured.contact.email"
+              name="contact.email"
+              class="form-control"
+              id="insuredEmail"
+              placeholder
+            />
+            <label for="insuredEmail">Insured Email</label>
+            <ErrorMessage class="text-danger" name="contact.email" />
+          </div>
+        </div>
+
+        <!-- Insured Phone Number -->
+        <div class="col-lg-4">
+          <div class="form-floating mb-3">
+            <Field name="contact.phone" v-slot="{ field }">
+              <input
+                v-bind="field"
+                @input="formattedPhoneNumber = $event.target.value"
+                :value="applicationData.insured.contact.phone"
+                name="contact.phone"
+                class="form-control"
+                id="insuredPhoneNumber"
+                placeholder
+              />
+            </Field>
+            <label for="insuredPhoneNumber">Insured Phone Number</label>
+            <ErrorMessage class="text-danger" name="contact.phone" />
+          </div>
+        </div>
+
+        <!-- Insured Address1 -->
+        <div class="col-lg-4">
+          <div class="form-floating mb-3">
+            <Field
+              :value="
+                applicationData.insured.address
+                  ? applicationData.insured.address.address1
+                  : ''
+              "
+              name="address.address1"
+              class="form-control"
+              id="insuredAddress1"
+              placeholder
+            />
+            <label for="insuredAddress1">Address</label>
+            <ErrorMessage class="text-danger" name="address.address1" />
+          </div>
+        </div>
+
+        <!-- Insured Address City -->
+        <div class="col-lg-4">
+          <div class="form-floating mb-3">
+            <Field
+              :value="
+                applicationData.insured.address
+                  ? applicationData.insured.address.city
+                  : ''
+              "
+              name="address.city"
+              class="form-control"
+              id="insuredAddressCity"
+              placeholder
+            />
+            <label for="insuredAddressCity">City</label>
+            <ErrorMessage class="text-danger" name="address.city" />
+          </div>
+        </div>
+
+        <!-- Insured Address State -->
+        <div class="col-sm-6 col-lg-2">
+          <div class="form-floating mb-3">
+            <Field
+              :value="
+                applicationData.insured.address
+                  ? applicationData.insured.address.state
+                  : ''
+              "
+              name="address.state"
+              as="select"
+              class="form-select"
+              id="insuredAddressState"
+            >
+              <option
+                v-for="(state, key) in UsaStates"
+                :key="key"
+                :value="state.value"
+              >
+                {{ state.text }}
+              </option>
+            </Field>
+            <label for="insuredAddressState">State</label>
+            <ErrorMessage class="text-danger" name="address.state" />
+          </div>
+        </div>
+
+        <!-- Insured Address Zip -->
+        <div class="col-sm-6 col-lg-2">
+          <div class="form-floating mb-3">
+            <Field
+              :value="
+                applicationData.insured.address
+                  ? applicationData.insured.address.zip
+                  : ''
+              "
+              name="address.zip"
+              class="form-control"
+              id="insuredAddressZip"
+              placeholder
+            />
+            <label for="insuredAddressZip">Zipcode</label>
+            <ErrorMessage class="text-danger" name="address.zip" />
+          </div>
+        </div>
+
+        <!-- Submit button -->
+        <div class="col text-center">
+          <button
+            type="submit"
+            id="submitApplicationInsured"
+            class="btn btn-primary mt-2"
+          >
+            Save & Continue <i class="bi bi-arrow-bar-down"></i>
+          </button>
+        </div>
+      </div>
+    </Form>
+  </div>
+</template>

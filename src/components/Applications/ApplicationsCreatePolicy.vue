@@ -10,6 +10,11 @@ import * as yup from "yup";
 // Loading Stores
 const applicationsStore = useApplicationStore();
 
+// Get Data from application from store
+const currentApplication = computed(
+  () => applicationsStore.getCurrentApplicationData
+);
+
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 

@@ -1,4 +1,5 @@
 <script setup>
+import router from "@/router";
 import ApplicationQuotes from "@/components/Applications/ApplicationsQuotes.vue";
 
 import { useApplicationStore } from "@/stores/applicationStore";
@@ -14,8 +15,11 @@ const route = useRoute();
 // Get application data
 const applicationData = computed(() => applicationStore.getApplicationViewData);
 
-const handleEditPolicy = () => {
-  console.log("edt");
+const handleEditApplication = (applicationUID) => {
+  router.push({
+    name: "applicationedit",
+    params: { uid: applicationUID },
+  });
 };
 
 onBeforeMount(async () => {
@@ -37,7 +41,10 @@ onBeforeMount(async () => {
             <ApplicationQuotes :applicationUID="applicationData.uid" />
           </li>
           <li class="list-inline-item">
-            <button @click="handleEditPolicy" class="btn btn-link btn-sm">
+            <button
+              @click="handleEditApplication(applicationData.uid)"
+              class="btn btn-link btn-sm"
+            >
               <i class="bi bi-pen"></i>
               Edit Policy
             </button>
