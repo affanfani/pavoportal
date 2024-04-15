@@ -10,16 +10,16 @@ import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
-const applicationsStore = useApplicationStore();
+const applicationStore = useApplicationStore();
 
 // Get Current application data
 const currentApplication = computed(
-  () => applicationsStore.getCurrentApplicationData
+  () => applicationStore.getCurrentApplicationData
 );
 
 // Get Response application data and UID
 const applicationResponseUID = computed(
-  () => applicationsStore.getApplicationResponseUID
+  () => applicationStore.getApplicationResponseUID
 );
 
 // Find Carrier UID and display Name
@@ -45,7 +45,7 @@ const validationSchema = yup.object({
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
-  await applicationsStore.createApplication(formData.brokerSignatureEmail);
+  await applicationStore.createApplication(formData.brokerSignatureEmail);
   if (applicationResponseUID.value.length > 0) {
     router.push({
       name: "applicationview",

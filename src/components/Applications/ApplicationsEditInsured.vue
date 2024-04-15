@@ -2,21 +2,17 @@
 
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
-import { computed, ref, onBeforeMount } from "vue";
-import { useRoute } from "vue-router";
+import { computed } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
-const applicationsStore = useApplicationStore();
-
-// load route data
-const route = useRoute();
+const applicationStore = useApplicationStore();
 
 // Get application data
 const applicationData = computed(
-  () => applicationsStore.getApplicationViewData
+  () => applicationStore.getCurrentApplicationData
 );
 
 // validation and Form scheme
@@ -45,25 +41,16 @@ const onSubmit = (formData) => {
   // Adding Name to insured as Business name
   formData.name = formData.contact.name;
   // Save insured information
-  applicationsStore.saveInsuredData(formData);
+  applicationStore.saveInsuredData(formData);
   // after validations and submit open the next option
   openPolicyInfo();
 };
-
-// Before Mount
-onBeforeMount(async () => {
-  // reset the application store
-  applicationsStore.$reset();
-
-  // get uid from param
-  applicationsStore.getApplication(route.params.uid);
-});
 </script>
 
 <template>
   <div>
     <Form @submit="onSubmit" :validation-schema="validationSchema">
-      <div class="row" v-if="applicationData">
+      <div class="row" v-if="applicationData.insured.contact">
         <!-- Insured Full Name -->
         <div class="col-lg-4">
           <div class="form-floating mb-3">
@@ -113,7 +100,7 @@ onBeforeMount(async () => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="applicationData.insured.addresses.business.address1"
+              :value="applicationData.insured.address.address1"
               name="address.address1"
               class="form-control"
               id="insuredAddress1"
@@ -128,7 +115,7 @@ onBeforeMount(async () => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="applicationData.insured.addresses.business.city"
+              :value="applicationData.insured.address.city"
               name="address.city"
               class="form-control"
               id="insuredAddressCity"
@@ -143,7 +130,7 @@ onBeforeMount(async () => {
         <div class="col-sm-6 col-lg-2">
           <div class="form-floating mb-3">
             <Field
-              :value="applicationData.insured.addresses.business.state"
+              :value="applicationData.insured.address.state"
               name="address.state"
               as="select"
               class="form-select"
@@ -166,7 +153,7 @@ onBeforeMount(async () => {
         <div class="col-sm-6 col-lg-2">
           <div class="form-floating mb-3">
             <Field
-              :value="applicationData.insured.addresses.business.zip"
+              :value="applicationData.insured.address.zip"
               name="address.zip"
               class="form-control"
               id="insuredAddressZip"

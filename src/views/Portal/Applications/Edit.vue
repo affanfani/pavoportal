@@ -1,21 +1,33 @@
+<!-- @format -->
+
 <script setup>
 import InsuredInfoForm from "@/components/Applications/ApplicationsEditInsured.vue";
-import PoliciesInfoForm from "@/components/Applications/ApplicationsCreatePolicy.vue";
-import ApplicationReview from "@/components/Applications/ApplicationsCreateReview.vue";
+import PoliciesInfoForm from "@/components/Applications/ApplicationsEditPolicy.vue";
+import ApplicationReview from "@/components/Applications/ApplicationsEditReview.vue";
 import LoadingApplicationCreate from "@/components/Loaders/ApplicationCreateLoader.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { computed, onBeforeMount } from "vue";
+import { useRoute } from "vue-router";
+
 // Loading Stores
 const applicationStore = useApplicationStore();
+
+// load route data
+const route = useRoute();
 
 const isLoading = computed(
   () => applicationStore.getIsLoadingCreateApplication
 );
-
-// Do stuff before mounted
-onBeforeMount(() => {
+// Before Mount
+onBeforeMount(async () => {
   // reset the application store
   applicationStore.$reset();
+
+  // get uid from param
+  await applicationStore.getApplication(route.params.uid);
+
+  // Build edit Data
+  applicationStore.buildSubmitData();
 });
 </script>
 

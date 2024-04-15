@@ -1,3 +1,5 @@
+<!-- @format -->
+
 <script setup>
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
@@ -8,11 +10,11 @@ import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
-const applicationsStore = useApplicationStore();
+const applicationStore = useApplicationStore();
 
 // Get Data from application from store
 const currentApplication = computed(
-  () => applicationsStore.getCurrentApplicationData
+  () => applicationStore.getCurrentApplicationData
 );
 
 // Main Const
@@ -94,7 +96,7 @@ function onSubmit(formData) {
   });
 
   // Save insured information
-  applicationsStore.savePolicy(formData.policies);
+  applicationStore.savePolicy(formData.policies);
 
   // after validations and submit open the next option
   openReviewInfo();

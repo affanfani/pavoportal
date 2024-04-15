@@ -1,3 +1,5 @@
+<!-- @format -->
+
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
 import router from "@/router";
@@ -65,9 +67,6 @@ const validationSchema = yup.object({
     annualPremium: yup.string().required("Required"),
     opt: yup.string().required("Please select OPT"),
     agreement: yup.string().required(" You must agree with Pavo Policies"),
-  }),
-  files: yup.object({
-    eoFile: yup.mixed().required(" EO File is required"),
   }),
 });
 
@@ -462,7 +461,7 @@ const onSubmit = async (formData) => {
       </div>
 
       <!-- Upload Documentes -->
-      <div class="input-group custom-file-button">
+      <!-- <div class="input-group custom-file-button">
         <label class="input-group-text" for="inputGroupFile">
           <i class="bi bi-cloud-arrow-up"></i>
           &nbsp; Upload E & O
@@ -475,7 +474,7 @@ const onSubmit = async (formData) => {
           id="inputGroupFile"
         />
         <ErrorMessage class="text-danger" name="files.eoFile" />
-      </div>
+      </div> -->
 
       <!-- Submit button -->
       <button

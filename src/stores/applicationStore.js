@@ -1,3 +1,5 @@
+/** @format */
+
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
 import axios from "axios";
@@ -8,7 +10,7 @@ export const useApplicationStore = defineStore("application", {
     allApplicationsData: null,
     applicationViewData: null,
 
-    ApplicationCreateData: {
+    ApplicationSubmitData: {
       agencyUID: "",
       brokerSignatureEmail: "",
       type: "Commercial",
@@ -23,8 +25,8 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      this.ApplicationCreateData.agencyUID = authStore.getAuthUser.agencyUID;
-      this.ApplicationCreateData.brokerSignatureEmail = brokerSignatureEmail;
+      this.ApplicationSubmitData.agencyUID = authStore.getAuthUser.agencyUID;
+      this.ApplicationSubmitData.brokerSignatureEmail = brokerSignatureEmail;
 
       // Start the loader
       this.isCreatingApplication = true;
@@ -33,7 +35,7 @@ export const useApplicationStore = defineStore("application", {
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/",
-          this.ApplicationCreateData,
+          this.ApplicationSubmitData,
           {
             headers: {
               Authorization: "Bearer " + authToken,
@@ -83,12 +85,25 @@ export const useApplicationStore = defineStore("application", {
 
     // Saves insured data
     async saveInsuredData(insuredData) {
-      this.ApplicationCreateData.insured = insuredData;
+      this.ApplicationSubmitData.insured = insuredData;
+      console.log(this.ApplicationSubmitData);
     },
 
     // saves policy array
     async savePolicy(policyData) {
-      this.ApplicationCreateData.policies = policyData;
+      this.ApplicationSubmitData.policies = policyData;
+    },
+
+    // Buids the application data
+    async buildSubmitData() {
+      this.ApplicationSubmitData = {
+        agencyUID: this.applicationViewData.agencyUID,
+        brokerSignatureEmail: this.applicationViewData.brokerSignatureEmail,
+        type: "Commercial",
+        insured: this.applicationViewData.insured,
+        policies: this.applicationViewData.policies,
+      };
+      console.log(this.ApplicationSubmitData);
     },
   },
 
@@ -98,7 +113,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     getCurrentApplicationData(state) {
-      return state.ApplicationCreateData;
+      return state.ApplicationSubmitData;
     },
 
     getApplicationViewData(state) {

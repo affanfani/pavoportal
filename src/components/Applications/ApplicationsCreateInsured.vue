@@ -1,3 +1,5 @@
+<!-- @format -->
+
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
 import { computed, ref } from "vue";
@@ -6,11 +8,11 @@ import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
-const applicationsStore = useApplicationStore();
+const applicationStore = useApplicationStore();
 
 // Get Data from application from store
 const currentApplication = computed(
-  () => applicationsStore.getCurrentApplicationData
+  () => applicationStore.getCurrentApplicationData
 );
 
 // validation and Form scheme
@@ -58,7 +60,7 @@ const onSubmit = (formData) => {
   // Adding Name to insured as Business name
   formData.name = formData.contact.name;
   // Save insured information
-  applicationsStore.saveInsuredData(formData);
+  applicationStore.saveInsuredData(formData);
   // after validations and submit open the next option
   openPolicyInfo();
 };

@@ -1,3 +1,5 @@
+<!-- @format -->
+
 <script setup>
 import router from "@/router";
 import ApplicationQuotes from "@/components/Applications/ApplicationsQuotes.vue";
@@ -63,10 +65,10 @@ onBeforeMount(async () => {
                 {{ applicationData.insured.name }}
               </h6>
               <p class="card-text">
-                {{ applicationData.insured.addresses.business.address1 }}<br />
-                {{ applicationData.insured.addresses.business.city }},
-                {{ applicationData.insured.addresses.business.state }}
-                {{ applicationData.insured.addresses.business.zip }}
+                {{ applicationData.insured.address.address1 }}<br />
+                {{ applicationData.insured.address.city }},
+                {{ applicationData.insured.address.state }}
+                {{ applicationData.insured.address.zip }}
                 <br /><br />
               </p>
               <small>
