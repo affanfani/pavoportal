@@ -36,7 +36,7 @@ onBeforeMount(async () => {
     <LoadingApplicationCreate v-if="isLoading" />
     <div class="container" v-else>
       <div class="card my-5">
-        <h5 class="card-header">Start New Application</h5>
+        <h5 class="card-header">Edit Application</h5>
         <div class="">
           <div class="accordion accordion-flush" id="accordionApplication">
             <div class="accordion-item">
