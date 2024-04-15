@@ -1,3 +1,5 @@
+<!-- @format -->
+
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
 import { computed, ref, onBeforeMount } from "vue";
@@ -30,25 +32,6 @@ const validationSchema = yup.object({
     state: yup.string().required("Required"),
     zip: yup.string().required("Required"),
   }),
-});
-
-// Phone Number Formatter
-const rawPhoneNumber = ref("");
-const formattedPhoneNumber = computed({
-  get: () => {
-    const digitsOnly = rawPhoneNumber.value.replace(/\D/g, "");
-    if (digitsOnly.length >= 10) {
-      const areaCode = digitsOnly.slice(0, 3);
-      const firstPart = digitsOnly.slice(3, 6);
-      const secondPart = digitsOnly.slice(6, 10);
-      return `(${areaCode}) ${firstPart} ${secondPart}`;
-    } else {
-      return digitsOnly;
-    }
-  },
-  set: (newValue) => {
-    rawPhoneNumber.value = newValue;
-  },
 });
 
 // Open policyInfo on submit
@@ -114,17 +97,13 @@ onBeforeMount(async () => {
         <!-- Insured Phone Number -->
         <div class="col-lg-4">
           <div class="form-floating mb-3">
-            <Field name="contact.phone" v-slot="{ field }">
-              <input
-                v-bind="field"
-                @input="formattedPhoneNumber = $event.target.value"
-                :value="applicationData.insured.contact.phone"
-                name="contact.phone"
-                class="form-control"
-                id="insuredPhoneNumber"
-                placeholder
-              />
-            </Field>
+            <Field
+              :value="applicationData.insured.contact.phone"
+              name="contact.phone"
+              class="form-control"
+              id="insuredPhoneNumber"
+              placeholder
+            />
             <label for="insuredPhoneNumber">Insured Phone Number</label>
             <ErrorMessage class="text-danger" name="contact.phone" />
           </div>
@@ -134,11 +113,7 @@ onBeforeMount(async () => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="
-                applicationData.insured.address
-                  ? applicationData.insured.address.address1
-                  : ''
-              "
+              :value="applicationData.insured.addresses.business.address1"
               name="address.address1"
               class="form-control"
               id="insuredAddress1"
@@ -153,11 +128,7 @@ onBeforeMount(async () => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="
-                applicationData.insured.address
-                  ? applicationData.insured.address.city
-                  : ''
-              "
+              :value="applicationData.insured.addresses.business.city"
               name="address.city"
               class="form-control"
               id="insuredAddressCity"
@@ -172,11 +143,7 @@ onBeforeMount(async () => {
         <div class="col-sm-6 col-lg-2">
           <div class="form-floating mb-3">
             <Field
-              :value="
-                applicationData.insured.address
-                  ? applicationData.insured.address.state
-                  : ''
-              "
+              :value="applicationData.insured.addresses.business.state"
               name="address.state"
               as="select"
               class="form-select"
@@ -199,11 +166,7 @@ onBeforeMount(async () => {
         <div class="col-sm-6 col-lg-2">
           <div class="form-floating mb-3">
             <Field
-              :value="
-                applicationData.insured.address
-                  ? applicationData.insured.address.zip
-                  : ''
-              "
+              :value="applicationData.insured.addresses.business.zip"
               name="address.zip"
               class="form-control"
               id="insuredAddressZip"

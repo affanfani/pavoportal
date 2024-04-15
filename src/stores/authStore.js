@@ -1,3 +1,5 @@
+/** @format */
+
 import { defineStore } from "pinia";
 import { useSessionStore } from "@/stores/sessionStore";
 import router from "@/router";
