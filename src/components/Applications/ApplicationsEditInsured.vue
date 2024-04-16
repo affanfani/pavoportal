@@ -171,7 +171,7 @@ const onSubmit = (formData) => {
             id="submitApplicationInsured"
             class="btn btn-primary mt-2"
           >
-            Save & Continue <i class="bi bi-arrow-bar-down"></i>
+            Continue <i class="bi bi-arrow-bar-down"></i>
           </button>
         </div>
       </div>

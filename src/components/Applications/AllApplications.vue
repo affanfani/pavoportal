@@ -53,8 +53,12 @@ onBeforeMount(() => {
           <tr v-for="(application, index) in applications" :key="index">
             <td>{{ application.insuredName }}</td>
             <td>{{ application.policyLOBs }}</td>
-            <td>{{ application.carrierName }}</td>
-            <td>{{ application.status.activated }}</td>
+            <td>{{ application.carriers }}</td>
+            <td>
+              <span class="badge rounded-pill text-bg-secondary">{{
+                application.status.activated
+              }}</span>
+            </td>
             <td width="10px">
               <button
                 @click="handleViewDetails(application.uid)"

@@ -17,6 +17,25 @@ const currentApplication = computed(
   () => applicationStore.getCurrentApplicationData
 );
 
+// Sort Carriers by name
+const sortedCarriers = computed(() => {
+  return [...Carriers].sort((a, b) =>
+    a.carrier_name.localeCompare(b.carrier_name)
+  );
+});
+
+// Sort LOBs by name
+const sortedLOBs = computed(() => {
+  return [...LOBs].sort((a, b) => a.lob_name.localeCompare(b.lob_name));
+});
+
+// Sort Intermediaries by name
+const sortedIntermediaries = computed(() => {
+  return [...Intermediaries].sort((a, b) =>
+    a.intermediary_name.localeCompare(b.intermediary_name)
+  );
+});
+
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 
@@ -139,7 +158,7 @@ function onSubmit(formData) {
                     >
                       <select v-bind="lobSelect" class="form-control">
                         <option
-                          v-for="(option, key) in LOBs"
+                          v-for="(option, key) in sortedLOBs"
                           :key="key"
                           :value="option.lob_name"
                           :selected="
@@ -284,7 +303,7 @@ function onSubmit(formData) {
                     >
                       <select v-bind="carrierUidSelect" class="form-control">
                         <option
-                          v-for="(option, key) in Carriers"
+                          v-for="(option, key) in sortedCarriers"
                           :key="key"
                           :value="option.carrier_uid"
                           :selected="
@@ -320,7 +339,7 @@ function onSubmit(formData) {
                     >
                       <select v-bind="intermediarySelect" class="form-control">
                         <option
-                          v-for="(option, key) in Intermediaries"
+                          v-for="(option, key) in sortedIntermediaries"
                           :key="key"
                           :value="option.intermediary_uid"
                           :selected="
@@ -502,7 +521,7 @@ function onSubmit(formData) {
           id="submitApplicationPolicy"
           class="btn btn-primary mt-2"
         >
-          Save & Review <i class="bi bi-arrow-bar-down"></i>
+          Continue to Review <i class="bi bi-arrow-bar-down"></i>
         </button>
       </div>
     </Form>
