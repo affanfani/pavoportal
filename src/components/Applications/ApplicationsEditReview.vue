@@ -17,18 +17,13 @@ const currentApplication = computed(
   () => applicationStore.getCurrentApplicationData
 );
 
-// Get Response application data and UID
-const applicationResponseUID = computed(
-  () => applicationStore.getApplicationResponseUID
-);
-
 // Find Carrier UID and display Name
 const findCarrier = (uuid) => {
   const found = Carriers.find((item) => item.carrier_uid === uuid);
   return found.carrier_name;
 };
 
-// Find Intermediary uid and display name
+// Find intermediaryUID and display name
 const findIntermediary = (uid) => {
   const found = Intermediaries.find((item) => item.intermediary_uid === uid);
   return found.intermediary_name;
@@ -45,13 +40,13 @@ const validationSchema = yup.object({
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
-  await applicationStore.createApplication(formData.brokerSignatureEmail);
-  if (applicationResponseUID.value.length > 0) {
-    router.push({
-      name: "applicationview",
-      params: { uid: applicationResponseUID.value },
-    });
-  }
+  await applicationStore.updateApplication(formData.brokerSignatureEmail);
+
+  // Go back to Application View
+  router.push({
+    name: "applicationview",
+    params: { uid: currentApplication.value.uid },
+  });
 };
 </script>
 
@@ -210,15 +205,15 @@ const onSubmit = async (formData) => {
             <div class="col-sm-6 col-lg-3">
               <h6 class="card-subtitle">Insurance Company</h6>
               <div class="mb-5" v-if="policy">
-                {{ findCarrier(policy.carrier.uid) }}
+                {{ findCarrier(policy.carrierUID) }}
               </div>
             </div>
 
-            <!-- Policy Intermediary -->
+            <!-- Policy intermediaryUID -->
             <div class="col-sm-6 col-lg-3">
               <h6 class="card-subtitle">Wholesaler Or General Agent</h6>
               <div class="mb-5" v-if="policy">
-                {{ findIntermediary(policy.intermediary) }}
+                {{ findIntermediary(policy.intermediaryUID) }}
               </div>
             </div>
 
@@ -254,6 +249,7 @@ const onSubmit = async (formData) => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
+              :value="currentApplication.brokerSignatureEmail"
               name="brokerSignatureEmail"
               id="brokerSignatureEmail"
               class="form-control"

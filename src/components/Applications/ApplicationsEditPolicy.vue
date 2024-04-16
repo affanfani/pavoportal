@@ -13,7 +13,7 @@ import * as yup from "yup";
 const applicationStore = useApplicationStore();
 
 // Get application data
-const applicationData = computed(
+const currentApplication = computed(
   () => applicationStore.getCurrentApplicationData
 );
 
@@ -24,14 +24,12 @@ const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 const initialData = {
   policies: [
     {
-      carrier: {
-        uid: "",
-      },
+      carrierUID: "",
       lob: "",
       effectiveDate: "",
       policyTerm: "",
       premium: "",
-      intermediary: "",
+      intermediaryUID: "",
       fees: {
         policyFee: "",
         taxStampFee: "",
@@ -56,10 +54,8 @@ const schema = yup.object().shape({
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.string().required().label("Policy Term"),
         premium: yup.number().required().label("Policy Premium"),
-        carrier: yup.object({
-          uid: yup.string().required().label("Insurance Company"),
-        }),
-        intermediary: yup
+        carrierUID: yup.string().required().label("Insurance Company"),
+        intermediaryUID: yup
           .string()
           .required()
           .label("Wholesaler Or General Agent"),
@@ -105,7 +101,7 @@ function onSubmit(formData) {
 </script>
 
 <template>
-  <div v-if="applicationData.insured.contact">
+  <div v-if="currentApplication.insured.contact">
     <Form
       @submit="onSubmit"
       :initial-values="initialData"
@@ -114,7 +110,7 @@ function onSubmit(formData) {
       <FieldArray name="policies" v-slot="{ fields, push, remove }">
         <fieldset
           class="InputGroup"
-          v-for="(field, idx) in applicationData.policies.length"
+          v-for="(field, idx) in currentApplication.policies.length"
           :key="field.key"
         >
           <div class="card mb-4">
@@ -138,7 +134,7 @@ function onSubmit(formData) {
                       v-slot="{ lobSelect }"
                       :name="`policies[${idx}].lob`"
                       :id="`lob_${idx}`"
-                      :value="applicationData.policies[idx].lob"
+                      :value="currentApplication.policies[idx].lob"
                       class="form-select"
                     >
                       <select v-bind="lobSelect" class="form-control">
@@ -147,7 +143,8 @@ function onSubmit(formData) {
                           :key="key"
                           :value="option.lob_name"
                           :selected="
-                            applicationData.policies[idx].lob == option.lob_name
+                            currentApplication.policies[idx].lob ==
+                            option.lob_name
                               ? true
                               : false
                           "
@@ -171,7 +168,7 @@ function onSubmit(formData) {
                       type="date"
                       :name="`policies[${idx}].effectiveDate`"
                       :id="`effectiveDate_${idx}`"
-                      :value="applicationData.policies[idx].effectiveDate"
+                      :value="currentApplication.policies[idx].effectiveDate"
                       class="form-control"
                       placeholder
                     />
@@ -193,7 +190,7 @@ function onSubmit(formData) {
                       value="12"
                       :name="`policies[${idx}].policyTerm`"
                       :id="`policyTerm_${idx}`"
-                      :value="applicationData.policies[idx].policyTerm"
+                      :value="currentApplication.policies[idx].policyTerm"
                       class="form-control"
                       placeholder
                     />
@@ -216,7 +213,7 @@ function onSubmit(formData) {
                         type="number"
                         :name="`policies[${idx}].premium`"
                         :id="`premium_${idx}`"
-                        :value="applicationData.policies[idx].premium"
+                        :value="currentApplication.policies[idx].premium"
                         class="form-control"
                         placeholder
                       />
@@ -238,7 +235,9 @@ function onSubmit(formData) {
                         type="number"
                         :name="`policies[${idx}].fees.taxStampFee`"
                         :id="`taxStampFee_${idx}`"
-                        :value="applicationData.policies[idx].fees.taxStampFee"
+                        :value="
+                          currentApplication.policies[idx].fees.taxStampFee
+                        "
                         class="form-control"
                         placeholder
                       />
@@ -259,7 +258,7 @@ function onSubmit(formData) {
                       <Field
                         type="number"
                         :name="`policies[${idx}].fees.policyFee`"
-                        :value="applicationData.policies[idx].fees.policyFee"
+                        :value="currentApplication.policies[idx].fees.policyFee"
                         :id="`policyFee_${idx}`"
                         class="form-control"
                         placeholder
@@ -278,9 +277,9 @@ function onSubmit(formData) {
                   <div class="form-floating mb-3">
                     <Field
                       v-slot="{ carrierUidSelect }"
-                      :name="`policies[${idx}].carrier.uid`"
+                      :name="`policies[${idx}].carrierUID`"
                       :id="`insuranceCompany_${idx}`"
-                      :value="applicationData.policies[idx].lob"
+                      :value="currentApplication.policies[idx].carrierUID"
                       class="form-select"
                     >
                       <select v-bind="carrierUidSelect" class="form-control">
@@ -289,7 +288,7 @@ function onSubmit(formData) {
                           :key="key"
                           :value="option.carrier_uid"
                           :selected="
-                            applicationData.policies[idx].carrier.uid ==
+                            currentApplication.policies[idx].carrierUID ==
                             option.carrier_uid
                               ? true
                               : false
@@ -304,7 +303,7 @@ function onSubmit(formData) {
                     >
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].carrier.uid`"
+                      :name="`policies[${idx}].carrierUID`"
                     />
                   </div>
                 </div>
@@ -314,11 +313,9 @@ function onSubmit(formData) {
                   <div class="form-floating mb-3">
                     <Field
                       v-slot="{ intermediarySelect }"
-                      :name="`policies[${idx}].intermediary`"
-                      :id="`intermediary_${idx}`"
-                      :value="
-                        applicationData.policies[idx].intermediaries[0].uid
-                      "
+                      :name="`policies[${idx}].intermediaryUID`"
+                      :id="`intermediaryUID_${idx}`"
+                      :value="currentApplication.policies[idx].intermediaryUID"
                       class="form-select"
                     >
                       <select v-bind="intermediarySelect" class="form-control">
@@ -327,8 +324,8 @@ function onSubmit(formData) {
                           :key="key"
                           :value="option.intermediary_uid"
                           :selected="
-                            applicationData.policies[idx].intermediaries[0]
-                              .uid == option.intermediary_uid
+                            currentApplication.policies[idx].intermediaryUID ==
+                            option.intermediary_uid
                               ? true
                               : false
                           "
@@ -337,12 +334,12 @@ function onSubmit(formData) {
                         </option>
                       </select>
                     </Field>
-                    <label :for="`intermediary_${idx}`"
+                    <label :for="`intermediaryUID_${idx}`"
                       >Wholesaler Or General Agent</label
                     >
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].intermediary`"
+                      :name="`policies[${idx}].intermediaryUID`"
                     />
                   </div>
                 </div>
@@ -356,7 +353,7 @@ function onSubmit(formData) {
                         type="number"
                         :name="`policies[${idx}].fees.brokerFee`"
                         :id="`brokerFee_${idx}`"
-                        :value="applicationData.policies[idx].fees.brokerFee"
+                        :value="currentApplication.policies[idx].fees.brokerFee"
                         class="form-control"
                         placeholder
                       />
@@ -376,7 +373,7 @@ function onSubmit(formData) {
                       v-slot="{ daysToCancelSelect }"
                       :name="`policies[${idx}].daysToCancel`"
                       :id="`daysToCancel_${idx}`"
-                      :value="applicationData.policies[idx].daysToCancel"
+                      :value="currentApplication.policies[idx].daysToCancel"
                       class="form-select"
                     >
                       <select v-bind="daysToCancelSelect" class="form-control">
@@ -385,7 +382,8 @@ function onSubmit(formData) {
                           :key="key"
                           :value="option"
                           :selected="
-                            applicationData.policies[idx].daysToCancel == option
+                            currentApplication.policies[idx].daysToCancel ==
+                            option
                               ? true
                               : false
                           "
@@ -411,7 +409,7 @@ function onSubmit(formData) {
                         :name="`policies[${idx}].minimumEarnedPercent`"
                         :id="`minimumEarnedPercent_${idx}`"
                         :value="
-                          applicationData.policies[idx].minimumEarnedPercent
+                          currentApplication.policies[idx].minimumEarnedPercent
                         "
                         class="form-control"
                         placeholder
@@ -446,15 +444,17 @@ function onSubmit(formData) {
                         v-slot="{ hasShortRateTermsCheckbox }"
                         :name="`policies[${idx}].hasShortRateTerms`"
                         :id="`shortRateCancellation_${idx}`"
-                        :value="applicationData.policies[idx].hasShortRateTerms"
+                        :value="
+                          currentApplication.policies[idx].hasShortRateTerms
+                        "
                       >
                         <input
                           v-bind="hasShortRateTermsCheckbox"
                           type="checkbox"
                           class="form-check-input"
                           :checked="
-                            applicationData.policies[idx].hasShortRateTerms ==
-                            true
+                            currentApplication.policies[idx]
+                              .hasShortRateTerms == true
                               ? true
                               : false
                           "
@@ -467,14 +467,14 @@ function onSubmit(formData) {
                         v-slot="{ hasFilingsCheckbox }"
                         :name="`policies[${idx}].hasFilings`"
                         :id="`pucDotAutoFilling_${idx}`"
-                        :value="applicationData.policies[idx].hasFilings"
+                        :value="currentApplication.policies[idx].hasFilings"
                       >
                         <input
                           v-bind="hasFilingsCheckbox"
                           type="checkbox"
                           class="form-check-input"
                           :checked="
-                            applicationData.policies[idx].hasFilings == true
+                            currentApplication.policies[idx].hasFilings == true
                               ? true
                               : false
                           "

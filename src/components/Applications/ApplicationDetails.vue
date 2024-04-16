@@ -1,18 +1,13 @@
 <!-- @format -->
 
 <script setup>
-import router from "@/router";
 import ApplicationQuotes from "@/components/Applications/ApplicationsQuotes.vue";
-
 import { useApplicationStore } from "@/stores/applicationStore";
-import { computed, onBeforeMount } from "vue";
-import { useRoute } from "vue-router";
+import { computed } from "vue";
+import router from "@/router";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
-
-// load route data
-const route = useRoute();
 
 // Get application data
 const applicationData = computed(() => applicationStore.getApplicationViewData);
@@ -23,14 +18,6 @@ const handleEditApplication = (applicationUID) => {
     params: { uid: applicationUID },
   });
 };
-
-onBeforeMount(async () => {
-  // reset the application store
-  applicationStore.$reset();
-
-  // get uid from param
-  applicationStore.getApplication(route.params.uid);
-});
 </script>
 
 <template>

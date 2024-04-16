@@ -28,7 +28,7 @@ const findCarrier = (uuid) => {
   return found.carrier_name;
 };
 
-// Find Intermediary uid and display name
+// Find intermediaryUID and display name
 const findIntermediary = (uid) => {
   const found = Intermediaries.find((item) => item.intermediary_uid === uid);
   return found.intermediary_name;
@@ -210,15 +210,15 @@ const onSubmit = async (formData) => {
             <div class="col-sm-6 col-lg-3">
               <h6 class="card-subtitle">Insurance Company</h6>
               <div class="mb-5" v-if="policy">
-                {{ findCarrier(policy.carrier.uid) }}
+                {{ findCarrier(policy.carrierUID) }}
               </div>
             </div>
 
-            <!-- Policy Intermediary -->
+            <!-- Policy intermediaryUID -->
             <div class="col-sm-6 col-lg-3">
               <h6 class="card-subtitle">Wholesaler Or General Agent</h6>
               <div class="mb-5" v-if="policy">
-                {{ findIntermediary(policy.intermediary) }}
+                {{ findIntermediary(policy.intermediaryUID) }}
               </div>
             </div>
 

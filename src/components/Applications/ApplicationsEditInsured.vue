@@ -11,7 +11,7 @@ import * as yup from "yup";
 const applicationStore = useApplicationStore();
 
 // Get application data
-const applicationData = computed(
+const currentApplication = computed(
   () => applicationStore.getCurrentApplicationData
 );
 
@@ -50,12 +50,12 @@ const onSubmit = (formData) => {
 <template>
   <div>
     <Form @submit="onSubmit" :validation-schema="validationSchema">
-      <div class="row" v-if="applicationData.insured.contact">
+      <div class="row" v-if="currentApplication.insured.contact">
         <!-- Insured Full Name -->
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="applicationData.insured.contact.name"
+              :value="currentApplication.insured.contact.name"
               name="contact.name"
               class="form-control"
               id="insuredName"
@@ -70,7 +70,7 @@ const onSubmit = (formData) => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="applicationData.insured.contact.email"
+              :value="currentApplication.insured.contact.email"
               name="contact.email"
               class="form-control"
               id="insuredEmail"
@@ -85,7 +85,7 @@ const onSubmit = (formData) => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="applicationData.insured.contact.phone"
+              :value="currentApplication.insured.contact.phone"
               name="contact.phone"
               class="form-control"
               id="insuredPhoneNumber"
@@ -100,7 +100,7 @@ const onSubmit = (formData) => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="applicationData.insured.address.address1"
+              :value="currentApplication.insured.address.address1"
               name="address.address1"
               class="form-control"
               id="insuredAddress1"
@@ -115,7 +115,7 @@ const onSubmit = (formData) => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="applicationData.insured.address.city"
+              :value="currentApplication.insured.address.city"
               name="address.city"
               class="form-control"
               id="insuredAddressCity"
@@ -130,7 +130,7 @@ const onSubmit = (formData) => {
         <div class="col-sm-6 col-lg-2">
           <div class="form-floating mb-3">
             <Field
-              :value="applicationData.insured.address.state"
+              :value="currentApplication.insured.address.state"
               name="address.state"
               as="select"
               class="form-select"
@@ -153,7 +153,7 @@ const onSubmit = (formData) => {
         <div class="col-sm-6 col-lg-2">
           <div class="form-floating mb-3">
             <Field
-              :value="applicationData.insured.address.zip"
+              :value="currentApplication.insured.address.zip"
               name="address.zip"
               class="form-control"
               id="insuredAddressZip"

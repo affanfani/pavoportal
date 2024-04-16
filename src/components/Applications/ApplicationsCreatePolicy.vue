@@ -24,14 +24,12 @@ const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 const initialData = {
   policies: [
     {
-      carrier: {
-        uid: "",
-      },
+      carrierUID: "",
       lob: "",
       effectiveDate: "",
       policyTerm: "",
       premium: "",
-      intermediary: "",
+      intermediaryUID: "",
       fees: {
         policyFee: "",
         taxStampFee: "",
@@ -56,13 +54,8 @@ const schema = yup.object().shape({
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.string().required().label("Policy Term"),
         premium: yup.number().required().label("Policy Premium"),
-        carrier: yup.object({
-          uid: yup.string().required().label("Insurance Company"),
-        }),
-        intermediary: yup
-          .string()
-          .required()
-          .label("Wholesaler Or General Agent"),
+        carrierUID: yup.string().required().label("Insurance Company"),
+        intermediaryUID: yup.string().required().label("Intermediary"),
         fees: yup.object({
           policyFee: yup.number().required().label("Policy Fees"),
           taxStampFee: yup.number().required().label("Taxes"),
@@ -263,7 +256,7 @@ function onSubmit(formData) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].carrier.uid`"
+                      :name="`policies[${idx}].carrierUID`"
                       :id="`insuranceCompany_${idx}`"
                       as="select"
                       class="form-select"
@@ -281,7 +274,7 @@ function onSubmit(formData) {
                     >
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].carrier.uid`"
+                      :name="`policies[${idx}].carrierUID`"
                     />
                   </div>
                 </div>
@@ -290,8 +283,8 @@ function onSubmit(formData) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].intermediary`"
-                      :id="`intermediary_${idx}`"
+                      :name="`policies[${idx}].intermediaryUID`"
+                      :id="`intermediaryUID_${idx}`"
                       as="select"
                       class="form-select"
                     >
@@ -303,12 +296,12 @@ function onSubmit(formData) {
                         {{ option.intermediary_name }}
                       </option>
                     </Field>
-                    <label :for="`intermediary_${idx}`"
+                    <label :for="`intermediaryUID_${idx}`"
                       >Wholesaler Or General Agent</label
                     >
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].intermediary`"
+                      :name="`policies[${idx}].intermediaryUID`"
                     />
                   </div>
                 </div>

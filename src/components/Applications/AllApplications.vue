@@ -1,3 +1,5 @@
+<!-- @format -->
+
 <script setup>
 import router from "@/router";
 import { useMainStore } from "@/stores/mainStore";
