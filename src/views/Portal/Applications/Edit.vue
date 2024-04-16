@@ -4,7 +4,7 @@
 import InsuredInfoForm from "@/components/Applications/ApplicationsEditInsured.vue";
 import PoliciesInfoForm from "@/components/Applications/ApplicationsEditPolicy.vue";
 import ApplicationReview from "@/components/Applications/ApplicationsEditReview.vue";
-import LoadingApplicationCreate from "@/components/Loaders/ApplicationCreateLoader.vue";
+import LoadingApplication from "@/components/Loaders/UpdateLoading.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { computed, onBeforeMount } from "vue";
 import { useRoute } from "vue-router";
@@ -33,7 +33,7 @@ onBeforeMount(async () => {
 
 <template>
   <div class="agencyCreate">
-    <LoadingApplicationCreate v-if="isLoading" />
+    <LoadingApplication v-if="isLoading" />
     <div class="container" v-else>
       <div class="card my-5">
         <h5 class="card-header">Edit Application</h5>

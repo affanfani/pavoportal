@@ -6,7 +6,7 @@ import axios from "axios";
 
 export const useApplicationStore = defineStore("application", {
   state: () => ({
-    isCreatingApplication: false,
+    isLoadingApplication: false,
     allApplicationsData: null,
     applicationViewData: null,
 
@@ -29,7 +29,7 @@ export const useApplicationStore = defineStore("application", {
       this.applicationSubmitData.brokerSignatureEmail = brokerSignatureEmail;
 
       // Start the loader
-      this.isCreatingApplication = true;
+      this.isLoadingApplication = true;
 
       // Call endpoint applications and create new application
       await axios
@@ -90,6 +90,9 @@ export const useApplicationStore = defineStore("application", {
       const authToken = authStore.getAuthToken;
       this.applicationSubmitData.agencyUID = authStore.getAuthUser.agencyUID;
       this.applicationSubmitData.brokerSignatureEmail = brokerSignatureEmail;
+
+      // Start the loader
+      this.isLoadingApplication = true;
 
       await axios
         .put(
@@ -159,7 +162,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     getIsLoadingCreateApplication(state) {
-      return state.isCreatingApplication;
+      return state.isLoadingApplication;
     },
   },
 
