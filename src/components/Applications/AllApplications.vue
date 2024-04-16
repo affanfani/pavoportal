@@ -15,6 +15,17 @@ const handleNewQuote = () => {
   router.push({ name: "applicationcreate" });
 };
 
+// Status Text depending on status
+const statusText = computed(() => ({
+  created: "Created",
+  quoteSelected: "Quote Selected",
+  insuredSigned: "Insured Signed",
+  brokerSigned: "Broker Signed",
+  activated: "Activated",
+  intentToCancel: "Intent to Cancel",
+  cancelled: "Cancelled",
+}));
+
 const handleViewDetails = (applicationUID) => {
   router.push({
     name: "applicationview",
@@ -23,7 +34,7 @@ const handleViewDetails = (applicationUID) => {
 };
 
 // When loading component Run :
-onBeforeMount(() => {
+onBeforeMount(async () => {
   mainStore.getApplications();
 });
 </script>
@@ -55,9 +66,19 @@ onBeforeMount(() => {
             <td>{{ application.policyLOBs }}</td>
             <td>{{ application.carriers }}</td>
             <td>
-              <span class="badge rounded-pill text-bg-secondary">{{
-                application.status.activated
-              }}</span>
+              <span
+                class="badge rounded-pill"
+                :class="{
+                  'text-bg-secondary': application.status === 'created',
+                  'text-bg-info': application.status === 'quoteSelected',
+                  'text-bg-info': application.status === 'insuredSigned',
+                  'text-bg-info': application.status === 'brokerSigned',
+                  'text-bg-sunccess': application.status === 'activated',
+                  'text-bg-warning': application.status === 'intentToCancel',
+                  'text-bg-danger': application.status === 'cancelled',
+                }"
+                >{{ statusText[application.status] }}</span
+              >
             </td>
             <td width="10px">
               <button
