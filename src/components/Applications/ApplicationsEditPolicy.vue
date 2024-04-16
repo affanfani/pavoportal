@@ -71,7 +71,7 @@ const schema = yup.object().shape({
       yup.object().shape({
         lob: yup.string().required().label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
-        policyTerm: yup.string().required().label("Policy Term"),
+        policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.number().required().label("Policy Premium"),
         carrierUID: yup.string().required().label("Insurance Company"),
         intermediaryUID: yup
@@ -206,7 +206,6 @@ function onSubmit(formData) {
                   <div class="form-floating mb-3">
                     <Field
                       type="number"
-                      value="12"
                       :name="`policies[${idx}].policyTerm`"
                       :id="`policyTerm_${idx}`"
                       :value="currentApplication.policies[idx].policyTerm"
