@@ -60,12 +60,16 @@ jobs:
       - name: Update .env file for develop branch
         if: github.ref == 'refs/heads/develop'
         run: |
-          echo "VITE_PAVO_API_URL = $PORTAL_API_STAGING" > .env
+          true > .env
+          echo "VITE_PAVO_API_URL = $PORTAL_API_STAGING" >> .env
+          echo "VITE_IFRAME_ACCESS = ${{ secrets.VITE_IFRAME_ACCESS }}" >> .env
           
       - name: Update .env file for main branch
         if: github.ref == 'refs/heads/main'
         run: |
-          echo "VITE_PAVO_API_URL=$PORTAL_API_PROD" > .env
+          true > .env
+          echo "VITE_PAVO_API_URL = $PORTAL_API_PROD" > .env
+          echo "VITE_IFRAME_ACCESS = ${{ secrets.VITE_IFRAME_ACCESS }}" >> .env
 
       - name: print .env file
         run: cat .env
