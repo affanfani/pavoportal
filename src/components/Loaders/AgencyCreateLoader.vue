@@ -1,9 +1,11 @@
+<!-- @format -->
+
 <script setup>
 import { ref, onMounted } from "vue";
 import PavoLogo from "@/assets/img/pavo_logo.png";
 
 const texts = [
-  "Welcome to Pavo Insure!",
+  "Welcome to PAVO Insure!",
   "We are Creating your account..",
   "Up next: Confirm details by signing the Form",
   "Up next: Confirm details by signing the Form",
