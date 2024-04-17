@@ -140,7 +140,6 @@ export const useApplicationStore = defineStore("application", {
         policies: this.applicationViewData.policies,
         uid: this.applicationViewData.uid,
       };
-      console.log(this.applicationSubmitData);
     },
   },
 
