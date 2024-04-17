@@ -44,7 +44,7 @@ onBeforeMount(async () => {
     <h5 class="card-header">
       <div class="float-start">Applications</div>
       <div class="float-end">
-        <button @click="handleNewQuote" class="btn btn-primary btn-sm">
+        <button @click="handleNewQuote" class="btn btn-info btn-sm">
           Start New Quote
         </button>
       </div>

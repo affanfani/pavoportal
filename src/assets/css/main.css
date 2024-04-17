@@ -17,11 +17,11 @@
   color: white;
   border: solid 3px #006269;
 }
-.cardPavo .card-body {
+/* .cardPavo .card-body {
   border: solid 3px #006269;
   border-bottom-left-radius: 6px;
   border-bottom-right-radius: 6px;
-}
+} */
 
 /* Bootstrap Overrides */
 .btn-primary,

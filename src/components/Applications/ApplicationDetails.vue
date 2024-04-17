@@ -23,6 +23,9 @@ const handleEditApplication = (applicationUID) => {
 <template>
   <div class="card mt-5 cardPavo boxShadow" v-if="applicationData">
     <h5 class="card-header">
+      <span class="badge rounded-pill text-bg-primary xs-text ms-3 mb-2"
+        >Primary</span
+      >
       <div class="float-start">Application Details</div>
       <div class="float-end xs-text">
         <ul class="list-inline p-0 my-0">
