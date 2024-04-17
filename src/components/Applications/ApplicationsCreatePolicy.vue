@@ -137,7 +137,7 @@ function onSubmit(formData) {
                   v-if="idx > 0"
                   @click="remove(idx)"
                 >
-                  <small class="text-danger">Remove</small>
+                  <small class="text-white">Remove</small>
                 </div>
               </div>
             </div>
