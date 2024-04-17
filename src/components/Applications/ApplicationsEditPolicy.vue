@@ -80,7 +80,6 @@ const openReviewInfo = () => {
 
 // Gets form data on submit and post
 function onSubmit(formData) {
-  console.log(formData);
   formData.policies.forEach((formDataValues) => {
     formDataValues["policyNumber"] = "TBD";
     formDataValues["expirationDate"] = "";
