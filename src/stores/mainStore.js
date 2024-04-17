@@ -1,3 +1,5 @@
+/** @format */
+
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
 import axios from "axios";
@@ -28,8 +30,6 @@ export const useMainStore = defineStore("main", {
           },
         })
         .then((res) => {
-          console.log("Get Applications");
-          console.log(res);
           if (res.status === 200) {
             this.applications = res.data.applications;
           }

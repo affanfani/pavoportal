@@ -39,30 +39,6 @@ const sortedIntermediaries = computed(() => {
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 
-// Initial Structure data
-const initialData = {
-  policies: [
-    {
-      carrierUID: "",
-      lob: "",
-      effectiveDate: "",
-      policyTerm: "",
-      premium: "",
-      intermediaryUID: "",
-      fees: {
-        policyFee: "",
-        taxStampFee: "",
-        brokerFee: "",
-      },
-      daysToCancel: "",
-      minimumEarnedPercent: "",
-      auditablePolicy: false,
-      hasShortRateTerms: false,
-      hasFilings: false,
-    },
-  ],
-};
-
 // validation and Form scheme
 const schema = yup.object().shape({
   policies: yup
@@ -104,7 +80,6 @@ const openReviewInfo = () => {
 
 // Gets form data on submit and post
 function onSubmit(formData) {
-  console.log(formData);
   formData.policies.forEach((formDataValues) => {
     formDataValues["policyNumber"] = "TBD";
     formDataValues["expirationDate"] = "";
@@ -121,57 +96,43 @@ function onSubmit(formData) {
 
 <template>
   <div v-if="currentApplication.insured.contact">
-    <Form
-      @submit="onSubmit"
-      :initial-values="initialData"
-      :validation-schema="schema"
-    >
-      <FieldArray name="policies" v-slot="{ fields, push, remove }">
+    <Form @submit="onSubmit" :validation-schema="schema">
+      <FieldArray name="policies">
         <fieldset
           class="InputGroup"
-          v-for="(field, idx) in currentApplication.policies.length"
+          v-for="(field, idx) in currentApplication.policies"
           :key="field.key"
         >
           <div class="card mb-4">
             <div class="card-header">
               <div class="float-start">Policy {{ idx + 1 }}</div>
-              <div class="float-end">
-                <div
-                  class="btn-link clickable"
-                  v-if="idx > 0"
-                  @click="remove(idx)"
-                >
-                  <small class="text-danger">Remove</small>
-                </div>
-              </div>
             </div>
             <div class="card-body">
               <div class="row">
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      v-slot="{ lobSelect }"
                       :name="`policies[${idx}].lob`"
                       :id="`lob_${idx}`"
-                      :value="currentApplication.policies[idx].lob"
                       class="form-select"
+                      as="select"
+                      :value="currentApplication.policies[idx].lob"
                     >
-                      <select v-bind="lobSelect" class="form-control">
-                        <option
-                          v-for="(option, key) in sortedLOBs"
-                          :key="key"
-                          :value="option.lob_name"
-                          :selected="
-                            currentApplication.policies[idx].lob ==
-                            option.lob_name
-                              ? true
-                              : false
-                          "
-                        >
-                          {{ option.lob_name }}
-                        </option>
-                      </select>
+                      <option
+                        v-for="(option, key) in sortedLOBs"
+                        :key="key"
+                        :value="option.lob_name"
+                        :selected="
+                          currentApplication.policies[idx].lob ==
+                          option.lob_name
+                            ? true
+                            : false
+                        "
+                      >
+                        {{ option.lob_name }}
+                      </option>
                     </Field>
+
                     <label :for="`lob_${idx}`">Coverage Type</label>
                     <ErrorMessage
                       class="text-danger"
@@ -294,28 +255,27 @@ function onSubmit(formData) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      v-slot="{ carrierUidSelect }"
                       :name="`policies[${idx}].carrierUID`"
                       :id="`insuranceCompany_${idx}`"
-                      :value="currentApplication.policies[idx].carrierUID"
                       class="form-select"
+                      as="select"
+                      :value="currentApplication.policies[idx].carrierUID"
                     >
-                      <select v-bind="carrierUidSelect" class="form-control">
-                        <option
-                          v-for="(option, key) in sortedCarriers"
-                          :key="key"
-                          :value="option.carrier_uid"
-                          :selected="
-                            currentApplication.policies[idx].carrierUID ==
-                            option.carrier_uid
-                              ? true
-                              : false
-                          "
-                        >
-                          {{ option.carrier_name }}
-                        </option>
-                      </select>
+                      <option
+                        v-for="(option, key) in sortedCarriers"
+                        :key="key"
+                        :value="option.carrier_uid"
+                        :selected="
+                          currentApplication.policies[idx].carrierUID ==
+                          option.carrier_uid
+                            ? true
+                            : false
+                        "
+                      >
+                        {{ option.carrier_name }}
+                      </option>
                     </Field>
+
                     <label :for="`insuranceCompany_${idx}`"
                       >Insurance Company</label
                     >
@@ -330,28 +290,27 @@ function onSubmit(formData) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      v-slot="{ intermediarySelect }"
                       :name="`policies[${idx}].intermediaryUID`"
                       :id="`intermediaryUID_${idx}`"
-                      :value="currentApplication.policies[idx].intermediaryUID"
                       class="form-select"
+                      as="select"
+                      :value="currentApplication.policies[idx].intermediaryUID"
                     >
-                      <select v-bind="intermediarySelect" class="form-control">
-                        <option
-                          v-for="(option, key) in sortedIntermediaries"
-                          :key="key"
-                          :value="option.intermediary_uid"
-                          :selected="
-                            currentApplication.policies[idx].intermediaryUID ==
-                            option.intermediary_uid
-                              ? true
-                              : false
-                          "
-                        >
-                          {{ option.intermediary_name }}
-                        </option>
-                      </select>
+                      <option
+                        v-for="(option, key) in sortedIntermediaries"
+                        :key="key"
+                        :value="option.intermediary_uid"
+                        :selected="
+                          currentApplication.policies[idx].intermediaryUID ==
+                          option.intermediary_uid
+                            ? true
+                            : false
+                        "
+                      >
+                        {{ option.intermediary_name }}
+                      </option>
                     </Field>
+
                     <label :for="`intermediaryUID_${idx}`"
                       >Wholesaler Or General Agent</label
                     >
@@ -444,9 +403,12 @@ function onSubmit(formData) {
                   />
                 </div>
 
+                <!-- Checkbox Options -->
                 <div class="col-lg-4">
                   <div class="mb-3">
                     <p>Does the policy have?</p>
+
+                    <!-- Auditable Policy -->
                     <label :for="`auditablePolicy_${idx}`">
                       <Field
                         type="checkbox"
@@ -454,50 +416,40 @@ function onSubmit(formData) {
                         :id="`auditablePolicy_${idx}`"
                         :value="true"
                         class="form-check-input"
+                        v-model="
+                          currentApplication.policies[idx].auditablePolicy
+                        "
                       />
-                      Auditable Policy </label
-                    ><br />
+                      Auditable Policy
+                    </label>
+                    <br />
+
+                    <!-- Short Rate Cancellation -->
                     <label :for="`shortRateCancellation_${idx}`">
                       <Field
-                        v-slot="{ hasShortRateTermsCheckbox }"
+                        type="checkbox"
                         :name="`policies[${idx}].hasShortRateTerms`"
                         :id="`shortRateCancellation_${idx}`"
-                        :value="
+                        :value="true"
+                        class="form-check-input"
+                        v-model="
                           currentApplication.policies[idx].hasShortRateTerms
                         "
-                      >
-                        <input
-                          v-bind="hasShortRateTermsCheckbox"
-                          type="checkbox"
-                          class="form-check-input"
-                          :checked="
-                            currentApplication.policies[idx]
-                              .hasShortRateTerms == true
-                              ? true
-                              : false
-                          "
-                        />
-                      </Field>
-                      Short Rate Cancellation </label
-                    ><br />
+                      />
+                      Short Rate Cancellation
+                    </label>
+                    <br />
+
+                    <!-- PUC or DOT Auto Filling -->
                     <label :for="`pucDotAutoFilling_${idx}`">
                       <Field
-                        v-slot="{ hasFilingsCheckbox }"
+                        type="checkbox"
                         :name="`policies[${idx}].hasFilings`"
                         :id="`pucDotAutoFilling_${idx}`"
-                        :value="currentApplication.policies[idx].hasFilings"
-                      >
-                        <input
-                          v-bind="hasFilingsCheckbox"
-                          type="checkbox"
-                          class="form-check-input"
-                          :checked="
-                            currentApplication.policies[idx].hasFilings == true
-                              ? true
-                              : false
-                          "
-                        />
-                      </Field>
+                        :value="true"
+                        class="form-check-input"
+                        v-model="currentApplication.policies[idx].hasFilings"
+                      />
                       PUC or DOT Auto Filling
                     </label>
                   </div>
@@ -506,11 +458,6 @@ function onSubmit(formData) {
             </div>
           </div>
         </fieldset>
-        <div class="row">
-          <button type="button" class="btn btn-link mb-3" @click="push({})">
-            + Add Another Policy
-          </button>
-        </div>
       </FieldArray>
 
       <!-- Submit button -->

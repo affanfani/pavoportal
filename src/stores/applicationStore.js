@@ -71,8 +71,6 @@ export const useApplicationStore = defineStore("application", {
           }
         )
         .then((res) => {
-          console.log("Get Application");
-          console.log(res);
           if (res.status === 200) {
             this.applicationViewData = res.data;
             this.applicationViewData.showQuotes = showQuotes;
@@ -108,8 +106,6 @@ export const useApplicationStore = defineStore("application", {
           }
         )
         .then((res) => {
-          console.log("Update Application");
-          console.log(res);
           if (res.status === 200) {
             this.applicationViewData = res.data;
           }
@@ -122,13 +118,11 @@ export const useApplicationStore = defineStore("application", {
     // Saves insured data
     async saveInsuredData(insuredData) {
       this.applicationSubmitData.insured = insuredData;
-      console.log(this.applicationSubmitData);
     },
 
     // saves policy array
     async savePolicy(policyData) {
       this.applicationSubmitData.policies = policyData;
-      console.log(this.applicationSubmitData);
     },
 
     // Buids the application data
@@ -141,7 +135,6 @@ export const useApplicationStore = defineStore("application", {
         policies: this.applicationViewData.policies,
         uid: this.applicationViewData.uid,
       };
-      console.log(this.applicationSubmitData);
     },
   },
 
