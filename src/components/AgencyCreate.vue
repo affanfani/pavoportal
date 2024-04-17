@@ -461,7 +461,7 @@ const onSubmit = async (formData) => {
       </div>
 
       <!-- Upload Documentes -->
-      <!-- <div class="input-group custom-file-button">
+      <div class="input-group custom-file-button">
         <label class="input-group-text" for="inputGroupFile">
           <i class="bi bi-cloud-arrow-up"></i>
           &nbsp; Upload E & O
@@ -474,7 +474,7 @@ const onSubmit = async (formData) => {
           id="inputGroupFile"
         />
         <ErrorMessage class="text-danger" name="files.eoFile" />
-      </div> -->
+      </div>
 
       <!-- Submit button -->
       <button

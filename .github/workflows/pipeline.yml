@@ -17,6 +17,12 @@ env:
   PORTAL_API_STAGING: "https://sub.portal.api.pavoinsure.com"
   PORTAL_API_PROD: "https://portal.api.pavoinsure.com"
 
+  VITE_IFRAME_URL_STAGING: "https://emb.sub.pavoinsurance.com"
+  VITE_PORTAL_URL_STAGING: "https://sub.portal.pavoinsure.com"
+
+  VITE_IFRAME_URL_PROD: "https://emb.api.pavoinsure.com"
+  VITE_PORTAL_URL_PROD: "https://portal.pavoinsure.com"
+
 permissions:
   id-token: write # This is required for requesting the JWT
   contents: read # This is required for actions/checkout
@@ -30,7 +36,6 @@ jobs:
         uses: actions/checkout@v2
 
       # cache jq to avoid downloading it every time
-
 
       - name: Install jq
         run: |
@@ -53,8 +58,9 @@ jobs:
           if [ -f ".env" ]; then
           echo ".env file exists"
           else
-            echo "Error: .env file not found"
-           exit 1
+            echo "[INFO] .env file not found"
+            echo "create .env file and ensure file is empty"
+            touch .env && true > .env
           fi
 
       - name: Update .env file for develop branch
@@ -62,14 +68,18 @@ jobs:
         run: |
           true > .env
           echo "VITE_PAVO_API_URL = $PORTAL_API_STAGING" >> .env
-          echo "VITE_IFRAME_ACCESS = ${{ secrets.VITE_IFRAME_ACCESS }}" >> .env
-          
+          echo "VITE_IFRAME_ACCESS = ${{ secrets.DEV_VITE_IFRAME_ACCESS }}" >> .env
+          echo "VITE_IFRAME_URL = $VITE_IFRAME_URL_STAGING" >> .env
+          echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_STAGING" >> .env
+
       - name: Update .env file for main branch
         if: github.ref == 'refs/heads/main'
         run: |
           true > .env
           echo "VITE_PAVO_API_URL = $PORTAL_API_PROD" > .env
-          echo "VITE_IFRAME_ACCESS = ${{ secrets.VITE_IFRAME_ACCESS }}" >> .env
+          echo "VITE_IFRAME_ACCESS = ${{ secrets.PROD_VITE_IFRAME_ACCESS }}" >> .env
+          echo "VITE_IFRAME_URL = $VITE_IFRAME_URL_PROD" >> .env
+          echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_PROD" >> .env
 
       - name: print .env file
         run: cat .env
@@ -145,4 +155,3 @@ jobs:
           echo "[INFO] Invalidation ID: $INVALIDATION_ID"
           #until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id E20YLWLPKUQ86Z | grep -q Completed; do sleep 30; done
           echo "[INFO] Deployment completed"
-
