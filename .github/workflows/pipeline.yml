@@ -31,7 +31,6 @@ jobs:
 
       # cache jq to avoid downloading it every time
 
-
       - name: Install jq
         run: |
           if ! command -v jq &> /dev/null
@@ -62,14 +61,14 @@ jobs:
         run: |
           true > .env
           echo "VITE_PAVO_API_URL = $PORTAL_API_STAGING" >> .env
-          echo "VITE_IFRAME_ACCESS = ${{ secrets.VITE_IFRAME_ACCESS }}" >> .env
-          
+          echo "VITE_IFRAME_ACCESS = ${{ secrets.DEV_VITE_IFRAME_ACCESS }}" >> .env
+
       - name: Update .env file for main branch
         if: github.ref == 'refs/heads/main'
         run: |
           true > .env
           echo "VITE_PAVO_API_URL = $PORTAL_API_PROD" > .env
-          echo "VITE_IFRAME_ACCESS = ${{ secrets.VITE_IFRAME_ACCESS }}" >> .env
+          echo "VITE_IFRAME_ACCESS = ${{ secrets.PROD_VITE_IFRAME_ACCESS }}" >> .env
 
       - name: print .env file
         run: cat .env
@@ -145,4 +144,3 @@ jobs:
           echo "[INFO] Invalidation ID: $INVALIDATION_ID"
           #until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id E20YLWLPKUQ86Z | grep -q Completed; do sleep 30; done
           echo "[INFO] Deployment completed"
-
