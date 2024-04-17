@@ -67,7 +67,7 @@ onBeforeMount(async () => {
             <td>{{ application.carriers }}</td>
             <td>
               <span
-                class="badge rounded-pill"
+                class="badge rounded-pill overview-badge"
                 :class="{
                   'text-bg-secondary': application.status === 'created',
                   'text-bg-info': application.status === 'quoteSelected',

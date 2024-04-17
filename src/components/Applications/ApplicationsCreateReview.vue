@@ -3,6 +3,7 @@
 <script setup>
 import router from "@/router";
 import { computed } from "vue";
+import { formatCurrency } from '@/utils/format';
 import Carriers from "@/assets/json/carriers.json";
 import Intermediaries from "@/assets/json/intermediaries.json";
 import { useApplicationStore } from "@/stores/applicationStore";
@@ -178,7 +179,7 @@ const onSubmit = async (formData) => {
             <div class="col-sm-6 col-lg-3">
               <h6 class="card-subtitle">Policy Premium</h6>
               <div class="mb-5" v-if="policy">
-                {{ policy.premium }}
+                {{ formatCurrency(policy.premium) }}
               </div>
             </div>
 
@@ -186,7 +187,7 @@ const onSubmit = async (formData) => {
             <div class="col-sm-4 col-lg-3">
               <h6 class="card-subtitle">Taxes Fees</h6>
               <div class="mb-5" v-if="policy">
-                {{ policy.fees.taxStampFee }}
+                {{ formatCurrency(policy.fees.taxStampFee) }}
               </div>
             </div>
 
@@ -194,7 +195,7 @@ const onSubmit = async (formData) => {
             <div class="col-sm-4 col-lg-3">
               <h6 class="card-subtitle">Policy Fees</h6>
               <div class="mb-5" v-if="policy">
-                {{ policy.fees.policyFee }}
+                {{ formatCurrency(policy.fees.policyFee) }}
               </div>
             </div>
 
@@ -202,7 +203,7 @@ const onSubmit = async (formData) => {
             <div class="col-sm-4 col-lg-3">
               <h6 class="card-subtitle">Broker Fees</h6>
               <div class="mb-5" v-if="policy">
-                {{ policy.fees.brokerFee }}
+                {{ formatCurrency(policy.fees.brokerFee) }}
               </div>
             </div>
 

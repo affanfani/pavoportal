@@ -37,3 +37,15 @@
 .accordion-button:not(.collapsed) {
   background-color: #00a0ae;
 }
+
+.detail-badge {
+  font-size: 0.8rem;     
+  font-weight: bold;     
+  padding: 4px 6px;     
+}
+
+.overview-badge {
+  font-size: 0.7rem;     
+  font-weight: bold;     
+  padding: 4px 6px;     
+}
