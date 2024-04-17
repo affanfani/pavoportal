@@ -1,9 +1,26 @@
+/** @format */
+
 .xs-text {
   font-size: 10px;
 }
 
 .clickable {
   cursor: pointer;
+}
+
+.boxShadow {
+  box-shadow: rgba(0, 0, 0, 0.19) 0px 10px 20px, rgba(0, 0, 0, 0.23) 0px 6px 6px;
+}
+
+.cardPavo .card-header {
+  background-color: #006269;
+  color: white;
+  border: solid 3px #006269;
+}
+.cardPavo .card-body {
+  border: solid 3px #006269;
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
 }
 
 /* Bootstrap Overrides */
@@ -14,6 +31,18 @@
 .btn-primary:disabled {
   background-color: #006269 !important;
   border-color: #006269;
+  border: none;
+  outline: none;
+}
+
+.btn-info,
+.btn-info:hover,
+.btn-info:focus,
+.btn-info:active,
+.btn-info:disabled {
+  background-color: #ffe582 !important;
+  border-color: #ffe582;
+  color: black;
   border: none;
   outline: none;
 }
@@ -30,10 +59,18 @@
   outline: none;
 }
 
+.btn-link.text-white,
+.btn-link.text-white:hover,
+.btn-link.text-white:focus,
+.btn-link.text-white:active,
+.btn-link.text-white:disabled {
+  color: #fff !important;
+}
+
 .spinner-grow.text-success {
   color: #006269 !important;
 }
 
 .accordion-button:not(.collapsed) {
-  background-color: #00a0ae;
+  background-color: #ffe582;
 }

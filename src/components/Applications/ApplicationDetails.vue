@@ -21,7 +21,7 @@ const handleEditApplication = (applicationUID) => {
 </script>
 
 <template>
-  <div class="card mt-5" v-if="applicationData">
+  <div class="card mt-5 cardPavo boxShadow" v-if="applicationData">
     <h5 class="card-header">
       <div class="float-start">Application Details</div>
       <div class="float-end xs-text">
@@ -32,7 +32,7 @@ const handleEditApplication = (applicationUID) => {
           <li class="list-inline-item">
             <button
               @click="handleEditApplication(applicationData.uid)"
-              class="btn btn-link btn-sm"
+              class="btn btn-link text-white btn-sm"
             >
               <i class="bi bi-pen"></i>
               Edit Policy

@@ -65,7 +65,7 @@ const onSubmit = async (formData) => {
     <!-- Policy and insured information -->
     <div v-else>
       <!-- Insured Info -->
-      <div class="card text-bg-light mb-4">
+      <div class="card text-bg-light mb-4 cardPavo boxShadow">
         <div class="card-header">Insured Information</div>
         <div class="card-body">
           <div class="row">
@@ -130,7 +130,7 @@ const onSubmit = async (formData) => {
 
       <!-- Policies Info -->
       <div
-        class="card text-bg-light mb-4"
+        class="card text-bg-light mb-4 cardPavo boxShadow"
         v-for="(policy, key) in currentApplication.policies"
         :key="key"
       >

@@ -90,7 +90,7 @@ const onSubmit = async (formData) => {
     <h3 class="mb-4">Create Agency on PAVO</h3>
     <Form @submit="onSubmit" :validation-schema="validationSchema">
       <!-- Agents Info -->
-      <div class="card text-bg-light mb-4">
+      <div class="card text-bg-light mb-4 cardPavo boxShadow">
         <div class="card-header">Agent Information</div>
         <div class="card-body">
           <div class="row">
@@ -159,7 +159,7 @@ const onSubmit = async (formData) => {
       </div>
 
       <!-- Brokerage Info -->
-      <div class="card text-bg-light mb-3">
+      <div class="card text-bg-light mb-3 cardPavo boxShadow">
         <div class="card-header">Brokerage Information</div>
         <div class="card-body">
           <div class="row">

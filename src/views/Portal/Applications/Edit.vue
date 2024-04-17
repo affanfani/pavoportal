@@ -35,7 +35,7 @@ onBeforeMount(async () => {
   <div class="agencyCreate">
     <LoadingApplication v-if="isLoading" />
     <div class="container" v-else>
-      <div class="card my-5">
+      <div class="card my-5 cardPavo boxShadow">
         <h5 class="card-header">Edit Application</h5>
         <div class="">
           <div class="accordion accordion-flush" id="accordionApplication">

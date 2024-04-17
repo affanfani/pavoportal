@@ -1,3 +1,5 @@
+<!-- @format -->
+
 <script setup>
 import { onMounted } from "vue";
 
@@ -25,7 +27,7 @@ const handleLoadIframe = () => {
     <button
       @click="handleLoadIframe()"
       type="button"
-      class="btn btn-primary btn-sm"
+      class="btn btn-info btn-sm"
       data-bs-toggle="modal"
       data-bs-target="#seeQuotesModal"
     >

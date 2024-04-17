@@ -40,7 +40,7 @@ onBeforeMount(async () => {
 </script>
 
 <template>
-  <div class="card mt-5">
+  <div class="card my-5 boxShadow cardPavo">
     <h5 class="card-header">
       <div class="float-start">Applications</div>
       <div class="float-end">
