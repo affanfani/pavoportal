@@ -17,6 +17,12 @@ env:
   PORTAL_API_STAGING: "https://sub.portal.api.pavoinsure.com"
   PORTAL_API_PROD: "https://portal.api.pavoinsure.com"
 
+  VITE_IFRAME_URL_STAGING: "https://emb.sub.pavoinsurance.com"
+  VITE_PORTAL_URL_STAGING: "https://sub.portal.pavoinsure.com"
+
+  VITE_IFRAME_URL_PROD: "https://emb.api.pavoinsure.com"
+  VITE_PORTAL_URL_PROD: "https://portal.pavoinsure.com"
+
 permissions:
   id-token: write # This is required for requesting the JWT
   contents: read # This is required for actions/checkout
@@ -63,6 +69,8 @@ jobs:
           true > .env
           echo "VITE_PAVO_API_URL = $PORTAL_API_STAGING" >> .env
           echo "VITE_IFRAME_ACCESS = ${{ secrets.DEV_VITE_IFRAME_ACCESS }}" >> .env
+          echo "VITE_IFRAME_URL = $VITE_IFRAME_URL_STAGING" >> .env
+          echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_STAGING" >> .env
 
       - name: Update .env file for main branch
         if: github.ref == 'refs/heads/main'
@@ -70,6 +78,8 @@ jobs:
           true > .env
           echo "VITE_PAVO_API_URL = $PORTAL_API_PROD" > .env
           echo "VITE_IFRAME_ACCESS = ${{ secrets.PROD_VITE_IFRAME_ACCESS }}" >> .env
+          echo "VITE_IFRAME_URL = $VITE_IFRAME_URL_PROD" >> .env
+          echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_PROD" >> .env
 
       - name: print .env file
         run: cat .env
