@@ -40,7 +40,7 @@ const router = createRouter({
       component: ApplicationCreateView,
     },
     {
-      path: "/portal/aplications/view/:uid",
+      path: "/portal/aplications/view/:uid/:showQuotes",
       name: "applicationview",
       component: ApplicationViewView,
     },

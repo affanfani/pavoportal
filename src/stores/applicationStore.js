@@ -54,7 +54,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // GET Application
-    async getApplication(applicationUID) {
+    async getApplication(applicationUID, showQuotes = false) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -73,6 +73,7 @@ export const useApplicationStore = defineStore("application", {
         .then((res) => {
           if (res.status === 200) {
             this.applicationViewData = res.data;
+            this.applicationViewData.showQuotes = showQuotes;
           }
         })
         .catch((e) => {

@@ -21,7 +21,7 @@ onBeforeMount(async () => {
   applicationStore.$reset();
 
   // get uid from param
-  applicationStore.getApplication(route.params.uid);
+  applicationStore.getApplication(route.params.uid, route.params.showQuotes);
 });
 </script>
 

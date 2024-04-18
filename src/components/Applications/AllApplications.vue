@@ -29,7 +29,7 @@ const statusText = computed(() => ({
 const handleViewDetails = (applicationUID) => {
   router.push({
     name: "applicationview",
-    params: { uid: applicationUID },
+    params: { uid: applicationUID, showQuotes: false },
   });
 };
 

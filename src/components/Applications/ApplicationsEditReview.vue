@@ -45,7 +45,7 @@ const onSubmit = async (formData) => {
   // Go back to Application View
   router.push({
     name: "applicationview",
-    params: { uid: currentApplication.value.uid },
+    params: { uid: currentApplication.value.uid, showQuotes: true },
   });
 };
 </script>
