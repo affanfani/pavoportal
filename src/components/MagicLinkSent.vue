@@ -1,6 +1,8 @@
+<!-- @format -->
+
 <script setup>
 import { useAuthStore } from "@/stores/authStore";
-import magicLinkImg from "@/assets/img/magic_link.png";
+import pavoAstronauts202 from "@/assets/img/pavo_astronauts202.png";
 import { computed, ref } from "vue";
 
 const authStore = useAuthStore();
@@ -35,7 +37,7 @@ const handleSignOut = () => {
 <template>
   <div class="magicLink">
     <!-- Magic link Image -->
-    <img class="img-fluid" :src="magicLinkImg" alt="" />
+    <img class="img-fluid" :src="pavoAstronauts202" alt="" />
 
     <!-- Magic Link Message -->
     <div class="my-5 text-center">
