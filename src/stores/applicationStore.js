@@ -44,7 +44,7 @@ export const useApplicationStore = defineStore("application", {
         )
         .then((res) => {
           if (res.status === 200) {
-            this.applicationResponseViewData = res.data;
+            this.applicationViewData = res.data;
           }
         })
         .catch((e) => {
@@ -152,7 +152,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     getApplicationResponseUID(state) {
-      return state.applicationResponseViewData.uid;
+      return state.applicationViewData.uid;
     },
 
     getIsLoadingCreateApplication(state) {
