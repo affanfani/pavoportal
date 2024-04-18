@@ -96,7 +96,7 @@ watch(showIframe, (newValue, oldValue) => {
         setTimeout(() => {
           console.log("Post Message")
           iFrame.contentWindow.postMessage(iFrameRequest, import.meta.env.VITE_IFRAME_URL);
-        }, 250);
+        }, 500);
       }
     });
   }
