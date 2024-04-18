@@ -19,10 +19,10 @@ const handleNewQuote = () => {
 
 // Status Text depending on status
 const statusText = computed(() => ({
-  created: "Created",
-  quoteSelected: "Quote Selected",
-  insuredSigned: "Insured Signed",
-  brokerSigned: "Broker Signed",
+  created: "Select Quote",
+  quoteSelected: "Need Insured Signature",
+  insuredSigned: "Need Broker Signature",
+  brokerSigned: "Pending Approval",
   activated: "Approved",
   intentToCancel: "Intent to Cancel",
   cancelled: "Cancelled",
@@ -72,10 +72,8 @@ onBeforeMount(async () => {
                 class="badge rounded-pill"
                 :class="{
                   'text-bg-secondary': application.status === 'created',
-                  'text-bg-info': application.status === 'quoteSelected',
-                  'text-bg-info': application.status === 'insuredSigned',
-                  'text-bg-info': application.status === 'brokerSigned',
-                  'text-bg-sunccess': application.status === 'activated',
+                  'text-bg-info': ['quoteSelected', 'insuredSigned', 'brokerSigned'].includes(application.status),
+                  'text-bg-success': application.status === 'activated',
                   'text-bg-warning': application.status === 'intentToCancel',
                   'text-bg-danger': application.status === 'cancelled',
                 }"
