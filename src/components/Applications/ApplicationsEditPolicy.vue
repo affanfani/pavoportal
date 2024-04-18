@@ -103,7 +103,7 @@ function onSubmit(formData) {
           v-for="(field, idx) in currentApplication.policies"
           :key="field.key"
         >
-          <div class="card mb-4 cardPavo boxShadow">
+          <div class="card mb-4 cardPavo">
             <div class="card-header">
               <div class="float-start">Policy {{ idx + 1 }}</div>
             </div>
