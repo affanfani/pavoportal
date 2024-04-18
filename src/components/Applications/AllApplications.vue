@@ -10,6 +10,8 @@ const mainStore = useMainStore();
 // Get Applications
 const applications = computed(() => mainStore.getApplicationsData);
 
+console.log(applications);
+
 // When Clicking New Quote
 const handleNewQuote = () => {
   router.push({ name: "applicationcreate" });
@@ -21,7 +23,7 @@ const statusText = computed(() => ({
   quoteSelected: "Quote Selected",
   insuredSigned: "Insured Signed",
   brokerSigned: "Broker Signed",
-  activated: "Activated",
+  activated: "Approved",
   intentToCancel: "Intent to Cancel",
   cancelled: "Cancelled",
 }));

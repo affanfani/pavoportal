@@ -167,7 +167,7 @@ watch(showIframe, (newValue, oldValue) => {
                 <li>Payment Ammount : {{ formatCurrency(applicationData.quotes[0].quoteTerms.paymentAmount) }}</li>
               </ul>
               <h6 v-if="quoteSelected" class="card-subtitle mb-2 text-body-secondary">
-                <small><i>* Does not includes endorsements</i></small>
+                <small><i>* Does not include endorsements</i></small>
               </h6>
             </div>
           </div>
