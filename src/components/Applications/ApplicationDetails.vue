@@ -82,6 +82,7 @@ watch(applicationData, (newValue) => {
 
 watch(showIframe, (newValue, oldValue) => {
   console.log("showIframe", newValue, oldValue)
+  console.log(Date.now()); 
   if (newValue) {
     console.log("New Value")
     nextTick().then(() => {
@@ -95,6 +96,7 @@ watch(showIframe, (newValue, oldValue) => {
         };
         setTimeout(() => {
           console.log("Post Message")
+          console.log(Date.now()); 
           iFrame.contentWindow.postMessage(iFrameRequest, import.meta.env.VITE_IFRAME_URL);
         }, 1000);
       }
