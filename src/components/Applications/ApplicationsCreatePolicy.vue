@@ -4,37 +4,13 @@
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
 import Intermediaries from "@/assets/json/intermediaries.json";
-import { computed } from "vue";
+import { sortLOBs, sortCarriers, sortIntermediaries } from "@/utils/arraySort";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
-
-// Get Data from application from store
-const currentApplication = computed(
-  () => applicationStore.getCurrentApplicationData
-);
-
-// Sort Carriers by name
-const sortedCarriers = computed(() => {
-  return [...Carriers].sort((a, b) =>
-    a.carrier_name.localeCompare(b.carrier_name)
-  );
-});
-
-// Sort LOBs by name
-const sortedLOBs = computed(() => {
-  return [...LOBs].sort((a, b) => a.lob_name.localeCompare(b.lob_name));
-});
-
-// Sort Intermediaries by name
-const sortedIntermediaries = computed(() => {
-  return [...Intermediaries].sort((a, b) =>
-    a.intermediary_name.localeCompare(b.intermediary_name)
-  );
-});
 
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
@@ -152,7 +128,7 @@ function onSubmit(formData) {
                       as="select"
                     >
                       <option
-                        v-for="(option, key) in sortedLOBs"
+                        v-for="(option, key) in sortLOBs(LOBs)"
                         :key="key"
                         :value="option.lob_name"
                       >
@@ -281,7 +257,7 @@ function onSubmit(formData) {
                       class="form-select"
                     >
                       <option
-                        v-for="(option, key) in sortedCarriers"
+                        v-for="(option, key) in sortCarriers(Carriers)"
                         :key="key"
                         :value="option.carrier_uid"
                       >
@@ -308,7 +284,9 @@ function onSubmit(formData) {
                       class="form-select"
                     >
                       <option
-                        v-for="(option, key) in sortedIntermediaries"
+                        v-for="(option, key) in sortIntermediaries(
+                          Intermediaries
+                        )"
                         :key="key"
                         :value="option.intermediary_uid"
                       >
