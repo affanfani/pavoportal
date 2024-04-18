@@ -81,22 +81,15 @@ watch(applicationData, (newValue) => {
 });
 
 watch(showIframe, (newValue, oldValue) => {
-  console.log("showIframe", newValue, oldValue)
-  console.log(Date.now()); 
   if (newValue) {
-    console.log("New Value")
     nextTick().then(() => {
-      console.log("Next Tick")
       const iFrame = document.getElementById('pavoIframe');
       if (iFrame) {
-        console.log("iFrame")
         const iFrameRequest = {
           application_uid: applicationData.value.uid,
           access_token: import.meta.env.VITE_IFRAME_ACCESS,
         };
         setTimeout(() => {
-          console.log("Post Message")
-          console.log(Date.now()); 
           iFrame.contentWindow.postMessage(iFrameRequest, import.meta.env.VITE_IFRAME_URL);
         }, 1000);
       }
