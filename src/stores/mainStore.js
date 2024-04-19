@@ -4,8 +4,6 @@ import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
 import axios from "axios";
 
-// Main domain for api
-
 export const useMainStore = defineStore("main", {
   state: () => ({
     applications: {},

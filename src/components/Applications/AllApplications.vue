@@ -10,8 +10,6 @@ const mainStore = useMainStore();
 // Get Applications
 const applications = computed(() => mainStore.getApplicationsData);
 
-console.log(applications);
-
 // When Clicking New Quote
 const handleNewQuote = () => {
   router.push({ name: "applicationcreate" });
