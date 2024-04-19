@@ -1,3 +1,5 @@
+<!-- @format -->
+
 <script setup>
 import { useAuthStore } from "@/stores/authStore";
 import { computed } from "vue";
@@ -13,7 +15,12 @@ const isApproved = computed(() => authStore.getIsApproved);
   <div class="container">
     <NotYetApproved v-if="!isApproved" />
     <div class="main-container" v-else>
-      <AllApplications />
+      <div class="row">
+        <div class="col-lg-9">
+          <AllApplications />
+        </div>
+        <div class="col-lg-3">users</div>
+      </div>
     </div>
   </div>
 </template>

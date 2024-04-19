@@ -1,14 +1,23 @@
+/** @format */
+
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/authStore";
 import { useSessionStore } from "@/stores/sessionStore";
+// Views
 import LoginView from "@/views/Login.vue";
 import PendingView from "@/views/Pending/index.vue";
 import AgencyCreateView from "@/views/Pending/AgencyCreate.vue";
-import ApplicationCreateView from "@/views/Portal/Applications/Create.vue";
-import ApplicationViewView from "@/views/Portal/Applications/View.vue";
-import ApplicationEditView from "@/views/Portal/Applications/Edit.vue";
+
+// Dashboard view
 import DashboardView from "@/views/Portal/Dashboard.vue";
 
+// Applications views
+import ApplicationsView from "@/views/Portal/Applications/index.vue";
+import ApplicationCreateView from "@/views/Portal/Applications/Create.vue";
+import ApplicationDetailsView from "@/views/Portal/Applications/Details.vue";
+import ApplicationEditView from "@/views/Portal/Applications/Edit.vue";
+
+// laoders
 import MainLoading from "@/components/Loaders/MainLoading.vue";
 
 const router = createRouter({
@@ -35,24 +44,31 @@ const router = createRouter({
       component: AgencyCreateView,
     },
     {
+      path: "/portal/dashboard",
+      name: "dashboard",
+      component: DashboardView,
+    },
+
+    // Applications views
+    {
+      path: "/portal/aplications/",
+      name: "applicationsall",
+      component: ApplicationsView,
+    },
+    {
       path: "/portal/aplications/create",
       name: "applicationcreate",
       component: ApplicationCreateView,
     },
     {
       path: "/portal/aplications/view/:uid/:showQuotes",
-      name: "applicationview",
-      component: ApplicationViewView,
+      name: "applicationdetails",
+      component: ApplicationDetailsView,
     },
     {
       path: "/portal/aplications/edit/:uid",
       name: "applicationedit",
       component: ApplicationEditView,
-    },
-    {
-      path: "/portal/dashboard",
-      name: "dashboard",
-      component: DashboardView,
     },
     {
       // Catch Magic Link Auth redirect

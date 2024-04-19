@@ -30,7 +30,7 @@ const statusText = computed(() => ({
 
 const handleViewDetails = (applicationUID) => {
   router.push({
-    name: "applicationview",
+    name: "applicationdetails",
     params: { uid: applicationUID, showQuotes: false },
   });
 };
@@ -72,7 +72,11 @@ onBeforeMount(async () => {
                 class="badge rounded-pill"
                 :class="{
                   'text-bg-secondary': application.status === 'created',
-                  'text-bg-info': ['quoteSelected', 'insuredSigned', 'brokerSigned'].includes(application.status),
+                  'text-bg-info': [
+                    'quoteSelected',
+                    'insuredSigned',
+                    'brokerSigned',
+                  ].includes(application.status),
                   'text-bg-success': application.status === 'activated',
                   'text-bg-warning': application.status === 'intentToCancel',
                   'text-bg-danger': application.status === 'cancelled',

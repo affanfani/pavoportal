@@ -1,3 +1,5 @@
+<!-- @format -->
+
 <script setup>
 import router from "@/router";
 import { useAuthStore } from "@/stores/authStore";
@@ -12,6 +14,10 @@ const userName = authStore.getAuthUser.name;
 // handle Go to Dashboard
 const handleGoToDashboard = () => {
   router.push({ name: "dashboard" });
+};
+// handle Go to Applications
+const handleGoToApplications = () => {
+  router.push({ name: "applicationsall" });
 };
 
 // handle Signout
@@ -57,12 +63,15 @@ const handleSignOut = () => {
               Dashboard
             </button>
           </li>
-          <!-- <li class="nav-item">
-            <a class="nav-link" href="#">Applications</a>
-          </li>
           <li class="nav-item">
-            <a class="nav-link" href="#">Users</a>
-          </li> -->
+            <button
+              @click="handleGoToApplications()"
+              class="nav-link active"
+              aria-current="page"
+            >
+              Applications
+            </button>
+          </li>
         </ul>
 
         <!-- Search option -->

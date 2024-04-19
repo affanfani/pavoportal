@@ -3,7 +3,7 @@
 <script setup>
 import router from "@/router";
 import { computed } from "vue";
-import { formatCurrency } from '@/utils/format';
+import { formatCurrency } from "@/utils/format";
 import Carriers from "@/assets/json/carriers.json";
 import Intermediaries from "@/assets/json/intermediaries.json";
 import { useApplicationStore } from "@/stores/applicationStore";
@@ -49,8 +49,8 @@ const onSubmit = async (formData) => {
   await applicationStore.createApplication(formData.brokerSignatureEmail);
   if (applicationResponseUID.value.length > 0) {
     router.push({
-      name: "applicationview",
-      params: { uid: applicationResponseUID.value, showQuotes: true},
+      name: "applicationdetails",
+      params: { uid: applicationResponseUID.value, showQuotes: true },
     });
   }
 };
