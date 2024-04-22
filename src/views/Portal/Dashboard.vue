@@ -7,8 +7,10 @@ import NotYetApproved from "@/components/NotYetApproved.vue";
 import AllApplications from "@/components/Applications/AllApplications.vue";
 import AllUsers from "@/components/Users/AllUsers.vue";
 
+// Loading Stores
 const authStore = useAuthStore();
 
+// Get isApproved
 const isApproved = computed(() => authStore.getIsApproved);
 </script>
 

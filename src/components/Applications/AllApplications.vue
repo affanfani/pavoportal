@@ -2,13 +2,13 @@
 
 <script setup>
 import router from "@/router";
-import { useMainStore } from "@/stores/mainStore";
+import { useApplicationStore } from "@/stores/applicationStore";
 import { computed, onBeforeMount } from "vue";
 
-const mainStore = useMainStore();
+const applicationStore = useApplicationStore();
 
 // Get Applications
-const applications = computed(() => mainStore.getApplicationsData);
+const allApplications = computed(() => applicationStore.getAllApplicationsData);
 
 // When Clicking New Quote
 const handleNewQuote = () => {
@@ -34,8 +34,8 @@ const handleViewDetails = (applicationUID) => {
 };
 
 // When loading component Run :
-onBeforeMount(async () => {
-  mainStore.getApplications();
+onBeforeMount(() => {
+  applicationStore.getApplications();
 });
 </script>
 
@@ -50,7 +50,7 @@ onBeforeMount(async () => {
       </div>
     </h5>
     <div class="card-body">
-      <table class="table" v-if="applications.length">
+      <table class="table" v-if="allApplications">
         <thead>
           <tr>
             <th scope="col">Insured</th>
@@ -61,7 +61,7 @@ onBeforeMount(async () => {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(application, index) in applications" :key="index">
+          <tr v-for="(application, index) in allApplications" :key="index">
             <td>{{ application.insuredName }}</td>
             <td>{{ application.policyLOBs }}</td>
             <td>{{ application.carriers }}</td>

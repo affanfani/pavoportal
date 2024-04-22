@@ -9,35 +9,7 @@ export const useMainStore = defineStore("main", {
     applications: {},
   }),
 
-  actions: {
-    // Get Applications
-    async getApplications() {
-      // get Auth Variables
-      const authStore = useAuthStore();
-      const authToken = authStore.getAuthToken;
-      const authAgencyUUID = authStore.getAuthUser.agencyUID;
-
-      // Call endpoint to get all applications
-      await axios
-        .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/", {
-          params: {
-            agency_uid: authAgencyUUID,
-          },
-          headers: {
-            Authorization: "Bearer " + authToken,
-          },
-        })
-        .then((res) => {
-          if (res.status === 200) {
-            this.applications = res.data.applications;
-          }
-        })
-        .catch((e) => {
-          console.log(e);
-        });
-      return;
-    },
-  },
+  actions: {},
 
   getters: {
     getApplicationsData(state) {

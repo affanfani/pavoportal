@@ -1,13 +1,27 @@
 <!-- @format -->
 
 <script setup>
+import UsersCreate from "@/components/Users/UsersCreate.vue";
 import { useUserStore } from "@/stores/userStore";
+import { useAuthStore } from "@/stores/authStore";
 import { computed, onBeforeMount } from "vue";
 
+// Loading Stores
 const userStore = useUserStore();
+const authStore = useAuthStore();
 
-// Get Applications
+// get User Email
+const userEmail = authStore.getAuthUser.email;
+// get User Admin Status
+const userIsAdmin = authStore.getIsAdmin;
+
+// Get All Users
 const users = computed(() => userStore.getAllUsers);
+
+// Handle admin change
+const handleUpdateUser = (user) => {
+  userStore.updateUser(user);
+};
 
 // When loading component Run :
 onBeforeMount(async () => {
@@ -18,8 +32,9 @@ onBeforeMount(async () => {
 <template>
   <div class="card my-5 boxShadow cardPavo">
     <h5 class="card-header">Users</h5>
-    <div class="card-body">
-      <table class="table" v-if="users.length">
+    <div class="card-body" v-if="users">
+      <div><UsersCreate /></div>
+      <table class="table">
         <thead>
           <tr>
             <th scope="col">User</th>
@@ -35,22 +50,24 @@ onBeforeMount(async () => {
             <td>
               <div class="form-check form-switch">
                 <input
+                  :disabled="!userIsAdmin || user.email === userEmail"
                   class="form-check-input"
                   type="checkbox"
                   role="switch"
-                  id="flexSwitchCheckChecked"
-                  :checked="user.isAdmin"
+                  v-model="user.isAdmin"
+                  @change="handleUpdateUser(user)"
                 />
               </div>
             </td>
             <td>
               <div class="form-check form-switch">
                 <input
+                  :disabled="!userIsAdmin || user.email === userEmail"
                   class="form-check-input"
                   type="checkbox"
                   role="switch"
-                  id="flexSwitchCheckChecked"
-                  :checked="user.isActive"
+                  v-model="user.isApproved"
+                  @change="handleUpdateUser(user)"
                 />
               </div>
             </td>

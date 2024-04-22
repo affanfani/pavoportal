@@ -31,6 +31,10 @@ body {
   font-size: var(--xs-font-size);
 }
 
+.positionAbsolute {
+  position: absolute;
+}
+
 .clickable {
   cursor: pointer;
 }
