@@ -3,7 +3,8 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/authStore";
 import { useSessionStore } from "@/stores/sessionStore";
-// Views
+
+// Open Views
 import LoginView from "@/views/Login.vue";
 import PendingView from "@/views/Pending/index.vue";
 import AgencyCreateView from "@/views/Pending/AgencyCreate.vue";
@@ -17,6 +18,9 @@ import ApplicationCreateView from "@/views/Portal/Applications/Create.vue";
 import ApplicationDetailsView from "@/views/Portal/Applications/Details.vue";
 import ApplicationEditView from "@/views/Portal/Applications/Edit.vue";
 
+// Users views
+import UsersView from "@/views/Portal/Users/index.vue";
+
 // laoders
 import MainLoading from "@/components/Loaders/MainLoading.vue";
 
@@ -26,7 +30,7 @@ const router = createRouter({
     {
       path: "/",
       name: "home",
-      component: DashboardView,
+      component: ApplicationsView,
     },
     {
       path: "/login",
@@ -43,11 +47,13 @@ const router = createRouter({
       name: "agencycreate",
       component: AgencyCreateView,
     },
-    {
-      path: "/portal/dashboard",
-      name: "dashboard",
-      component: DashboardView,
-    },
+
+    // Dashboard view
+    // {
+    //   path: "/portal/dashboard",
+    //   name: "dashboard",
+    //   component: DashboardView,
+    // },
 
     // Applications views
     {
@@ -70,6 +76,13 @@ const router = createRouter({
       name: "applicationedit",
       component: ApplicationEditView,
     },
+
+    // Users views
+    {
+      path: "/portal/users/",
+      name: "usersall",
+      component: UsersView,
+    },
     {
       // Catch Magic Link Auth redirect
       path: "/auth/magiclink",
@@ -77,18 +90,8 @@ const router = createRouter({
       component: MainLoading,
     },
 
-    {
-      // Catch Magic Link Auth redirect
-      path: "/loading",
-      name: "loading",
-      component: MainLoading,
-    },
-
-    {
-      // Unrecognized path automatically matches 404
-      path: "/:catchAll(.*)",
-      redirect: "/portal/dashboard",
-    },
+    // Unrecognized path automatically redirect to Applications
+    { path: "/:pathMatch(.*)*", component: ApplicationsView },
   ],
 });
 
@@ -111,8 +114,8 @@ router.beforeEach(async (to) => {
   }
 
   // Open routes
-  var openRoutes = ["login", "authMagicLink", "loading"];
-  var waitingRoutes = ["pending", "agencycreate", "loading"];
+  var openRoutes = ["login", "authMagicLink"];
+  var waitingRoutes = ["pending", "agencycreate"];
 
   // User hasn't login nor click magic link
   if (authStore.authToken === null && !openRoutes.includes(to.name)) {

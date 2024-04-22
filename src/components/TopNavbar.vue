@@ -20,6 +20,11 @@ const handleGoToApplications = () => {
   router.push({ name: "applicationsall" });
 };
 
+// handle Go to Applications
+const handleGoToUsers = () => {
+  router.push({ name: "usersall" });
+};
+
 // handle Signout
 const handleSignOut = () => {
   authStore.signOutUser();
@@ -31,7 +36,7 @@ const handleSignOut = () => {
     <div class="container">
       <!-- Logo -->
       <img
-        @click="handleGoToDashboard()"
+        @click="handleGoToApplications()"
         class="navbar-brand"
         width="140px"
         :src="PavoLogo"
@@ -54,7 +59,7 @@ const handleSignOut = () => {
       <div class="collapse navbar-collapse" id="navbarSupportedContent">
         <!-- Menu Links and options -->
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-          <li class="nav-item">
+          <!-- <li class="nav-item">
             <button
               @click="handleGoToDashboard()"
               class="nav-link active"
@@ -62,7 +67,7 @@ const handleSignOut = () => {
             >
               Dashboard
             </button>
-          </li>
+          </li> -->
           <li class="nav-item">
             <button
               @click="handleGoToApplications()"
@@ -70,6 +75,15 @@ const handleSignOut = () => {
               aria-current="page"
             >
               Applications
+            </button>
+          </li>
+          <li class="nav-item">
+            <button
+              @click="handleGoToUsers()"
+              class="nav-link active"
+              aria-current="page"
+            >
+              Users
             </button>
           </li>
         </ul>
