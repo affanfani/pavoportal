@@ -94,7 +94,7 @@ const router = createRouter({
   ],
 });
 
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to) => {
   const authStore = useAuthStore();
   const sessionStore = useSessionStore();
 
@@ -143,14 +143,8 @@ router.beforeEach(async (to, from, next) => {
   // Check if path requires admin
   if (to.matched.some((record) => record.meta.requiresAdmin)) {
     if (!authStore.isAdmin) {
-      next({
-        name: "home",
-      });
-    } else {
-      next();
+      return { name: "home" };
     }
-  } else {
-    next(); // make sure to always call next()!
   }
 });
 
