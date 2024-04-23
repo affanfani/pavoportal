@@ -1,15 +1,11 @@
 <script setup>
 import router from "@/router";
-import { computed, ref } from "vue";
-import { useRoute } from "vue-router";
+import { computed } from "vue";
 import { useAuthStore } from "@/stores/authStore";
 import PavoLogo from "@/assets/img/pavo_logo.png";
 
 // Loading Stores
 const authStore = useAuthStore();
-
-// Load the route
-const route = useRoute();
 
 // Variables to validate if user is logged in and account exists
 const authToken = computed(() => authStore.getAuthToken);
