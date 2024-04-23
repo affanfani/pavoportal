@@ -1,36 +1,56 @@
+<!-- @format -->
+
 <script setup>
 import router from "@/router";
-import { useMainStore } from "@/stores/mainStore";
-import { computed, onMounted } from "vue";
+import { useApplicationStore } from "@/stores/applicationStore";
+import { computed, onBeforeMount } from "vue";
 
-const mainStore = useMainStore();
+const applicationStore = useApplicationStore();
 
 // Get Applications
-const applications = computed(() => mainStore.getApplicationsData);
+const allApplications = computed(() => applicationStore.getAllApplicationsData);
 
 // When Clicking New Quote
 const handleNewQuote = () => {
   router.push({ name: "applicationcreate" });
 };
 
+// Status Text depending on status
+const statusText = computed(() => ({
+  created: "Select Quote",
+  quoteSelected: "Need Insured Signature",
+  insuredSigned: "Need Broker Signature",
+  brokerSigned: "Pending Approval",
+  activated: "Approved",
+  intentToCancel: "Intent to Cancel",
+  cancelled: "Cancelled",
+}));
+
+const handleViewDetails = (applicationUID) => {
+  router.push({
+    name: "applicationdetails",
+    params: { uid: applicationUID, showQuotes: false },
+  });
+};
+
 // When loading component Run :
-onMounted(() => {
-  mainStore.getApplications();
+onBeforeMount(() => {
+  applicationStore.getApplications();
 });
 </script>
 
 <template>
-  <div class="card mt-5">
+  <div class="card my-5 boxShadow cardPavo">
     <h5 class="card-header">
       <div class="float-start">Applications</div>
       <div class="float-end">
-        <button @click="handleNewQuote" class="btn btn-primary btn-sm">
+        <button @click="handleNewQuote" class="btn btn-info btn-sm">
           Start New Quote
         </button>
       </div>
     </h5>
     <div class="card-body">
-      <table class="table" v-if="applications.length">
+      <table class="table" v-if="allApplications">
         <thead>
           <tr>
             <th scope="col">Insured</th>
@@ -41,13 +61,34 @@ onMounted(() => {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(application, index) in applications" :key="index">
+          <tr v-for="(application, index) in allApplications" :key="index">
             <td>{{ application.insuredName }}</td>
             <td>{{ application.policyLOBs }}</td>
-            <td>{{ application.carrierName }}</td>
-            <td>{{ application.status.activated }}</td>
+            <td>{{ application.carriers }}</td>
+            <td>
+              <span
+                class="badge rounded-pill"
+                :class="{
+                  'text-bg-secondary': application.status === 'created',
+                  'text-bg-info': [
+                    'quoteSelected',
+                    'insuredSigned',
+                    'brokerSigned',
+                  ].includes(application.status),
+                  'text-bg-success': application.status === 'activated',
+                  'text-bg-warning': application.status === 'intentToCancel',
+                  'text-bg-danger': application.status === 'cancelled',
+                }"
+                >{{ statusText[application.status] }}</span
+              >
+            </td>
             <td width="10px">
-              <a href="#">View&nbsp;Details</a>
+              <button
+                @click="handleViewDetails(application.uid)"
+                class="btn btn-link btn-sm"
+              >
+                View&nbsp;Details
+              </button>
             </td>
           </tr>
         </tbody>

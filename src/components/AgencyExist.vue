@@ -19,13 +19,13 @@ const handleSignOut = () => {
   <div class="agency">
     <!-- Not Yet Invited Message -->
     <div class="my-5 text-center">
-      <h4>Your Agency already has an account on Pavo</h4>
-      <p>Please reach out to your admin to get invited to an account.<br /></p>
+      <h4>Your Agency already has an account with Pavo</h4>
+      <p>Please reach out to your admin to get invited to your account.</p>
     </div>
 
     <!-- Create New Pavo Agency Account -->
     <div class="my-4 text-center">
-      <p>Click below if you'd like to create an account for your agency.</p>
+      <p>Click below if you'd like to create a different agency account.</p>
       <button @click="handleAgencyCreate()" class="btn btn-primary w-100">
         Create New Pavo Agency Account
       </button>

@@ -1,24 +1,30 @@
+<!-- @format -->
+
 <script setup>
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
 import Intermediaries from "@/assets/json/intermediaries.json";
+import { sortLOBs, sortCarriers, sortIntermediaries } from "@/utils/arraySort";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 
+// Loading Stores
+const applicationStore = useApplicationStore();
+
+// Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 
+// Initial Structure data
 const initialData = {
   policies: [
     {
-      carrier: {
-        uid: "",
-      },
+      carrierUID: "",
       lob: "",
       effectiveDate: "",
       policyTerm: "",
       premium: "",
-      wholesalerOrGeneralAgent: "",
+      intermediaryUID: "",
       fees: {
         policyFee: "",
         taxStampFee: "",
@@ -33,6 +39,7 @@ const initialData = {
   ],
 };
 
+// validation and Form scheme
 const schema = yup.object().shape({
   policies: yup
     .array()
@@ -40,15 +47,10 @@ const schema = yup.object().shape({
       yup.object().shape({
         lob: yup.string().required().label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
-        policyTerm: yup.number().required().label("Policy Term in Months"),
+        policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.number().required().label("Policy Premium"),
-        carrier: yup.object({
-          uid: yup.string().required().label("Insurance Company"),
-        }),
-        wholesalerOrGeneralAgent: yup
-          .string()
-          .required()
-          .label("Wholesaler Or General Agent"),
+        carrierUID: yup.string().required().label("Insurance Company"),
+        intermediaryUID: yup.string().required().label("Intermediary"),
         fees: yup.object({
           policyFee: yup.number().required().label("Policy Fees"),
           taxStampFee: yup.number().required().label("Taxes"),
@@ -67,22 +69,23 @@ const schema = yup.object().shape({
     .strict(),
 });
 
-// vanella javascript to click
+// Open review and confirm
 const openReviewInfo = () => {
-  var policyInfoBtn = document.getElementById("policyInfoBtn");
-  policyInfoBtn.click();
+  var confirmReviewBtn = document.getElementById("confirmReviewBtn");
+  confirmReviewBtn.click();
 };
 
-function onSubmit(values) {
-  values.policies.forEach((formData) => {
-    formData["policyNumber"] = "TBD";
-    formData["intermediaries"] = [];
-    formData["expirationDate"] = "";
-    formData["customGUID"] = "";
+// Gets form data on submit and post
+function onSubmit(formData) {
+  formData.policies.forEach((formDataValues) => {
+    formDataValues["policyNumber"] = "TBD";
+    formDataValues["expirationDate"] = "";
+    formDataValues["customGUID"] = "";
   });
 
   // Save insured information
-  applicationsStore.saveInsuredData(formData);
+  applicationStore.savePolicy(formData.policies);
+
   // after validations and submit open the next option
   openReviewInfo();
 }
@@ -101,12 +104,16 @@ function onSubmit(values) {
           v-for="(field, idx) in fields"
           :key="field.key"
         >
-          <div class="card mb-4">
+          <div class="card mb-4 cardPavo boxShadow">
             <div class="card-header">
               <div class="float-start">Policy {{ idx + 1 }}</div>
               <div class="float-end">
-                <div class="btn-link clickable" @click="remove(idx)">
-                  <small class="text-danger">Remove</small>
+                <div
+                  class="btn-link clickable"
+                  v-if="idx > 0"
+                  @click="remove(idx)"
+                >
+                  <small class="text-white">Remove</small>
                 </div>
               </div>
             </div>
@@ -121,7 +128,7 @@ function onSubmit(values) {
                       as="select"
                     >
                       <option
-                        v-for="(option, key) in LOBs"
+                        v-for="(option, key) in sortLOBs(LOBs)"
                         :key="key"
                         :value="option.lob_name"
                       >
@@ -161,7 +168,7 @@ function onSubmit(values) {
                   <div class="form-floating mb-3">
                     <Field
                       type="number"
-                      value="12"
+                      :value="12"
                       :name="`policies[${idx}].policyTerm`"
                       :id="`policyTerm_${idx}`"
                       class="form-control"
@@ -244,13 +251,13 @@ function onSubmit(values) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].carrier.uid`"
+                      :name="`policies[${idx}].carrierUID`"
                       :id="`insuranceCompany_${idx}`"
                       as="select"
                       class="form-select"
                     >
                       <option
-                        v-for="(option, key) in Carriers"
+                        v-for="(option, key) in sortCarriers(Carriers)"
                         :key="key"
                         :value="option.carrier_uid"
                       >
@@ -262,7 +269,7 @@ function onSubmit(values) {
                     >
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].carrier.uid`"
+                      :name="`policies[${idx}].carrierUID`"
                     />
                   </div>
                 </div>
@@ -271,25 +278,27 @@ function onSubmit(values) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].wholesalerOrGeneralAgent`"
-                      :id="`wholesalerAgent_${idx}`"
+                      :name="`policies[${idx}].intermediaryUID`"
+                      :id="`intermediaryUID_${idx}`"
                       as="select"
                       class="form-select"
                     >
                       <option
-                        v-for="(option, key) in Intermediaries"
+                        v-for="(option, key) in sortIntermediaries(
+                          Intermediaries
+                        )"
                         :key="key"
                         :value="option.intermediary_uid"
                       >
                         {{ option.intermediary_name }}
                       </option>
                     </Field>
-                    <label :for="`wholesalerAgent_${idx}`"
+                    <label :for="`intermediaryUID_${idx}`"
                       >Wholesaler Or General Agent</label
                     >
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].wholesalerOrGeneralAgent`"
+                      :name="`policies[${idx}].intermediaryUID`"
                     />
                   </div>
                 </div>
@@ -411,8 +420,12 @@ function onSubmit(values) {
 
       <!-- Submit button -->
       <div class="col text-center">
-        <button type="submit" class="btn btn-primary mt-2">
-          Confirm and Get Quotes
+        <button
+          type="submit"
+          id="submitApplicationPolicy"
+          class="btn btn-primary mt-2"
+        >
+          Save & Review <i class="bi bi-arrow-bar-down"></i>
         </button>
       </div>
     </Form>

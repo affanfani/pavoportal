@@ -1,12 +1,16 @@
+/** @format */
+
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
 import axios from "axios";
 
 export const useApplicationStore = defineStore("application", {
   state: () => ({
-    allApplicationsData: {},
+    isLoadingApplication: false,
+    allApplicationsData: null,
+    applicationViewData: null,
 
-    newApplicationData: {
+    applicationSubmitData: {
       agencyUID: "",
       brokerSignatureEmail: "",
       type: "Commercial",
@@ -17,12 +21,13 @@ export const useApplicationStore = defineStore("application", {
 
   actions: {
     // Get Applications
-    async getAllApplications() {
+    async getApplications() {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       const authAgencyUUID = authStore.getAuthUser.agencyUID;
 
+      // Call endpoint to get all applications
       await axios
         .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/", {
           params: {
@@ -34,7 +39,7 @@ export const useApplicationStore = defineStore("application", {
         })
         .then((res) => {
           if (res.status === 200) {
-            this.applications = res.data.applications;
+            this.allApplicationsData = res.data.applications;
           }
         })
         .catch((e) => {
@@ -43,11 +48,121 @@ export const useApplicationStore = defineStore("application", {
       return;
     },
 
-    async saveInsuredData(insuredData) {
-      this.newApplicationData.insured = insuredData;
+    // Creates Application
+    async createApplication(brokerSignatureEmail) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      this.applicationSubmitData.agencyUID = authStore.getAuthUser.agencyUID;
+      this.applicationSubmitData.brokerSignatureEmail = brokerSignatureEmail;
+
+      // Start the loader
+      this.isLoadingApplication = true;
+
+      // Call endpoint applications and create new application
+      await axios
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/",
+          this.applicationSubmitData,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            this.applicationViewData = res.data;
+          }
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+      return;
     },
+
+    // GET Application
+    async getApplication(applicationUID, showQuotes = false) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/applications/" +
+            applicationUID,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            this.applicationViewData = res.data;
+            this.applicationViewData.showQuotes = showQuotes;
+          }
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+      return;
+    },
+
+    // Update Application
+    async updateApplication(brokerSignatureEmail) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      this.applicationSubmitData.agencyUID = authStore.getAuthUser.agencyUID;
+      this.applicationSubmitData.brokerSignatureEmail = brokerSignatureEmail;
+
+      // Start the loader
+      this.isLoadingApplication = true;
+
+      await axios
+        .put(
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/applications/" +
+            this.applicationSubmitData.uid,
+          this.applicationSubmitData,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            this.applicationViewData = res.data;
+          }
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+      return;
+    },
+    // Saves insured data
+    async saveInsuredData(insuredData) {
+      this.applicationSubmitData.insured = insuredData;
+    },
+
+    // saves policy array
     async savePolicy(policyData) {
-      this.newApplicationData.policies = insuredData;
+      this.applicationSubmitData.policies = policyData;
+    },
+
+    // Buids the application data
+    async buildSubmitData() {
+      this.applicationSubmitData = {
+        agencyUID: this.applicationViewData.agencyUID,
+        brokerSignatureEmail: this.applicationViewData.brokerSignatureEmail,
+        type: "Commercial",
+        insured: this.applicationViewData.insured,
+        policies: this.applicationViewData.policies,
+        uid: this.applicationViewData.uid,
+      };
     },
   },
 
@@ -57,7 +172,19 @@ export const useApplicationStore = defineStore("application", {
     },
 
     getCurrentApplicationData(state) {
-      return state.newApplicationData;
+      return state.applicationSubmitData;
+    },
+
+    getApplicationViewData(state) {
+      return state.applicationViewData;
+    },
+
+    getApplicationResponseUID(state) {
+      return state.applicationViewData.uid;
+    },
+
+    getIsLoadingCreateApplication(state) {
+      return state.isLoadingApplication;
     },
   },
 

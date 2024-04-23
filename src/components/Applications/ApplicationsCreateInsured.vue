@@ -1,35 +1,55 @@
+<!-- @format -->
+
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
-import { toTypedSchema } from "@vee-validate/zod";
-import * as zod from "zod";
+import * as yup from "yup";
 
-const applicationsStore = useApplicationStore();
+// Loading Stores
+const applicationStore = useApplicationStore();
 
+// Get Data from application from store
 const currentApplication = computed(
-  () => applicationsStore.getCurrentApplicationData
+  () => applicationStore.getCurrentApplicationData
 );
 
-// validation and Form scheme using Zod
-const validationSchema = toTypedSchema(
-  zod.object({
-    contact: zod.object({
-      name: zod.string().min(4),
-      phone: zod.string().min(10),
-      email: zod.string().min(6).email(),
-    }),
-    address: zod.object({
-      address1: zod.string().min(5),
-      city: zod.string().min(1),
-      state: zod.string().min(1),
-      zip: zod.string().min(3),
-    }),
-  })
-);
+// validation and Form scheme
+const validationSchema = yup.object({
+  contact: yup.object({
+    name: yup.string().required().label("Name"),
+    phone: yup.string().required().label("Phone"),
+    email: yup.string().email().required().label("Email"),
+  }),
+  address: yup.object({
+    address1: yup.string().required("Required"),
+    city: yup.string().required("Required"),
+    state: yup.string().required("Required"),
+    zip: yup.string().required("Required"),
+  }),
+});
 
-// vanella javascript to click
+// Phone Number Formatter
+const rawPhoneNumber = ref("");
+const formattedPhoneNumber = computed({
+  get: () => {
+    const digitsOnly = rawPhoneNumber.value.replace(/\D/g, "");
+    if (digitsOnly.length >= 10) {
+      const areaCode = digitsOnly.slice(0, 3);
+      const firstPart = digitsOnly.slice(3, 6);
+      const secondPart = digitsOnly.slice(6, 10);
+      return `(${areaCode}) ${firstPart} ${secondPart}`;
+    } else {
+      return digitsOnly;
+    }
+  },
+  set: (newValue) => {
+    rawPhoneNumber.value = newValue;
+  },
+});
+
+// Open policyInfo on submit
 const openPolicyInfo = () => {
   var policyInfoBtn = document.getElementById("policyInfoBtn");
   policyInfoBtn.click();
@@ -37,8 +57,10 @@ const openPolicyInfo = () => {
 
 // Gets form data son submit and post
 const onSubmit = (formData) => {
+  // Adding Name to insured as Business name
+  formData.name = formData.contact.name;
   // Save insured information
-  applicationsStore.saveInsuredData(formData);
+  applicationStore.saveInsuredData(formData);
   // after validations and submit open the next option
   openPolicyInfo();
 };
@@ -89,17 +111,21 @@ const onSubmit = (formData) => {
         <!-- Insured Phone Number -->
         <div class="col-lg-4">
           <div class="form-floating mb-3">
-            <Field
-              :value="
-                currentApplication.insured.contact
-                  ? currentApplication.insured.contact.phone
-                  : ''
-              "
-              name="contact.phone"
-              class="form-control"
-              id="insuredPhoneNumber"
-              placeholder
-            />
+            <Field name="contact.phone" v-slot="{ field }">
+              <input
+                v-bind="field"
+                @input="formattedPhoneNumber = $event.target.value"
+                :value="
+                  currentApplication.insured.contact
+                    ? currentApplication.insured.contact.phone
+                    : formattedPhoneNumber
+                "
+                name="contact.phone"
+                class="form-control"
+                id="insuredPhoneNumber"
+                placeholder
+              />
+            </Field>
             <label for="insuredPhoneNumber">Insured Phone Number</label>
             <ErrorMessage class="text-danger" name="contact.phone" />
           </div>
@@ -191,8 +217,12 @@ const onSubmit = (formData) => {
 
         <!-- Submit button -->
         <div class="col text-center">
-          <button type="submit" class="btn btn-primary mt-2">
-            Next Step - Enter Policy Info
+          <button
+            type="submit"
+            id="submitApplicationInsured"
+            class="btn btn-primary mt-2"
+          >
+            Save & Continue <i class="bi bi-arrow-bar-down"></i>
           </button>
         </div>
       </div>

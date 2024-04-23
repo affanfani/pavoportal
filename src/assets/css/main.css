@@ -1,10 +1,58 @@
+/** @format */
+/* Main Variables */
+:root {
+  --main-font: "JosefinSans", sans-serif;
+  --secondary-font: "Urbanist", sans-serif;
+  --main-color: #006269;
+  --secundary-color: #ffe281;
+  --text-dark: #333;
+  --main-font-size: 14px;
+  --xs-font-size: 10px;
+}
+
+/* Fonts */
+@font-face {
+  font-family: "Urbanist";
+  src: url("~@/assets/font/Urbanist-VariableFont_wght.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "JosefinSans";
+  src: url("~@/assets/font/JosefinSans-VariableFont_wght.ttf")
+    format("truetype");
+}
+
+body {
+  font-family: var(--main-font);
+  font-size: var(--main-font-size);
+  color: var(--text-dark);
+}
 .xs-text {
-  font-size: 10px;
+  font-size: var(--xs-font-size);
+}
+
+.positionAbsolute {
+  position: absolute;
 }
 
 .clickable {
   cursor: pointer;
 }
+
+.boxShadow {
+  box-shadow: rgba(0, 0, 0, 0.19) 0px 10px 20px, rgba(0, 0, 0, 0.23) 0px 6px 6px;
+}
+
+.cardPavo .card-header {
+  background-color: var(--main-color);
+  color: white;
+  border: solid 3px var(--main-color);
+}
+/* .cardPavo .card-body {
+  border: solid 3px #006269;
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+} */
 
 /* Bootstrap Overrides */
 .btn-primary,
@@ -12,8 +60,20 @@
 .btn-primary:focus,
 .btn-primary:active,
 .btn-primary:disabled {
-  background-color: #006269 !important;
-  border-color: #006269;
+  background-color: var(--main-color) !important;
+  border-color: var(--main-color);
+  border: none;
+  outline: none;
+}
+
+.btn-info,
+.btn-info:hover,
+.btn-info:focus,
+.btn-info:active,
+.btn-info:disabled {
+  background-color: var(--secundary-color) !important;
+  border-color: var(--secundary-color);
+  color: var(var(--text-dark));
   border: none;
   outline: none;
 }
@@ -23,9 +83,25 @@
 .btn-link:focus,
 .btn-link:active,
 .btn-link:disabled {
-  color: #006269 !important;
+  color: var(--main-color) !important;
   font-weight: 500;
   text-decoration: none;
   border: none;
   outline: none;
+}
+
+.btn-link.text-white,
+.btn-link.text-white:hover,
+.btn-link.text-white:focus,
+.btn-link.text-white:active,
+.btn-link.text-white:disabled {
+  color: #fff !important;
+}
+
+.spinner-grow.text-success {
+  color: var(--main-color) !important;
+}
+
+.accordion-button:not(.collapsed) {
+  background-color: var(--secundary-color);
 }

@@ -1,3 +1,5 @@
+/** @format */
+
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
 import router from "@/router";
@@ -24,7 +26,7 @@ export const useSessionStore = defineStore("session", {
             // get Auth Variables
 
             await authStore.checkSessionAuth();
-            router.push("/portal/dashboard");
+            router.push({ name: "home" });
           }
         })
         .catch((e) => {
