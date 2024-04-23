@@ -1,5 +1,3 @@
-<!-- @format -->
-
 <script setup>
 import { ref } from "vue";
 import { useAuthStore } from "@/stores/authStore";

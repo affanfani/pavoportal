@@ -68,6 +68,9 @@ const validationSchema = yup.object({
     opt: yup.string().required("Please select OPT"),
     agreement: yup.string().required(" You must agree with Pavo Policies"),
   }),
+  files: yup.object({
+    eoFile: yup.mixed().required("Please upload E & O file"),
+  }),
 });
 
 // Gets form data son submit and post
