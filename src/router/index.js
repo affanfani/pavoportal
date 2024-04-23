@@ -1,5 +1,3 @@
-/** @format */
-
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/authStore";
 import { useSessionStore } from "@/stores/sessionStore";
@@ -123,12 +121,22 @@ router.beforeEach(async (to) => {
   }
 
   // User has clicked on magic link and is pending
+  // or if not yet approved
   if (
     authStore.authToken !== null &&
-    !authStore.accountExists &&
+    !authStore.isApproved &&
     !waitingRoutes.includes(to.name)
   ) {
     return { name: "pending" };
+  }
+
+  // user is in pending and is approved
+  if (
+    authStore.authToken !== null &&
+    authStore.isApproved &&
+    waitingRoutes.includes(to.name)
+  ) {
+    return { name: "applicationsall" };
   }
 });
 

@@ -5,15 +5,15 @@ import { useAuthStore } from "@/stores/authStore";
 import MainLoading from "./components/Loaders/MainLoading.vue";
 import TopNavbar from "@/components/TopNavbar.vue";
 
-// Check if user is loggedIn
+// Loading Stores
 const authStore = useAuthStore();
-const authToken = computed(() => authStore.getAuthToken);
-const accountExists = computed(() => authStore.getAccountExists);
+
+// Check if user is loggedIn
 const authIsLoading = computed(() => authStore.getAuthIsLoading);
 </script>
 
 <template>
   <MainLoading v-if="authIsLoading" />
-  <TopNavbar v-if="authToken && accountExists" />
+  <TopNavbar />
   <RouterView />
 </template>
