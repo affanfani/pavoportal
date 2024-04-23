@@ -11,6 +11,7 @@ const authStore = useAuthStore();
 const authToken = computed(() => authStore.getAuthToken);
 const accountExists = computed(() => authStore.getAccountExists);
 const isApproved = computed(() => authStore.getIsApproved);
+const isAdmin = computed(() => authStore.getIsAdmin);
 
 // get Username
 const userName = computed(() => authStore.getAuthUser.name);
@@ -82,7 +83,7 @@ const handleSignOut = () => {
                 Applications
               </button>
             </li>
-            <li class="nav-item">
+            <li class="nav-item" v-if="isAdmin">
               <button
                 @click="handleGoToUsers()"
                 class="nav-link active"

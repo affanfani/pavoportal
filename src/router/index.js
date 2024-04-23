@@ -80,6 +80,7 @@ const router = createRouter({
       path: "/portal/users/",
       name: "usersall",
       component: UsersView,
+      meta: { requiresAdmin: true },
     },
     {
       // Catch Magic Link Auth redirect
@@ -93,7 +94,7 @@ const router = createRouter({
   ],
 });
 
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore();
   const sessionStore = useSessionStore();
 
@@ -137,6 +138,19 @@ router.beforeEach(async (to) => {
     waitingRoutes.includes(to.name)
   ) {
     return { name: "applicationsall" };
+  }
+
+  // Check if path requires admin
+  if (to.matched.some((record) => record.meta.requiresAdmin)) {
+    if (!authStore.isAdmin) {
+      next({
+        name: "home",
+      });
+    } else {
+      next();
+    }
+  } else {
+    next(); // make sure to always call next()!
   }
 });
 
