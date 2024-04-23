@@ -20,7 +20,7 @@ env:
   VITE_IFRAME_URL_STAGING: "https://emb.sub.pavoinsurance.com"
   VITE_PORTAL_URL_STAGING: "https://sub.portal.pavoinsure.com"
 
-  VITE_IFRAME_URL_PROD: "https://emb.api.pavoinsure.com"
+  VITE_IFRAME_URL_PROD: "https://d12nqouadwsnz9.cloudfront.net" #"https://emb.api.pavoinsure.com"
   VITE_PORTAL_URL_PROD: "https://portal.pavoinsure.com"
 
 permissions:
