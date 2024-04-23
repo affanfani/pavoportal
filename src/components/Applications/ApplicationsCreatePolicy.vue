@@ -1,5 +1,3 @@
-<!-- @format -->
-
 <script setup>
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
