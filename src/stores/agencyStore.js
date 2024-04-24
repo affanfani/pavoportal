@@ -34,7 +34,6 @@ export const useAgencyStore = defineStore("agency", {
         // if response is 200 ok
         .then((res) => {
           if (res.status === 200) {
-            console.log("Agency Created");
             this.uploadEoFile(res.data, formParams.files.eoFile);
           }
         })
@@ -57,7 +56,6 @@ export const useAgencyStore = defineStore("agency", {
       const signatureURL = resData.signatureURL;
       const agencyUID = resData.agencyUID;
 
-      console.log("Uploading EO File");
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
         .post(import.meta.env.VITE_PAVO_API_FILESUPLOAD, file, {
@@ -71,7 +69,6 @@ export const useAgencyStore = defineStore("agency", {
         // if response is 200 ok
         .then((res) => {
           if (res.status === 200) {
-            console.log(res);
             window.location.href = signatureURL;
           }
         })
