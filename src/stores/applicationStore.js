@@ -41,6 +41,10 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
+          // Catch Unauthorized and sign out user
+          if (e.response && e.response.status && e.response.status === 401) {
+            authStore.signOutUser();
+          }
           console.log(e);
         });
       return;
@@ -74,6 +78,10 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
+          // Catch Unauthorized and sign out user
+          if (e.response && e.response.status && e.response.status === 401) {
+            authStore.signOutUser();
+          }
           console.log(e);
         });
       return;
@@ -103,6 +111,10 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
+          // Catch Unauthorized and sign out user
+          if (e.response && e.response.status && e.response.status === 401) {
+            authStore.signOutUser();
+          }
           console.log(e);
         });
       return;
@@ -137,6 +149,10 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
+          // Catch Unauthorized and sign out user
+          if (e.response && e.response.status && e.response.status === 401) {
+            authStore.signOutUser();
+          }
           console.log(e);
         });
       return;

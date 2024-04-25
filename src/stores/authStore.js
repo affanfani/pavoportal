@@ -90,7 +90,7 @@ export const useAuthStore = defineStore("auth", {
       const sessionStore = useSessionStore();
       sessionStore.$reset();
       this.$reset();
-      router.push("/");
+      router.push({ name: "login" });
     },
   },
 

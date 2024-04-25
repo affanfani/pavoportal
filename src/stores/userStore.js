@@ -46,6 +46,11 @@ export const useUserStore = defineStore("user", {
           }
         })
         .catch((e) => {
+          // Catch Unauthorized and sign out user
+          if (e.response && e.response.status && e.response.status === 401) {
+            console.log("Unauthorized");
+            authStore.signOutUser();
+          }
           console.log(e);
         });
       return;
@@ -80,6 +85,11 @@ export const useUserStore = defineStore("user", {
         })
         // Catch error or issues
         .catch((e) => {
+          // Catch Unauthorized and sign out user
+          if (e.response && e.response.status && e.response.status === 401) {
+            console.log("Unauthorized");
+            authStore.signOutUser();
+          }
           console.log(e);
         });
       return;
@@ -114,6 +124,11 @@ export const useUserStore = defineStore("user", {
         })
         // Catch error or issues
         .catch((e) => {
+          // Catch Unauthorized and sign out user
+          if (e.response && e.response.status && e.response.status === 401) {
+            console.log("Unauthorized");
+            authStore.signOutUser();
+          }
           console.log(e);
         });
       return;
