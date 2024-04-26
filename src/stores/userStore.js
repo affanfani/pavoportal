@@ -80,7 +80,7 @@ export const useUserStore = defineStore("user", {
         // if response is 200 ok
         .then((res) => {
           if (res.status === 200) {
-            console.log(res);
+            return;
           }
         })
         // Catch error or issues
@@ -119,7 +119,7 @@ export const useUserStore = defineStore("user", {
         // if response is 200 ok
         .then((res) => {
           if (res.status === 200) {
-            console.log(res);
+            return;
           }
         })
         // Catch error or issues
