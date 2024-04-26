@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { useSessionStore } from "@/stores/sessionStore";
+import { useToastStore } from "@/stores/toastStore";
 import router from "@/router";
 import axios from "axios";
 
@@ -89,6 +90,8 @@ export const useAuthStore = defineStore("auth", {
       sessionStore.$reset();
       this.$reset();
       router.push({ name: "login" });
+      const toastStore = useToastStore();
+      toastStore.showToastNotification("Sign Out", "You have been signed out.");
     },
   },
 

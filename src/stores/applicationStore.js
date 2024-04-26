@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
+import { useToastStore } from "@/stores/toastStore";
 import axios from "axios";
 
 export const useApplicationStore = defineStore("application", {
@@ -38,6 +39,11 @@ export const useApplicationStore = defineStore("application", {
         .then((res) => {
           if (res.status === 200) {
             this.allApplicationsData = res.data.applications;
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Applications",
+              "All Apllications Loaded successfuly"
+            );
           }
         })
         .catch((e) => {

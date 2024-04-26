@@ -7,10 +7,10 @@ import { useIdle, useTimestamp } from "@vueuse/core";
 const authStore = useAuthStore();
 
 // time in min to loggout
-const sessionTimeOut = 15; //Minutes
+const sessionTimeOut = 2; //Minutes
 
 // Time in min before logout to show alert
-const minToShowAlert = 15 * 60; // firts number represent Minutes
+const minToShowAlert = 2 * 60; // firts number represent Minutes
 
 const now = useTimestamp({ interval: 1000 });
 const { idle, lastActive } = useIdle(sessionTimeOut * 60 * 1000);
@@ -24,7 +24,7 @@ const minToLoggout = computed(() =>
 const minSecToLoggout = computed(() => {
   const minutes = Math.floor(minToLoggout.value / 60);
   const seconds = minToLoggout.value % 60;
-  return `${minutes} minute(s) and ${seconds} second(s)`;
+  return `${minutes} min(s) and ${seconds} sec(s)`;
 });
 
 // display only for logged in users
@@ -39,14 +39,32 @@ watch(idle, (idleValue) => {
 </script>
 
 <template>
-  <div v-if="authToken">
+  <div
+    class="position-fixed toast-container pt-3 top-0 start-50 translate-middle-x"
+    style="z-index: 11"
+    v-if="minToLoggout <= minToShowAlert"
+  >
     <div
-      class="alert alert-warning alert-dismissible fade show text-center"
+      v-if="authToken"
+      class="toast show text-bg-warning"
       role="alert"
-      v-if="minToLoggout <= minToShowAlert"
+      aria-live="assertive"
+      aria-atomic="true"
     >
-      <strong>Are you still with us?</strong> You will be logged out un about
-      {{ minSecToLoggout }}
+      <div>
+        <div class="toast-header">
+          <strong class="me-auto">Are you still with us?</strong>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="toast"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="toast-body">
+          You will be logged out in {{ minSecToLoggout }}
+        </div>
+      </div>
     </div>
   </div>
 </template>

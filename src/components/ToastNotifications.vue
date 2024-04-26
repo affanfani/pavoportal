@@ -1,15 +1,25 @@
 <script setup>
-import { ref } from "vue";
+import { useToastStore } from "@/stores/toastStore";
+import { computed } from "vue";
 
-// Define a reactive variable to control the visibility of the toast
-const showToast = ref(true);
+// Loading Stores
+const toastStore = useToastStore();
 
-// Function to show the toast
-const showTheToast = () => {
-  showToast.value = true;
-  setTimeout(() => {
-    showToast.value = false;
-  }, 5000); // Hide the toast after 5 seconds
+// get notifications from store
+const toastNotifications = computed(() => toastStore.getToastNotifications);
+console.log(toastNotifications);
+// get time of toast notification
+const getToastTime = (timestamp) => {
+  var toastTimestamp = new Date(timestamp).getTime();
+  var currentTimestamp = new Date().getTime();
+  const diff = currentTimestamp - toastTimestamp;
+
+  return Math.floor(diff / 1000);
+};
+
+// remove toast notification
+const handleRemoveToast = (key) => {
+  toastStore.removeNotification(key);
 };
 </script>
 
@@ -17,26 +27,30 @@ const showTheToast = () => {
   <div
     class="position-fixed toast-container top-0 end-0 p-3"
     style="z-index: 11"
+    v-if="toastNotifications.length > 0"
   >
     <div
-      class="toast"
-      :class="{ show: showToast }"
+      v-for="(notification, key) in toastNotifications"
+      :v-key="key"
+      class="toast show"
       role="alert"
       aria-live="assertive"
       aria-atomic="true"
     >
-      <div class="toast-header">
-        <img src="..." class="rounded me-2" alt="..." />
-        <strong class="me-auto">Bootstrap</strong>
-        <small class="text-body-secondary">2 seconds ago</small>
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="toast"
-          aria-label="Close"
-        ></button>
+      <div v-if="notification">
+        <div class="toast-header">
+          <strong class="me-auto">{{ notification.header }}</strong>
+
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="toast"
+            aria-label="Close"
+            @click="handleRemoveToast(key)"
+          ></button>
+        </div>
+        <div class="toast-body">{{ notification.body }}</div>
       </div>
-      <div class="toast-body">Heads up, toasts will stack automatically</div>
     </div>
   </div>
 </template>
