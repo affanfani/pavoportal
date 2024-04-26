@@ -1,5 +1,3 @@
-/** @format */
-
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
 import axios from "axios";
@@ -44,8 +42,12 @@ export const useAgencyStore = defineStore("agency", {
         })
         // Catch error or issues
         .catch((e) => {
+          // Catch Unauthorized and sign out user
+          if (e.response && e.response.status && e.response.status === 401) {
+            authStore.signOutUser();
+          }
           // if agency already exist
-          if (e.response.status === 409) {
+          if (e.response && e.response.status && e.response.status === 409) {
             this.agencyExist = true;
             this.isLoadingCreate = false;
           }
