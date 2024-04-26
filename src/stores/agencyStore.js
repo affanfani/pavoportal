@@ -56,9 +56,15 @@ export const useAgencyStore = defineStore("agency", {
       const signatureURL = resData.signatureURL;
       const agencyUID = resData.agencyUID;
 
+      // Create a new FormData object
+      const formData = new FormData();
+
+      // Append the file to the FormData object
+      formData.append("file", file);
+
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
-        .post(import.meta.env.VITE_PAVO_API_FILESUPLOAD, file, {
+        .post(import.meta.env.VITE_PAVO_API_FILESUPLOAD, formData, {
           headers: {
             Authorization: "Bearer " + authToken,
             "file-name": file.name,
