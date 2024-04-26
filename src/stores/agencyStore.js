@@ -20,16 +20,11 @@ export const useAgencyStore = defineStore("agency", {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
 
-      // transform data to send data and files
-      const formData = new FormData();
-      formData.append("agencyData", JSON.stringify(formParams.agencyData));
-      formData.append("eoFile", formParams.files.eoFile);
-
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/agencies/",
-          formData,
+          formParams.agencyData,
           {
             headers: {
               Authorization: "Bearer " + authToken,
@@ -39,18 +34,55 @@ export const useAgencyStore = defineStore("agency", {
         // if response is 200 ok
         .then((res) => {
           if (res.status === 200) {
-            window.location.href = res.data.signatureURL;
+            this.uploadEoFile(res.data, formParams.files.eoFile);
           }
         })
         // Catch error or issues
         .catch((e) => {
           // if agency already exist
-          if (e.response.status === 409) {
+          console.log(e);
+          if (e.response && e.response.status === 409) {
             this.agencyExist = true;
             this.isLoadingCreate = false;
           }
         });
       return;
+    },
+
+    async uploadEoFile(resData, file) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const signatureURL = resData.signatureURL;
+      const agencyUID = resData.agencyUID;
+
+      // Create a new FormData object
+      const formData = new FormData();
+
+      // Append the file to the FormData object
+      formData.append("file", file);
+
+      // Call endpoint agencies to add and verify it doesnt exist
+      await axios
+        .post(import.meta.env.VITE_PAVO_API_FILESUPLOAD, formData, {
+          headers: {
+            Authorization: "Bearer " + authToken,
+            "file-name": file.name,
+            "file-type": file.type,
+            agencyUID: agencyUID,
+          },
+        })
+        // if response is 200 ok
+        .then((res) => {
+          if (res.status === 200) {
+            window.location.href = signatureURL;
+          }
+        })
+        // Catch error or issues
+        .catch((e) => {
+          window.location.href = signatureURL;
+          console.log(e);
+        });
     },
   },
 
