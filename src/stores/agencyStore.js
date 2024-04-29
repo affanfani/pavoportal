@@ -1,5 +1,3 @@
-/** @format */
-
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
 import axios from "axios";
@@ -39,9 +37,17 @@ export const useAgencyStore = defineStore("agency", {
         })
         // Catch error or issues
         .catch((e) => {
+          // Catch Unauthorized and sign out user
+          if (e.response && e.response.status && e.response.status === 401) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Session Expired",
+              "Your session has expired. Please sign in again."
+            );
+            authStore.signOutUser();
+          }
           // if agency already exist
-          console.log(e);
-          if (e.response && e.response.status === 409) {
+          if (e.response && e.response.status && e.response.status === 409) {
             this.agencyExist = true;
             this.isLoadingCreate = false;
           }
@@ -68,7 +74,10 @@ export const useAgencyStore = defineStore("agency", {
 
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
-        .post("https://hooks.zapier.com/hooks/catch/18694567/37rk2dz/", formData)
+        .post(
+          "https://hooks.zapier.com/hooks/catch/18694567/37rk2dz/",
+          formData
+        )
         // if response is 200 ok
         .then((res) => {
           if (res.status === 200) {

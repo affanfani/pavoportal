@@ -1,7 +1,7 @@
 <!-- @format -->
 
 <script setup>
-import { formatCurrency } from '@/utils/format';
+import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { computed, ref, onMounted, watch, nextTick } from "vue";
 import router from "@/router";
@@ -29,7 +29,7 @@ const quoteSelected = ref(true);
 const refreshIframe = () => {
   const baseUrl = import.meta.env.VITE_IFRAME_URL;
   iFrameSrc.value = `${baseUrl}?timestamp=${new Date().getTime()}`;
-}
+};
 
 onMounted(() => {
   refreshIframe();
@@ -83,14 +83,17 @@ watch(applicationData, (newValue) => {
 watch(showIframe, (newValue, oldValue) => {
   if (newValue) {
     nextTick().then(() => {
-      const iFrame = document.getElementById('pavoIframe');
+      const iFrame = document.getElementById("pavoIframe");
       if (iFrame) {
         const iFrameRequest = {
           application_uid: applicationData.value.uid,
           access_token: import.meta.env.VITE_IFRAME_ACCESS,
         };
         setTimeout(() => {
-          iFrame.contentWindow.postMessage(iFrameRequest, import.meta.env.VITE_IFRAME_URL);
+          iFrame.contentWindow.postMessage(
+            iFrameRequest,
+            import.meta.env.VITE_IFRAME_URL
+          );
         }, 2000);
       }
     });
@@ -101,7 +104,10 @@ watch(showIframe, (newValue, oldValue) => {
 <template>
   <div class="card mt-5 cardPavo boxShadow" v-if="applicationData">
     <h5 class="card-header">
-      <span :class="`badge rounded-pill text-bg-${statusColor} s-text ms-3 mb-2`">{{ applicationStatus }}</span>
+      <span
+        :class="`badge rounded-pill text-bg-${statusColor} s-text ms-3 mb-2`"
+        >{{ applicationStatus }}</span
+      >
       <div class="float-start me-2">Application Details</div>
       <div v-if="openToEdit" class="float-end xs-text">
         <ul class="list-inline p-0 my-0">
@@ -157,16 +163,41 @@ watch(showIframe, (newValue, oldValue) => {
           <div class="card my-2">
             <div class="card-body">
               <h5 class="card-title">Financing Info</h5>
-              <div v-if="!quoteSelected">
-                No quote has been selected yet
-              </div>
+              <div v-if="!quoteSelected">No quote has been selected yet</div>
               <ul v-if="quoteSelected" class="list-unstyled">
-                <li>Amount financed : {{ formatCurrency(applicationData.quotes[0].quoteTerms.amountFinanced) }}</li>
-                <li>Due at Sining : {{ formatCurrency(applicationData.quotes[0].quoteTerms.dueAtSigning) }}</li>
-                <li>Number of Payments : {{ applicationData.quotes[0].quoteTerms.numberOfPayments }}</li>
-                <li>Payment Ammount : {{ formatCurrency(applicationData.quotes[0].quoteTerms.paymentAmount) }}</li>
+                <li>
+                  Amount financed :
+                  {{
+                    formatCurrency(
+                      applicationData.quotes[0].quoteTerms.amountFinanced
+                    )
+                  }}
+                </li>
+                <li>
+                  Due at Sining :
+                  {{
+                    formatCurrency(
+                      applicationData.quotes[0].quoteTerms.dueAtSigning
+                    )
+                  }}
+                </li>
+                <li>
+                  Number of Payments :
+                  {{ applicationData.quotes[0].quoteTerms.numberOfPayments }}
+                </li>
+                <li>
+                  Payment Ammount :
+                  {{
+                    formatCurrency(
+                      applicationData.quotes[0].quoteTerms.paymentAmount
+                    )
+                  }}
+                </li>
               </ul>
-              <h6 v-if="quoteSelected" class="card-subtitle mb-2 text-body-secondary">
+              <h6
+                v-if="quoteSelected"
+                class="card-subtitle mb-2 text-body-secondary"
+              >
                 <small><i>* Does not include endorsements</i></small>
               </h6>
             </div>
@@ -175,7 +206,10 @@ watch(showIframe, (newValue, oldValue) => {
       </div>
     </div>
   </div>
-  <div v-if="showIframe && applicationData" class="card mt-3 cardPavo boxShadow">
+  <div
+    v-if="showIframe && applicationData"
+    class="card mt-3 cardPavo boxShadow"
+  >
     <h5 class="card-header">
       <div class="float-start">Quotes</div>
     </h5>
@@ -183,7 +217,12 @@ watch(showIframe, (newValue, oldValue) => {
       <div class="row">
         <!-- Embed -->
         <div class="col-lg-12">
-          <iframe id="pavoIframe" :src="iFrameSrc" width="100%" height="600"></iframe>
+          <iframe
+            id="pavoIframe"
+            :src="iFrameSrc"
+            width="100%"
+            height="600"
+          ></iframe>
         </div>
       </div>
     </div>
