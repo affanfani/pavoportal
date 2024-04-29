@@ -53,6 +53,7 @@ export const useAgencyStore = defineStore("agency", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
+      const agentEmail = authStore.getAuthUser.email;
       const signatureURL = resData.signatureURL;
       const agencyUID = resData.agencyUID;
 
@@ -61,6 +62,7 @@ export const useAgencyStore = defineStore("agency", {
 
       // Append the file to the FormData object
       formData.append("File", file);
+      formData.append("agent_email", agentEmail);
       formData.append("agency_uid", agencyUID);
       formData.append("agency_name", resData.name);
 
