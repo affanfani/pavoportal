@@ -60,18 +60,13 @@ export const useAgencyStore = defineStore("agency", {
       const formData = new FormData();
 
       // Append the file to the FormData object
-      formData.append("file", file);
+      formData.append("File", file);
+      formData.append("agency_uid", agencyUID);
+      formData.append("agency_name", resData.name);
 
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
-        .post(import.meta.env.VITE_PAVO_API_FILESUPLOAD, formData, {
-          headers: {
-            Authorization: "Bearer " + authToken,
-            "file-name": file.name,
-            "file-type": file.type,
-            agencyUID: agencyUID,
-          },
-        })
+        .post("https://hooks.zapier.com/hooks/catch/18694567/37rk2dz/", formData)
         // if response is 200 ok
         .then((res) => {
           if (res.status === 200) {
