@@ -124,7 +124,6 @@ export const useApplicationStore = defineStore("application", {
           if (res.status === 200) {
             this.applicationViewData = res.data;
             this.applicationViewData.showQuotes = showQuotes;
-            console.log(this.applicationViewData);
           }
         })
         .catch((e) => {
