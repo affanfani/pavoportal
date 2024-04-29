@@ -91,7 +91,7 @@ watch(showIframe, (newValue, oldValue) => {
         };
         setTimeout(() => {
           iFrame.contentWindow.postMessage(iFrameRequest, import.meta.env.VITE_IFRAME_URL);
-        }, 1000);
+        }, 2000);
       }
     });
   }
