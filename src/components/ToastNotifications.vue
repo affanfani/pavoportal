@@ -7,7 +7,7 @@ const toastStore = useToastStore();
 
 // get notifications from store
 const toastNotifications = computed(() => toastStore.getToastNotifications);
-console.log(toastNotifications);
+
 // get time of toast notification
 const getToastTime = (timestamp) => {
   var toastTimestamp = new Date(timestamp).getTime();

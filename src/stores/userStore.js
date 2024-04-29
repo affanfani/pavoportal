@@ -1,7 +1,6 @@
-/** @format */
-
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
+import { useToastStore } from "@/stores/toastStore";
 import axios from "axios";
 
 export const useUserStore = defineStore("user", {
@@ -48,7 +47,11 @@ export const useUserStore = defineStore("user", {
         .catch((e) => {
           // Catch Unauthorized and sign out user
           if (e.response && e.response.status && e.response.status === 401) {
-            console.log("Unauthorized");
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Session Expired",
+              "Your session has expired. Please sign in again."
+            );
             authStore.signOutUser();
           }
           console.log(e);
@@ -80,14 +83,22 @@ export const useUserStore = defineStore("user", {
         // if response is 200 ok
         .then((res) => {
           if (res.status === 200) {
-            return;
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "User Created",
+              "New user has been created successfully!"
+            );
           }
         })
         // Catch error or issues
         .catch((e) => {
           // Catch Unauthorized and sign out user
           if (e.response && e.response.status && e.response.status === 401) {
-            console.log("Unauthorized");
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Session Expired",
+              "Your session has expired. Please sign in again."
+            );
             authStore.signOutUser();
           }
           console.log(e);
@@ -119,6 +130,11 @@ export const useUserStore = defineStore("user", {
         // if response is 200 ok
         .then((res) => {
           if (res.status === 200) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "User Updated",
+              "User has been updated successfully!"
+            );
             return;
           }
         })
@@ -126,7 +142,11 @@ export const useUserStore = defineStore("user", {
         .catch((e) => {
           // Catch Unauthorized and sign out user
           if (e.response && e.response.status && e.response.status === 401) {
-            console.log("Unauthorized");
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Session Expired",
+              "Your session has expired. Please sign in again."
+            );
             authStore.signOutUser();
           }
           console.log(e);

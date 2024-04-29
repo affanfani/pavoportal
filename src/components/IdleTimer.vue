@@ -7,7 +7,7 @@ import { useIdle, useTimestamp } from "@vueuse/core";
 const authStore = useAuthStore();
 
 // time in min to loggout
-const sessionTimeOut = 2; //Minutes
+const sessionTimeOut = 10; //Minutes
 
 // Time in min before logout to show alert
 const minToShowAlert = 2 * 60; // firts number represent Minutes

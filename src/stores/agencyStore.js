@@ -39,6 +39,11 @@ export const useAgencyStore = defineStore("agency", {
         .catch((e) => {
           // Catch Unauthorized and sign out user
           if (e.response && e.response.status && e.response.status === 401) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Session Expired",
+              "Your session has expired. Please sign in again."
+            );
             authStore.signOutUser();
           }
           // if agency already exist
@@ -69,7 +74,10 @@ export const useAgencyStore = defineStore("agency", {
 
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
-        .post("https://hooks.zapier.com/hooks/catch/18694567/37rk2dz/", formData)
+        .post(
+          "https://hooks.zapier.com/hooks/catch/18694567/37rk2dz/",
+          formData
+        )
         // if response is 200 ok
         .then((res) => {
           if (res.status === 200) {

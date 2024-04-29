@@ -3,12 +3,7 @@ import { defineStore } from "pinia";
 export const useToastStore = defineStore("toast", {
   state: () => ({
     // Toasts Notifications
-    toastNotifications: [
-      {
-        header: "Welcome to Pavo",
-        body: "This is a test notification",
-      },
-    ],
+    toastNotifications: [],
   }),
 
   actions: {
@@ -16,7 +11,6 @@ export const useToastStore = defineStore("toast", {
       delete this.toastNotifications[index];
     },
     showToastNotification(header, body) {
-      console.log("here");
       const currentTimestamp = new Date().getTime();
       const newToastNotification = {
         header: header,
