@@ -12,8 +12,6 @@ const applicationStore = useApplicationStore();
 
 // Get application data
 const applicationData = computed(() => applicationStore.getApplicationViewData);
-const applicationStatus = ref("Select Quote");
-const statusColor = ref("secondary");
 
 const handleEditApplication = (applicationUID) => {
   router.push({
@@ -41,17 +39,6 @@ const handleLoadQuotes = () => {
   showIframe.value = true;
 };
 
-// Status Text depending on status
-const steps = computed(() => ({
-  created: "Select Quote",
-  quoteSelected: "Need Insured Signature",
-  insuredSigned: "Need Broker Signature",
-  brokerSigned: "Pending Approval",
-  activated: "Approved",
-  intentToCancel: "Intent to Cancel",
-  cancelled: "Cancelled",
-}));
-
 watch(showIframe, (newValue, oldValue) => {
   if (newValue) {
     nextTick().then(() => {
@@ -74,8 +61,6 @@ watch(showIframe, (newValue, oldValue) => {
 </script>
 
 <template>
-  <HorizontalStepper :steps="steps" :currentStep="currentStep" />
-
   <div class="card mt-5 cardPavo boxShadow" v-if="applicationData">
     <h5 class="card-header">
       <div class="float-start me-2">Application Details</div>
@@ -104,6 +89,11 @@ watch(showIframe, (newValue, oldValue) => {
       </div>
     </h5>
     <div class="card-body">
+      <!-- stepper -->
+      <div class="row">
+        <HorizontalStepper :currentStep="currentStep" />
+      </div>
+
       <div class="row">
         <!-- Insured Info -->
         <div class="col-lg-8">
