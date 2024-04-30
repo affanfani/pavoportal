@@ -5,6 +5,7 @@ import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { computed, ref, onMounted, watch, nextTick } from "vue";
 import router from "@/router";
+import HorizontalStepper from "@/components/HorizontalStepper.vue";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -25,6 +26,7 @@ const showIframe = ref(false);
 const iFrameSrc = ref("");
 const openToEdit = ref(false);
 const quoteSelected = ref(true);
+const currentStep = ref(1);
 
 const refreshIframe = () => {
   const baseUrl = import.meta.env.VITE_IFRAME_URL;
@@ -39,46 +41,16 @@ const handleLoadQuotes = () => {
   showIframe.value = true;
 };
 
-watch(applicationData, (newValue) => {
-  if (newValue) {
-    if (applicationData.value.showQuotes === "true") {
-      handleLoadQuotes();
-    }
-    switch (applicationData.value.status) {
-      case "quoteSelected":
-        applicationStatus.value = "Need Insured Signature";
-        statusColor.value = "info";
-        openToEdit.value = true;
-        break;
-      case "insuredSigned":
-        applicationStatus.value = "Need Broker Signature";
-        statusColor.value = "info";
-        break;
-      case "brokerSigned":
-        applicationStatus.value = "Pending Approval";
-        statusColor.value = "info";
-        break;
-      case "activated":
-        applicationStatus.value = "Approved";
-        statusColor.value = "success";
-        break;
-      case "intentToCancel":
-        applicationStatus.value = "Intent to Cancel";
-        statusColor.value = "danger";
-        break;
-      case "cancelled":
-        applicationStatus.value = "Cancelled";
-        statusColor.value = "danger";
-        break;
-      default:
-        applicationStatus.value = "Select Quote";
-        statusColor.value = "secondary";
-        openToEdit.value = true;
-        quoteSelected.value = false;
-        break;
-    }
-  }
-});
+// Status Text depending on status
+const steps = computed(() => ({
+  created: "Select Quote",
+  quoteSelected: "Need Insured Signature",
+  insuredSigned: "Need Broker Signature",
+  brokerSigned: "Pending Approval",
+  activated: "Approved",
+  intentToCancel: "Intent to Cancel",
+  cancelled: "Cancelled",
+}));
 
 watch(showIframe, (newValue, oldValue) => {
   if (newValue) {
@@ -102,12 +74,10 @@ watch(showIframe, (newValue, oldValue) => {
 </script>
 
 <template>
+  <HorizontalStepper :steps="steps" :currentStep="currentStep" />
+
   <div class="card mt-5 cardPavo boxShadow" v-if="applicationData">
     <h5 class="card-header">
-      <span
-        :class="`badge rounded-pill text-bg-${statusColor} s-text ms-3 mb-2`"
-        >{{ applicationStatus }}</span
-      >
       <div class="float-start me-2">Application Details</div>
       <div v-if="openToEdit" class="float-end xs-text">
         <ul class="list-inline p-0 my-0">
