@@ -8,6 +8,7 @@
   --secundary-color: #ffe281;
   --text-dark: #333;
   --main-font-size: 14px;
+  --s-font-size: 12px;
   --xs-font-size: 10px;
 }
 
@@ -31,6 +32,14 @@ body {
   font-size: var(--xs-font-size);
 }
 
+.s-text {
+  font-size: var(--s-font-size);
+}
+
+.main-text {
+  font-size: var(--main-font-size);
+}
+
 .positionAbsolute {
   position: absolute;
 }
@@ -43,10 +52,27 @@ body {
   box-shadow: rgba(0, 0, 0, 0.19) 0px 10px 20px, rgba(0, 0, 0, 0.23) 0px 6px 6px;
 }
 
+.disabled-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(256, 256, 256, 0.7); /* Gray with transparency */
+  pointer-events: all; /* Prevent clicking through the div */
+  z-index: 10; /* Ensure it covers the content */
+}
+
 .cardPavo .card-header {
   background-color: var(--main-color);
   color: white;
   border: solid 3px var(--main-color);
+}
+
+.cardPavo .subTitle {
+  color: var(--main-color);
+  font-weight: 550;
+  text-decoration: underline;
 }
 /* .cardPavo .card-body {
   border: solid 3px #006269;
