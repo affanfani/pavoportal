@@ -3,7 +3,7 @@ import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { formatCurrency } from "@/utils/format";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import router from "@/router";
 
 // Loading Stores
@@ -19,9 +19,41 @@ const handleEditApplication = (applicationUID) => {
   });
 };
 
+const financeDetails = ref({
+  quoteSelected: false,
+  amountFinanced: 0,
+  dueAtSigning: 0,
+  numberOfPayments: 0,
+  paymentAmount: 0,
+});
+
+function handleUpdateFinanceDetails(updatedDetails) {
+  financeDetails.value = { ...financeDetails.value, ...updatedDetails };
+  if (updatedDetails.quoteSelected) {
+    showQuotes.value = false;
+    if (applicationData.value.status === "created") {
+      applicationData.value.status = "quoteSelected";
+    }
+  }
+}
+
 const showQuotes = ref(false);
 const openToEdit = ref(false);
-const quoteSelected = ref(true);
+
+watch(applicationData, (newValue) => {
+  if (newValue) {
+    if (applicationData.value.status === "created") {
+      showQuotes.value = true;
+    } else {
+      financeDetails.value.quoteSelected = true;
+      financeDetails.value.amountFinanced = applicationData.value.quotes[0].quoteTerms.amountFinanced;
+      financeDetails.value.dueAtSigning = applicationData.value.quotes[0].quoteTerms.dueAtSigning;
+      financeDetails.value.numberOfPayments = applicationData.value.quotes[0].quoteTerms.numberOfPayments;
+      financeDetails.value.paymentAmount = applicationData.value.quotes[0].quoteTerms.paymentAmount;
+    }
+  }
+});
+
 </script>
 
 <template>
@@ -50,10 +82,10 @@ const quoteSelected = ref(true);
 
       <div class="row">
         <!-- Insured Info -->
-        <div class="col-lg-8">
-          <div class="card my-2">
+        <div class="col-lg-4 d-flex">
+          <div class="card my-2 flex-fill">
             <div class="card-body">
-              <h5 class="card-title">Insured Info</h5>
+              <h5 class="card-title subTitle">Insured Info</h5>
               <h6 class="card-subtitle mb-2 text-body-secondary">
                 {{ applicationData.insured.name }}
               </h6>
@@ -64,52 +96,75 @@ const quoteSelected = ref(true);
                 {{ applicationData.insured.address.zip }}
                 <br /><br />
               </p>
-              <small>
-                Policy Effective Date:
-                {{ applicationData.policies[0].effectiveDate }}
-              </small>
+              <p>
+                {{ applicationData.insured.contact.email }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Policy Info -->
+        <div class="col-lg-5 d-flex">
+          <div class="card my-2 flex-fill">
+            <div class="card-body">
+              <h5 class="card-title subTitle">Policy Info</h5>
+
+              <div class="row">
+                <div class="col-lg-4"><h6>Effective Date</h6></div>
+                <div class="col-lg-8"><h6>Coverage</h6></div>
+              </div>              
+              <div v-for="policy in applicationData.policies" :key="policy.uid" class="row">
+                <div class="col-lg-4">{{ policy.effectiveDate }}</div>
+                <div class="col-lg-8">{{ policy.lob }}</div>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- Financing Info -->
-        <div class="col-lg-4">
-          <div class="card my-2">
+        <div class="col-lg-3 d-flex">
+          <div class="card my-2 flex-fill">
             <div class="card-body">
-              <h5 class="card-title">Financing Info</h5>
-              <div v-if="!quoteSelected">No quote has been selected yet</div>
-              <ul v-if="quoteSelected" class="list-unstyled">
+              <h5 class="card-title subTitle">Financing Info</h5>
+              <div v-if="!financeDetails.quoteSelected">
+                No quote has been selected yet
+                <br><br>
+                Signature requests will be send to:
+                <u>Insured</u><br> {{ applicationData.insuredSignatureEmail }}<br>
+                <u>Agent</u><br> {{ applicationData.brokerSignatureEmail }}
+              </div>
+              <ul v-if="financeDetails.quoteSelected" class="list-unstyled">
                 <li>
                   Amount financed :
                   {{
                     formatCurrency(
-                      applicationData.quotes[0].quoteTerms.amountFinanced
+                      financeDetails.amountFinanced
                     )
                   }}
                 </li>
                 <li>
-                  Due at Sining :
+                  Down Payment :
                   {{
                     formatCurrency(
-                      applicationData.quotes[0].quoteTerms.dueAtSigning
+                      financeDetails.dueAtSigning
                     )
                   }}
                 </li>
                 <li>
                   Number of Payments :
-                  {{ applicationData.quotes[0].quoteTerms.numberOfPayments }}
+                  {{ financeDetails.numberOfPayments }}
                 </li>
                 <li>
-                  Payment Ammount :
+                  Monthly Payment :
                   {{
                     formatCurrency(
-                      applicationData.quotes[0].quoteTerms.paymentAmount
+                      financeDetails.paymentAmount
                     )
                   }}
                 </li>
               </ul>
               <h6
-                v-if="quoteSelected"
+                v-if="financeDetails.quoteSelected"
                 class="card-subtitle mb-2 text-body-secondary"
               >
                 <small><i>* Does not include endorsements</i></small>
@@ -126,12 +181,12 @@ const quoteSelected = ref(true);
   >
     <h5 class="card-header">
       <div class="float-start">Quotes</div>
-      <div v-if="openToEdit" class="float-end main-text mt-2">
+      <div class="float-end main-text mt-2">
         <i>All Quotes are subject to review</i>
       </div>
     </h5>
     <div class="card-body">
-      <ApplicationQuotes :applicationData="applicationData" />
+      <ApplicationQuotes :applicationData="applicationData" :financeDetails="financeDetails" @update-finance="handleUpdateFinanceDetails" />
     </div>
   </div>
 </template>

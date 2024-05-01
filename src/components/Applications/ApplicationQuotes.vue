@@ -1,7 +1,7 @@
 <!-- @format -->
 
 <script setup>
-import { computed, ref, onMounted } from "vue";
+import { computed, ref, onMounted, defineProps, defineEmits, reactive, watch } from "vue";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 import { formatCurrency } from "@/utils/format";
@@ -22,13 +22,30 @@ const validationSchema = yup.object({
 // Loading Stores
 const applicationStore = useApplicationStore();
 
-const props = defineProps(["applicationData"]);
+const props = defineProps({
+  applicationData: {
+    type: Object,
+  },
+  financeDetails: {
+    type: Object,
+  },
+});
+
+const emit = defineEmits(['update-finance']);
+const localFinanceDetails = reactive({ ...props.financeDetails });
+watch(localFinanceDetails, (newDetails) => {
+  emit('update-finance', newDetails);
+}, { deep: true });
+
+function emitUpdate() {
+  emit('update-finance', localDetails);
+}
 
 const filteredQuotes = computed(() => {
   return props.applicationData.quotes.filter(quote => quote.verified);
 });
 
-const quoteSelected = ref(false);
+const quoteSend = ref(false);
 const selectedQuote = ref("");
 const emailQuotesSelected = ref(false);
 
@@ -47,8 +64,14 @@ const isEmailQuotesSelected = () => {
 };
 
 const isSelected = (quoteUID) => {
-  console.log(selectedQuote.value);
   if (selectedQuote.value != "None Selected" && selectedQuote.value == quoteUID) {
+    return true;
+  }
+  return false;
+};
+
+const isSending = (quoteUID) => {
+  if (selectedQuote.value == quoteUID && quoteSend.value) {
     return true;
   }
   return false;
@@ -78,8 +101,20 @@ const handleSelectQuote = (quoteUID) => {
   selectedQuote.value = quoteUID;  
 };
 
-const handleSignQuote = () => {
-  applicationStore.acceptQuote(selectedQuote.value)
+const handleSignQuote = async () => {
+  quoteSend.value = true;
+  await applicationStore.acceptQuote(selectedQuote.value)
+
+  for (let quote of props.applicationData.quotes) {
+    if (quote.uid === selectedQuote.value) {
+      localFinanceDetails.quoteSelected = true;
+      localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
+      localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
+      localFinanceDetails.numberOfPayments = quote.quoteTerms.numberOfPayments;
+      localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
+    }
+  }
+  emit('update-finance', localFinanceDetails);
 };
 
 const handleDownloadQuote = (url) => {
@@ -88,7 +123,7 @@ const handleDownloadQuote = (url) => {
 
 const handleCancelSelection = () => {
   selectedQuote.value = "";  
-  quoteSelected.value = false;
+  localFinanceDetails.quoteSelected = false;
 };
 
 const handleEmailQuotes = () => {
@@ -112,6 +147,13 @@ onMounted(() => {
     <div v-for="quote in filteredQuotes" :key="quote.uid" class="col-lg-4">
       <div class="card my-2 boxShadow text-center position-relative">
         <div v-if="isQuoteSelected() && !isSelected(quote.uid)" class="card disabled-overlay"></div>
+        <div v-if="isSending(quote.uid)" class="card disabled-overlay d-grid align-items-center justify-content-center">
+          <div class="text-center">
+            <div class="spinner-grow text-success mt-3" role="status">
+              <span class="visually-hidden"></span>
+            </div>
+          </div>
+        </div>
         <div class="card-body">
           <h5 class="card-title" style="height: 75px">
             <img :src="getImageUrl(quote.providerShortName)" alt="Provider Image" :style="imageStyle()">
@@ -159,7 +201,7 @@ onMounted(() => {
                 :id="'SignQuoteButton_' + quote.uid"
                 v-if="isSelected(quote.uid)"
               >
-                Sign Quote
+                Send for Signatures
               </button>
             </li>
             <li class="list-inline-item">

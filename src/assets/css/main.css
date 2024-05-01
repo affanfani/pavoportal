@@ -68,6 +68,12 @@ body {
   color: white;
   border: solid 3px var(--main-color);
 }
+
+.cardPavo .subTitle {
+  color: var(--main-color);
+  font-weight: 550;
+  text-decoration: underline;
+}
 /* .cardPavo .card-body {
   border: solid 3px #006269;
   border-bottom-left-radius: 6px;
