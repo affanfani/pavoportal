@@ -1,10 +1,9 @@
-<!-- @format -->
-
 <script setup>
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
-import { formatCurrency } from "@/utils/format";
+import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
-import { computed, ref, onMounted, watch, nextTick } from "vue";
+import { formatCurrency } from "@/utils/format";
+import { computed, ref } from "vue";
 import router from "@/router";
 
 // Loading Stores
@@ -12,8 +11,6 @@ const applicationStore = useApplicationStore();
 
 // Get application data
 const applicationData = computed(() => applicationStore.getApplicationViewData);
-const applicationStatus = ref("Select Quote");
-const statusColor = ref("secondary");
 
 const handleEditApplication = (applicationUID) => {
   router.push({
@@ -23,72 +20,13 @@ const handleEditApplication = (applicationUID) => {
 };
 
 const showQuotes = ref(false);
-const iFrameSrc = ref("");
 const openToEdit = ref(false);
 const quoteSelected = ref(true);
-
-const refreshIframe = () => {
-  const baseUrl = import.meta.env.VITE_IFRAME_URL;
-  iFrameSrc.value = `${baseUrl}?timestamp=${new Date().getTime()}`;
-};
-
-onMounted(() => {
-  refreshIframe();
-});
-
-const handleLoadQuotes = () => {
-  showQuotes.value = true;
-};
-
-watch(applicationData, (newValue) => {
-  if (newValue) {
-    switch (applicationData.value.status) {
-      case "quoteSelected":
-        applicationStatus.value = "Need Insured Signature";
-        statusColor.value = "info";
-        openToEdit.value = true;
-        break;
-      case "insuredSigned":
-        applicationStatus.value = "Need Broker Signature";
-        statusColor.value = "info";
-        break;
-      case "brokerSigned":
-        applicationStatus.value = "Pending Approval";
-        statusColor.value = "info";
-        break;
-      case "activated":
-        applicationStatus.value = "Approved";
-        statusColor.value = "success";
-        break;
-      case "intentToCancel":
-        applicationStatus.value = "Intent to Cancel";
-        statusColor.value = "danger";
-        break;
-      case "cancelled":
-        applicationStatus.value = "Cancelled";
-        statusColor.value = "danger";
-        break;
-      default:
-        applicationStatus.value = "Select Quote";
-        statusColor.value = "secondary";
-        openToEdit.value = true;
-        quoteSelected.value = false;
-        break;
-    }
-    if (quoteSelected.value === false) {
-      handleLoadQuotes();
-    }
-  }
-});
 </script>
 
 <template>
   <div class="card mt-5 cardPavo boxShadow" v-if="applicationData">
     <h5 class="card-header">
-      <span
-        :class="`badge rounded-pill text-bg-${statusColor} s-text ms-3 mb-2`"
-        >{{ applicationStatus }}</span
-      >
       <div class="float-start me-2">Application Details</div>
       <div v-if="openToEdit" class="float-end xs-text">
         <ul class="list-inline p-0 my-0">
@@ -105,6 +43,11 @@ watch(applicationData, (newValue) => {
       </div>
     </h5>
     <div class="card-body">
+      <!-- stepper -->
+      <div class="row">
+        <HorizontalStepper :status="applicationData.status" />
+      </div>
+
       <div class="row">
         <!-- Insured Info -->
         <div class="col-lg-8">
