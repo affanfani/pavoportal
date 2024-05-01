@@ -55,22 +55,22 @@ const router = createRouter({
 
     // Applications views
     {
-      path: "/portal/aplications/",
+      path: "/portal/applications/",
       name: "applicationsall",
       component: ApplicationsView,
     },
     {
-      path: "/portal/aplications/create",
+      path: "/portal/applications/create",
       name: "applicationcreate",
       component: ApplicationCreateView,
     },
     {
-      path: "/portal/aplications/view/:uid/:showQuotes",
+      path: "/portal/applications/view/:uid/:showQuotes",
       name: "applicationdetails",
       component: ApplicationDetailsView,
     },
     {
-      path: "/portal/aplications/edit/:uid",
+      path: "/portal/applications/edit/:uid",
       name: "applicationedit",
       component: ApplicationEditView,
     },

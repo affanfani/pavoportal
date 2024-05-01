@@ -1,18 +1,15 @@
-<!-- @format -->
-
 <script setup>
 import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { computed, ref, onMounted, watch, nextTick } from "vue";
 import router from "@/router";
+import HorizontalStepper from "@/components/HorizontalStepper.vue";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
 
 // Get application data
 const applicationData = computed(() => applicationStore.getApplicationViewData);
-const applicationStatus = ref("Select Quote");
-const statusColor = ref("secondary");
 
 const handleEditApplication = (applicationUID) => {
   router.push({
@@ -39,47 +36,6 @@ const handleLoadQuotes = () => {
   showIframe.value = true;
 };
 
-watch(applicationData, (newValue) => {
-  if (newValue) {
-    if (applicationData.value.showQuotes === "true") {
-      handleLoadQuotes();
-    }
-    switch (applicationData.value.status) {
-      case "quoteSelected":
-        applicationStatus.value = "Need Insured Signature";
-        statusColor.value = "info";
-        openToEdit.value = true;
-        break;
-      case "insuredSigned":
-        applicationStatus.value = "Need Broker Signature";
-        statusColor.value = "info";
-        break;
-      case "brokerSigned":
-        applicationStatus.value = "Pending Approval";
-        statusColor.value = "info";
-        break;
-      case "activated":
-        applicationStatus.value = "Approved";
-        statusColor.value = "success";
-        break;
-      case "intentToCancel":
-        applicationStatus.value = "Intent to Cancel";
-        statusColor.value = "danger";
-        break;
-      case "cancelled":
-        applicationStatus.value = "Cancelled";
-        statusColor.value = "danger";
-        break;
-      default:
-        applicationStatus.value = "Select Quote";
-        statusColor.value = "secondary";
-        openToEdit.value = true;
-        quoteSelected.value = false;
-        break;
-    }
-  }
-});
-
 watch(showIframe, (newValue, oldValue) => {
   if (newValue) {
     nextTick().then(() => {
@@ -104,10 +60,6 @@ watch(showIframe, (newValue, oldValue) => {
 <template>
   <div class="card mt-5 cardPavo boxShadow" v-if="applicationData">
     <h5 class="card-header">
-      <span
-        :class="`badge rounded-pill text-bg-${statusColor} s-text ms-3 mb-2`"
-        >{{ applicationStatus }}</span
-      >
       <div class="float-start me-2">Application Details</div>
       <div v-if="openToEdit" class="float-end xs-text">
         <ul class="list-inline p-0 my-0">
@@ -134,6 +86,11 @@ watch(showIframe, (newValue, oldValue) => {
       </div>
     </h5>
     <div class="card-body">
+      <!-- stepper -->
+      <div class="row">
+        <HorizontalStepper :status="applicationData.status" />
+      </div>
+
       <div class="row">
         <!-- Insured Info -->
         <div class="col-lg-8">
