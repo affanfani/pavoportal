@@ -188,6 +188,95 @@ export const useApplicationStore = defineStore("application", {
         });
       return;
     },
+
+    // Send Quotes to Insured
+    async sendQuotes(applicationUID, email) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      
+      // Call endpoint to send quotes
+      await axios
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/"+
+          applicationUID+
+          "/quotes/send/",
+          {
+            email: email,
+          },
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Quotes Sent",
+              "The quotes for this application have been sent to the Insured!"
+            );
+          }
+        })
+        .catch((e) => {
+          // Catch Unauthorized and sign out user
+          if (e.response && e.response.status && e.response.status === 401) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Session Expired",
+              "Your session has expired. Please sign in again."
+            );
+            authStore.signOutUser();
+          }
+          console.log(e);
+        });
+      return;
+    },
+
+    // Accept Quote
+    async acceptQuote(quoteUID) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      
+      // Call endpoint to accept the quote
+      await axios
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/quote/"+
+          quoteUID+
+          "/accept/",
+          {},
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Quote Accepted",
+              "The Finance Agreement has been sent to the Insured for signature!"
+            );
+          }
+        })
+        .catch((e) => {
+          // Catch Unauthorized and sign out user
+          if (e.response && e.response.status && e.response.status === 401) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Session Expired",
+              "Your session has expired. Please sign in again."
+            );
+            authStore.signOutUser();
+          }
+          console.log(e);
+        });
+      return;
+    },
+
     // Saves insured data
     async saveInsuredData(insuredData) {
       this.applicationSubmitData.insured = insuredData;

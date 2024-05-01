@@ -1,6 +1,7 @@
 <!-- @format -->
 
 <script setup>
+import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { computed, ref, onMounted, watch, nextTick } from "vue";
@@ -21,7 +22,7 @@ const handleEditApplication = (applicationUID) => {
   });
 };
 
-const showIframe = ref(false);
+const showQuotes = ref(false);
 const iFrameSrc = ref("");
 const openToEdit = ref(false);
 const quoteSelected = ref(true);
@@ -36,14 +37,11 @@ onMounted(() => {
 });
 
 const handleLoadQuotes = () => {
-  showIframe.value = true;
+  showQuotes.value = true;
 };
 
 watch(applicationData, (newValue) => {
   if (newValue) {
-    if (applicationData.value.showQuotes === "true") {
-      handleLoadQuotes();
-    }
     switch (applicationData.value.status) {
       case "quoteSelected":
         applicationStatus.value = "Need Insured Signature";
@@ -77,26 +75,9 @@ watch(applicationData, (newValue) => {
         quoteSelected.value = false;
         break;
     }
-  }
-});
-
-watch(showIframe, (newValue, oldValue) => {
-  if (newValue) {
-    nextTick().then(() => {
-      const iFrame = document.getElementById("pavoIframe");
-      if (iFrame) {
-        const iFrameRequest = {
-          application_uid: applicationData.value.uid,
-          access_token: import.meta.env.VITE_IFRAME_ACCESS,
-        };
-        setTimeout(() => {
-          iFrame.contentWindow.postMessage(
-            iFrameRequest,
-            import.meta.env.VITE_IFRAME_URL
-          );
-        }, 2000);
-      }
-    });
+    if (quoteSelected.value === false) {
+      handleLoadQuotes();
+    }
   }
 });
 </script>
@@ -111,16 +92,6 @@ watch(showIframe, (newValue, oldValue) => {
       <div class="float-start me-2">Application Details</div>
       <div v-if="openToEdit" class="float-end xs-text">
         <ul class="list-inline p-0 my-0">
-          <li class="list-inline-item">
-            <!-- Button show quotes -->
-            <button
-              @click="handleLoadQuotes()"
-              type="button"
-              class="btn btn-info btn-sm"
-            >
-              See Quotes
-            </button>
-          </li>
           <li class="list-inline-item">
             <button
               @click="handleEditApplication(applicationData.uid)"
@@ -207,24 +178,17 @@ watch(showIframe, (newValue, oldValue) => {
     </div>
   </div>
   <div
-    v-if="showIframe && applicationData"
+    v-if="showQuotes && applicationData.quotes"
     class="card mt-3 cardPavo boxShadow"
   >
     <h5 class="card-header">
       <div class="float-start">Quotes</div>
+      <div v-if="openToEdit" class="float-end main-text mt-2">
+        <i>All Quotes are subject to review</i>
+      </div>
     </h5>
     <div class="card-body">
-      <div class="row">
-        <!-- Embed -->
-        <div class="col-lg-12">
-          <iframe
-            id="pavoIframe"
-            :src="iFrameSrc"
-            width="100%"
-            height="600"
-          ></iframe>
-        </div>
-      </div>
+      <ApplicationQuotes :applicationData="applicationData" />
     </div>
   </div>
 </template>
