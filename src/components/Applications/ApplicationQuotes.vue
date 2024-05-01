@@ -222,8 +222,10 @@ onMounted(() => {
         </div>
      </div>
     </div>
+  </div>
+  <div class="row justify-content-center" v-if="applicationData && applicationData.quotes.length > 0">
     <div class="col-lg-4 text-center mt-3">
-      <Form @submit="handleSendQuotes" :validation-schema="validationSchema" v-if="isEmailQuotesSelected()" class="d-flex flex-column">
+      <Form @submit="handleSendQuotes" :validation-schema="validationSchema" v-if="isEmailQuotesSelected() && !isQuoteSelected()" class="d-flex flex-column">
         <div class="d-flex flex-grow-1">
           <div class="form-floating flex-grow-1">
             <Field
