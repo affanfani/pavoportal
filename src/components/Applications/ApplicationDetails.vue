@@ -44,6 +44,7 @@ watch(applicationData, (newValue) => {
   if (newValue) {
     if (applicationData.value.status === "created") {
       showQuotes.value = true;
+      openToEdit.value = true;
     } else {
       financeDetails.value.quoteSelected = true;
       financeDetails.value.amountFinanced = applicationData.value.quotes[0].quoteTerms.amountFinanced;
