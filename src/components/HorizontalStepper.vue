@@ -1,6 +1,7 @@
 <script setup>
-const props = defineProps(["currentStep"]);
-
+// getting props
+const props = defineProps(["status"]);
+console.log(props);
 // Status Text depending on status
 const steps = {
   created: "Select Quote",
@@ -8,6 +9,15 @@ const steps = {
   insuredSigned: "Broker to Sign",
   brokerSigned: "Pending Approval",
   activated: "Approved",
+};
+
+// Status Number depending on status
+const stepperStatus = {
+  created: 1,
+  quoteSelected: 2,
+  insuredSigned: 3,
+  brokerSigned: 4,
+  activated: 5,
 };
 </script>
 
@@ -23,7 +33,7 @@ const steps = {
             :key="key"
             :class="{
               step: true,
-              completed: index + 1 <= currentStep ? true : false,
+              completed: index + 1 <= stepperStatus[status] ? true : false,
             }"
           >
             <div class="step-icon-wrap">
@@ -105,12 +115,12 @@ const steps = {
 
 .steps .step.completed .step-icon-wrap::before,
 .steps .step.completed .step-icon-wrap::after {
-  background-color: #0da9ef;
+  background-color: var(--main-color-light);
 }
 
 .steps .step.completed .step-icon {
-  border-color: #0da9ef;
-  background-color: #0da9ef;
+  border-color: var(--main-color-light);
+  background-color: var(--main-color-light);
   color: #fff;
 }
 

@@ -1,5 +1,3 @@
-<!-- @format -->
-
 <script setup>
 import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
@@ -24,7 +22,6 @@ const showIframe = ref(false);
 const iFrameSrc = ref("");
 const openToEdit = ref(false);
 const quoteSelected = ref(true);
-const currentStep = ref(1);
 
 const refreshIframe = () => {
   const baseUrl = import.meta.env.VITE_IFRAME_URL;
@@ -91,7 +88,7 @@ watch(showIframe, (newValue, oldValue) => {
     <div class="card-body">
       <!-- stepper -->
       <div class="row">
-        <HorizontalStepper :currentStep="currentStep" />
+        <HorizontalStepper :status="applicationData.status" />
       </div>
 
       <div class="row">
