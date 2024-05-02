@@ -1,7 +1,7 @@
 <script setup>
 // getting props
 const props = defineProps(["status"]);
-console.log(props);
+
 // Status Text depending on status
 const steps = {
   created: "Select Quote",
