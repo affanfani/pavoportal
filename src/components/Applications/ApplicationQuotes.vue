@@ -1,7 +1,15 @@
 <!-- @format -->
 
 <script setup>
-import { computed, ref, onMounted, defineProps, defineEmits, reactive, watch } from "vue";
+import {
+  computed,
+  ref,
+  onMounted,
+  defineProps,
+  defineEmits,
+  reactive,
+  watch,
+} from "vue";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 import { formatCurrency } from "@/utils/format";
@@ -12,11 +20,7 @@ import agile from "@/assets/img/agile.png";
 
 // validation and Form scheme
 const validationSchema = yup.object({
-  EmailQuotesEmail: yup
-    .string()
-    .email()
-    .required()
-    .label("Email for Quotes"),
+  EmailQuotesEmail: yup.string().email().required().label("Email for Quotes"),
 });
 
 // Loading Stores
@@ -31,18 +35,22 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['update-finance']);
+const emit = defineEmits(["update-finance"]);
 const localFinanceDetails = reactive({ ...props.financeDetails });
-watch(localFinanceDetails, (newDetails) => {
-  emit('update-finance', newDetails);
-}, { deep: true });
+watch(
+  localFinanceDetails,
+  (newDetails) => {
+    emit("update-finance", newDetails);
+  },
+  { deep: true }
+);
 
 function emitUpdate() {
-  emit('update-finance', localDetails);
+  emit("update-finance", localDetails);
 }
 
 const filteredQuotes = computed(() => {
-  return props.applicationData.quotes.filter(quote => quote.verified);
+  return props.applicationData.quotes.filter((quote) => quote.verified);
 });
 
 const quoteSend = ref(false);
@@ -64,7 +72,10 @@ const isEmailQuotesSelected = () => {
 };
 
 const isSelected = (quoteUID) => {
-  if (selectedQuote.value != "None Selected" && selectedQuote.value == quoteUID) {
+  if (
+    selectedQuote.value != "None Selected" &&
+    selectedQuote.value == quoteUID
+  ) {
     return true;
   }
   return false;
@@ -93,17 +104,17 @@ const getImageUrl = (providerShortName) => {
 const imageStyle = () => {
   return {
     maxWidth: "50%",
-    maxHeight: "75px"
+    maxHeight: "75px",
   };
 };
 
 const handleSelectQuote = (quoteUID) => {
-  selectedQuote.value = quoteUID;  
+  selectedQuote.value = quoteUID;
 };
 
 const handleSignQuote = async () => {
   quoteSend.value = true;
-  await applicationStore.acceptQuote(selectedQuote.value)
+  await applicationStore.acceptQuote(selectedQuote.value);
 
   for (let quote of props.applicationData.quotes) {
     if (quote.uid === selectedQuote.value) {
@@ -114,15 +125,15 @@ const handleSignQuote = async () => {
       localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
     }
   }
-  emit('update-finance', localFinanceDetails);
+  emit("update-finance", localFinanceDetails);
 };
 
 const handleDownloadQuote = (url) => {
-  window.open(url, '_blank');
+  window.open(url, "_blank");
 };
 
 const handleCancelSelection = () => {
-  selectedQuote.value = "";  
+  selectedQuote.value = "";
   localFinanceDetails.quoteSelected = false;
 };
 
@@ -131,23 +142,29 @@ const handleEmailQuotes = () => {
 };
 
 const handleSendQuotes = async (formData) => {
-  await applicationStore.sendQuotes(props.applicationData.uid, formData.EmailQuotesEmail)
+  await applicationStore.sendQuotes(
+    props.applicationData.uid,
+    formData.EmailQuotesEmail
+  );
   emailQuotesSelected.value = false;
 };
-
-onMounted(() => {
-  console.log("applicationData");
-  console.log(props.applicationData);
-});
-
 </script>
 
 <template>
-  <div class="row justify-content-center" v-if="applicationData && applicationData.quotes.length > 0">
+  <div
+    class="row justify-content-center"
+    v-if="applicationData && applicationData.quotes.length > 0"
+  >
     <div v-for="quote in filteredQuotes" :key="quote.uid" class="col-lg-4">
       <div class="card my-2 boxShadow text-center position-relative">
-        <div v-if="isQuoteSelected() && !isSelected(quote.uid)" class="card disabled-overlay"></div>
-        <div v-if="isSending(quote.uid)" class="card disabled-overlay d-grid align-items-center justify-content-center">
+        <div
+          v-if="isQuoteSelected() && !isSelected(quote.uid)"
+          class="card disabled-overlay"
+        ></div>
+        <div
+          v-if="isSending(quote.uid)"
+          class="card disabled-overlay d-grid align-items-center justify-content-center"
+        >
           <div class="text-center">
             <div class="spinner-grow text-success mt-3" role="status">
               <span class="visually-hidden"></span>
@@ -156,17 +173,17 @@ onMounted(() => {
         </div>
         <div class="card-body">
           <h5 class="card-title" style="height: 75px">
-            <img :src="getImageUrl(quote.providerShortName)" alt="Provider Image" :style="imageStyle()">
+            <img
+              :src="getImageUrl(quote.providerShortName)"
+              alt="Provider Image"
+              :style="imageStyle()"
+            />
           </h5>
-    
+
           <ul class="list-unstyled mt-3">
             <li>
               Down Payment :
-              {{
-                formatCurrency(
-                  quote.quoteTerms.dueAtSigning
-                )
-              }}
+              {{ formatCurrency(quote.quoteTerms.dueAtSigning) }}
             </li>
             <li>
               Number of Payments :
@@ -174,11 +191,7 @@ onMounted(() => {
             </li>
             <li>
               Monthly installments :
-              {{
-                formatCurrency(
-                  quote.quoteTerms.paymentAmount
-                )
-              }}
+              {{ formatCurrency(quote.quoteTerms.paymentAmount) }}
             </li>
           </ul>
           <ul class="list-inline p-0 my-0">
@@ -217,15 +230,28 @@ onMounted(() => {
             </li>
           </ul>
           <p class="mt-2 mb-0 main-text">
-            &nbsp;<a class="btn btn-sm p-0 s-text" v-if="isSelected(quote.uid)" @click="handleCancelSelection()">Cancel Selection</a>
+            &nbsp;<a
+              class="btn btn-sm p-0 s-text"
+              v-if="isSelected(quote.uid)"
+              @click="handleCancelSelection()"
+              >Cancel Selection</a
+            >
           </p>
         </div>
-     </div>
+      </div>
     </div>
   </div>
-  <div class="row justify-content-center" v-if="applicationData && applicationData.quotes.length > 0">
+  <div
+    class="row justify-content-center"
+    v-if="applicationData && applicationData.quotes.length > 0"
+  >
     <div class="col-lg-4 text-center mt-3">
-      <Form @submit="handleSendQuotes" :validation-schema="validationSchema" v-if="isEmailQuotesSelected() && !isQuoteSelected()" class="d-flex flex-column">
+      <Form
+        @submit="handleSendQuotes"
+        :validation-schema="validationSchema"
+        v-if="isEmailQuotesSelected() && !isQuoteSelected()"
+        class="d-flex flex-column"
+      >
         <div class="d-flex flex-grow-1">
           <div class="form-floating flex-grow-1">
             <Field
@@ -237,12 +263,7 @@ onMounted(() => {
             />
             <label for="EmailQuotesEmail">Email for Quotes</label>
           </div>
-          <button
-            type="submit"
-            class="btn btn-info ms-2"
-          >
-            Send
-          </button>
+          <button type="submit" class="btn btn-info ms-2">Send</button>
         </div>
         <ErrorMessage class="text-danger" name="EmailQuotesEmail" />
       </Form>
@@ -257,7 +278,7 @@ onMounted(() => {
             Email Quotes
           </button>
         </li>
-        
+
         <!-- <li class="list-inline-item">
           <button
             @click="handleDownloadQuotes()"
@@ -271,6 +292,4 @@ onMounted(() => {
       </ul>
     </div>
   </div>
-  
-  
 </template>

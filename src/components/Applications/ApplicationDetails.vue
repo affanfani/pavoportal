@@ -47,14 +47,17 @@ watch(applicationData, (newValue) => {
       openToEdit.value = true;
     } else {
       financeDetails.value.quoteSelected = true;
-      financeDetails.value.amountFinanced = applicationData.value.quotes[0].quoteTerms.amountFinanced;
-      financeDetails.value.dueAtSigning = applicationData.value.quotes[0].quoteTerms.dueAtSigning;
-      financeDetails.value.numberOfPayments = applicationData.value.quotes[0].quoteTerms.numberOfPayments;
-      financeDetails.value.paymentAmount = applicationData.value.quotes[0].quoteTerms.paymentAmount;
+      financeDetails.value.amountFinanced =
+        applicationData.value.quotes[0].quoteTerms.amountFinanced;
+      financeDetails.value.dueAtSigning =
+        applicationData.value.quotes[0].quoteTerms.dueAtSigning;
+      financeDetails.value.numberOfPayments =
+        applicationData.value.quotes[0].quoteTerms.numberOfPayments;
+      financeDetails.value.paymentAmount =
+        applicationData.value.quotes[0].quoteTerms.paymentAmount;
     }
   }
 });
-
 </script>
 
 <template>
@@ -105,7 +108,7 @@ watch(applicationData, (newValue) => {
         </div>
 
         <!-- Policy Info -->
-        <div class="col-lg-5 d-flex">
+        <div class="col-lg-4 d-flex">
           <div class="card my-2 flex-fill">
             <div class="card-body">
               <h5 class="card-title subTitle">Policy Info</h5>
@@ -113,8 +116,12 @@ watch(applicationData, (newValue) => {
               <div class="row">
                 <div class="col-lg-4"><h6>Effective Date</h6></div>
                 <div class="col-lg-8"><h6>Coverage</h6></div>
-              </div>              
-              <div v-for="policy in applicationData.policies" :key="policy.uid" class="row">
+              </div>
+              <div
+                v-for="policy in applicationData.policies"
+                :key="policy.uid"
+                class="row"
+              >
                 <div class="col-lg-4">{{ policy.effectiveDate }}</div>
                 <div class="col-lg-8">{{ policy.lob }}</div>
               </div>
@@ -123,33 +130,27 @@ watch(applicationData, (newValue) => {
         </div>
 
         <!-- Financing Info -->
-        <div class="col-lg-3 d-flex">
+        <div class="col-lg-4 d-flex">
           <div class="card my-2 flex-fill">
             <div class="card-body">
               <h5 class="card-title subTitle">Financing Info</h5>
               <div v-if="!financeDetails.quoteSelected">
                 No quote has been selected yet
-                <br><br>
+                <br /><br />
                 Signature requests will be send to:
-                <u>Insured</u><br> {{ applicationData.insuredSignatureEmail }}<br>
-                <u>Agent</u><br> {{ applicationData.brokerSignatureEmail }}
+                <u>Insured</u><br />
+                {{ applicationData.insuredSignatureEmail }}<br />
+                <u>Agent</u><br />
+                {{ applicationData.brokerSignatureEmail }}
               </div>
               <ul v-if="financeDetails.quoteSelected" class="list-unstyled">
                 <li>
                   Amount financed :
-                  {{
-                    formatCurrency(
-                      financeDetails.amountFinanced
-                    )
-                  }}
+                  {{ formatCurrency(financeDetails.amountFinanced) }}
                 </li>
                 <li>
                   Down Payment :
-                  {{
-                    formatCurrency(
-                      financeDetails.dueAtSigning
-                    )
-                  }}
+                  {{ formatCurrency(financeDetails.dueAtSigning) }}
                 </li>
                 <li>
                   Number of Payments :
@@ -157,11 +158,7 @@ watch(applicationData, (newValue) => {
                 </li>
                 <li>
                   Monthly Payment :
-                  {{
-                    formatCurrency(
-                      financeDetails.paymentAmount
-                    )
-                  }}
+                  {{ formatCurrency(financeDetails.paymentAmount) }}
                 </li>
               </ul>
               <h6
@@ -176,9 +173,11 @@ watch(applicationData, (newValue) => {
       </div>
     </div>
   </div>
+
+  <!-- Quotes component -->
   <div
     v-if="showQuotes && applicationData.quotes"
-    class="card mt-3 cardPavo boxShadow"
+    class="card mt-4 mb-5 cardPavo boxShadow"
   >
     <h5 class="card-header">
       <div class="float-start">Quotes</div>
@@ -187,7 +186,11 @@ watch(applicationData, (newValue) => {
       </div>
     </h5>
     <div class="card-body">
-      <ApplicationQuotes :applicationData="applicationData" :financeDetails="financeDetails" @update-finance="handleUpdateFinanceDetails" />
+      <ApplicationQuotes
+        :applicationData="applicationData"
+        :financeDetails="financeDetails"
+        @update-finance="handleUpdateFinanceDetails"
+      />
     </div>
   </div>
 </template>
