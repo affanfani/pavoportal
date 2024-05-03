@@ -175,22 +175,11 @@ watch(applicationData, (newValue) => {
   </div>
 
   <!-- Quotes component -->
-  <div
-    v-if="showQuotes && applicationData.quotes"
-    class="card mt-4 mb-5 cardPavo boxShadow"
-  >
-    <h5 class="card-header">
-      <div class="float-start">Quotes</div>
-      <div class="float-end main-text mt-2">
-        <i>All Quotes are subject to review</i>
-      </div>
-    </h5>
-    <div class="card-body">
-      <ApplicationQuotes
-        :applicationData="applicationData"
-        :financeDetails="financeDetails"
-        @update-finance="handleUpdateFinanceDetails"
-      />
-    </div>
+  <div v-if="showQuotes && applicationData.quotes">
+    <ApplicationQuotes
+      :applicationData="applicationData"
+      :financeDetails="financeDetails"
+      @update-finance="handleUpdateFinanceDetails"
+    />
   </div>
 </template>
