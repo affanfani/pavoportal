@@ -1,7 +1,7 @@
 <!-- @format -->
 
 <script setup>
-import { computed, ref, defineProps, defineEmits, reactive, watch } from "vue";
+import { computed, ref, reactive, watch } from "vue";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 import { formatCurrency } from "@/utils/format";
