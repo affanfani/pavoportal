@@ -299,7 +299,7 @@ const handleSendQuotes = async (formData) => {
         </div>
       </div>
       <div v-else>
-        <div class="alert alert-warning" role="alert">
+        <div class="alert alert-warning text-center" role="alert">
           Hi, Your case requires a closer look to get you the world's best
           premium financing solution. The PAVO team is ready to assist, so
           contact us at
@@ -311,3 +311,10 @@ const handleSendQuotes = async (formData) => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.alert.alert-warning {
+  max-width: 480px;
+  margin: auto;
+}
+</style>
