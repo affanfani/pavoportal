@@ -113,18 +113,23 @@ watch(applicationData, (newValue) => {
             <div class="card-body">
               <h5 class="card-title subTitle">Policy Info</h5>
 
-              <div class="row">
-                <div class="col-lg-4"><h6>Effective Date</h6></div>
-                <div class="col-lg-8"><h6>Coverage</h6></div>
-              </div>
-              <div
-                v-for="policy in applicationData.policies"
-                :key="policy.uid"
-                class="row"
-              >
-                <div class="col-lg-4">{{ policy.effectiveDate }}</div>
-                <div class="col-lg-8">{{ policy.lob }}</div>
-              </div>
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Effective Date</th>
+                    <th scope="col">Coverage</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="policy in applicationData.policies"
+                    :key="policy.uid"
+                  >
+                    <td>{{ policy.effectiveDate }}</td>
+                    <td>{{ policy.lob }}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -134,14 +139,18 @@ watch(applicationData, (newValue) => {
           <div class="card my-2 flex-fill">
             <div class="card-body">
               <h5 class="card-title subTitle">Financing Info</h5>
+
               <div v-if="!financeDetails.quoteSelected">
-                No quote has been selected yet
-                <br /><br />
+                <p class="card-subtitle mb-2 text-body-secondary">
+                  No quote has been selected yet
+                </p>
                 Signature requests will be send to:
-                <u>Insured</u><br />
-                {{ applicationData.insuredSignatureEmail }}<br />
-                <u>Agent</u><br />
-                {{ applicationData.brokerSignatureEmail }}
+                <p>
+                  <u>Insured</u> : {{ applicationData.insuredSignatureEmail }}
+                  <br />
+                  <u>Agent</u> :
+                  {{ applicationData.brokerSignatureEmail }}
+                </p>
               </div>
               <ul v-if="financeDetails.quoteSelected" class="list-unstyled">
                 <li>
@@ -175,22 +184,10 @@ watch(applicationData, (newValue) => {
   </div>
 
   <!-- Quotes component -->
-  <div
+  <ApplicationQuotes
     v-if="showQuotes && applicationData.quotes"
-    class="card mt-4 mb-5 cardPavo boxShadow"
-  >
-    <h5 class="card-header">
-      <div class="float-start">Quotes</div>
-      <div class="float-end main-text mt-2">
-        <i>All Quotes are subject to review</i>
-      </div>
-    </h5>
-    <div class="card-body">
-      <ApplicationQuotes
-        :applicationData="applicationData"
-        :financeDetails="financeDetails"
-        @update-finance="handleUpdateFinanceDetails"
-      />
-    </div>
-  </div>
+    :applicationData="applicationData"
+    :financeDetails="financeDetails"
+    @update-finance="handleUpdateFinanceDetails"
+  />
 </template>
