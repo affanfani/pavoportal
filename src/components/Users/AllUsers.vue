@@ -1,5 +1,3 @@
-<!-- @format -->
-
 <script setup>
 import UsersCreate from "@/components/Users/UsersCreate.vue";
 import { useUserStore } from "@/stores/userStore";

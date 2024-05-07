@@ -1,5 +1,3 @@
-<!-- @format -->
-
 <script setup>
 import router from "@/router";
 import { useApplicationStore } from "@/stores/applicationStore";

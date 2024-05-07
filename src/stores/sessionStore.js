@@ -1,5 +1,3 @@
-/** @format */
-
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
 import router from "@/router";

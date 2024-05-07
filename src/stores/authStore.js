@@ -1,7 +1,6 @@
-/** @format */
-
 import { defineStore } from "pinia";
 import { useSessionStore } from "@/stores/sessionStore";
+import { useToastStore } from "@/stores/toastStore";
 import router from "@/router";
 import axios from "axios";
 
@@ -90,7 +89,7 @@ export const useAuthStore = defineStore("auth", {
       const sessionStore = useSessionStore();
       sessionStore.$reset();
       this.$reset();
-      router.push("/");
+      router.push({ name: "login" });
     },
   },
 
