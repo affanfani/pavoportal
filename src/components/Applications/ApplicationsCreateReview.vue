@@ -50,7 +50,7 @@ const onSubmit = async (formData) => {
   if (applicationResponseUID.value.length > 0) {
     router.push({
       name: "applicationdetails",
-      params: { uid: applicationResponseUID.value, showQuotes: true },
+      params: { uid: applicationResponseUID.value },
     });
   }
 };

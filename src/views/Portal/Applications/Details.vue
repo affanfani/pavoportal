@@ -21,7 +21,7 @@ onBeforeMount(async () => {
   applicationStore.$reset();
 
   // get uid from param
-  applicationStore.getApplication(route.params.uid, route.params.showQuotes);
+  applicationStore.getApplication(route.params.uid);
 });
 </script>
 
@@ -29,6 +29,9 @@ onBeforeMount(async () => {
   <div class="container">
     <div class="row">
       <div class="col"><ApplicationDetails /></div>
+    </div>
+    <div class="row">
+      <div class="col"></div>
     </div>
   </div>
 </template>

@@ -3,12 +3,12 @@
 <script setup>
 import { computed, ref, reactive, watch } from "vue";
 import { Form, Field, ErrorMessage } from "vee-validate";
-import * as yup from "yup";
 import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
 import capital from "@/assets/img/capital.png";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
+import * as yup from "yup";
 
 // validation and Form scheme
 const validationSchema = yup.object({

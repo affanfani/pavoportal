@@ -104,7 +104,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // GET Application
-    async getApplication(applicationUID, showQuotes = false) {
+    async getApplication(applicationUID) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -194,13 +194,14 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      
+
       // Call endpoint to send quotes
       await axios
         .post(
-          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/"+
-          applicationUID+
-          "/quotes/send/",
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/applications/" +
+            applicationUID +
+            "/quotes/send/",
           {
             email: email,
           },
@@ -239,13 +240,14 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      
+
       // Call endpoint to accept the quote
       await axios
         .post(
-          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/quote/"+
-          quoteUID+
-          "/accept/",
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/applications/quote/" +
+            quoteUID +
+            "/accept/",
           {},
           {
             headers: {
