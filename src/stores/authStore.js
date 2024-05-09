@@ -38,8 +38,6 @@ export const useAuthStore = defineStore("auth", {
           if (res.status === 200) {
             this.emailLogin = userEmail;
             this.magicLinkSent = true;
-            console.log(userEmail);
-            console.log(referral);
           }
         })
         .catch((e) => {
