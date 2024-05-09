@@ -118,6 +118,10 @@ router.beforeEach(async (to) => {
 
   // User hasn't login nor click magic link
   if (authStore.authToken === null && !openRoutes.includes(to.name)) {
+    // check if has referral "partner" and store it
+    if (to.path.includes("partner/")) {
+      sessionStorage.setItem("referral", to.path.split("/").pop());
+    }
     return { name: "login" };
   }
 
