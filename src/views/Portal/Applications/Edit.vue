@@ -1,5 +1,3 @@
-<!-- @format -->
-
 <script setup>
 import InsuredInfoForm from "@/components/Applications/ApplicationsEditInsured.vue";
 import PoliciesInfoForm from "@/components/Applications/ApplicationsEditPolicy.vue";

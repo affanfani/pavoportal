@@ -1,5 +1,3 @@
-<!-- @format -->
-
 <script setup>
 import { computed, ref, reactive, watch } from "vue";
 import { Form, Field, ErrorMessage } from "vee-validate";
@@ -152,135 +150,141 @@ const handleSendQuotes = async (formData) => {
     </h5>
     <div class="card-body">
       <div
-        class="row justify-content-center"
-        v-if="applicationData && applicationData.quotes.length > 0"
+        v-if="
+          applicationData &&
+          applicationData.quotes.length > 0 &&
+          filteredQuotes.length > 0
+        "
       >
-        <div v-for="quote in filteredQuotes" :key="quote.uid" class="col-lg-4">
-          <div class="card my-2 boxShadow text-center position-relative">
-            <div
-              v-if="isQuoteSelected() && !isSelected(quote.uid)"
-              class="card disabled-overlay"
-            ></div>
-            <div
-              v-if="isSending(quote.uid)"
-              class="card disabled-overlay d-grid align-items-center justify-content-center"
-            >
-              <div class="text-center">
-                <div class="spinner-grow text-success mt-3" role="status">
-                  <span class="visually-hidden"></span>
+        <div class="row justify-content-center">
+          <div
+            v-for="quote in filteredQuotes"
+            :key="quote.uid"
+            class="col-lg-4"
+          >
+            <div class="card my-2 boxShadow text-center position-relative">
+              <div
+                v-if="isQuoteSelected() && !isSelected(quote.uid)"
+                class="card disabled-overlay"
+              ></div>
+              <div
+                v-if="isSending(quote.uid)"
+                class="card disabled-overlay d-grid align-items-center justify-content-center"
+              >
+                <div class="text-center">
+                  <div class="spinner-grow text-success mt-3" role="status">
+                    <span class="visually-hidden"></span>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="card-body">
-              <h5 class="card-title" style="height: 75px">
-                <img
-                  :src="getImageUrl(quote.providerShortName)"
-                  alt="Provider Image"
-                  :style="imageStyle()"
-                />
-              </h5>
+              <div class="card-body">
+                <h5 class="card-title" style="height: 75px">
+                  <img
+                    :src="getImageUrl(quote.providerShortName)"
+                    alt="Provider Image"
+                    :style="imageStyle()"
+                  />
+                </h5>
 
-              <ul class="list-unstyled mt-3">
-                <li>
-                  Down Payment :
-                  {{ formatCurrency(quote.quoteTerms.dueAtSigning) }}
-                </li>
-                <li>
-                  Number of Payments :
-                  {{ quote.quoteTerms.numberOfPayments }}
-                </li>
-                <li>
-                  Monthly installments :
-                  {{ formatCurrency(quote.quoteTerms.paymentAmount) }}
-                </li>
-              </ul>
-
-              <ul class="list-inline p-0 my-0">
-                <li class="list-inline-item">
-                  <button
-                    @click="handleSelectQuote(quote.uid)"
-                    type="button"
-                    class="btn btn-primary"
-                    :id="'selectQuoteButton_' + quote.uid"
-                    v-if="!isSelected(quote.uid)"
-                  >
-                    Select Quote
-                  </button>
-                </li>
-                <li class="list-inline-item">
-                  <button
-                    @click="handleSignQuote()"
-                    type="button"
-                    class="btn btn-primary"
-                    :id="'SignQuoteButton_' + quote.uid"
+                <ul class="list-unstyled mt-3">
+                  <li>
+                    Down Payment :
+                    {{ formatCurrency(quote.quoteTerms.dueAtSigning) }}
+                  </li>
+                  <li>
+                    Number of Payments :
+                    {{ quote.quoteTerms.numberOfPayments }}
+                  </li>
+                  <li>
+                    Monthly installments :
+                    {{ formatCurrency(quote.quoteTerms.paymentAmount) }}
+                  </li>
+                </ul>
+                <ul class="list-inline p-0 my-0">
+                  <li class="list-inline-item">
+                    <button
+                      @click="handleSelectQuote(quote.uid)"
+                      type="button"
+                      class="btn btn-primary"
+                      :id="'selectQuoteButton_' + quote.uid"
+                      v-if="!isSelected(quote.uid)"
+                    >
+                      Select Quote
+                    </button>
+                  </li>
+                  <li class="list-inline-item">
+                    <button
+                      @click="handleSignQuote()"
+                      type="button"
+                      class="btn btn-primary"
+                      :id="'SignQuoteButton_' + quote.uid"
+                      v-if="isSelected(quote.uid)"
+                    >
+                      Send for Signatures
+                    </button>
+                  </li>
+                  <li class="list-inline-item">
+                    <button
+                      @click="
+                        handleDownloadQuote(quote.agreements.unsigned.url)
+                      "
+                      type="button"
+                      class="btn btn-primary"
+                      :id="'DownloadQuoteButton_' + quote.uid"
+                      v-if="isSelected(quote.uid)"
+                    >
+                      Download Quote
+                    </button>
+                  </li>
+                </ul>
+                <p class="mt-2 mb-0 main-text">
+                  &nbsp;<a
+                    class="btn btn-sm p-0 s-text"
                     v-if="isSelected(quote.uid)"
+                    @click="handleCancelSelection()"
+                    >Cancel Selection</a
                   >
-                    Send for Signatures
-                  </button>
-                </li>
-                <li class="list-inline-item">
-                  <button
-                    @click="handleDownloadQuote(quote.agreements.unsigned.url)"
-                    type="button"
-                    class="btn btn-primary"
-                    :id="'DownloadQuoteButton_' + quote.uid"
-                    v-if="isSelected(quote.uid)"
-                  >
-                    Download Quote
-                  </button>
-                </li>
-              </ul>
-              <p class="mt-2 mb-0 main-text">
-                &nbsp;<a
-                  class="btn btn-sm p-0 s-text"
-                  v-if="isSelected(quote.uid)"
-                  @click="handleCancelSelection()"
-                  >Cancel Selection</a
-                >
-              </p>
+                </p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div
-        class="row justify-content-center"
-        v-if="applicationData && applicationData.quotes.length > 0"
-      >
-        <div class="col-lg-4 text-center mt-3">
-          <Form
-            @submit="handleSendQuotes"
-            :validation-schema="validationSchema"
-            v-if="isEmailQuotesSelected() && !isQuoteSelected()"
-            class="d-flex flex-column"
-          >
-            <div class="d-flex flex-grow-1">
-              <div class="form-floating flex-grow-1">
-                <Field
-                  :value="applicationData.insuredSignatureEmail"
-                  name="EmailQuotesEmail"
-                  id="EmailQuotesEmail"
-                  class="form-control"
-                  placeholder="Email for Quotes"
-                />
-                <label for="EmailQuotesEmail">Email for Quotes</label>
+        <div class="row justify-content-center">
+          <div class="col-lg-4 text-center mt-3">
+            <Form
+              @submit="handleSendQuotes"
+              :validation-schema="validationSchema"
+              v-if="isEmailQuotesSelected() && !isQuoteSelected()"
+              class="d-flex flex-column"
+            >
+              <div class="d-flex flex-grow-1">
+                <div class="form-floating flex-grow-1">
+                  <Field
+                    :value="applicationData.insuredSignatureEmail"
+                    name="EmailQuotesEmail"
+                    id="EmailQuotesEmail"
+                    class="form-control"
+                    placeholder="Email for Quotes"
+                  />
+                  <label for="EmailQuotesEmail">Email for Quotes</label>
+                </div>
+                <button type="submit" class="btn btn-info ms-2">Send</button>
               </div>
-              <button type="submit" class="btn btn-info ms-2">Send</button>
-            </div>
-            <ErrorMessage class="text-danger" name="EmailQuotesEmail" />
-          </Form>
-          <ul class="list-inline p-0 m-0">
-            <li class="list-inline-item">
-              <button
-                @click="handleEmailQuotes()"
-                type="button"
-                class="btn btn-info"
-                v-if="!isQuoteSelected() && !isEmailQuotesSelected()"
-              >
-                Email Quotes
-              </button>
-            </li>
+              <ErrorMessage class="text-danger" name="EmailQuotesEmail" />
+            </Form>
+            <ul class="list-inline p-0 m-0">
+              <li class="list-inline-item">
+                <button
+                  @click="handleEmailQuotes()"
+                  type="button"
+                  class="btn btn-info"
+                  v-if="!isQuoteSelected() && !isEmailQuotesSelected()"
+                >
+                  Email Quotes
+                </button>
+              </li>
 
-            <!-- <li class="list-inline-item">
+              <!-- <li class="list-inline-item">
           <button
             @click="handleDownloadQuotes()"
             type="button"
@@ -290,9 +294,27 @@ const handleSendQuotes = async (formData) => {
             Download Quotes
           </button>
         </li> -->
-          </ul>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div v-else>
+        <div class="alert alert-warning text-center" role="alert">
+          Hi, Your case requires a closer look to get you the world's best
+          premium financing solution. The PAVO team is ready to assist, so
+          contact us at
+          <a target="_blank" href="mailto:hello@pavoinsure.com">
+            hello@pavoinsure.com
+          </a>
         </div>
       </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.alert.alert-warning {
+  max-width: 480px;
+  margin: auto;
+}
+</style>

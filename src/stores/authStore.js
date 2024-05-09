@@ -1,6 +1,5 @@
 import { defineStore } from "pinia";
 import { useSessionStore } from "@/stores/sessionStore";
-import { useToastStore } from "@/stores/toastStore";
 import router from "@/router";
 import axios from "axios";
 
@@ -26,9 +25,14 @@ export const useAuthStore = defineStore("auth", {
   actions: {
     // send Magic Link
     async sendMagicLink(userEmail) {
+      // check if it has referral
+      let referral = "";
+      referral = sessionStorage.getItem("referral");
+
       await axios
         .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/auth/login", {
           email: userEmail,
+          referral: referral,
         })
         .then((res) => {
           if (res.status === 200) {
