@@ -16,6 +16,12 @@ export const useApplicationStore = defineStore("application", {
       insured: {},
       policies: [],
     },
+
+    endorsementData: {
+      uid: "",
+      isEndorsement: true,
+      policies: [],
+    },
   }),
 
   actions: {
@@ -261,6 +267,52 @@ export const useApplicationStore = defineStore("application", {
             toastStore.showToastNotification(
               "Quote Accepted",
               "The Finance Agreement has been sent to the Insured for signature!"
+            );
+          }
+        })
+        .catch((e) => {
+          // Catch Unauthorized and sign out user
+          if (e.response && e.response.status && e.response.status === 401) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Session Expired",
+              "Your session has expired. Please sign in again."
+            );
+            authStore.signOutUser();
+          }
+          console.log(e);
+        });
+      return;
+    },
+
+    // create endorsement
+    async createEndorsement(formData, appUID) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      this.endorsementData.agencyUID = authStore.getAuthUser.agencyUID;
+      this.endorsementData.uid = appUID;
+      this.endorsementData.policies = formData;
+
+      // Call endpoint applications and create new application
+      await axios
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/",
+          this.endorsementData,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            console.log(res.data);
+            // this.applicationViewData = res.data;
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Endorsement Created",
+              "Your endorsement(s) has been created successfully!"
             );
           }
         })

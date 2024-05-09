@@ -1,30 +1,39 @@
 <script setup>
 import { useApplicationStore } from "@/stores/applicationStore";
-import { computed, onBeforeMount } from "vue";
+import { computed } from "vue";
 
 const applicationStore = useApplicationStore();
 
-// Get Applications
-const allEndorsements = computed(() => applicationStore.getAllEndorsements);
+// Get application data
+const applicationData = computed(() => applicationStore.getApplicationViewData);
 
-// When loading component Run :
-onBeforeMount(() => {
-  applicationStore.getEndorsements();
+const applicationEndorsements = computed(() => {
+  return applicationData.value.policies.filter(
+    (policy) => policy.isEndorsement === true
+  );
 });
 </script>
 
 <template>
-  <div class="card mt-4 mb-5 cardPavo boxShadow">
+  <div class="card my-4 cardPavo boxShadow" v-if="applicationData">
     <h5 class="card-header">
       <div class="float-start">Endorsements</div>
       <div class="float-end">
-        <router-link :to="{ name: 'applicationcreateendorsement' }">
+        <router-link
+          :to="{ name: 'endorsementcreate', uid: applicationData.uid }"
+        >
           <button class="btn btn-info btn-sm">Create Endorsement</button>
         </router-link>
       </div>
     </h5>
     <div class="card-body">
-      <table class="table">
+      <!-- show No endorsements -->
+      <div v-if="applicationEndorsements.length == 0">
+        No endorsements has been created yet.
+      </div>
+
+      <!-- Table of endorsemnts -->
+      <table v-else class="table">
         <thead>
           <tr>
             <th scope="col">Effective Date</th>
@@ -34,7 +43,10 @@ onBeforeMount(() => {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(endorsement, index) in allEndorsements" :key="index">
+          <tr
+            v-for="(endorsement, index) in applicationEndorsements"
+            :key="index"
+          >
             <td>{{ endorsement.effectiveDate }}</td>
             <td>{{ endorsement.lob }}</td>
             <td>{{ endorsement.premium }}</td>

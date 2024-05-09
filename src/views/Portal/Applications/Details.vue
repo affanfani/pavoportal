@@ -2,8 +2,9 @@
 
 <script setup>
 import ApplicationDetails from "@/components/Applications/ApplicationDetails.vue";
+import AllEndorsements from "@/components/Endorsements/AllEndorsements.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
-import { onBeforeMount } from "vue";
+import { onBeforeMount, computed } from "vue";
 import { useRoute } from "vue-router";
 
 // Loading Stores
@@ -11,10 +12,6 @@ const applicationStore = useApplicationStore();
 
 // load route data
 const route = useRoute();
-
-// const isLoading = computed(
-//   () => applicationStore.getIsLoadingCreateApplication
-// );
 
 onBeforeMount(async () => {
   // reset the application store
@@ -28,10 +25,14 @@ onBeforeMount(async () => {
 <template>
   <div class="container">
     <div class="row">
-      <div class="col"><ApplicationDetails /></div>
+      <div class="col">
+        <ApplicationDetails />
+      </div>
     </div>
     <div class="row">
-      <div class="col"></div>
+      <div class="col">
+        <AllEndorsements />
+      </div>
     </div>
   </div>
 </template>
