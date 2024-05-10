@@ -1,16 +1,37 @@
 <script setup>
-import ApplicationsCreateEndorsement from "@/components/Endorsements/EndorsementCreate.vue";
+import EndorsementCreate from "@/components/Endorsements/EndorsementCreate.vue";
+import { useApplicationStore } from "@/stores/applicationStore";
+import { onBeforeMount, computed } from "vue";
+import { useRoute } from "vue-router";
+
+// Loading Stores
+const applicationStore = useApplicationStore();
+
+// Get application data
+const applicationData = computed(
+  () => applicationStore.getApplicationDetailsData
+);
+
+// load route data
+const route = useRoute();
+
+onBeforeMount(async () => {
+  // load application data if empty
+  if (applicationData.value == null) {
+    applicationStore.getApplication(route.params.uid);
+  }
+});
 </script>
 
 <template>
-  <div class="agencyCreate">
+  <div class="endorsementCreate" v-if="applicationData">
     <div class="container">
       <div class="card mt-4 mb-5 cardPavo boxShadow">
         <h5 class="card-header">
           <div class="float-start">Create Endorsement</div>
         </h5>
         <div class="card-body">
-          <ApplicationsCreateEndorsement />
+          <EndorsementCreate />
         </div>
       </div>
     </div>

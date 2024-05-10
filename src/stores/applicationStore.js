@@ -7,7 +7,7 @@ export const useApplicationStore = defineStore("application", {
   state: () => ({
     isLoadingApplication: false,
     allApplicationsData: null,
-    applicationViewData: null,
+    applicationDetailsData: null,
 
     applicationSubmitData: {
       agencyUID: "",
@@ -86,7 +86,7 @@ export const useApplicationStore = defineStore("application", {
         )
         .then((res) => {
           if (res.status === 200) {
-            this.applicationViewData = res.data;
+            this.applicationDetailsData = res.data;
             const toastStore = useToastStore();
             toastStore.showToastNotification(
               "Application Created",
@@ -128,8 +128,8 @@ export const useApplicationStore = defineStore("application", {
         )
         .then((res) => {
           if (res.status === 200) {
-            this.applicationViewData = res.data;
-            this.applicationViewData.showQuotes = showQuotes;
+            this.applicationDetailsData = res.data;
+            this.applicationDetailsData.showQuotes = showQuotes;
           }
         })
         .catch((e) => {
@@ -172,7 +172,7 @@ export const useApplicationStore = defineStore("application", {
         )
         .then((res) => {
           if (res.status === 200) {
-            this.applicationViewData = res.data;
+            this.applicationDetailsData = res.data;
             const toastStore = useToastStore();
             toastStore.showToastNotification(
               "Application Updated",
@@ -308,7 +308,7 @@ export const useApplicationStore = defineStore("application", {
         .then((res) => {
           if (res.status === 200) {
             console.log(res.data);
-            // this.applicationViewData = res.data;
+            // this.applicationDetailsData = res.data;
             const toastStore = useToastStore();
             toastStore.showToastNotification(
               "Endorsement Created",
@@ -344,12 +344,12 @@ export const useApplicationStore = defineStore("application", {
     // Buids the application data
     async buildSubmitData() {
       this.applicationSubmitData = {
-        agencyUID: this.applicationViewData.agencyUID,
-        brokerSignatureEmail: this.applicationViewData.brokerSignatureEmail,
+        agencyUID: this.applicationDetailsData.agencyUID,
+        brokerSignatureEmail: this.applicationDetailsData.brokerSignatureEmail,
         type: "Commercial",
-        insured: this.applicationViewData.insured,
-        policies: this.applicationViewData.policies,
-        uid: this.applicationViewData.uid,
+        insured: this.applicationDetailsData.insured,
+        policies: this.applicationDetailsData.policies,
+        uid: this.applicationDetailsData.uid,
       };
     },
   },
@@ -363,12 +363,12 @@ export const useApplicationStore = defineStore("application", {
       return state.applicationSubmitData;
     },
 
-    getApplicationViewData(state) {
-      return state.applicationViewData;
+    getApplicationDetailsData(state) {
+      return state.applicationDetailsData;
     },
 
     getApplicationResponseUID(state) {
-      return state.applicationViewData.uid;
+      return state.applicationDetailsData.uid;
     },
 
     getIsLoadingCreateApplication(state) {

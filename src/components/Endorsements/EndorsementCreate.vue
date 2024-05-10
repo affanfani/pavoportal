@@ -1,6 +1,4 @@
 <script setup>
-import LOBs from "@/assets/json/lob.json";
-import { sortLOBs } from "@/utils/arraySort";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import { useRoute } from "vue-router";

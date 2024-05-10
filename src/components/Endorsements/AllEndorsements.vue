@@ -5,8 +5,11 @@ import { computed } from "vue";
 const applicationStore = useApplicationStore();
 
 // Get application data
-const applicationData = computed(() => applicationStore.getApplicationViewData);
+const applicationData = computed(
+  () => applicationStore.getApplicationDetailsData
+);
 
+// Get policy endorsements
 const applicationEndorsements = computed(() => {
   return applicationData.value.policies.filter(
     (policy) => policy.isEndorsement === true
