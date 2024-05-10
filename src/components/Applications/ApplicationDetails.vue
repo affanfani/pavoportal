@@ -17,7 +17,7 @@ const applicationData = computed(
 // policies non endorsements
 const policiesNonEndorsement = computed(() => {
   return applicationData.value.policies.filter(
-    (policy) => policy.isEndorsement !== true
+    (policy) => !policy.isEndorsement
   );
 });
 

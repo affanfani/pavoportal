@@ -13,9 +13,7 @@ const applicationStore = useApplicationStore();
 // load route data
 const route = useRoute();
 
-const isLoading = computed(
-  () => applicationStore.getIsLoadingCreateApplication
-);
+const isLoading = computed(() => applicationStore.getIsLoadingApplication);
 // Before Mount
 onBeforeMount(async () => {
   // reset the application store

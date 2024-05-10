@@ -10,9 +10,7 @@ import { computed, onBeforeMount } from "vue";
 // Loading Stores
 const applicationStore = useApplicationStore();
 
-const isLoading = computed(
-  () => applicationStore.getIsLoadingCreateApplication
-);
+const isLoading = computed(() => applicationStore.getIsLoadingApplication);
 
 // Do stuff before mounted
 onBeforeMount(() => {
