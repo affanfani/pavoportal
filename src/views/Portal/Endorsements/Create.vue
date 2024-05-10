@@ -17,7 +17,11 @@ const route = useRoute();
 
 onBeforeMount(async () => {
   // load application data if empty
-  if (applicationData.value == null) {
+  // or uids are different
+  if (
+    applicationData.value == null ||
+    applicationData.value.uid !== route.params.uid
+  ) {
     applicationStore.getApplication(route.params.uid);
   }
 });

@@ -1,16 +1,24 @@
 <script setup>
-import LOBs from "@/assets/json/lob.json";
-import { sortLOBs } from "@/utils/arraySort";
+import { computed, ref } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
-import { useRoute } from "vue-router";
 import * as yup from "yup";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
 
-// load route data
-const route = useRoute();
+// Get application data
+const applicationData = computed(
+  () => applicationStore.getApplicationDetailsData
+);
+
+// Get only the LOBs available in the list of policies
+const applicationLOBs = applicationData.value.policies.map(
+  (policy) => policy.lob
+);
+
+// Array to check for selected LOBs
+const selectedLOBs = ref([]);
 
 // Initial Structure data
 const initialData = {
@@ -49,10 +57,53 @@ const schema = yup.object().shape({
     .strict(),
 });
 
+// Update array of selected LOBs
+function updateLobs($event) {
+  // Check if the select has an existing value inside the array
+  let fieldExists = selectedLOBs.value.filter(
+    (selectedLOB) => selectedLOB.field_id === $event.target.id
+  );
+
+  // If the select already has an existing value inside the array then we replace that value
+  if (fieldExists.length) {
+    // Find the index of the selected lob in the array and replace the value
+    let objectIndex = selectedLOBs.value.findIndex(
+      (obj) => obj.field_id == $event.target.id
+    );
+    selectedLOBs.value[objectIndex].lob = $event.target.value;
+
+    // If the select doesn't have an existing value inside the array we add a new one for that select
+  } else {
+    selectedLOBs.value.push({
+      field_id: $event.target.id,
+      lob: $event.target.value,
+    });
+  }
+}
+
+// Check if the lob has already been selected in another select
+function lobIsSelected(lob, fieldId) {
+  return selectedLOBs.value.filter(
+    (selectedLOB) =>
+      selectedLOB.field_id != "lob_" + fieldId && selectedLOB.lob === lob
+  );
+}
+
+// Remove the lob from the array of selected lobs when the endorsement is removed from the list
+function removeLob(fieldId) {
+  let objectIndex = selectedLOBs.value.findIndex(
+    (obj) => obj.field_id == "lob_" + fieldId
+  );
+  selectedLOBs.value.splice(objectIndex, 1);
+}
+
 // Gets form data on submit and post
 function onSubmit(formData) {
   // Save insured information
-  applicationStore.createEndorsement(formData.policies, route.params.uid);
+  applicationStore.createEndorsement(
+    formData.policies,
+    applicationData.value.uid
+  );
 }
 </script>
 
@@ -78,7 +129,9 @@ function onSubmit(formData) {
                   v-if="idx > 0"
                   @click="remove(idx)"
                 >
-                  <small class="text-white">Remove</small>
+                  <small class="text-white" @click="removeLob(idx)"
+                    >Remove</small
+                  >
                 </div>
               </div>
             </div>
@@ -91,14 +144,19 @@ function onSubmit(formData) {
                       :id="`lob_${idx}`"
                       class="form-select"
                       as="select"
+                      @change="updateLobs($event)"
                     >
-                      <option
-                        v-for="(option, key) in sortLOBs(LOBs)"
+                      <template
+                        v-for="(lob, key) in applicationLOBs"
                         :key="key"
-                        :value="option.lob_name"
                       >
-                        {{ option.lob_name }}
-                      </option>
+                        <option
+                          :value="lob"
+                          v-if="!lobIsSelected(lob, idx).length"
+                        >
+                          {{ lob }}
+                        </option>
+                      </template>
                     </Field>
                     <label :for="`lob_${idx}`">Coverage Type</label>
                     <ErrorMessage
@@ -233,7 +291,7 @@ function onSubmit(formData) {
             </div>
           </div>
         </fieldset>
-        <div class="row">
+        <div class="row" v-if="fields.length < applicationLOBs.length">
           <button type="button" class="btn btn-link mb-3" @click="push({})">
             + Add Endorsement for Another Coverage
           </button>
