@@ -9,6 +9,13 @@ const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
 );
 
+// show endorsements component
+const showEndorsements = computed(() =>
+  applicationData.value.status === "activated" ? true : false
+);
+
+console.log();
+
 // Get policy endorsements
 const applicationEndorsements = computed(() => {
   return applicationData.value.policies.filter(
@@ -18,7 +25,10 @@ const applicationEndorsements = computed(() => {
 </script>
 
 <template>
-  <div class="card my-4 cardPavo boxShadow" v-if="applicationData">
+  <div
+    class="card my-4 cardPavo boxShadow"
+    v-if="applicationData && showEndorsements"
+  >
     <h5 class="card-header">
       <div class="float-start">Endorsements</div>
       <div class="float-end">
