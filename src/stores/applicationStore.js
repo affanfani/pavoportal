@@ -293,6 +293,9 @@ export const useApplicationStore = defineStore("application", {
       this.endorsementData.uid = appUID;
       this.endorsementData.policies = formData;
 
+      // Start the loader
+      this.isLoadingApplication = true;
+
       // Call endpoint applications and create new application
       await axios
         .post(
@@ -306,8 +309,6 @@ export const useApplicationStore = defineStore("application", {
         )
         .then((res) => {
           if (res.status === 200) {
-            console.log(res.data);
-            // this.applicationDetailsData = res.data;
             const toastStore = useToastStore();
             toastStore.showToastNotification(
               "Endorsement Created",
@@ -370,7 +371,7 @@ export const useApplicationStore = defineStore("application", {
       return state.applicationDetailsData.uid;
     },
 
-    getIsLoadingCreateApplication(state) {
+    getIsLoadingApplication(state) {
       return state.isLoadingApplication;
     },
   },

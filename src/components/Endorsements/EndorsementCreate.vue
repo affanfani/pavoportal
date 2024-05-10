@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
+import router from "@/router";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -13,9 +14,9 @@ const applicationData = computed(
 );
 
 // Get only the LOBs available in the list of policies
-const applicationLOBs = applicationData.value.policies.map(
-  (policy) => policy.lob
-);
+const applicationLOBs = applicationData.value.policies
+  .filter((policy) => !policy.isEndorsement)
+  .map((policy) => policy.lob);
 
 // Array to check for selected LOBs
 const selectedLOBs = ref([]);
@@ -58,7 +59,7 @@ const schema = yup.object().shape({
 });
 
 // Update array of selected LOBs
-function updateLobs($event) {
+const updateLobs = ($event) => {
   // Check if the select has an existing value inside the array
   let fieldExists = selectedLOBs.value.filter(
     (selectedLOB) => selectedLOB.field_id === $event.target.id
@@ -79,32 +80,36 @@ function updateLobs($event) {
       lob: $event.target.value,
     });
   }
-}
+};
 
 // Check if the lob has already been selected in another select
-function lobIsSelected(lob, fieldId) {
+const lobIsSelected = (lob, fieldId) => {
   return selectedLOBs.value.filter(
     (selectedLOB) =>
       selectedLOB.field_id != "lob_" + fieldId && selectedLOB.lob === lob
   );
-}
+};
 
 // Remove the lob from the array of selected lobs when the endorsement is removed from the list
-function removeLob(fieldId) {
+const removeLob = (fieldId) => {
   let objectIndex = selectedLOBs.value.findIndex(
     (obj) => obj.field_id == "lob_" + fieldId
   );
   selectedLOBs.value.splice(objectIndex, 1);
-}
+};
 
 // Gets form data on submit and post
-function onSubmit(formData) {
+const onSubmit = async (formData) => {
   // Save insured information
-  applicationStore.createEndorsement(
+  await applicationStore.createEndorsement(
     formData.policies,
     applicationData.value.uid
   );
-}
+  router.push({
+    name: "applicationdetails",
+    params: { uid: applicationData.value.uid },
+  });
+};
 </script>
 
 <template>
@@ -305,7 +310,7 @@ function onSubmit(formData) {
           id="submitApplicationEndorsement"
           class="btn btn-primary mt-2"
         >
-          Save & Review <i class="bi bi-arrow-bar-down"></i>
+          Create Endorsement(s)
         </button>
       </div>
     </Form>
