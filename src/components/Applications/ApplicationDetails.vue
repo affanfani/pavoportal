@@ -14,6 +14,13 @@ const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
 );
 
+// policies non endorsements
+const policiesNonEndorsement = computed(() => {
+  return applicationData.value.policies.filter(
+    (policy) => policy.isEndorsement !== true
+  );
+});
+
 // Handle Edit Application
 const handleEditApplication = (applicationUID) => {
   router.push({
@@ -123,9 +130,10 @@ watch(applicationData, (newValue) => {
                     <th scope="col">Coverage</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   <tr
-                    v-for="policy in applicationData.policies"
+                    v-for="policy in policiesNonEndorsement"
                     :key="policy.uid"
                   >
                     <td>{{ policy.effectiveDate }}</td>
