@@ -35,10 +35,6 @@ watch(
   { deep: true }
 );
 
-function emitUpdate() {
-  emit("update-finance", localDetails);
-}
-
 const filteredQuotes = computed(() => {
   return props.applicationData.quotes.filter((quote) => quote.verified);
 });
@@ -141,7 +137,7 @@ const handleSendQuotes = async (formData) => {
 </script>
 
 <template>
-  <div class="card mt-4 mb-5 cardPavo boxShadow">
+  <div class="card my-4 cardPavo boxShadow">
     <h5 class="card-header">
       <div class="float-start">Quotes</div>
       <div class="float-end main-text mt-2">

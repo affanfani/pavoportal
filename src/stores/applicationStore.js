@@ -7,13 +7,19 @@ export const useApplicationStore = defineStore("application", {
   state: () => ({
     isLoadingApplication: false,
     allApplicationsData: null,
-    applicationViewData: null,
+    applicationDetailsData: null,
 
     applicationSubmitData: {
       agencyUID: "",
       brokerSignatureEmail: "",
       type: "Commercial",
       insured: {},
+      policies: [],
+    },
+
+    endorsementData: {
+      uid: "",
+      isEndorsement: true,
       policies: [],
     },
   }),
@@ -80,7 +86,7 @@ export const useApplicationStore = defineStore("application", {
         )
         .then((res) => {
           if (res.status === 200) {
-            this.applicationViewData = res.data;
+            this.applicationDetailsData = res.data;
             const toastStore = useToastStore();
             toastStore.showToastNotification(
               "Application Created",
@@ -104,7 +110,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // GET Application
-    async getApplication(applicationUID, showQuotes = false) {
+    async getApplication(applicationUID) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -122,8 +128,7 @@ export const useApplicationStore = defineStore("application", {
         )
         .then((res) => {
           if (res.status === 200) {
-            this.applicationViewData = res.data;
-            this.applicationViewData.showQuotes = showQuotes;
+            this.applicationDetailsData = res.data;
           }
         })
         .catch((e) => {
@@ -166,7 +171,7 @@ export const useApplicationStore = defineStore("application", {
         )
         .then((res) => {
           if (res.status === 200) {
-            this.applicationViewData = res.data;
+            this.applicationDetailsData = res.data;
             const toastStore = useToastStore();
             toastStore.showToastNotification(
               "Application Updated",
@@ -194,13 +199,14 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      
+
       // Call endpoint to send quotes
       await axios
         .post(
-          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/"+
-          applicationUID+
-          "/quotes/send/",
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/applications/" +
+            applicationUID +
+            "/quotes/send/",
           {
             email: email,
           },
@@ -239,13 +245,14 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      
+
       // Call endpoint to accept the quote
       await axios
         .post(
-          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/quote/"+
-          quoteUID+
-          "/accept/",
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/applications/quote/" +
+            quoteUID +
+            "/accept/",
           {},
           {
             headers: {
@@ -277,6 +284,52 @@ export const useApplicationStore = defineStore("application", {
       return;
     },
 
+    // create endorsement
+    async createEndorsement(formData, appUID) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      this.endorsementData.agencyUID = authStore.getAuthUser.agencyUID;
+      this.endorsementData.uid = appUID;
+      this.endorsementData.policies = formData;
+
+      // Call endpoint applications and create new application
+      await axios
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/",
+          this.endorsementData,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            console.log(res.data);
+            // this.applicationDetailsData = res.data;
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Endorsement Created",
+              "Your endorsement(s) has been created successfully!"
+            );
+          }
+        })
+        .catch((e) => {
+          // Catch Unauthorized and sign out user
+          if (e.response && e.response.status && e.response.status === 401) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Session Expired",
+              "Your session has expired. Please sign in again."
+            );
+            authStore.signOutUser();
+          }
+          console.log(e);
+        });
+      return;
+    },
+
     // Saves insured data
     async saveInsuredData(insuredData) {
       this.applicationSubmitData.insured = insuredData;
@@ -290,12 +343,12 @@ export const useApplicationStore = defineStore("application", {
     // Buids the application data
     async buildSubmitData() {
       this.applicationSubmitData = {
-        agencyUID: this.applicationViewData.agencyUID,
-        brokerSignatureEmail: this.applicationViewData.brokerSignatureEmail,
+        agencyUID: this.applicationDetailsData.agencyUID,
+        brokerSignatureEmail: this.applicationDetailsData.brokerSignatureEmail,
         type: "Commercial",
-        insured: this.applicationViewData.insured,
-        policies: this.applicationViewData.policies,
-        uid: this.applicationViewData.uid,
+        insured: this.applicationDetailsData.insured,
+        policies: this.applicationDetailsData.policies,
+        uid: this.applicationDetailsData.uid,
       };
     },
   },
@@ -309,12 +362,12 @@ export const useApplicationStore = defineStore("application", {
       return state.applicationSubmitData;
     },
 
-    getApplicationViewData(state) {
-      return state.applicationViewData;
+    getApplicationDetailsData(state) {
+      return state.applicationDetailsData;
     },
 
     getApplicationResponseUID(state) {
-      return state.applicationViewData.uid;
+      return state.applicationDetailsData.uid;
     },
 
     getIsLoadingCreateApplication(state) {
