@@ -28,8 +28,7 @@ export const useAuthStore = defineStore("auth", {
       // check if it has referral
       let referral = "";
       referral = sessionStorage.getItem("referral");
-      console.log("referral: ", referral);
-
+      
       await axios
         .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/auth/login", {
           email: userEmail,
