@@ -132,6 +132,7 @@ router.beforeEach(async (to) => {
     if (to.path.includes("partner/")) {
       sessionStorage.setItem("referral", to.path.split("/").pop());
     }
+    console.log("referral: ", sessionStorage.getItem("referral"));
     return { name: "login" };
   }
 
