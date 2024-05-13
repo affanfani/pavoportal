@@ -1,5 +1,6 @@
 <script setup>
 import { useApplicationStore } from "@/stores/applicationStore";
+import { formatCurrency } from "@/utils/format";
 import { computed } from "vue";
 
 const applicationStore = useApplicationStore();
@@ -62,7 +63,7 @@ const applicationEndorsements = computed(() => {
           >
             <td>{{ endorsement.effectiveDate }}</td>
             <td>{{ endorsement.lob }}</td>
-            <td>{{ endorsement.premium }}</td>
+            <td>{{ formatCurrency(endorsement.premium) }}</td>
             <td>{{ endorsement.description }}</td>
           </tr>
         </tbody>
