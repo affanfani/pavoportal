@@ -34,7 +34,7 @@ const authToken = computed(() => authStore.getAuthToken);
 
 // wahcting for idle
 watch(idle, (idleValue) => {
-  if (idleValue) {
+  if (idleValue && authToken.value !== null) {
     // Show session timeout alert
     toastStore.showToastNotification(
       "Session Expired",
