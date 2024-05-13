@@ -10,8 +10,18 @@ import router from "@/router";
 const applicationStore = useApplicationStore();
 
 // Get application data
-const applicationData = computed(() => applicationStore.getApplicationViewData);
+const applicationData = computed(
+  () => applicationStore.getApplicationDetailsData
+);
 
+// policies non endorsements
+const policiesNonEndorsement = computed(() => {
+  return applicationData.value.policies.filter(
+    (policy) => !policy.isEndorsement
+  );
+});
+
+// Handle Edit Application
 const handleEditApplication = (applicationUID) => {
   router.push({
     name: "applicationedit",
@@ -27,7 +37,7 @@ const financeDetails = ref({
   paymentAmount: 0,
 });
 
-function handleUpdateFinanceDetails(updatedDetails) {
+const handleUpdateFinanceDetails = (updatedDetails) => {
   financeDetails.value = { ...financeDetails.value, ...updatedDetails };
   if (updatedDetails.quoteSelected) {
     showQuotes.value = false;
@@ -35,7 +45,7 @@ function handleUpdateFinanceDetails(updatedDetails) {
       applicationData.value.status = "quoteSelected";
     }
   }
-}
+};
 
 const showQuotes = ref(false);
 const openToEdit = ref(false);
@@ -120,9 +130,10 @@ watch(applicationData, (newValue) => {
                     <th scope="col">Coverage</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   <tr
-                    v-for="policy in applicationData.policies"
+                    v-for="policy in policiesNonEndorsement"
                     :key="policy.uid"
                   >
                     <td>{{ policy.effectiveDate }}</td>

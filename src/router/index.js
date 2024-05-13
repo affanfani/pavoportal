@@ -16,6 +16,9 @@ import ApplicationCreateView from "@/views/Portal/Applications/Create.vue";
 import ApplicationDetailsView from "@/views/Portal/Applications/Details.vue";
 import ApplicationEditView from "@/views/Portal/Applications/Edit.vue";
 
+// Endorsements views
+import EndorsementCreateView from "@/views/Portal/Endorsements/Create.vue";
+
 // Users views
 import UsersView from "@/views/Portal/Users/index.vue";
 
@@ -65,7 +68,7 @@ const router = createRouter({
       component: ApplicationCreateView,
     },
     {
-      path: "/portal/applications/view/:uid/:showQuotes",
+      path: "/portal/applications/details/:uid",
       name: "applicationdetails",
       component: ApplicationDetailsView,
     },
@@ -73,6 +76,13 @@ const router = createRouter({
       path: "/portal/applications/edit/:uid",
       name: "applicationedit",
       component: ApplicationEditView,
+    },
+
+    // Endorsements views
+    {
+      path: "/portal/applications/endorsement/create/:uid",
+      name: "endorsementcreate",
+      component: EndorsementCreateView,
     },
 
     // Users views
@@ -118,6 +128,10 @@ router.beforeEach(async (to) => {
 
   // User hasn't login nor click magic link
   if (authStore.authToken === null && !openRoutes.includes(to.name)) {
+    // check if has referral "partner" and store it
+    if (to.path.includes("partner/")) {
+      sessionStorage.setItem("referral", to.path.split("/")[2]);
+    }
     return { name: "login" };
   }
 

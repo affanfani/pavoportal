@@ -1,0 +1,72 @@
+<script setup>
+import { useApplicationStore } from "@/stores/applicationStore";
+import { computed } from "vue";
+
+const applicationStore = useApplicationStore();
+
+// Get application data
+const applicationData = computed(
+  () => applicationStore.getApplicationDetailsData
+);
+
+// show endorsements component
+const showEndorsements = computed(() =>
+  applicationData.value.status === "activated" ? true : false
+);
+
+console.log();
+
+// Get policy endorsements
+const applicationEndorsements = computed(() => {
+  return applicationData.value.policies.filter(
+    (policy) => policy.isEndorsement === true
+  );
+});
+</script>
+
+<template>
+  <div
+    class="card my-4 cardPavo boxShadow"
+    v-if="applicationData && showEndorsements"
+  >
+    <h5 class="card-header">
+      <div class="float-start">Endorsements</div>
+      <div class="float-end">
+        <router-link
+          :to="{ name: 'endorsementcreate', uid: applicationData.uid }"
+        >
+          <button class="btn btn-info btn-sm">Create Endorsement</button>
+        </router-link>
+      </div>
+    </h5>
+    <div class="card-body">
+      <!-- show No endorsements -->
+      <div v-if="applicationEndorsements.length == 0">
+        No endorsements has been created yet.
+      </div>
+
+      <!-- Table of endorsemnts -->
+      <table v-else class="table">
+        <thead>
+          <tr>
+            <th scope="col">Effective Date</th>
+            <th scope="col">Coverage Type</th>
+            <th scope="col">Total Amount</th>
+            <th scope="col">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="(endorsement, index) in applicationEndorsements"
+            :key="index"
+          >
+            <td>{{ endorsement.effectiveDate }}</td>
+            <td>{{ endorsement.lob }}</td>
+            <td>{{ endorsement.premium }}</td>
+            <td>{{ endorsement.description }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</template>
