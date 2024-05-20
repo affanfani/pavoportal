@@ -107,7 +107,7 @@ function onSubmit(formData) {
                       <option
                         v-for="(option, key) in sortLOBs(LOBs)"
                         :key="key"
-                        :value="option.lob_name"
+                        :value="option.lob_uid"
                         :selected="
                           currentApplication.policies[idx].lobUID ==
                           option.lob_uid
