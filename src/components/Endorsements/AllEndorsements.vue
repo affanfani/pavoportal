@@ -2,6 +2,8 @@
 import { useApplicationStore } from "@/stores/applicationStore";
 import { formatCurrency } from "@/utils/format";
 import { computed } from "vue";
+import LOBs from "@/assets/json/lob.json";
+import { findLOB } from "@/utils/arraySortFind";
 
 const applicationStore = useApplicationStore();
 
@@ -14,8 +16,6 @@ const applicationData = computed(
 const showEndorsements = computed(() =>
   applicationData.value.status === "activated" ? true : false
 );
-
-console.log();
 
 // Get policy endorsements
 const applicationEndorsements = computed(() => {
@@ -62,7 +62,7 @@ const applicationEndorsements = computed(() => {
             :key="index"
           >
             <td>{{ endorsement.effectiveDate }}</td>
-            <td>{{ endorsement.lob }}</td>
+            <td>{{ findLOB(LOBs, endorsement.lobUID) }}</td>
             <td>{{ formatCurrency(endorsement.premium) }}</td>
             <td>{{ endorsement.description }}</td>
           </tr>

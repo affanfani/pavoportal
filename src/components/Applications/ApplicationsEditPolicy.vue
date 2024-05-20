@@ -4,7 +4,11 @@
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
 import Intermediaries from "@/assets/json/intermediaries.json";
-import { sortLOBs, sortCarriers, sortIntermediaries } from "@/utils/arraySort";
+import {
+  sortLOBs,
+  sortCarriers,
+  sortIntermediaries,
+} from "@/utils/arraySortFind";
 import { computed } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
@@ -27,7 +31,7 @@ const schema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        lob: yup.string().required().label("Coverage Type"),
+        lobUID: yup.string().required().label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.number().required().label("Policy Premium"),
@@ -94,19 +98,19 @@ function onSubmit(formData) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].lob`"
+                      :name="`policies[${idx}].lobUID`"
                       :id="`lob_${idx}`"
                       class="form-select"
                       as="select"
-                      :value="currentApplication.policies[idx].lob"
+                      :value="currentApplication.policies[idx].lobUID"
                     >
                       <option
                         v-for="(option, key) in sortLOBs(LOBs)"
                         :key="key"
-                        :value="option.lob_name"
+                        :value="option.lob_uid"
                         :selected="
-                          currentApplication.policies[idx].lob ==
-                          option.lob_name
+                          currentApplication.policies[idx].lobUID ==
+                          option.lob_uid
                             ? true
                             : false
                         "
@@ -118,7 +122,7 @@ function onSubmit(formData) {
                     <label :for="`lob_${idx}`">Coverage Type</label>
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].lob`"
+                      :name="`policies[${idx}].lobUID`"
                     />
                   </div>
                 </div>
