@@ -1,5 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
+import LOBs from "@/assets/json/lob.json";
+import { findLOB } from "@/utils/arraySortFind";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
@@ -16,7 +18,7 @@ const applicationData = computed(
 // Get only the LOBs available in the list of policies
 const applicationLOBs = applicationData.value.policies
   .filter((policy) => !policy.isEndorsement)
-  .map((policy) => policy.lob);
+  .map((policy) => policy.lobUID);
 
 // Array to check for selected LOBs
 const selectedLOBs = ref([]);
@@ -25,7 +27,7 @@ const selectedLOBs = ref([]);
 const initialData = {
   policies: [
     {
-      lob: "",
+      lobUID: "",
       effectiveDate: "",
       premium: "",
       fees: {
@@ -44,7 +46,7 @@ const schema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        lob: yup.string().required().label("Coverage Type"),
+        lobUID: yup.string().required().label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         premium: yup.number().required().label("Policy Premium"),
         fees: yup.object({
@@ -145,28 +147,28 @@ const onSubmit = async (formData) => {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].lob`"
+                      :name="`policies[${idx}].lobUID`"
                       :id="`lob_${idx}`"
                       class="form-select"
                       as="select"
                       @change="updateLobs($event)"
                     >
                       <template
-                        v-for="(lob, key) in applicationLOBs"
+                        v-for="(lobUID, key) in applicationLOBs"
                         :key="key"
                       >
                         <option
-                          :value="lob"
-                          v-if="!lobIsSelected(lob, idx).length"
+                          :value="lobUID"
+                          v-if="!lobIsSelected(lobUID, idx).length"
                         >
-                          {{ lob }}
+                          {{ findLOB(LOBs, lobUID) }}
                         </option>
                       </template>
                     </Field>
                     <label :for="`lob_${idx}`">Coverage Type</label>
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].lob`"
+                      :name="`policies[${idx}].lobUID`"
                     />
                   </div>
                 </div>

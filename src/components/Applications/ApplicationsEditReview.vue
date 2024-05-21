@@ -3,8 +3,11 @@
 <script setup>
 import router from "@/router";
 import { computed } from "vue";
+import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
 import Intermediaries from "@/assets/json/intermediaries.json";
+import { findLOB, findCarrier, findIntermediary } from "@/utils/arraySortFind";
+import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
@@ -16,18 +19,6 @@ const applicationStore = useApplicationStore();
 const currentApplication = computed(
   () => applicationStore.getCurrentApplicationData
 );
-
-// Find Carrier UID and display Name
-const findCarrier = (uuid) => {
-  const found = Carriers.find((item) => item.carrier_uid === uuid);
-  return found.carrier_name;
-};
-
-// Find intermediaryUID and display name
-const findIntermediary = (uid) => {
-  const found = Intermediaries.find((item) => item.intermediary_uid === uid);
-  return found.intermediary_name;
-};
 
 // validation and Form scheme
 const validationSchema = yup.object({
@@ -141,7 +132,7 @@ const onSubmit = async (formData) => {
             <div class="col-sm-6 col-lg-3">
               <h6 class="card-subtitle">Coverage Type</h6>
               <div class="mb-5" v-if="policy">
-                {{ policy.lob }}
+                {{ findLOB(LOBs, policy.lobUID) }}
               </div>
             </div>
 
@@ -173,7 +164,7 @@ const onSubmit = async (formData) => {
             <div class="col-sm-6 col-lg-3">
               <h6 class="card-subtitle">Policy Premium</h6>
               <div class="mb-5" v-if="policy">
-                {{ policy.premium }}
+                {{ formatCurrency(policy.premium) }}
               </div>
             </div>
 
@@ -181,7 +172,7 @@ const onSubmit = async (formData) => {
             <div class="col-sm-4 col-lg-3">
               <h6 class="card-subtitle">Taxes Fees</h6>
               <div class="mb-5" v-if="policy">
-                {{ policy.fees.taxStampFee }}
+                {{ formatCurrency(policy.fees.taxStampFee) }}
               </div>
             </div>
 
@@ -189,7 +180,7 @@ const onSubmit = async (formData) => {
             <div class="col-sm-4 col-lg-3">
               <h6 class="card-subtitle">Policy Fees</h6>
               <div class="mb-5" v-if="policy">
-                {{ policy.fees.policyFee }}
+                {{ formatCurrency(policy.fees.policyFee) }}
               </div>
             </div>
 
@@ -197,7 +188,7 @@ const onSubmit = async (formData) => {
             <div class="col-sm-4 col-lg-3">
               <h6 class="card-subtitle">Broker Fees</h6>
               <div class="mb-5" v-if="policy">
-                {{ policy.fees.brokerFee }}
+                {{ formatCurrency(policy.fees.brokerFee) }}
               </div>
             </div>
 
@@ -205,7 +196,7 @@ const onSubmit = async (formData) => {
             <div class="col-sm-6 col-lg-3">
               <h6 class="card-subtitle">Insurance Company</h6>
               <div class="mb-5" v-if="policy">
-                {{ findCarrier(policy.carrierUID) }}
+                {{ findCarrier(Carriers, policy.carrierUID) }}
               </div>
             </div>
 
@@ -213,7 +204,7 @@ const onSubmit = async (formData) => {
             <div class="col-sm-6 col-lg-3">
               <h6 class="card-subtitle">Wholesaler Or General Agent</h6>
               <div class="mb-5" v-if="policy">
-                {{ findIntermediary(policy.intermediaryUID) }}
+                {{ findIntermediary(Intermediaries, policy.intermediaryUID) }}
               </div>
             </div>
 

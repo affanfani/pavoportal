@@ -1,5 +1,3 @@
-/** @format */
-
 // Sort Alphabetically Line of Business
 export function sortLOBs(LOBs) {
   return [...LOBs].sort((a, b) => a.lob_name.localeCompare(b.lob_name));
@@ -48,4 +46,22 @@ export function sortIntermediaries(Intermediaries) {
     // If neither a nor b is a top value, sort them alphabetically
     return a.intermediary_name.localeCompare(b.intermediary_name);
   });
+}
+
+// Find intermediary UID and display name
+export function findIntermediary(Intermediaries, uid) {
+  const found = Intermediaries.find((item) => item.intermediary_uid === uid);
+  return found.intermediary_name;
+}
+
+// Find Carrier UID and display Name
+export function findCarrier(Carriers, uid) {
+  const found = Carriers.find((item) => item.carrier_uid === uid);
+  return found.carrier_name;
+}
+
+// Find LOBs UID and display Name
+export function findLOB(LOBs, uid) {
+  const found = LOBs.find((item) => item.lob_uid === uid);
+  return found.lob_name;
 }
