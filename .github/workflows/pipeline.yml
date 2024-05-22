@@ -71,6 +71,9 @@ jobs:
           echo "VITE_IFRAME_ACCESS = ${{ secrets.DEV_VITE_IFRAME_ACCESS }}" >> .env
           echo "VITE_IFRAME_URL = $VITE_IFRAME_URL_STAGING" >> .env
           echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_STAGING" >> .env
+          echo "VITE_GOOGLE_PLACES" = ${{ secrets.VITE_GOOGLE_PLACES }} >> .env
+          echo "VITE_GOOGLE_SSO" = ${{ secrets.VITE_GOOGLE_SSO }} >> .env
+
 
       - name: Update .env file for main branch
         if: github.ref == 'refs/heads/main'
@@ -80,9 +83,11 @@ jobs:
           echo "VITE_IFRAME_ACCESS = ${{ secrets.PROD_VITE_IFRAME_ACCESS }}" >> .env
           echo "VITE_IFRAME_URL = $VITE_IFRAME_URL_PROD" >> .env
           echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_PROD" >> .env
+          echo "VITE_GOOGLE_PLACES" = ${{ secrets.VITE_GOOGLE_PLACES }} >> .env
+          echo "VITE_GOOGLE_SSO" = ${{ secrets.VITE_GOOGLE_SSO }} >> .env
 
-      - name: print .env file
-        run: cat .env
+      - name: list .env file
+        run: ls -l .env
 
       - name: Cache Node.js setup
         uses: actions/cache@v2

@@ -43,7 +43,7 @@ const handleSignOut = () => {
     <div class="my-5 text-center">
       <h4>Magic link sent!</h4>
       <p>
-        Check <b>{{ loginSignupEmail }}</b> to sign in.
+        Check <span class="emailSent">{{ loginSignupEmail }}</span> to sign in.
       </p>
     </div>
 
@@ -66,3 +66,11 @@ const handleSignOut = () => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.emailSent {
+  font-size: 15px;
+  font-weight: 500;
+  color: #006269 !important;
+}
+</style>
