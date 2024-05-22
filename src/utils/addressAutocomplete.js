@@ -30,12 +30,41 @@ export async function getAddress(
   // Parse results and display them on their respective fields
   autocomplete.addListener("place_changed", () => {
     const place = autocomplete.getPlace();
+    const parsedAddress = parseAddress(place.address_components);
     gAddressAutocomplete.value =
-      place.address_components[0].long_name +
-      " " +
-      place.address_components[1].long_name;
-    gAddressCity.value = place.address_components[2].long_name;
-    gAddressState.value = place.address_components[4].short_name;
-    gAddressZip.value = place.address_components[6].long_name;
+      parsedAddress.street_number + " " + parsedAddress.address;
+    gAddressCity.value = parsedAddress.city;
+    gAddressState.value = parsedAddress.state;
+    gAddressZip.value = parsedAddress.zip;
   });
+}
+
+function parseAddress(addressComponents) {
+  const parsedAddress = {
+    street_number: "",
+    address: "",
+    city: "",
+    state: "",
+    zip: "",
+  };
+
+  addressComponents.forEach(function (item) {
+    if (item.types.includes("street_number")) {
+      parsedAddress.street_number = item.long_name;
+    }
+    if (item.types.includes("route")) {
+      parsedAddress.address = item.long_name;
+    }
+    if (item.types.includes("locality")) {
+      parsedAddress.city = item.long_name;
+    }
+    if (item.types.includes("administrative_area_level_1")) {
+      parsedAddress.state = item.short_name;
+    }
+    if (item.types.includes("postal_code")) {
+      parsedAddress.zip = item.long_name;
+    }
+  });
+
+  return parsedAddress;
 }
