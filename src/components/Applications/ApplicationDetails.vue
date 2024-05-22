@@ -204,3 +204,11 @@ watch(applicationData, (newValue) => {
     @update-finance="handleUpdateFinanceDetails"
   />
 </template>
+
+<style scoped>
+table thead th {
+  font-size: 13px;
+  font-weight: 500;
+  color: #006269 !important;
+}
+</style>

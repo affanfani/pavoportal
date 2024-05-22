@@ -80,7 +80,9 @@ body {
   border-bottom-right-radius: 6px;
 } */
 
+/*  */
 /* Bootstrap Overrides */
+/*  */
 .btn-primary,
 .btn-primary:hover,
 .btn-primary:focus,
@@ -130,4 +132,8 @@ body {
 
 .accordion-button:not(.collapsed) {
   background-color: var(--secundary-color);
+}
+
+.rounded-pill.badge {
+  font-weight: normal;
 }
