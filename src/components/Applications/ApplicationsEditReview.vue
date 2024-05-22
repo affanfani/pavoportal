@@ -61,7 +61,7 @@ const onSubmit = async (formData) => {
         <div class="card-body">
           <div class="row">
             <!-- Insured Name -->
-            <div class="col-sm-6 col-lg-4">
+            <div class="col-sm-6 col-lg-4 row-stripped">
               <h6 class="card-subtitle">Name Insured</h6>
               <div class="mb-4" v-if="currentApplication.insured.contact">
                 {{ currentApplication.insured.contact.name }}
@@ -260,3 +260,9 @@ const onSubmit = async (formData) => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.row-stripped {
+  background-color: gray;
+}
+</style>
