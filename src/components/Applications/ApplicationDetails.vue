@@ -2,6 +2,8 @@
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
+import LOBs from "@/assets/json/lob.json";
+import { findLOB } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { computed, ref, watch } from "vue";
 import router from "@/router";
@@ -137,7 +139,7 @@ watch(applicationData, (newValue) => {
                     :key="policy.uid"
                   >
                     <td>{{ policy.effectiveDate }}</td>
-                    <td>{{ policy.lob }}</td>
+                    <td>{{ findLOB(LOBs, policy.lobUID) }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -202,3 +204,11 @@ watch(applicationData, (newValue) => {
     @update-finance="handleUpdateFinanceDetails"
   />
 </template>
+
+<style scoped>
+table thead th {
+  font-size: 13px;
+  font-weight: 500;
+  color: #006269 !important;
+}
+</style>

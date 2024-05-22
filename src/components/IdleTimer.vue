@@ -9,10 +9,10 @@ const authStore = useAuthStore();
 const toastStore = useToastStore();
 
 // time in min to loggout
-const sessionTimeOut = 10; //Minutes
+const sessionTimeOut = 480; //Minutes // 8 hours
 
 // Time in min before logout to show alert
-const minToShowAlert = 2 * 60; // firts number represent Minutes
+const minToShowAlert = 5 * 60; // 5 Minutes
 
 const now = useTimestamp({ interval: 1000 });
 const { idle, lastActive } = useIdle(sessionTimeOut * 60 * 1000);
