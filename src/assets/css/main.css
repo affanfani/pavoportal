@@ -24,7 +24,7 @@
 }
 
 body {
-  font-family: var(--main-font);
+  font-family: var(--secondary-font);
   font-size: var(--main-font-size);
   color: var(--text-dark);
 }
@@ -132,6 +132,7 @@ body {
 
 .accordion-button:not(.collapsed) {
   background-color: var(--secundary-color);
+  color: #003136;
 }
 
 .rounded-pill.badge {
