@@ -47,7 +47,7 @@ const applicationEndorsements = computed(() => {
       </div>
 
       <!-- Table of endorsemnts -->
-      <table v-else class="table">
+      <table v-else class="table table-striped">
         <thead>
           <tr>
             <th scope="col">Effective Date</th>

@@ -32,7 +32,7 @@ onBeforeMount(async () => {
     <h5 class="card-header">Users</h5>
     <div class="card-body" v-if="users">
       <div><UsersCreate /></div>
-      <table class="table">
+      <table class="table table-striped">
         <thead>
           <tr>
             <th scope="col">User</th>

@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@googlemaps/js-api-loader": "^1.16.6",
     "@popperjs/core": "^2.11.8",
     "@vee-validate/yup": "^4.12.6",
     "@vueuse/core": "^10.8.0",
