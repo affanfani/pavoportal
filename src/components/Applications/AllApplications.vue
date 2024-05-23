@@ -48,7 +48,7 @@ onBeforeMount(() => {
       </div>
     </h5>
     <div class="card-body">
-      <table class="table" v-if="allApplications">
+      <table class="table table-striped" v-if="allApplications">
         <thead>
           <tr>
             <th scope="col">Insured</th>
