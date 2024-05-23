@@ -1,0 +1,70 @@
+import { Loader } from "@googlemaps/js-api-loader";
+
+export async function getAddress(
+  gAddressAutocomplete,
+  gAddressCity,
+  gAddressState,
+  gAddressZip
+) {
+  // Set API key and API version
+  const loader = new Loader({
+    apiKey: "AIzaSyCm3qJQgPhsoX55IT55CTgjJQ_7h-W6Buk",
+    version: "weekly",
+  });
+
+  // Import the API library
+  const Places = await loader.importLibrary("places");
+
+  // The input element needs to be passed to the API
+  const input = document.getElementById("gAddressAutocomplete");
+
+  // Options to be passed to the API
+  const options = {
+    componentRestrictions: { country: "us" }, // Limit address to US only
+    fields: ["address_components"], // Fields to be returned by the API
+  };
+
+  // Create a new instance of the import
+  const autocomplete = new Places.Autocomplete(input, options);
+
+  // Parse results and display them on their respective fields
+  autocomplete.addListener("place_changed", () => {
+    const place = autocomplete.getPlace();
+    const parsedAddress = parseAddress(place.address_components);
+    gAddressAutocomplete.value =
+      parsedAddress.street_number + " " + parsedAddress.address;
+    gAddressCity.value = parsedAddress.city;
+    gAddressState.value = parsedAddress.state;
+    gAddressZip.value = parsedAddress.zip;
+  });
+}
+
+function parseAddress(addressComponents) {
+  const parsedAddress = {
+    street_number: "",
+    address: "",
+    city: "",
+    state: "",
+    zip: "",
+  };
+
+  addressComponents.forEach(function (item) {
+    if (item.types.includes("street_number")) {
+      parsedAddress.street_number = item.long_name;
+    }
+    if (item.types.includes("route")) {
+      parsedAddress.address = item.long_name;
+    }
+    if (item.types.includes("locality")) {
+      parsedAddress.city = item.long_name;
+    }
+    if (item.types.includes("administrative_area_level_1")) {
+      parsedAddress.state = item.short_name;
+    }
+    if (item.types.includes("postal_code")) {
+      parsedAddress.zip = item.long_name;
+    }
+  });
+
+  return parsedAddress;
+}
