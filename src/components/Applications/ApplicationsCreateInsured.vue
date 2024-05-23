@@ -2,8 +2,9 @@
 
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
-import { computed, ref } from "vue";
+import { computed, ref, onMounted } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { getAddress } from "@/utils/addressAutocomplete";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 
@@ -14,6 +15,12 @@ const applicationStore = useApplicationStore();
 const currentApplication = computed(
   () => applicationStore.getCurrentApplicationData
 );
+
+// GPlaces Autocomplete
+const gAddressAutocomplete = ref("");
+const gAddressCity = ref("");
+const gAddressState = ref("");
+const gAddressZip = ref("");
 
 // validation and Form scheme
 const validationSchema = yup.object({
@@ -64,6 +71,11 @@ const onSubmit = (formData) => {
   // after validations and submit open the next option
   openPolicyInfo();
 };
+
+// On Mounted activate GPlaces Autocomplete
+onMounted(async () => {
+  getAddress(gAddressAutocomplete, gAddressCity, gAddressState, gAddressZip);
+});
 </script>
 
 <template>
@@ -142,8 +154,9 @@ const onSubmit = (formData) => {
               "
               name="address.address1"
               class="form-control"
-              id="insuredAddress1"
+              id="gAddressAutocomplete"
               placeholder
+              v-model="gAddressAutocomplete"
             />
             <label for="insuredAddress1">Address</label>
             <ErrorMessage class="text-danger" name="address.address1" />
@@ -162,6 +175,7 @@ const onSubmit = (formData) => {
               name="address.city"
               class="form-control"
               id="insuredAddressCity"
+              v-model="gAddressCity"
               placeholder
             />
             <label for="insuredAddressCity">City</label>
@@ -182,6 +196,7 @@ const onSubmit = (formData) => {
               as="select"
               class="form-select"
               id="insuredAddressState"
+              v-model="gAddressState"
             >
               <option
                 v-for="(state, key) in UsaStates"
@@ -209,6 +224,7 @@ const onSubmit = (formData) => {
               class="form-control"
               id="insuredAddressZip"
               placeholder
+              v-model="gAddressZip"
             />
             <label for="insuredAddressZip">Zipcode</label>
             <ErrorMessage class="text-danger" name="address.zip" />

@@ -3,7 +3,8 @@
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
 import router from "@/router";
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
+import { getAddress } from "@/utils/addressAutocomplete";
 import { useAgencyStore } from "@/stores/agencyStore";
 import { useAuthStore } from "@/stores/authStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
@@ -19,6 +20,12 @@ const anualFinanceVolumeOptions = ["25%", "50%", "75%+"];
 const brokerageTotalAnnualPremiumOptions = ["Below $10M", "Above $10M"];
 const agencyExist = computed(() => agencyStore.getAgencyExits);
 const disableForm = ref(false);
+
+// GPlaces Autocomplete
+const gAddressAutocomplete = ref("");
+const gAddressCity = ref("");
+const gAddressState = ref("");
+const gAddressZip = ref("");
 
 // Phone Number Formatter
 const rawPhoneNumber = ref("");
@@ -86,6 +93,11 @@ const onSubmit = async (formData) => {
     router.push({ name: "pending" });
   }
 };
+
+// On Mounted activate GPlaces Autocomplete
+onMounted(async () => {
+  getAddress(gAddressAutocomplete, gAddressCity, gAddressState, gAddressZip);
+});
 </script>
 
 <template>
@@ -230,11 +242,12 @@ const onSubmit = async (formData) => {
                 <Field
                   name="agencyData.address.address1"
                   class="form-control"
-                  id="brokerageAddressStreet"
+                  id="gAddressAutocomplete"
                   :disabled="disableForm"
+                  v-model="gAddressAutocomplete"
                   placeholder
                 />
-                <label for="brokerageAddressStreet"
+                <label for="gAddressAutocomplete"
                   >Brokerage Street Address</label
                 >
                 <ErrorMessage
@@ -252,6 +265,7 @@ const onSubmit = async (formData) => {
                   class="form-control"
                   id="brokerageAddressCity"
                   :disabled="disableForm"
+                  v-model="gAddressCity"
                   placeholder
                 />
                 <label for="brokerageAddressCity">Brokerage City</label>
@@ -270,6 +284,7 @@ const onSubmit = async (formData) => {
                   as="select"
                   class="form-select"
                   id="brokerageAddressState"
+                  v-model="gAddressState"
                   :disabled="disableForm"
                 >
                   <option
@@ -296,6 +311,7 @@ const onSubmit = async (formData) => {
                   class="form-control"
                   id="brokerAddressZip"
                   :disabled="disableForm"
+                  v-model="gAddressZip"
                   placeholder
                 />
                 <label for="brokerAddressZip">Brokerage Zip</label>
