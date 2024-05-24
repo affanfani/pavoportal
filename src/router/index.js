@@ -133,7 +133,10 @@ router.beforeEach(async (to) => {
 
   // check if has referral "partner" and store it
   if (to.path.includes("partner/")) {
-    sessionStorage.setItem("referral", to.path.split("partner/")[1]);
+    sessionStorage.setItem(
+      "referral",
+      to.path.split("partner/")[1].split("/")[0]
+    );
   }
 
   // User hasn't login nor click magic link
