@@ -39,6 +39,11 @@ const router = createRouter({
       component: LoginView,
     },
     {
+      path: "/login/partner/:partner",
+      name: "loginPartner",
+      component: LoginView,
+    },
+    {
       path: "/pending",
       name: "pending",
       component: PendingView,
@@ -123,16 +128,20 @@ router.beforeEach(async (to) => {
   }
 
   // Open routes
-  var openRoutes = ["login", "authMagicLink"];
+  var openRoutes = ["login", "authMagicLink", "loginPartner"];
   var waitingRoutes = ["pending", "agencycreate"];
+
+  // check if has referral "partner" and store it
+  if (to.path.includes("partner/")) {
+    sessionStorage.setItem("referral", to.path.split("partner/")[1]);
+  }
 
   // User hasn't login nor click magic link
   if (authStore.authToken === null && !openRoutes.includes(to.name)) {
-    // check if has referral "partner" and store it
-    if (to.path.includes("partner/")) {
-      sessionStorage.setItem("referral", to.path.split("/")[2]);
-    }
-    return { name: "login" };
+    return {
+      name: "loginPartner",
+      params: { partner: sessionStorage.getItem("referral") },
+    };
   }
 
   // User has clicked on magic link and is pending
