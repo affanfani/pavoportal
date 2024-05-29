@@ -23,6 +23,9 @@ env:
   VITE_IFRAME_URL_PROD: "https://d12nqouadwsnz9.cloudfront.net" #"https://emb.api.pavoinsure.com"
   VITE_PORTAL_URL_PROD: "https://d6lk8ee6rb754.cloudfront.net" #"https://portal.pavoinsure.com"
 
+  VITE_STYTCH_GOOGLE_SSO_STAGING: "https://test.stytch.com/v1/public/oauth/google/start?public_token=public-token-test-4205090e-38d8-42d8-9507-c18f1d406ccb"
+  VITE_STYTCH_GOOGLE_SSO_REDIRECT_STAGING: "http://localhost:5173/auth/magiclink"
+
 permissions:
   id-token: write # This is required for requesting the JWT
   contents: read # This is required for actions/checkout
@@ -73,6 +76,8 @@ jobs:
           echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_STAGING" >> .env
           echo "VITE_GOOGLE_PLACES" = ${{ secrets.VITE_GOOGLE_PLACES }} >> .env
           echo "VITE_GOOGLE_SSO" = ${{ secrets.VITE_GOOGLE_SSO }} >> .env
+          echo "VITE_STYTCH_GOOGLE_SSO" = $VITE_STYTCH_GOOGLE_SSO_STAGING >> .env
+          echo "VITE_STYTCH_GOOGLE_SSO_REDIRECT" = $VITE_STYTCH_GOOGLE_SSO_REDIRECT_STAGING >> .env
 
 
       - name: Update .env file for main branch
