@@ -10,13 +10,15 @@ export const useSessionStore = defineStore("session", {
 
   actions: {
     // Get an auth Session token
-    async getSessionToken(magicLinkToken) {
+    async getSessionToken(magicLinkToken, tokenType) {
       //Auth store const
       const authStore = useAuthStore();
+
       // Post to API to get Session token
       await axios
         .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/auth/gettoken", {
           token: magicLinkToken,
+          tokenType: tokenType,
         })
         .then(async (res) => {
           if (res.status === 200) {
