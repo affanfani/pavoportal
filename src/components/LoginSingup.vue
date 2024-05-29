@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import { useAuthStore } from "@/stores/authStore";
+import googleIcon from "@/assets/img/google_icon.png";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 
@@ -14,6 +15,11 @@ const signinBtnText = ref("Sign In / Sign Up");
 const validationSchema = yup.object({
   email: yup.string().required().email().label("Email"),
 });
+
+// login with Google SSO
+const googleSSO = () => {
+  authStore.loginGoogleSSO();
+};
 
 // handle the Form Submit
 const onSubmit = (loginValues) => {
@@ -58,6 +64,14 @@ const onSubmit = (loginValues) => {
         class="btn btn-primary w-100"
       >
         {{ signinBtnText }}
+      </button>
+      <!-- Or -->
+      <div class="my-3 text-center">or</div>
+
+      <!-- Google SSO Button -->
+      <button type="button" class="btn btn-light w-100" @click="googleSSO()">
+        <img :src="googleIcon" width="25" alt="Google Icon" class="me-3" />
+        Continue with Google
       </button>
     </Form>
   </div>

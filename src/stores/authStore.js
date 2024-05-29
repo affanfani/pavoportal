@@ -28,7 +28,7 @@ export const useAuthStore = defineStore("auth", {
       // check if it has referral
       let referral = "";
       referral = sessionStorage.getItem("referral");
-      
+
       await axios
         .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/auth/login", {
           email: userEmail,
@@ -79,6 +79,16 @@ export const useAuthStore = defineStore("auth", {
           this.signOutUser();
         });
       return;
+    },
+
+    // Stytch GoogleSSO login
+    async loginGoogleSSO() {
+      window.location.href =
+        import.meta.env.VITE_STYTCH_GOOGLE_SSO +
+        "&login_redirect_url=" +
+        import.meta.env.VITE_STYTCH_GOOGLE_SSO_REDIRECT +
+        "&signup_redirect_url=" +
+        import.meta.env.VITE_STYTCH_GOOGLE_SSO_REDIRECT;
     },
 
     async buildAuth(sessionData) {
