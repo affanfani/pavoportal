@@ -117,7 +117,7 @@ router.beforeEach(async (to) => {
   if (to.name === "authMagicLink") {
     authStore.$reset();
     sessionStore.$reset();
-    sessionStore.getSessionToken(to.query.token);
+    sessionStore.getSessionToken(to.query.token, to.query.stytch_token_type);
   }
 
   // Check user auth data

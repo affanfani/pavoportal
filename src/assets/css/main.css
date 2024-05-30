@@ -100,9 +100,20 @@ body {
 .btn-info:active,
 .btn-info:disabled {
   background-color: var(--secundary-color) !important;
-  border-color: var(--secundary-color);
+  border-color: var(--secundary-color) !important;
   color: var(var(--text-dark));
   border: none;
+  outline: none;
+}
+
+.btn-light,
+.btn-light:hover,
+.btn-light:focus,
+.btn-light:active,
+.btn-light:disabled {
+  background-color: #fff !important;
+  border-color: var(--main-color) !important;
+  color: var(var(--text-dark));
   outline: none;
 }
 
