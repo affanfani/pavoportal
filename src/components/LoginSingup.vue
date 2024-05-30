@@ -71,10 +71,11 @@ const onSubmit = (loginValues) => {
     </Form>
 
     <!-- Or google SSO -->
-    <div class="my-3">
+    <div class="my-3" style="opacity: 0">
       <div class="text-center mb-3">or</div>
       <!-- Google SSO Button -->
       <button
+        style="cursor: default"
         type="button"
         class="btn btn-light w-100"
         :disabled="disableForm"
