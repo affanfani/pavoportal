@@ -32,7 +32,14 @@ export const useAgencyStore = defineStore("agency", {
         // if response is 200 ok
         .then((res) => {
           if (res.status === 200) {
-            this.uploadEoFile(res.data, formParams.files.eoFile);
+            // get user to signature if no file
+            if (typeof formParams.files.eoFile === "undefined") {
+              window.location.href = res.data.signatureURL;
+
+              // else upload file and redirect to signature
+            } else {
+              this.uploadEoFile(res.data, formParams.files.eoFile);
+            }
           }
         })
         // Catch error or issues
@@ -58,7 +65,6 @@ export const useAgencyStore = defineStore("agency", {
     async uploadEoFile(resData, file) {
       // get Auth Variables
       const authStore = useAuthStore();
-      const authToken = authStore.getAuthToken;
       const agentEmail = authStore.getAuthUser.email;
       const signatureURL = resData.signatureURL;
       const agencyUID = resData.agencyUID;

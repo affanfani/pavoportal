@@ -76,7 +76,7 @@ const validationSchema = yup.object({
     agreement: yup.string().required(" You must agree with Pavo Policies"),
   }),
   files: yup.object({
-    eoFile: yup.mixed().required("Please upload E & O file"),
+    eoFile: yup.mixed().optional(),
   }),
 });
 
