@@ -42,6 +42,11 @@ const rawPhoneNumber = ref("");
 const formattedPhoneNumber = computed({
   get: () => {
     const digitsOnly = rawPhoneNumber.value.replace(/\D/g, "");
+    // Phone number starts with 1, remove it
+    if (digitsOnly.charAt(0) === "1") {
+      digitsOnly = digitsOnly.substring(1);
+    }
+
     if (digitsOnly.length >= 10) {
       const areaCode = digitsOnly.slice(0, 3);
       const firstPart = digitsOnly.slice(3, 6);
@@ -80,7 +85,11 @@ onMounted(async () => {
 
 <template>
   <div>
-    <Form @submit="onSubmit" :validation-schema="validationSchema">
+    <Form
+      @submit="onSubmit"
+      :validation-schema="validationSchema"
+      autocomplete="off"
+    >
       <div class="row">
         <!-- Insured Full Name -->
         <div class="col-lg-4">
