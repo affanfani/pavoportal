@@ -30,7 +30,7 @@ const validationSchema = yup.object({
       .string()
       .required()
       .test("firstChar", "First character should not be 1", (value) => {
-        return value.charAt(1) !== "1";
+        return value.charAt(0) !== "1" && value.charAt(1) !== "1";
       })
       .label("Phone"),
     email: yup.string().email().required().label("Email"),
