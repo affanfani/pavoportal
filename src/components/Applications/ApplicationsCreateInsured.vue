@@ -26,7 +26,13 @@ const gAddressZip = ref("");
 const validationSchema = yup.object({
   contact: yup.object({
     name: yup.string().required().label("Name"),
-    phone: yup.string().required().label("Phone"),
+    phone: yup
+      .string()
+      .required()
+      .test("firstChar", "First character should not be 1", (value) => {
+        return value.charAt(1) !== "1";
+      })
+      .label("Phone"),
     email: yup.string().email().required().label("Email"),
   }),
   address: yup.object({
@@ -42,11 +48,6 @@ const rawPhoneNumber = ref("");
 const formattedPhoneNumber = computed({
   get: () => {
     const digitsOnly = rawPhoneNumber.value.replace(/\D/g, "");
-    // Phone number starts with 1, remove it
-    if (digitsOnly.charAt(0) === "1") {
-      digitsOnly = digitsOnly.substring(1);
-    }
-
     if (digitsOnly.length >= 10) {
       const areaCode = digitsOnly.slice(0, 3);
       const firstPart = digitsOnly.slice(3, 6);
@@ -167,7 +168,7 @@ onMounted(async () => {
               placeholder
               v-model="gAddressAutocomplete"
             />
-            <label for="insuredAddress1">Address</label>
+            <label for="gAddressAutocomplete">Address</label>
             <ErrorMessage class="text-danger" name="address.address1" />
           </div>
         </div>
