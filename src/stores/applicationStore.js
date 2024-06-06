@@ -7,6 +7,7 @@ export const useApplicationStore = defineStore("application", {
   state: () => ({
     isLoadingApplication: false,
     allApplicationsData: null,
+    allApplicationsSearch: null,
     applicationDetailsData: null,
 
     applicationSubmitData: {
@@ -361,6 +362,10 @@ export const useApplicationStore = defineStore("application", {
 
     getCurrentApplicationData(state) {
       return state.applicationSubmitData;
+    },
+
+    getApplicationsSearch(state) {
+      return state.allApplicationsSearch;
     },
 
     getApplicationDetailsData(state) {

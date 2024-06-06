@@ -1,12 +1,26 @@
 <script setup>
 import router from "@/router";
+import ApplicationsSearch from "@/components/Applications/ApplicationsSearch.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { computed, onBeforeMount } from "vue";
 
+// Loading Stores
 const applicationStore = useApplicationStore();
 
+// Get Applications Search
+const allApplicationsSearch = computed(
+  () => applicationStore.getApplicationsSearch
+);
+
 // Get Applications
-const allApplications = computed(() => applicationStore.getAllApplicationsData);
+const allApplications = computed(() => {
+  // If Search Term is not null return search results
+  if (allApplicationsSearch.value !== null) {
+    return allApplicationsSearch.value;
+  }
+  // Else return all applications
+  return applicationStore.getAllApplicationsData;
+});
 
 // When Clicking New Quote
 const handleNewQuote = () => {
@@ -48,6 +62,7 @@ onBeforeMount(() => {
       </div>
     </h5>
     <div class="card-body">
+      <ApplicationsSearch />
       <table class="table table-striped" v-if="allApplications">
         <thead>
           <tr>
