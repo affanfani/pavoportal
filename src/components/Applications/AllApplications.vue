@@ -2,7 +2,7 @@
 import router from "@/router";
 import ApplicationsSearch from "@/components/Applications/ApplicationsSearch.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
-import { computed, onBeforeMount } from "vue";
+import { computed, onBeforeMount, ref } from "vue";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -11,7 +11,6 @@ const applicationStore = useApplicationStore();
 const allApplicationsSearch = computed(
   () => applicationStore.getApplicationsSearch
 );
-
 // Get Applications
 const allApplications = computed(() => {
   // If Search Term is not null return search results
@@ -21,6 +20,14 @@ const allApplications = computed(() => {
   // Else return all applications
   return applicationStore.getAllApplicationsData;
 });
+
+// Limit of applications to be displayed
+const limit = ref(25);
+
+// Increase Limit by 25
+const handleIncreaseLimit = () => {
+  limit.value = limit.value + 25;
+};
 
 // When Clicking New Quote
 const handleNewQuote = () => {
@@ -74,7 +81,10 @@ onBeforeMount(() => {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(application, index) in allApplications" :key="index">
+          <tr
+            v-for="(application, index) in allApplications.slice(0, limit)"
+            :key="index"
+          >
             <td>{{ application.insuredName }}</td>
             <td>{{ application.policyLOBs }}</td>
             <td>{{ application.carriers }}</td>
@@ -105,6 +115,9 @@ onBeforeMount(() => {
             </td>
           </tr>
         </tbody>
+        <div>
+          <button @click="handleIncreaseLimit()">Load more</button>
+        </div>
       </table>
 
       <!-- No Applications Message -->
