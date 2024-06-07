@@ -1,6 +1,5 @@
 <script setup>
 import ApplicationDetails from "@/components/Applications/ApplicationDetails.vue";
-import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import AllEndorsements from "@/components/Endorsements/AllEndorsements.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { onBeforeMount } from "vue";
@@ -13,8 +12,8 @@ const applicationStore = useApplicationStore();
 const route = useRoute();
 
 onBeforeMount(async () => {
-  // reset the application store
-  applicationStore.$reset();
+  // reset the application details
+  applicationStore.resetApplicationDetailsData();
 
   // get uid from param and load application data
   applicationStore.getApplication(route.params.uid);

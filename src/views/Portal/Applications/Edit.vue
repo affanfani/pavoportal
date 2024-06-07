@@ -14,10 +14,11 @@ const applicationStore = useApplicationStore();
 const route = useRoute();
 
 const isLoading = computed(() => applicationStore.getIsLoadingApplication);
+
 // Before Mount
 onBeforeMount(async () => {
   // reset the application store
-  applicationStore.$reset();
+  applicationStore.resetApplicationSchema();
 
   // get uid from param
   await applicationStore.getApplication(route.params.uid);
