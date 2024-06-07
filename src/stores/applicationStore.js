@@ -10,7 +10,7 @@ export const useApplicationStore = defineStore("application", {
     allApplicationsSearch: null,
     applicationDetailsData: null,
 
-    applicationSubmitData: {
+    applicationSchema: {
       agencyUID: "",
       brokerSignatureEmail: "",
       type: "Commercial",
@@ -18,7 +18,7 @@ export const useApplicationStore = defineStore("application", {
       policies: [],
     },
 
-    endorsementData: {
+    endorsementSchema: {
       uid: "",
       isEndorsement: true,
       policies: [],
@@ -68,8 +68,8 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      this.applicationSubmitData.agencyUID = authStore.getAuthUser.agencyUID;
-      this.applicationSubmitData.brokerSignatureEmail = brokerSignatureEmail;
+      this.applicationSchema.agencyUID = authStore.getAuthUser.agencyUID;
+      this.applicationSchema.brokerSignatureEmail = brokerSignatureEmail;
 
       // Start the loader
       this.isLoadingApplication = true;
@@ -78,7 +78,7 @@ export const useApplicationStore = defineStore("application", {
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/",
-          this.applicationSubmitData,
+          this.applicationSchema,
           {
             headers: {
               Authorization: "Bearer " + authToken,
@@ -152,8 +152,8 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      this.applicationSubmitData.agencyUID = authStore.getAuthUser.agencyUID;
-      this.applicationSubmitData.brokerSignatureEmail = brokerSignatureEmail;
+      this.applicationSchema.agencyUID = authStore.getAuthUser.agencyUID;
+      this.applicationSchema.brokerSignatureEmail = brokerSignatureEmail;
 
       // Start the loader
       this.isLoadingApplication = true;
@@ -162,8 +162,8 @@ export const useApplicationStore = defineStore("application", {
         .put(
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/applications/" +
-            this.applicationSubmitData.uid,
-          this.applicationSubmitData,
+            this.applicationSchema.uid,
+          this.applicationSchema,
           {
             headers: {
               Authorization: "Bearer " + authToken,
@@ -290,9 +290,9 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      this.endorsementData.agencyUID = authStore.getAuthUser.agencyUID;
-      this.endorsementData.uid = appUID;
-      this.endorsementData.policies = formData;
+      this.endorsementSchema.agencyUID = authStore.getAuthUser.agencyUID;
+      this.endorsementSchema.uid = appUID;
+      this.endorsementSchema.policies = formData;
 
       // Start the loader
       this.isLoadingApplication = true;
@@ -301,7 +301,7 @@ export const useApplicationStore = defineStore("application", {
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/",
-          this.endorsementData,
+          this.endorsementSchema,
           {
             headers: {
               Authorization: "Bearer " + authToken,
@@ -334,23 +334,48 @@ export const useApplicationStore = defineStore("application", {
 
     // Saves insured data
     async saveInsuredData(insuredData) {
-      this.applicationSubmitData.insured = insuredData;
+      this.applicationSchema.insured = insuredData;
     },
 
     // saves policy array
-    async savePolicy(policyData) {
-      this.applicationSubmitData.policies = policyData;
+    async savePolicyData(policyData) {
+      this.applicationSchema.policies = policyData;
     },
 
     // Buids the application data
     async buildSubmitData() {
-      this.applicationSubmitData = {
+      this.applicationSchema = {
         agencyUID: this.applicationDetailsData.agencyUID,
         brokerSignatureEmail: this.applicationDetailsData.brokerSignatureEmail,
         type: "Commercial",
         insured: this.applicationDetailsData.insured,
         policies: this.applicationDetailsData.policies,
         uid: this.applicationDetailsData.uid,
+      };
+    },
+
+    // Reset the details data to null
+    async resetApplicationDetailsData(policyData) {
+      this.applicationDetailsData = null;
+    },
+
+    // Reset the application schema
+    async resetApplicationSchema() {
+      this.applicationSchema = {
+        agencyUID: "",
+        brokerSignatureEmail: "",
+        type: "Commercial",
+        insured: {},
+        policies: [],
+      };
+    },
+
+    // Reset the endorsement schema
+    async resetEndorsementSchema() {
+      this.endorsementSchema = {
+        uid: "",
+        isEndorsement: true,
+        policies: [],
       };
     },
   },
@@ -361,7 +386,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     getCurrentApplicationData(state) {
-      return state.applicationSubmitData;
+      return state.applicationSchema;
     },
 
     getApplicationsSearch(state) {
