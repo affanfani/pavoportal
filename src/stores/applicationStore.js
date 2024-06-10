@@ -107,6 +107,7 @@ export const useApplicationStore = defineStore("application", {
           }
           console.log(e);
         });
+      this.isLoadingApplication = true;
       return;
     },
 
@@ -192,6 +193,7 @@ export const useApplicationStore = defineStore("application", {
           }
           console.log(e);
         });
+      this.isLoadingApplication = false;
       return;
     },
 
@@ -329,6 +331,7 @@ export const useApplicationStore = defineStore("application", {
           }
           console.log(e);
         });
+      this.isLoadingApplication = true;
       return;
     },
 

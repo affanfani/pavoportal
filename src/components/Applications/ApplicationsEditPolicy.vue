@@ -335,27 +335,25 @@ function onSubmit(formData) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      v-slot="{ daysToCancelSelect }"
                       :name="`policies[${idx}].daysToCancel`"
                       :id="`daysToCancel_${idx}`"
                       :value="currentApplication.policies[idx].daysToCancel"
                       class="form-select"
+                      as="select"
                     >
-                      <select v-bind="daysToCancelSelect" class="form-control">
-                        <option
-                          v-for="(option, key) in daysToCancel"
-                          :key="key"
-                          :value="option"
-                          :selected="
-                            currentApplication.policies[idx].daysToCancel ==
-                            option
-                              ? true
-                              : false
-                          "
-                        >
-                          {{ option }}
-                        </option>
-                      </select>
+                      <option
+                        v-for="(option, key) in daysToCancel"
+                        :key="key"
+                        :value="option"
+                        :selected="
+                          currentApplication.policies[idx].daysToCancel ==
+                          option
+                            ? true
+                            : false
+                        "
+                      >
+                        {{ option }}
+                      </option>
                     </Field>
                     <label :for="`daysToCancel_${idx}`">Days to Cancel</label>
                     <ErrorMessage
