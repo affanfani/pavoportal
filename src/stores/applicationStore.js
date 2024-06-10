@@ -107,7 +107,8 @@ export const useApplicationStore = defineStore("application", {
           }
           console.log(e);
         });
-      this.isLoadingApplication = true;
+      // Stop the loader
+      this.isLoadingApplication = false;
       return;
     },
 
@@ -193,6 +194,7 @@ export const useApplicationStore = defineStore("application", {
           }
           console.log(e);
         });
+      // Stop the loader
       this.isLoadingApplication = false;
       return;
     },
@@ -331,7 +333,8 @@ export const useApplicationStore = defineStore("application", {
           }
           console.log(e);
         });
-      this.isLoadingApplication = true;
+      // Stop the loader
+      this.isLoadingApplication = false;
       return;
     },
 
