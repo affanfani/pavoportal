@@ -86,7 +86,7 @@ function onSubmit(formData) {
   });
 
   // Save insured information
-  applicationStore.savePolicy(formData.policies);
+  applicationStore.savePolicyData(formData.policies);
 
   // after validations and submit open the next option
   openReviewInfo();
