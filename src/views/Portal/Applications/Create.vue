@@ -1,5 +1,3 @@
-<!-- @format -->
-
 <script setup>
 import InsuredInfoForm from "@/components/Applications/ApplicationsCreateInsured.vue";
 import PoliciesInfoForm from "@/components/Applications/ApplicationsCreatePolicy.vue";
@@ -12,10 +10,10 @@ const applicationStore = useApplicationStore();
 
 const isLoading = computed(() => applicationStore.getIsLoadingApplication);
 
-// Do stuff before mounted
+// Before Mount
 onBeforeMount(() => {
-  // reset the application store
-  applicationStore.$reset();
+  // reset the application schema
+  applicationStore.resetApplicationSchema();
 });
 </script>
 
