@@ -148,4 +148,40 @@ body {
 
 .rounded-pill.badge {
   font-weight: normal;
+  font-size: small;
+}
+
+.status-bg-select {
+  background-color: #FFCD6B;
+  color: #000;
+}
+
+.status-bg-signatures {
+  background-color: #FFCD6B;
+  color: #000;
+}
+
+.status-bg-pending {
+  background-color: #A5C1C4;
+  color: #000;
+}
+
+.status-bg-activated {
+  background-color: #007B86;
+  color: #fff;
+}
+
+.status-bg-late {
+  background-color: #FF0000;
+  color: #fff;
+}
+
+.status-bg-intent {
+  background-color: #FF0000;
+  color: #fff;
+}
+
+.status-bg-cancelled {
+  background-color: #A2A2A2;
+  color: #fff;
 }

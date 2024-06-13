@@ -50,12 +50,14 @@ const handleNewQuote = () => {
 // Status Text depending on status
 const statusText = computed(() => ({
   created: "Select Quote",
-  quoteSelected: "Need Insured Signature",
-  insuredSigned: "Need Broker Signature",
-  brokerSigned: "Pending Approval",
-  activated: "Approved",
+  quoteSelected: "Need Signatures",
+  insuredSigned: "Need Signatures",
+  brokerSigned: "Need Signatures",
+  completed: "Pending Approval",
+  activated: "Active",
+  latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
-  cancelled: "Cancelled",
+  cancelled: "Canceled",
 }));
 
 const handleViewDetails = (applicationUID) => {
@@ -88,7 +90,7 @@ onBeforeMount(() => {
         <table class="table table-striped">
           <thead>
             <tr>
-              <th scope="col">Insured</th>
+              <th width="20%" scope="col">Insured</th>
               <th scope="col">Policy Type</th>
               <th scope="col">Carrier</th>
               <th scope="col">Status</th>
@@ -101,21 +103,31 @@ onBeforeMount(() => {
               :key="index"
             >
               <td>{{ application.insuredName }}</td>
-              <td>{{ application.policyLOBs }}</td>
-              <td>{{ application.carriers }}</td>
+              <td>
+                <ul class="detail-list">
+                  <li v-for="lob in application.policyLOBs.split(', ')" :key="lob">{{ lob }}</li>
+                </ul>
+              </td>
+              <td>
+                <ul class="detail-list">
+                  <li v-for="carrier in application.carriers.split(', ')" :key="carrier">{{ carrier }}</li>
+                </ul>
+              </td>
               <td>
                 <span
                   class="badge rounded-pill"
                   :class="{
-                    'text-bg-secondary': application.status === 'created',
-                    'text-bg-info': [
+                    'status-bg-select': application.status === 'created',
+                    'status-bg-signatures': [
                       'quoteSelected',
                       'insuredSigned',
                       'brokerSigned',
                     ].includes(application.status),
-                    'text-bg-success': application.status === 'activated',
-                    'text-bg-warning': application.status === 'intentToCancel',
-                    'text-bg-danger': application.status === 'cancelled',
+                    'status-bg-pending': application.status === 'completed',
+                    'status-bg-activated': application.status === 'activated',
+                    'status-bg-late': application.status === 'latePayment',
+                    'status-bg-intent': application.status === 'intentToCancel',
+                    'status-bg-cancelled': application.status === 'cancelled',
                   }"
                   >{{ statusText[application.status] }}</span
                 >
@@ -162,11 +174,17 @@ button.btn-sm {
   font-size: 12px;
 }
 table thead th {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: #006269 !important;
 }
 table tbody {
-  font-size: 12px;
+  font-size: 13px;
+}
+.detail-list {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+  line-height: normal; 
 }
 </style>
