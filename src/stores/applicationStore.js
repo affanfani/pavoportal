@@ -27,7 +27,7 @@ export const useApplicationStore = defineStore("application", {
 
   actions: {
     // Get Applications
-    async getApplications() {
+    async getApplications(offset = 0, limit = 100, search = "") {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -38,6 +38,9 @@ export const useApplicationStore = defineStore("application", {
         .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/", {
           params: {
             agency_uid: authAgencyUUID,
+            offset: offset,
+            limit: limit,
+            search: search,
           },
           headers: {
             Authorization: "Bearer " + authToken,
@@ -45,7 +48,14 @@ export const useApplicationStore = defineStore("application", {
         })
         .then((res) => {
           if (res.status === 200) {
-            this.allApplicationsData = res.data.applications;
+            // if offset is 0, then replace the data
+            if (offset > 0) {
+              this.allApplicationsData = this.allApplicationsData.concat(
+                res.data.applications
+              );
+            } else {
+              this.allApplicationsData = res.data.applications;
+            }
           }
         })
         .catch((e) => {

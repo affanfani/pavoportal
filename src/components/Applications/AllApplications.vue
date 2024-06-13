@@ -26,7 +26,12 @@ const limit = ref(25);
 
 // Increase Limit by 25
 const handleIncreaseLimit = () => {
+  // Value increase by 25
   limit.value = limit.value + 25;
+  // If limit is equal to all applications length - 25 then get more applications
+  if (limit.value == allApplications.value.length - 25) {
+    applicationStore.getApplications(allApplications.value.length);
+  }
 };
 
 // When Clicking New Quote
@@ -52,8 +57,9 @@ const handleViewDetails = (applicationUID) => {
   });
 };
 
-// When loading component Run :
+// When loading methods to Run :
 onBeforeMount(() => {
+  // get applications
   applicationStore.getApplications();
 });
 </script>

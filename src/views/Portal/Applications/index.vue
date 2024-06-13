@@ -1,5 +1,3 @@
-<!-- @format -->
-
 <script setup>
 import { useAuthStore } from "@/stores/authStore";
 import { computed } from "vue";
