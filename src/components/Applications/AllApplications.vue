@@ -2,7 +2,7 @@
 import router from "@/router";
 import ApplicationsSearch from "@/components/Applications/ApplicationsSearch.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
-import { computed, onBeforeMount } from "vue";
+import { computed, onBeforeMount, ref } from "vue";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -11,7 +11,6 @@ const applicationStore = useApplicationStore();
 const allApplicationsSearch = computed(
   () => applicationStore.getApplicationsSearch
 );
-
 // Get Applications
 const allApplications = computed(() => {
   // If Search Term is not null return search results
@@ -21,6 +20,27 @@ const allApplications = computed(() => {
   // Else return all applications
   return applicationStore.getAllApplicationsData;
 });
+
+// Show Load More Button
+const showButton = ref(true);
+
+// Limit of applications to be displayed
+const limit = ref(25);
+
+// Increase Limit by 25
+const handleIncreaseLimit = () => {
+  // Value increase by 25
+  limit.value = limit.value + 25;
+
+  // hide load more button if limit is equal to all applications length
+  if (limit.value >= allApplications.value.length) {
+    showButton.value = false;
+  }
+  // If limit is equal to all applications length - 25 then get more applications
+  if (limit.value == allApplications.value.length - 25) {
+    applicationStore.getApplications(allApplications.value.length);
+  }
+};
 
 // When Clicking New Quote
 const handleNewQuote = () => {
@@ -45,8 +65,9 @@ const handleViewDetails = (applicationUID) => {
   });
 };
 
-// When loading component Run :
+// When loading methods to Run :
 onBeforeMount(() => {
+  // get applications
   applicationStore.getApplications();
 });
 </script>
@@ -63,49 +84,65 @@ onBeforeMount(() => {
     </h5>
     <div class="card-body">
       <ApplicationsSearch />
-      <table class="table table-striped" v-if="allApplications">
-        <thead>
-          <tr>
-            <th scope="col">Insured</th>
-            <th scope="col">Policy Type</th>
-            <th scope="col">Carrier</th>
-            <th scope="col">Status</th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(application, index) in allApplications" :key="index">
-            <td>{{ application.insuredName }}</td>
-            <td>{{ application.policyLOBs }}</td>
-            <td>{{ application.carriers }}</td>
-            <td>
-              <span
-                class="badge rounded-pill"
-                :class="{
-                  'text-bg-secondary': application.status === 'created',
-                  'text-bg-info': [
-                    'quoteSelected',
-                    'insuredSigned',
-                    'brokerSigned',
-                  ].includes(application.status),
-                  'text-bg-success': application.status === 'activated',
-                  'text-bg-warning': application.status === 'intentToCancel',
-                  'text-bg-danger': application.status === 'cancelled',
-                }"
-                >{{ statusText[application.status] }}</span
-              >
-            </td>
-            <td width="10px">
-              <button
-                @click="handleViewDetails(application.uid)"
-                class="btn btn-link btn-sm"
-              >
-                View&nbsp;Details
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-if="allApplications">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th scope="col">Insured</th>
+              <th scope="col">Policy Type</th>
+              <th scope="col">Carrier</th>
+              <th scope="col">Status</th>
+              <th scope="col"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(application, index) in allApplications.slice(0, limit)"
+              :key="index"
+            >
+              <td>{{ application.insuredName }}</td>
+              <td>{{ application.policyLOBs }}</td>
+              <td>{{ application.carriers }}</td>
+              <td>
+                <span
+                  class="badge rounded-pill"
+                  :class="{
+                    'text-bg-secondary': application.status === 'created',
+                    'text-bg-info': [
+                      'quoteSelected',
+                      'insuredSigned',
+                      'brokerSigned',
+                    ].includes(application.status),
+                    'text-bg-success': application.status === 'activated',
+                    'text-bg-warning': application.status === 'intentToCancel',
+                    'text-bg-danger': application.status === 'cancelled',
+                  }"
+                  >{{ statusText[application.status] }}</span
+                >
+              </td>
+              <td width="10px">
+                <button
+                  @click="handleViewDetails(application.uid)"
+                  class="btn btn-link btn-sm"
+                >
+                  View&nbsp;Details
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Show more applications -->
+        <div>
+          <button
+            v-if="showButton"
+            class="btn btn-link w-100"
+            @click="handleIncreaseLimit()"
+          >
+            Load more..
+          </button>
+        </div>
+      </div>
 
       <!-- No Applications Message -->
       <div class="text-center" v-else>
