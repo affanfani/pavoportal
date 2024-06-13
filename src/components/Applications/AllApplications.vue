@@ -76,55 +76,61 @@ onBeforeMount(() => {
     </h5>
     <div class="card-body">
       <ApplicationsSearch />
-      <table class="table table-striped" v-if="allApplications">
-        <thead>
-          <tr>
-            <th scope="col">Insured</th>
-            <th scope="col">Policy Type</th>
-            <th scope="col">Carrier</th>
-            <th scope="col">Status</th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="(application, index) in allApplications.slice(0, limit)"
-            :key="index"
-          >
-            <td>{{ application.insuredName }}</td>
-            <td>{{ application.policyLOBs }}</td>
-            <td>{{ application.carriers }}</td>
-            <td>
-              <span
-                class="badge rounded-pill"
-                :class="{
-                  'text-bg-secondary': application.status === 'created',
-                  'text-bg-info': [
-                    'quoteSelected',
-                    'insuredSigned',
-                    'brokerSigned',
-                  ].includes(application.status),
-                  'text-bg-success': application.status === 'activated',
-                  'text-bg-warning': application.status === 'intentToCancel',
-                  'text-bg-danger': application.status === 'cancelled',
-                }"
-                >{{ statusText[application.status] }}</span
-              >
-            </td>
-            <td width="10px">
-              <button
-                @click="handleViewDetails(application.uid)"
-                class="btn btn-link btn-sm"
-              >
-                View&nbsp;Details
-              </button>
-            </td>
-          </tr>
-        </tbody>
+      <div v-if="allApplications">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th scope="col">Insured</th>
+              <th scope="col">Policy Type</th>
+              <th scope="col">Carrier</th>
+              <th scope="col">Status</th>
+              <th scope="col"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(application, index) in allApplications.slice(0, limit)"
+              :key="index"
+            >
+              <td>{{ application.insuredName }}</td>
+              <td>{{ application.policyLOBs }}</td>
+              <td>{{ application.carriers }}</td>
+              <td>
+                <span
+                  class="badge rounded-pill"
+                  :class="{
+                    'text-bg-secondary': application.status === 'created',
+                    'text-bg-info': [
+                      'quoteSelected',
+                      'insuredSigned',
+                      'brokerSigned',
+                    ].includes(application.status),
+                    'text-bg-success': application.status === 'activated',
+                    'text-bg-warning': application.status === 'intentToCancel',
+                    'text-bg-danger': application.status === 'cancelled',
+                  }"
+                  >{{ statusText[application.status] }}</span
+                >
+              </td>
+              <td width="10px">
+                <button
+                  @click="handleViewDetails(application.uid)"
+                  class="btn btn-link btn-sm"
+                >
+                  View&nbsp;Details
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Show more applications -->
         <div>
-          <button @click="handleIncreaseLimit()">Load more</button>
+          <button class="btn btn-link w-100" @click="handleIncreaseLimit()">
+            Load more..
+          </button>
         </div>
-      </table>
+      </div>
 
       <!-- No Applications Message -->
       <div class="text-center" v-else>
