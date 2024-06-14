@@ -38,9 +38,12 @@ const statusText = computed(() => ({
 
 // Warning Text depending on status
 const warningText = computed(() => ({
-  latePayment: "<span style='font-weight: 600;'>URGENT NOTICE: Account Payment Overdue! Take action now to avoid cancellation.</span> <br>Contact hello@pavoinsure.com for assistance or connect with the policyholder to resolve the outstanding balance.",
-  intentToCancel: "<span style='font-weight: 600;'>URGENT NOTICE: Account Pending Cancellation! Take action now to avoid cancellation.</span> <br>Contact hello@pavoinsure.com for assistance or connect with the policyholder to resolve the outstanding balance.",
-  cancelled: "<span style='font-weight: 600;'>URGENT NOTICE: Account Cancelled due to Non-Payment!</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
+  latePayment:
+    "<span style='font-weight: 600;'>URGENT NOTICE: Account Payment Overdue! Take action now to avoid cancellation.</span> <br>Contact hello@pavoinsure.com for assistance or connect with the policyholder to resolve the outstanding balance.",
+  intentToCancel:
+    "<span style='font-weight: 600;'>URGENT NOTICE: Account Pending Cancellation! Take action now to avoid cancellation.</span> <br>Contact hello@pavoinsure.com for assistance or connect with the policyholder to resolve the outstanding balance.",
+  cancelled:
+    "<span style='font-weight: 600;'>URGENT NOTICE: Account Cancelled due to Non-Payment!</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
 }));
 
 // Handle Edit Application
@@ -76,11 +79,18 @@ const openToEdit = ref(false);
 
 watch(applicationData, (newValue) => {
   if (newValue) {
-    console.log(applicationData.value.status)
-    if (!["activated","latePayment","intentToCancel","cancelled"].includes(applicationData.value.status)) {
+    if (
+      !["activated", "latePayment", "intentToCancel", "cancelled"].includes(
+        applicationData.value.status
+      )
+    ) {
       showStepper.value = true;
     }
-    if (["latePayment","intentToCancel","cancelled"].includes(applicationData.value.status)) {
+    if (
+      ["latePayment", "intentToCancel", "cancelled"].includes(
+        applicationData.value.status
+      )
+    ) {
       showWarning.value = true;
     }
     if (applicationData.value.status === "created") {
@@ -106,7 +116,9 @@ watch(applicationData, (newValue) => {
     <h5 class="card-header">
       <div class="float-start me-2">Application Details</div>
       <div v-if="!showStepper">
-        <span class="badge rounded-pill status-bg-activated" >{{ statusText["activated"] }}</span>
+        <span class="badge rounded-pill status-bg-activated">{{
+          statusText["activated"]
+        }}</span>
       </div>
       <div v-if="openToEdit" class="float-end xs-text">
         <ul class="list-inline p-0 my-0">
@@ -130,7 +142,11 @@ watch(applicationData, (newValue) => {
 
       <!-- warning -->
       <div v-if="showWarning" class="row px-3">
-        <div class="alert alert-danger col-lg-12 text-center" role="alert" v-html="warningText[applicationData.status]"></div>
+        <div
+          class="alert alert-danger col-lg-12 text-center"
+          role="alert"
+          v-html="warningText[applicationData.status]"
+        ></div>
       </div>
 
       <div class="row">
