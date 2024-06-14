@@ -85,6 +85,7 @@ const onSubmit = (formData) => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
+              maxlength="10"
               :value="currentApplication.insured.contact.phone"
               name="contact.phone"
               class="form-control"

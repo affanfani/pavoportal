@@ -136,6 +136,7 @@ onMounted(async () => {
             <Field name="contact.phone" v-slot="{ field }">
               <input
                 v-bind="field"
+                maxlength="10"
                 @input="formattedPhoneNumber = $event.target.value"
                 :value="
                   currentApplication.insured.contact
