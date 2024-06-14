@@ -21,21 +21,14 @@ const allApplications = computed(() => {
   return applicationStore.getAllApplicationsData;
 });
 
-// Show Load More Button
-const showButton = ref(true);
-
 // Limit of applications to be displayed
 const limit = ref(25);
 
-// Increase Limit by 25
+// Load more and Increase Limit by 25
 const handleIncreaseLimit = () => {
   // Value increase by 25
   limit.value = limit.value + 25;
 
-  // hide load more button if limit is equal to all applications length
-  if (limit.value >= allApplications.value.length) {
-    showButton.value = false;
-  }
   // If limit is equal to all applications length - 25 then get more applications
   if (limit.value == allApplications.value.length - 25) {
     applicationStore.getApplications(allApplications.value.length);
@@ -144,13 +137,9 @@ onBeforeMount(() => {
           </tbody>
         </table>
 
-        <!-- Show more applications -->
-        <div>
-          <button
-            v-if="showButton"
-            class="btn btn-link w-100"
-            @click="handleIncreaseLimit()"
-          >
+        <!-- Show more applications if limit is less than applications length-->
+        <div v-if="allApplications.length > limit">
+          <button class="btn btn-link w-100" @click="handleIncreaseLimit()">
             Load more..
           </button>
         </div>
