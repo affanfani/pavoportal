@@ -14,7 +14,11 @@ const applicationData = computed(
 
 // show endorsements component
 const showEndorsements = computed(() =>
-  applicationData.value.status === "activated" ? true : false
+  ["latePayment", "intentToCancel", "activated"].includes(
+    applicationData.value.status
+  )
+    ? true
+    : false
 );
 
 // Get policy endorsements

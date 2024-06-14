@@ -23,6 +23,29 @@ const policiesNonEndorsement = computed(() => {
   );
 });
 
+// Status Text depending on status
+const statusText = computed(() => ({
+  created: "Select Quote",
+  quoteSelected: "Need Signatures",
+  insuredSigned: "Need Signatures",
+  brokerSigned: "Need Signatures",
+  completed: "Pending Approval",
+  activated: "Active",
+  latePayment: "Late Payment",
+  intentToCancel: "Intent to Cancel",
+  cancelled: "Canceled",
+}));
+
+// Warning Text depending on status
+const warningText = computed(() => ({
+  latePayment:
+    "<span style='font-weight: 600;'>URGENT NOTICE: Account Payment Overdue! Take action now to avoid cancellation.</span> <br>Contact hello@pavoinsure.com for assistance or connect with the policyholder to resolve the outstanding balance.",
+  intentToCancel:
+    "<span style='font-weight: 600;'>URGENT NOTICE: Account Pending Cancellation! Take action now to avoid cancellation.</span> <br>Contact hello@pavoinsure.com for assistance or connect with the policyholder to resolve the outstanding balance.",
+  cancelled:
+    "<span style='font-weight: 600;'>URGENT NOTICE: Account Cancelled due to Non-Payment!</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
+}));
+
 // Handle Edit Application
 const handleEditApplication = (applicationUID) => {
   router.push({
@@ -50,10 +73,26 @@ const handleUpdateFinanceDetails = (updatedDetails) => {
 };
 
 const showQuotes = ref(false);
+const showStepper = ref(false);
+const showWarning = ref(false);
 const openToEdit = ref(false);
 
 watch(applicationData, (newValue) => {
   if (newValue) {
+    if (
+      !["activated", "latePayment", "intentToCancel", "cancelled"].includes(
+        applicationData.value.status
+      )
+    ) {
+      showStepper.value = true;
+    }
+    if (
+      ["latePayment", "intentToCancel", "cancelled"].includes(
+        applicationData.value.status
+      )
+    ) {
+      showWarning.value = true;
+    }
     if (applicationData.value.status === "created") {
       showQuotes.value = true;
       openToEdit.value = true;
@@ -76,6 +115,11 @@ watch(applicationData, (newValue) => {
   <div class="card mt-5 cardPavo boxShadow" v-if="applicationData">
     <h5 class="card-header">
       <div class="float-start me-2">Application Details</div>
+      <div v-if="!showStepper">
+        <span class="badge rounded-pill status-bg-activated">{{
+          statusText["activated"]
+        }}</span>
+      </div>
       <div v-if="openToEdit" class="float-end xs-text">
         <ul class="list-inline p-0 my-0">
           <li class="list-inline-item">
@@ -92,8 +136,17 @@ watch(applicationData, (newValue) => {
     </h5>
     <div class="card-body">
       <!-- stepper -->
-      <div class="row">
+      <div v-if="showStepper" class="row">
         <HorizontalStepper :status="applicationData.status" />
+      </div>
+
+      <!-- warning -->
+      <div v-if="showWarning" class="row px-3">
+        <div
+          class="alert alert-danger col-lg-12 text-center"
+          role="alert"
+          v-html="warningText[applicationData.status]"
+        ></div>
       </div>
 
       <div class="row">

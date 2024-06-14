@@ -2,7 +2,7 @@
 import router from "@/router";
 import ApplicationsSearch from "@/components/Applications/ApplicationsSearch.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
-import { computed, onBeforeMount } from "vue";
+import { computed, onBeforeMount, ref } from "vue";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -11,7 +11,6 @@ const applicationStore = useApplicationStore();
 const allApplicationsSearch = computed(
   () => applicationStore.getApplicationsSearch
 );
-
 // Get Applications
 const allApplications = computed(() => {
   // If Search Term is not null return search results
@@ -22,6 +21,20 @@ const allApplications = computed(() => {
   return applicationStore.getAllApplicationsData;
 });
 
+// Limit of applications to be displayed
+const limit = ref(25);
+
+// Load more and Increase Limit by 25
+const handleIncreaseLimit = () => {
+  // Value increase by 25
+  limit.value = limit.value + 25;
+
+  // If limit is equal to all applications length - 25 then get more applications
+  if (limit.value == allApplications.value.length - 25) {
+    applicationStore.getApplications(allApplications.value.length);
+  }
+};
+
 // When Clicking New Quote
 const handleNewQuote = () => {
   router.push({ name: "applicationcreate" });
@@ -30,12 +43,14 @@ const handleNewQuote = () => {
 // Status Text depending on status
 const statusText = computed(() => ({
   created: "Select Quote",
-  quoteSelected: "Need Insured Signature",
-  insuredSigned: "Need Broker Signature",
-  brokerSigned: "Pending Approval",
-  activated: "Approved",
+  quoteSelected: "Need Signatures",
+  insuredSigned: "Need Signatures",
+  brokerSigned: "Need Signatures",
+  completed: "Pending Approval",
+  activated: "Active",
+  latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
-  cancelled: "Cancelled",
+  cancelled: "Canceled",
 }));
 
 const handleViewDetails = (applicationUID) => {
@@ -45,8 +60,9 @@ const handleViewDetails = (applicationUID) => {
   });
 };
 
-// When loading component Run :
+// When loading methods to Run :
 onBeforeMount(() => {
+  // get applications
   applicationStore.getApplications();
 });
 </script>
@@ -63,49 +79,81 @@ onBeforeMount(() => {
     </h5>
     <div class="card-body">
       <ApplicationsSearch />
-      <table class="table table-striped" v-if="allApplications">
-        <thead>
-          <tr>
-            <th scope="col">Insured</th>
-            <th scope="col">Policy Type</th>
-            <th scope="col">Carrier</th>
-            <th scope="col">Status</th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(application, index) in allApplications" :key="index">
-            <td>{{ application.insuredName }}</td>
-            <td>{{ application.policyLOBs }}</td>
-            <td>{{ application.carriers }}</td>
-            <td>
-              <span
-                class="badge rounded-pill"
-                :class="{
-                  'text-bg-secondary': application.status === 'created',
-                  'text-bg-info': [
-                    'quoteSelected',
-                    'insuredSigned',
-                    'brokerSigned',
-                  ].includes(application.status),
-                  'text-bg-success': application.status === 'activated',
-                  'text-bg-warning': application.status === 'intentToCancel',
-                  'text-bg-danger': application.status === 'cancelled',
-                }"
-                >{{ statusText[application.status] }}</span
-              >
-            </td>
-            <td width="10px">
-              <button
-                @click="handleViewDetails(application.uid)"
-                class="btn btn-link btn-sm"
-              >
-                View&nbsp;Details
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-if="allApplications">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th width="20%" scope="col">Insured</th>
+              <th scope="col">Policy Type</th>
+              <th scope="col">Carrier</th>
+              <th scope="col">Status</th>
+              <th scope="col"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(application, index) in allApplications.slice(0, limit)"
+              :key="index"
+            >
+              <td>{{ application.insuredName }}</td>
+              <td>
+                <ul class="detail-list">
+                  <li
+                    v-for="lob in application.policyLOBs.split(', ')"
+                    :key="lob"
+                  >
+                    {{ lob }}
+                  </li>
+                </ul>
+              </td>
+              <td>
+                <ul class="detail-list">
+                  <li
+                    v-for="carrier in application.carriers.split(', ')"
+                    :key="carrier"
+                  >
+                    {{ carrier }}
+                  </li>
+                </ul>
+              </td>
+              <td>
+                <span
+                  class="badge rounded-pill"
+                  :class="{
+                    'status-bg-select': application.status === 'created',
+                    'status-bg-signatures': [
+                      'quoteSelected',
+                      'insuredSigned',
+                      'brokerSigned',
+                    ].includes(application.status),
+                    'status-bg-pending': application.status === 'completed',
+                    'status-bg-activated': application.status === 'activated',
+                    'status-bg-late': application.status === 'latePayment',
+                    'status-bg-intent': application.status === 'intentToCancel',
+                    'status-bg-cancelled': application.status === 'cancelled',
+                  }"
+                  >{{ statusText[application.status] }}</span
+                >
+              </td>
+              <td width="10px">
+                <button
+                  @click="handleViewDetails(application.uid)"
+                  class="btn btn-link btn-sm"
+                >
+                  View&nbsp;Details
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Show more applications if limit is less than applications length-->
+        <div v-if="allApplications.length > limit">
+          <button class="btn btn-link w-100" @click="handleIncreaseLimit()">
+            Load more..
+          </button>
+        </div>
+      </div>
 
       <!-- No Applications Message -->
       <div class="text-center" v-else>
@@ -125,11 +173,17 @@ button.btn-sm {
   font-size: 12px;
 }
 table thead th {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: #006269 !important;
 }
 table tbody {
-  font-size: 12px;
+  font-size: 13px;
+}
+.detail-list {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+  line-height: normal;
 }
 </style>
