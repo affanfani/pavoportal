@@ -98,12 +98,22 @@ onBeforeMount(() => {
               <td>{{ application.insuredName }}</td>
               <td>
                 <ul class="detail-list">
-                  <li v-for="lob in application.policyLOBs.split(', ')" :key="lob">{{ lob }}</li>
+                  <li
+                    v-for="lob in application.policyLOBs.split(', ')"
+                    :key="lob"
+                  >
+                    {{ lob }}
+                  </li>
                 </ul>
               </td>
               <td>
                 <ul class="detail-list">
-                  <li v-for="carrier in application.carriers.split(', ')" :key="carrier">{{ carrier }}</li>
+                  <li
+                    v-for="carrier in application.carriers.split(', ')"
+                    :key="carrier"
+                  >
+                    {{ carrier }}
+                  </li>
                 </ul>
               </td>
               <td>
@@ -174,6 +184,6 @@ table tbody {
   list-style-type: none;
   padding: 0;
   margin: 0;
-  line-height: normal; 
+  line-height: normal;
 }
 </style>
