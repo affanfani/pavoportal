@@ -2,7 +2,7 @@
 
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
@@ -28,6 +28,29 @@ const validationSchema = yup.object({
     state: yup.string().required("Required"),
     zip: yup.string().required("Required"),
   }),
+});
+
+// Phone Number Formatter
+const rawPhoneNumber = ref("");
+const formattedPhoneNumber = computed({
+  get: () => {
+    const digitsOnly = rawPhoneNumber.value.replace(/\D/g, "");
+    if (digitsOnly.length >= 10) {
+      const areaCode = digitsOnly.slice(0, 3);
+      const firstPart = digitsOnly.slice(3, 6);
+      const secondPart = digitsOnly.slice(6, 10);
+      return `(${areaCode}) ${firstPart} ${secondPart}`;
+    } else {
+      return digitsOnly;
+    }
+  },
+  set: (newValue) => {
+    rawPhoneNumber.value = newValue;
+  },
+});
+
+watch(currentApplication, () => {
+  rawPhoneNumber.value = currentApplication.value.insured.contact.phone;
 });
 
 // Open policyInfo on submit
@@ -85,11 +108,17 @@ const onSubmit = (formData) => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              maxlength="10"
-              :value="currentApplication.insured.contact.phone"
+              @input="formattedPhoneNumber = $event.target.value"
+              :value="
+                currentApplication.insured.contact
+                  ? currentApplication.insured.contact.phone
+                  : formattedPhoneNumber
+              "
+              v-model="formattedPhoneNumber"
               name="contact.phone"
               class="form-control"
               id="insuredPhoneNumber"
+              maxlength="10"
               placeholder
             />
             <label for="insuredPhoneNumber">Insured Phone Number</label>
