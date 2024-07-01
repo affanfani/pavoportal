@@ -90,7 +90,9 @@ export const useApplicationStore = defineStore("application", {
             offset: offset,
             limit: limit,
             count: count,
-            filters: filters,
+            search: filters.search,
+            status: filters.status,
+            provider: filters.provider,
           },
           headers: {
             Authorization: "Bearer " + authToken,

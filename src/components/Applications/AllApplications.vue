@@ -99,8 +99,8 @@ onBeforeMount(() => {
               <td>
                 <ul class="detail-list">
                   <li
-                    v-for="lob in application.policyLOBs.split(', ')"
-                    :key="lob"
+                    v-for="(lob, index) in application.policyLOBs.split(', ')"
+                    :key="index"
                   >
                     {{ lob }}
                   </li>
@@ -109,8 +109,8 @@ onBeforeMount(() => {
               <td>
                 <ul class="detail-list">
                   <li
-                    v-for="carrier in application.carriers.split(', ')"
-                    :key="carrier"
+                    v-for="(carrier, index) in application.carriers.split(', ')"
+                    :key="index"
                   >
                     {{ carrier }}
                   </li>

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 
 // Loading Stores
@@ -11,6 +11,9 @@ const allApplications = computed(() => applicationStore.getAllApplicationsData);
 // Search Term empty
 const searchTerm = ref("");
 
+// Debounce Timeout
+let debounceTimeout = null;
+
 // getting props
 const props = defineProps(["statusText"]);
 
@@ -19,27 +22,31 @@ const selectedStatus = ref("");
 
 // Filter Applications by search term
 const filteredApplications = () => {
+  const filters = {};
+
   // If search term is empty return Null for all applications
   if (!searchTerm.value.length === 0) {
     return null;
   }
+
   // else filter applications by search term
   applicationStore.allApplicationsSearch = allApplications.value.filter(
     (application) =>
       application.insuredName
         .toLowerCase()
-        .includes(searchTerm.value.toLowerCase())
+        .includes(searchTerm.value.toLowerCase()) &&
+      application.status.includes(selectedStatus.value)
   );
-};
 
-const filterByStatus = () => {
-  const filters = {
-    search: searchTerm.value.toLowerCase(),
-    provider: "",
-    status: selectedStatus.value,
-  };
-
-  applicationStore.getFilteredApplications(0, 100, false, filters);
+  // Make call to DB if search term is greater than 2
+  if (searchTerm.value.length > 2) {
+    clearTimeout(debounceTimeout);
+    debounceTimeout = setTimeout(() => {
+      searchTerm.value != "" &&
+        (filters.search = searchTerm.value.toLowerCase());
+      applicationStore.getFilteredApplications(0, 100, false, filters);
+    }, 2000); // 2 seconds delay
+  }
 };
 
 const uniqueStatusText = computed(() => {
@@ -55,6 +62,14 @@ const uniqueStatusText = computed(() => {
   });
 
   return uniqueStatuses;
+});
+
+// Clear search term on mounted
+onMounted(() => {
+  // Do nothing if applcationsSearch is not null
+  if (applicationStore.allApplicationsSearch !== null) {
+    filteredApplications();
+  }
 });
 </script>
 
@@ -72,7 +87,7 @@ const uniqueStatusText = computed(() => {
     <div class="col-md-4">
       <select
         class="form-select"
-        @change="filterByStatus"
+        @change="filteredApplications()"
         v-model="selectedStatus"
       >
         <option value="">Status</option>
