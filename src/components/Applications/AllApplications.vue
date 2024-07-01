@@ -78,7 +78,7 @@ onBeforeMount(() => {
       </div>
     </h5>
     <div class="card-body">
-      <ApplicationsSearch />
+      <ApplicationsSearch :status-text="statusText" />
       <div v-if="allApplications">
         <table class="table table-striped">
           <thead>
