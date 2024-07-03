@@ -39,14 +39,14 @@ const filteredApplications = () => {
   );
 
   // Make call to DB if search term is greater than 2
-  if (searchTerm.value.length > 2) {
-    clearTimeout(debounceTimeout);
-    debounceTimeout = setTimeout(() => {
-      searchTerm.value != "" &&
-        (filters.search = searchTerm.value.toLowerCase());
-      applicationStore.getFilteredApplications(0, 100, false, filters);
-    }, 2000); // 2 seconds delay
-  }
+  // if (searchTerm.value.length > 2) {
+  //   clearTimeout(debounceTimeout);
+  //   debounceTimeout = setTimeout(() => {
+  //     searchTerm.value != "" &&
+  //       (filters.search = searchTerm.value.toLowerCase());
+  //     applicationStore.getFilteredApplications(0, 100, false, filters);
+  //   }, 2000); // 2 seconds delay
+  // }
 };
 
 const uniqueStatusText = computed(() => {

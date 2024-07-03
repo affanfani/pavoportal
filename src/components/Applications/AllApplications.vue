@@ -3,6 +3,8 @@ import router from "@/router";
 import ApplicationsSearch from "@/components/Applications/ApplicationsSearch.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { computed, onBeforeMount, ref } from "vue";
+import DataTable from "primevue/datatable";
+import Column from "primevue/column";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -79,73 +81,98 @@ onBeforeMount(() => {
     </h5>
     <div class="card-body">
       <ApplicationsSearch :status-text="statusText" />
+
       <div v-if="allApplications">
-        <table class="table table-striped">
-          <thead>
-            <tr>
-              <th width="20%" scope="col">Insured</th>
-              <th scope="col">Policy Type</th>
-              <th scope="col">Carrier</th>
-              <th scope="col">Status</th>
-              <th scope="col"></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="(application, index) in allApplications.slice(0, limit)"
-              :key="index"
-            >
-              <td>{{ application.insuredName }}</td>
-              <td>
-                <ul class="detail-list">
-                  <li
-                    v-for="(lob, index) in application.policyLOBs.split(', ')"
-                    :key="index"
-                  >
-                    {{ lob }}
-                  </li>
-                </ul>
-              </td>
-              <td>
-                <ul class="detail-list">
-                  <li
-                    v-for="(carrier, index) in application.carriers.split(', ')"
-                    :key="index"
-                  >
-                    {{ carrier }}
-                  </li>
-                </ul>
-              </td>
-              <td>
-                <span
-                  class="badge rounded-pill"
-                  :class="{
-                    'status-bg-select': application.status === 'created',
-                    'status-bg-signatures': [
-                      'quoteSelected',
-                      'insuredSigned',
-                      'brokerSigned',
-                    ].includes(application.status),
-                    'status-bg-pending': application.status === 'completed',
-                    'status-bg-activated': application.status === 'activated',
-                    'status-bg-late': application.status === 'latePayment',
-                    'status-bg-intent': application.status === 'intentToCancel',
-                    'status-bg-cancelled': application.status === 'cancelled',
-                  }"
-                  >{{ statusText[application.status] }}</span
+        <DataTable
+          :value="allApplications.slice(0, limit)"
+          stripedRows
+          removableSort
+          tableStyle="min-width: 100%"
+        >
+          <Column
+            field="insuredName"
+            header="Insured"
+            :sortable="true"
+            style="width: 25%"
+          >
+            <template #body="slotProps">
+              {{ slotProps.data.insuredName }}
+            </template>
+          </Column>
+          <Column
+            field="policyLOBs"
+            header="Policy Type"
+            :sortable="true"
+            style="width: 25%"
+          >
+            <template #body="slotProps">
+              <ul class="detail-list">
+                <li
+                  v-for="(lob, index) in slotProps.data.policyLOBs.split(', ')"
+                  :key="index"
                 >
-              </td>
-              <td width="10px">
-                <button
-                  @click="handleViewDetails(application.uid)"
-                  class="btn btn-link btn-sm"
+                  {{ lob }}
+                </li>
+              </ul>
+            </template>
+          </Column>
+          <Column
+            field="carriers"
+            header="Carrier"
+            :sortable="true"
+            style="width: 25%"
+          >
+            <template #body="slotProps">
+              <ul class="detail-list">
+                <li
+                  v-for="(carrier, index) in slotProps.data.carriers.split(
+                    ', '
+                  )"
+                  :key="index"
                 >
-                  View&nbsp;Details
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                  {{ carrier }}
+                </li>
+              </ul>
+            </template>
+          </Column>
+          <Column
+            field="status"
+            header="Status"
+            :sortable="true"
+            style="width: 25%"
+          >
+            <template #body="slotProps">
+              <span
+                class="badge rounded-pill"
+                :class="{
+                  'status-bg-select': slotProps.data.status === 'created',
+                  'status-bg-signatures': [
+                    'quoteSelected',
+                    'insuredSigned',
+                    'brokerSigned',
+                  ].includes(slotProps.data.status),
+                  'status-bg-pending': slotProps.data.status === 'completed',
+                  'status-bg-activated': slotProps.data.status === 'activated',
+                  'status-bg-late': slotProps.data.status === 'latePayment',
+                  'status-bg-intent':
+                    slotProps.data.status === 'intentToCancel',
+                  'status-bg-cancelled': slotProps.data.status === 'cancelled',
+                }"
+                >{{ statusText[slotProps.data.status] }}</span
+              >
+            </template>
+          </Column>
+          <Column>
+            <template #body="slotProps">
+              <button
+                @click="handleViewDetails(slotProps.data.uid)"
+                class="btn btn-link btn-sm"
+              >
+                View&nbsp;Details
+              </button>
+            </template>
+          </Column>
+        </DataTable>
 
         <!-- Show more applications if limit is less than applications length-->
         <div v-if="allApplications.length > limit">
