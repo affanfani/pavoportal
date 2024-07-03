@@ -18,6 +18,13 @@ export const useAgencyStore = defineStore("agency", {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
 
+      // If file is uploaded then true else False
+      if (typeof formParams.files.eoFile === "undefined") {
+        formParams.agencyData.eoUpload = false;
+      } else {
+        formParams.agencyData.eoUpload = true;
+      }
+
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
         .post(
