@@ -27,7 +27,7 @@ export const useApplicationStore = defineStore("application", {
 
   actions: {
     // Get Applications
-    async getApplications(offset = 0, limit = 100, search = "") {
+    async getApplications(offset = 0) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -39,8 +39,6 @@ export const useApplicationStore = defineStore("application", {
           params: {
             agency_uid: authAgencyUUID,
             offset: offset,
-            limit: limit,
-            search: search,
           },
           headers: {
             Authorization: "Bearer " + authToken,
@@ -56,6 +54,53 @@ export const useApplicationStore = defineStore("application", {
             } else {
               this.allApplicationsData = res.data.applications;
             }
+          }
+        })
+        .catch((e) => {
+          // Catch Unauthorized and sign out user
+          if (e.response && e.response.status && e.response.status === 401) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Session Expired",
+              "Your session has expired. Please sign in again."
+            );
+            authStore.signOutUser();
+          }
+          console.log(e);
+        });
+      return;
+    },
+
+    async getFilteredApplications(
+      offset = 0,
+      limit = 100,
+      count = false,
+      filters = {}
+    ) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const authAgencyUUID = authStore.getAuthUser.agencyUID;
+
+      // Call endpoint to get all applications
+      await axios
+        .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/", {
+          params: {
+            agency_uid: authAgencyUUID,
+            offset: offset,
+            limit: limit,
+            count: count,
+            search: filters.search,
+            status: filters.status,
+            provider: filters.provider,
+          },
+          headers: {
+            Authorization: "Bearer " + authToken,
+          },
+        })
+        .then((res) => {
+          if (res.status === 200) {
+            this.allApplicationsSearch = res.data.applications;
           }
         })
         .catch((e) => {
