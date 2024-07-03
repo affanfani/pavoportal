@@ -11,9 +11,6 @@ export const useAgencyStore = defineStore("agency", {
   actions: {
     // Create New Agency
     async createAgency(formParams) {
-      console.log(formParams);
-      return;
-
       // Show loader
       this.isLoadingCreate = true;
 
@@ -23,9 +20,9 @@ export const useAgencyStore = defineStore("agency", {
 
       // If file is uploaded then true else False
       if (typeof formParams.files.eoFile === "undefined") {
-        formParams.agent.eoUpload = false;
+        formParams.agencyData.eoUpload = false;
       } else {
-        formParams.agent.eoUpload = true;
+        formParams.agencyData.eoUpload = true;
       }
 
       // Call endpoint agencies to add and verify it doesnt exist
