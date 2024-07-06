@@ -26,7 +26,9 @@ export const useApplicationStore = defineStore("application", {
   }),
 
   actions: {
-    // Get Applications
+    ////////////////////////////////////////
+    // Get All Applications
+    ////////////////////////////////////////
     async getApplications(offset = 0) {
       // get Auth Variables
       const authStore = useAuthStore();
@@ -57,25 +59,19 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
-          }
-          console.log(e);
+          checkSessionAndErrors(e);
         });
       return;
     },
 
+    ////////////////////////////////////////
+    // Get Filtered Applications
+    ////////////////////////////////////////
     async getFilteredApplications(
       offset = 0,
-      limit = 100,
-      count = false,
-      filters = {}
+      filters = {},
+      limit = 10000,
+      count = false
     ) {
       // get Auth Variables
       const authStore = useAuthStore();
@@ -88,11 +84,11 @@ export const useApplicationStore = defineStore("application", {
           params: {
             agency_uid: authAgencyUUID,
             offset: offset,
-            limit: limit,
-            count: count,
             search: filters.search,
             status: filters.status,
             provider: filters.provider,
+            limit: limit,
+            count: count,
           },
           headers: {
             Authorization: "Bearer " + authToken,
@@ -104,16 +100,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
-          }
-          console.log(e);
+          checkSessionAndErrors(e);
         });
       return;
     },
@@ -151,16 +138,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
-          }
-          console.log(e);
+          checkSessionAndErrors(e);
         });
       // Stop the loader
       this.isLoadingApplication = false;
@@ -190,16 +168,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
-          }
-          console.log(e);
+          checkSessionAndErrors(e);
         });
       return;
     },
@@ -238,16 +207,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
-          }
-          console.log(e);
+          checkSessionAndErrors(e);
         });
       // Stop the loader
       this.isLoadingApplication = false;
@@ -286,16 +246,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
-          }
-          console.log(e);
+          checkSessionAndErrors(e);
         });
       return;
     },
@@ -330,16 +281,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
-          }
-          console.log(e);
+          checkSessionAndErrors(e);
         });
       return;
     },
@@ -377,16 +319,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
-          }
-          console.log(e);
+          checkSessionAndErrors(e);
         });
       // Stop the loader
       this.isLoadingApplication = false;
@@ -438,6 +371,20 @@ export const useApplicationStore = defineStore("application", {
         isEndorsement: true,
         policies: [],
       };
+    },
+
+    async checkSessionAndErrors(e) {
+      // Catch Unauthorized and sign out user
+      if (e.response && e.response.status && e.response.status === 401) {
+        const toastStore = useToastStore();
+        toastStore.showToastNotification(
+          "Session Expired",
+          "Your session has expired. Please sign in again."
+        );
+        const authStore = useAuthStore();
+        authStore.signOutUser();
+      }
+      console.log(e);
     },
   },
 
