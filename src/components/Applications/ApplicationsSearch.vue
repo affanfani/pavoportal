@@ -21,7 +21,7 @@ const props = defineProps(["statusText"]);
 const selectedStatus = ref("");
 
 // Filter Applications by search term
-const filteredApplications = () => {
+const filterApplications = () => {
   const filters = {};
 
   // If search term is empty return Null for all applications
@@ -37,6 +37,11 @@ const filteredApplications = () => {
         .includes(searchTerm.value.toLowerCase()) &&
       application.status.includes(selectedStatus.value)
   );
+
+  // If search term is less than 2 and status is empty
+  if (searchTerm.value.length <= 2 && selectedStatus.value === "") {
+    return null;
+  }
 
   clearTimeout(debounceTimeout);
   debounceTimeout = setTimeout(() => {
@@ -69,7 +74,7 @@ const uniqueStatusText = computed(() => {
 onMounted(() => {
   // Do nothing if applcationsSearch is not null
   if (applicationStore.allApplicationsSearch !== null) {
-    filteredApplications();
+    filterApplications();
   }
 });
 </script>
@@ -79,7 +84,7 @@ onMounted(() => {
     <div class="col-md-8">
       <input
         class="form-control mb-4"
-        @input="filteredApplications()"
+        @input="filterApplications()"
         type="text"
         v-model="searchTerm"
         placeholder="Search Insured..."
@@ -88,7 +93,7 @@ onMounted(() => {
     <div class="col-md-4">
       <select
         class="form-select"
-        @change="filteredApplications()"
+        @change="filterApplications()"
         v-model="selectedStatus"
       >
         <option value="">Status</option>

@@ -84,9 +84,9 @@ export const useApplicationStore = defineStore("application", {
           params: {
             agency_uid: authAgencyUUID,
             offset: offset,
-            search: filters.search,
-            status: filters.status,
-            provider: filters.provider,
+            search: filters.search ? filters.search : "",
+            status: filters.status ? filters.status : "",
+            provider: filters.provider ? filters.provider : "",
             limit: limit,
             count: count,
           },
