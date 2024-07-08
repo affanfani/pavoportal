@@ -7,7 +7,7 @@ const steps = {
   created: "Select Quote",
   quoteSelected: "Insured to Sign",
   insuredSigned: "Broker to Sign",
-  brokerSigned: "Pending Approval",
+  completed: "Pending Approval",
   activated: "Approved",
 };
 
@@ -16,7 +16,7 @@ const stepperStatus = {
   created: 1,
   quoteSelected: 2,
   insuredSigned: 3,
-  brokerSigned: 4,
+  completed: 4,
   activated: 5,
 };
 </script>
