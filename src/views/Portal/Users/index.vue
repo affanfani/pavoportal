@@ -1,5 +1,3 @@
-<!-- @format -->
-
 <script setup>
 import AllUsers from "@/components/Users/AllUsers.vue";
 </script>
