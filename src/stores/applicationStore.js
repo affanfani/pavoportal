@@ -59,7 +59,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          checkSessionAndErrors(e);
+          this.checkSessionAndErrors(e);
         });
       return;
     },
@@ -100,7 +100,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          checkSessionAndErrors(e);
+          this.checkSessionAndErrors(e);
         });
       return;
     },
@@ -138,7 +138,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          checkSessionAndErrors(e);
+          this.checkSessionAndErrors(e);
         });
       // Stop the loader
       this.isLoadingApplication = false;
@@ -168,7 +168,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          checkSessionAndErrors(e);
+          this.checkSessionAndErrors(e);
         });
       return;
     },
@@ -207,7 +207,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          checkSessionAndErrors(e);
+          this.checkSessionAndErrors(e);
         });
       // Stop the loader
       this.isLoadingApplication = false;
@@ -246,7 +246,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          checkSessionAndErrors(e);
+          this.checkSessionAndErrors(e);
         });
       return;
     },
@@ -281,7 +281,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          checkSessionAndErrors(e);
+          this.checkSessionAndErrors(e);
         });
       return;
     },
@@ -319,7 +319,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          checkSessionAndErrors(e);
+          this.checkSessionAndErrors(e);
         });
       // Stop the loader
       this.isLoadingApplication = false;
