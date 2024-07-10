@@ -55,11 +55,11 @@ const router = createRouter({
     },
 
     // Dashboard view
-    // {
-    //   path: "/portal/dashboard",
-    //   name: "dashboard",
-    //   component: DashboardView,
-    // },
+    {
+      path: "/portal/dashboard",
+      name: "dashboard",
+      component: DashboardView,
+    },
 
     // Applications views
     {

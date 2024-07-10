@@ -56,6 +56,7 @@ const uniqueStatusText = computed(() => {
 
   Object.keys(props.statusText).forEach((status) => {
     const label = props.statusText[status];
+    console.log(uniqueStatuses);
     if (!uniqueLabels.has(label)) {
       uniqueLabels.add(label); // Add label to Set to ensure uniqueness
       uniqueStatuses[status] = label; // Add status to the result object
