@@ -55,12 +55,20 @@ const filterApplications = () => {
   }, 1600); // 1.6 seconds delay
 };
 
+// Unique Status Text
 const uniqueStatusText = computed(() => {
   const uniqueLabels = new Set(); // Use a Set to store unique labels
   const uniqueStatuses = {}; // Object to store statuses with unique labels
 
   Object.keys(props.statusText).forEach((status) => {
     const label = props.statusText[status];
+
+    // Remove Select Quote from the list
+    if (label === "Select Quote") {
+      return;
+    }
+
+    // Remove duplicate labels
     if (!uniqueLabels.has(label)) {
       uniqueLabels.add(label); // Add label to Set to ensure uniqueness
       uniqueStatuses[status] = label; // Add status to the result object
