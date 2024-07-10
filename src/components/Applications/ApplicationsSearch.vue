@@ -21,7 +21,7 @@ const props = defineProps(["statusText"]);
 const selectedStatus = ref("");
 
 // Filter Applications by search term
-const filteredApplications = () => {
+const filterApplications = () => {
   const filters = {};
 
   // If search term is empty return Null for all applications
@@ -38,6 +38,11 @@ const filteredApplications = () => {
       application.status.includes(selectedStatus.value)
   );
 
+  // If search term is less than 2 and status is empty
+  if (searchTerm.value.length <= 2 && selectedStatus.value === "") {
+    return null;
+  }
+
   clearTimeout(debounceTimeout);
   debounceTimeout = setTimeout(() => {
     // Get search term and status for filtering
@@ -50,12 +55,20 @@ const filteredApplications = () => {
   }, 1600); // 1.6 seconds delay
 };
 
+// Unique Status Text
 const uniqueStatusText = computed(() => {
   const uniqueLabels = new Set(); // Use a Set to store unique labels
   const uniqueStatuses = {}; // Object to store statuses with unique labels
 
   Object.keys(props.statusText).forEach((status) => {
     const label = props.statusText[status];
+
+    // Remove Select Quote from the list
+    if (label === "Select Quote") {
+      return;
+    }
+
+    // Remove duplicate labels
     if (!uniqueLabels.has(label)) {
       uniqueLabels.add(label); // Add label to Set to ensure uniqueness
       uniqueStatuses[status] = label; // Add status to the result object
@@ -69,7 +82,7 @@ const uniqueStatusText = computed(() => {
 onMounted(() => {
   // Do nothing if applcationsSearch is not null
   if (applicationStore.allApplicationsSearch !== null) {
-    filteredApplications();
+    filterApplications();
   }
 });
 </script>
@@ -79,7 +92,7 @@ onMounted(() => {
     <div class="col-md-8">
       <input
         class="form-control mb-4"
-        @input="filteredApplications()"
+        @input="filterApplications()"
         type="text"
         v-model="searchTerm"
         placeholder="Search Insured..."
@@ -88,7 +101,7 @@ onMounted(() => {
     <div class="col-md-4">
       <select
         class="form-select"
-        @change="filteredApplications()"
+        @change="filterApplications()"
         v-model="selectedStatus"
       >
         <option value="">Status</option>
