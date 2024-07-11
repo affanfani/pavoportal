@@ -53,7 +53,7 @@ const setChartOptions = () => {
   return {
     maintainAspectRatio: true,
     indexAxis: "y",
-    aspectRatio: 1.7,
+    aspectRatio: 1,
     plugins: {
       tooltips: {
         mode: "index",
@@ -97,7 +97,7 @@ onBeforeMount(() => {
 
 <template>
   <div>
-    <div class="card my-5 boxShadow cardPavo">
+    <div class="card mt-5 boxShadow cardPavo">
       <h6 class="card-header">
         <div class="float-start">Finance Company Metrics</div>
       </h6>
@@ -112,3 +112,9 @@ onBeforeMount(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.card-body {
+  height: 350px;
+}
+</style>
