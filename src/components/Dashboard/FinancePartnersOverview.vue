@@ -1,20 +1,6 @@
 <script setup>
-import { useApplicationStore } from "@/stores/applicationStore";
-import { computed, onBeforeMount, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import Chart from "primevue/chart";
-
-// Loading Stores
-const applicationStore = useApplicationStore();
-
-// Get Applications
-const allApplications = computed(() => {
-  // If Search Term is not null return search results
-  if (allApplicationsSearch.value !== null) {
-    return allApplicationsSearch.value;
-  }
-  // Else return all applications
-  return applicationStore.getAllApplicationsData;
-});
 
 onMounted(() => {
   chartData.value = setChartData();
@@ -53,7 +39,7 @@ const setChartOptions = () => {
   return {
     maintainAspectRatio: true,
     indexAxis: "y",
-    aspectRatio: 1,
+    aspectRatio: 1.3,
     plugins: {
       tooltips: {
         mode: "index",
@@ -87,12 +73,6 @@ const setChartOptions = () => {
     },
   };
 };
-
-// When loading methods to Run :
-onBeforeMount(() => {
-  // get applications
-  applicationStore.getApplications();
-});
 </script>
 
 <template>
