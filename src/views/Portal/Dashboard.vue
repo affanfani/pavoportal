@@ -5,8 +5,7 @@ import NotYetApproved from "@/components/NotYetApproved.vue";
 import TotalAccountByStatus from "@/components/Dashboard/TotalAccountByStatus.vue";
 import FinancePartnersOverview from "@/components/Dashboard/FinancePartnersOverview.vue";
 import LatestApplications from "@/components/Dashboard/LatestApplications.vue";
-import LatePaymentsApplications from "@/components/Dashboard/LatePaymentsApplications.vue";
-
+import MonthlyActivityByStatus from "@/components/Dashboard/MonthlyActivityByStatus.vue";
 // Loading Stores
 const authStore = useAuthStore();
 
@@ -19,10 +18,10 @@ const isApproved = computed(() => authStore.getIsApproved);
     <NotYetApproved v-if="!isApproved" />
     <div class="main-container" v-else>
       <div class="row">
+        <div class="col-lg-6 col-xl-5"><LatestApplications /></div>
         <div class="col-lg-6 col-xl-3"><TotalAccountByStatus /></div>
         <div class="col-lg-6 col-xl-4"><FinancePartnersOverview /></div>
-        <div class="col-lg-6 col-xl-5"><LatestApplications /></div>
-        <div class="col-lg-6 col-xl-5"><LatePaymentsApplications /></div>
+        <div class="col-lg-6 col-xl-6"><MonthlyActivityByStatus /></div>
       </div>
     </div>
   </div>

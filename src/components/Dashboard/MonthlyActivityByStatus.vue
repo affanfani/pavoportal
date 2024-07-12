@@ -46,6 +46,14 @@ const setChartData = () => {
         backgroundColor: "red",
         tension: 0,
       },
+      {
+        label: "Late Payment",
+        data: [3, 5, 2, 12, 9, 3],
+        fill: false,
+        borderColor: "purple",
+        backgroundColor: "purple",
+        tension: 0,
+      },
     ],
   };
 };
@@ -60,7 +68,7 @@ onBeforeMount(() => {
   <div>
     <div class="card mt-5 boxShadow cardPavo">
       <h6 class="card-header">
-        <div class="float-start">Accounts With Late Payments</div>
+        <div class="float-start">Month over Month Activity</div>
       </h6>
       <div class="card-body">
         <Chart type="line" :data="chartData" class="h-[30rem] mt-4" />
