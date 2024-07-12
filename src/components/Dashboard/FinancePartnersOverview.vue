@@ -97,4 +97,9 @@ const setChartOptions = () => {
 .card-body {
   height: 350px;
 }
+@media (max-width: 992px) {
+  .card-body {
+    height: auto;
+  }
+}
 </style>

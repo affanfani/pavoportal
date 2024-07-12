@@ -63,7 +63,7 @@ onBeforeMount(() => {
         <div class="float-start">Accounts With Late Payments</div>
       </h6>
       <div class="card-body">
-        <Chart type="line" :data="chartData" class="h-[30rem] mt-5" />
+        <Chart type="line" :data="chartData" class="h-[30rem] mt-4" />
       </div>
     </div>
   </div>
@@ -72,5 +72,10 @@ onBeforeMount(() => {
 <style scoped>
 .card-body {
   height: 350px;
+}
+@media (max-width: 992px) {
+  .card-body {
+    height: auto;
+  }
 }
 </style>
