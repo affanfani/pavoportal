@@ -34,6 +34,11 @@ const handleGoToUsers = () => {
 const handleSignOut = () => {
   authStore.signOutUser();
 };
+
+// When Clicking New Quote
+const handleNewQuote = () => {
+  router.push({ name: "applicationcreate" });
+};
 </script>
 
 <template>
@@ -108,6 +113,11 @@ const handleSignOut = () => {
           <!-- Profile  -->
           <div class="d-flex">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <li class="nav-item">
+                <button @click="handleNewQuote" class="btn btn-info me-4">
+                  Start New Quote
+                </button>
+              </li>
               <li class="nav-item dropdown">
                 <a
                   class="nav-link dropdown-toggle"
