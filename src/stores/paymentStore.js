@@ -5,12 +5,13 @@ export const usePaymentStore = defineStore("payment", {
   state: () => ({
     paymentData: null,
 
-    applicationSchema: {
-      agencyUID: "",
-      brokerSignatureEmail: "",
-      type: "Commercial",
-      insured: {},
-      policies: [],
+    paymentSchema: {
+      applicationUid: "",
+      paymentType: "down_payment",
+      paymentMethod: "",
+      notes: "",
+      creditCard: {},
+      bankAccount: {},
     },
   }),
 

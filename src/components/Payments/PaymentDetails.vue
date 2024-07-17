@@ -1,10 +1,13 @@
 <script setup>
 import { usePaymentStore } from "@/stores/paymentStore";
-import { ref, onBeforeMount, computed } from "vue";
-import { useRoute } from "vue-router";
+import MainLoading from "@/components/Loaders/MainLoading.vue";
+import PavoLogo from "@/assets/img/pavo_logo.png";
 import capital from "@/assets/img/capital.png";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
+import { formatCurrency } from "@/utils/format";
+import { ref, onBeforeMount, computed } from "vue";
+import { useRoute } from "vue-router";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 
@@ -88,58 +91,125 @@ onBeforeMount(() => {
       <h5 class="card-header">
         <div class="float-start">Payment Information</div>
       </h5>
-      <div class="card-body py-4">
+      <!-- Show Loader while getting data -->
+      <MainLoading v-if="!paymentData" />
+
+      <!-- When getting data show -->
+      <div class="card-body py-4" v-else>
         <div class="row">
-          <div class="offset-lg-3 col-lg-3">
-            <div class="card">
+          <div class="offset-lg-3 col-sm-6 col-lg-3">
+            <img
+              class="py-5 px-4"
+              :src="getImageUrl(paymentData.provider)"
+              alt="Provider Image"
+              style="max-width: 100%"
+            />
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <h5 class="subTitle">Finance Details</h5>
+            <ul class="list-unstyled">
+              <li>
+                <b>Insured :</b>
+                {{ paymentData.insured }}
+              </li>
+              <li>
+                <b>Amount financed :</b>
+                {{
+                  formatCurrency(paymentData.financing_details.amount_financed)
+                }}
+              </li>
+              <li>
+                <b>Down Payment :</b>
+                {{ formatCurrency(paymentData.financing_details.down_payment) }}
+              </li>
+              <li>
+                <b>Number of Payments :</b>
+                {{ paymentData.financing_details.number_of_payments }}
+              </li>
+              <li>
+                <b>Monthly Payment :</b>
+                {{
+                  formatCurrency(paymentData.financing_details.monthly_payment)
+                }}
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Payment Methods -->
+        <div class="row mt-4">
+          <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Method</h6>
+          <div class="offset-lg-3 col-sm-6 col-lg-3">
+            <div
+              class="card clickable"
+              :class="{ activePayment: paymentType == 'card' }"
+              @click="paymentType = 'card'"
+            >
               <div class="card-body">
                 <h5 class="card-title">Credit Card</h5>
                 <hr />
                 <ul class="list-unstyled">
                   <li>
                     Amount
-                    <span class="float-end">$0.00</span>
+                    <span class="float-end">
+                      {{ formatCurrency(paymentData.payment_details.amount) }}
+                    </span>
                   </li>
                   <li>
                     Fee
-                    <span class="float-end">Add Invoices</span>
+                    <span class="float-end">
+                      {{
+                        formatCurrency(
+                          paymentData.payment_details.fees.creditCardPayerFee
+                        )
+                      }}
+                    </span>
                   </li>
                   <li>
                     Total
-                    <span class="float-end">$0.00</span>
+                    <span class="float-end">
+                      {{ formatCurrency(paymentData.payment_details.total.cc) }}
+                    </span>
                   </li>
                 </ul>
               </div>
             </div>
           </div>
-          <div class="col-lg-3">
-            <div class="card">
+          <div class="col-lg-3 col-sm-6">
+            <div
+              class="card clickable"
+              :class="{ activePayment: paymentType == 'ach' }"
+              @click="paymentType = 'ach'"
+            >
               <div class="card-body">
                 <h5 class="card-title">ACH</h5>
                 <hr />
                 <ul class="list-unstyled">
                   <li>
                     Amount
-                    <span class="float-end">$0.00</span>
+                    <span class="float-end">
+                      {{ formatCurrency(paymentData.payment_details.amount) }}
+                    </span>
                   </li>
                   <li>
                     Fee
-                    <span class="float-end">Add Invoices</span>
+                    <span class="float-end">
+                      {{
+                        formatCurrency(
+                          paymentData.payment_details.fees.achPayerFee
+                        )
+                      }}
+                    </span>
                   </li>
                   <li>
                     Total
-                    <span class="float-end">$0.00</span>
+                    <span class="float-end">
+                      {{
+                        formatCurrency(paymentData.payment_details.total.ach)
+                      }}
+                    </span>
                   </li>
                 </ul>
-                <div class="form-check">
-                  <Field
-                    class="form-check-input"
-                    value="ach"
-                    type="radio"
-                    name="paymentType"
-                    v-model="paymentType"
-                  />
-                </div>
               </div>
             </div>
           </div>
@@ -148,7 +218,7 @@ onBeforeMount(() => {
         <div class="mt-4" v-if="paymentType == 'card'">
           <Form @submit="onSubmit" :validation-schema="validationSchemaCard">
             <div class="row">
-              <h6 class="offset-lg-3 col-lg-6">Credit/ Debit Card</h6>
+              <h6 class="offset-lg-3 col-lg-6 subTitle">Credit/ Debit Card</h6>
               <!-- Name on Card -->
               <div class="col-lg-6 offset-lg-3">
                 <div class="form-floating mb-3">
@@ -259,7 +329,7 @@ onBeforeMount(() => {
 
               <!-- Notes -->
               <div class="col-lg-6 offset-lg-3 mt-3">
-                <h6>Notes</h6>
+                <h6 class="subTitle">Notes</h6>
                 <div class="form-floating mb-3">
                   <Field
                     as="textarea"
@@ -279,7 +349,7 @@ onBeforeMount(() => {
                   Inc. to debit my account.
                 </p>
                 <button type="submit" class="btn btn-primary">
-                  Submit Payment Information
+                  Submit Payment
                 </button>
               </div>
             </div>
@@ -290,7 +360,7 @@ onBeforeMount(() => {
         <div class="mt-4" v-else>
           <Form @submit="onSubmit" :validation-schema="validationSchemaAch">
             <div class="row">
-              <h6 class="offset-lg-3 col-lg-6">ACH Transaction</h6>
+              <h6 class="offset-lg-3 col-lg-6 subTitle">ACH Transaction</h6>
               <!-- Bank Account Holder -->
               <div class="col-lg-6 offset-lg-3">
                 <div class="form-floating mb-3">
@@ -367,7 +437,7 @@ onBeforeMount(() => {
 
               <!-- Notes -->
               <div class="col-lg-6 offset-lg-3 mt-3">
-                <h6>Notes</h6>
+                <h6 class="subTitle">Notes</h6>
                 <div class="form-floating mb-3">
                   <Field
                     as="textarea"
@@ -387,7 +457,7 @@ onBeforeMount(() => {
                   Inc. to debit my account.
                 </p>
                 <button type="submit" class="btn btn-primary">
-                  Submit Payment Information
+                  Submit Payment
                 </button>
               </div>
             </div>
@@ -398,4 +468,8 @@ onBeforeMount(() => {
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.activePayment {
+  border-color: #006269;
+}
+</style>
