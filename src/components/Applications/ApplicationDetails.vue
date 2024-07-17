@@ -1,6 +1,7 @@
 <script setup>
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
+import PaymentDetails from "@/components/Payments/PaymentDetails.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
@@ -255,6 +256,11 @@ watch(applicationData, (newValue) => {
     :applicationData="applicationData"
     :financeDetails="financeDetails"
     @update-finance="handleUpdateFinanceDetails"
+  />
+
+  <!-- Payment Details component -->
+  <PaymentDetails
+    v-if="applicationData && applicationData.status === 'completed'"
   />
 </template>
 

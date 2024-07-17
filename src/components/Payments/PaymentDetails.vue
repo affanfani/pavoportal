@@ -1,0 +1,384 @@
+<script setup>
+import { usePaymentStore } from "@/stores/paymentStore";
+import { ref, onBeforeMount, computed } from "vue";
+import { useRoute } from "vue-router";
+import { Form, Field, ErrorMessage } from "vee-validate";
+import * as yup from "yup";
+
+// Loading Stores
+const paymentStore = usePaymentStore();
+
+// load route data
+const route = useRoute();
+
+// Get application Payment data
+const paymentData = computed(() => paymentStore.getPaymentData);
+
+// Payment Type (Card or ACH)
+const paymentType = ref("card");
+
+// Validation Schema for Credit Card
+const validationSchemaCard = yup.object({
+  paymentData: yup.object({
+    card: yup.object({
+      name: yup.string().required().label("Name On Card"),
+      number: yup.string().min(10).required().label("Credit Card Number"),
+      month: yup.string().min(2).required().label("Month (MM)"),
+      year: yup.string().min(4).required().label("Year (YYYY)"),
+      cvc: yup.string().min(3).required().label("CVC"),
+      zip: yup.string().required().label("Postal Code"),
+      save: yup.bool().optional(),
+    }),
+  }),
+});
+
+// Validation Schema for ACH
+const validationSchemaAch = yup.object({
+  paymentData: yup.object({
+    ach: yup.object({
+      accountHolder: yup.string().required().label("Bank Account Holder"),
+      routingNumber: yup.string().required().label("Routing Number"),
+      accountNumber: yup.string().required().label("Account Number"),
+      confirmAccountNumber: yup
+        .string()
+        .required()
+        .oneOf(
+          [yup.ref("accountNumber"), null],
+          "Account Number does not match"
+        )
+        .label("Confirm Account Number"),
+      save: yup.bool().optional(),
+    }),
+  }),
+});
+
+// Gets form data on submit and post
+const onSubmit = async (formData) => {
+  formData.paymentType = paymentType.value;
+  // Save insured information
+  paymentStore.savePayment(formData);
+};
+
+onBeforeMount(async () => {
+  // get uid from param and load application data
+  paymentStore.getPaymentdata(route.params.uid);
+});
+</script>
+
+<template>
+  <div>
+    <div class="card mt-4 mb-5 boxShadow cardPavo">
+      <h5 class="card-header">
+        <div class="float-start">Payment Information</div>
+      </h5>
+      <div class="card-body py-4">
+        <div class="row">
+          <div class="offset-lg-3 col-lg-3">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title">Credit Card</h5>
+                <hr />
+                <ul class="list-unstyled">
+                  <li>
+                    Amount
+                    <span class="float-end">$0.00</span>
+                  </li>
+                  <li>
+                    Fee
+                    <span class="float-end">Add Invoices</span>
+                  </li>
+                  <li>
+                    Total
+                    <span class="float-end">$0.00</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title">ACH</h5>
+                <hr />
+                <ul class="list-unstyled">
+                  <li>
+                    Amount
+                    <span class="float-end">$0.00</span>
+                  </li>
+                  <li>
+                    Fee
+                    <span class="float-end">Add Invoices</span>
+                  </li>
+                  <li>
+                    Total
+                    <span class="float-end">$0.00</span>
+                  </li>
+                </ul>
+                <div class="form-check">
+                  <Field
+                    class="form-check-input"
+                    value="ach"
+                    type="radio"
+                    name="paymentType"
+                    v-model="paymentType"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4" v-if="paymentType == 'card'">
+          <Form @submit="onSubmit" :validation-schema="validationSchemaCard">
+            <div class="row">
+              <h6 class="offset-lg-3 col-lg-6">Credit/ Debit Card</h6>
+              <!-- Name on Card -->
+              <div class="col-lg-6 offset-lg-3">
+                <div class="form-floating mb-3">
+                  <Field
+                    label="Name on Card"
+                    name="paymentData.card.name"
+                    class="form-control form-control-sm"
+                    id="nameOnCard"
+                    placeholder
+                  />
+                  <label for="nameOnCard">Name on Card</label>
+                  <ErrorMessage
+                    class="text-danger"
+                    name="paymentData.card.name"
+                  />
+                </div>
+              </div>
+
+              <!-- Credit Card Number -->
+              <div class="col-lg-6 offset-lg-3">
+                <div class="form-floating mb-3">
+                  <Field
+                    label="Name on Card"
+                    name="paymentData.card.number"
+                    class="form-control"
+                    id="creditCardNumber"
+                    placeholder
+                  />
+                  <label for="creditCardNumber">Credit Card Number</label>
+                  <ErrorMessage
+                    class="text-danger"
+                    name="paymentData.card.number"
+                  />
+                </div>
+              </div>
+
+              <!-- Month -->
+              <div class="col-lg-3 offset-lg-3">
+                <div class="form-floating mb-3">
+                  <Field
+                    label="Name on Card"
+                    name="paymentData.card.month"
+                    class="form-control"
+                    id="creditCardMonth"
+                    placeholder
+                  />
+                  <label for="creditCardMonth">Month (MM)</label>
+                  <ErrorMessage
+                    class="text-danger"
+                    name="paymentData.card.month"
+                  />
+                </div>
+              </div>
+
+              <!-- Year -->
+              <div class="col-lg-3">
+                <div class="form-floating mb-3">
+                  <Field
+                    label="Name on Card"
+                    name="paymentData.card.year"
+                    class="form-control"
+                    id="creditCardYear"
+                    placeholder
+                  />
+                  <label for="creditCardYear">Year (YYYY)</label>
+                  <ErrorMessage
+                    class="text-danger"
+                    name="paymentData.card.year"
+                  />
+                </div>
+              </div>
+
+              <!-- CVC -->
+              <div class="col-lg-3 offset-lg-3">
+                <div class="form-floating mb-3">
+                  <Field
+                    label="Name on Card"
+                    name="paymentData.card.cvc"
+                    class="form-control"
+                    id="creditCardCvc"
+                    placeholder
+                  />
+                  <label for="creditCardCvc">CVC</label>
+                  <ErrorMessage
+                    class="text-danger"
+                    name="paymentData.card.cvc"
+                  />
+                </div>
+              </div>
+
+              <!-- Zip -->
+              <div class="col-lg-3">
+                <div class="form-floating mb-3">
+                  <Field
+                    label="Postal Code"
+                    name="paymentData.card.zip"
+                    class="form-control"
+                    id="creditCardZip"
+                    placeholder
+                  />
+                  <label for="creditCardZip">Postal Code</label>
+                  <ErrorMessage
+                    class="text-danger"
+                    name="paymentData.card.zip"
+                  />
+                </div>
+              </div>
+
+              <!-- Notes -->
+              <div class="col-lg-6 offset-lg-3 mt-3">
+                <h6>Notes</h6>
+                <div class="form-floating mb-3">
+                  <Field
+                    as="textarea"
+                    name="paymentData.notes"
+                    id="notes"
+                    class="form-control"
+                    placeholder
+                  />
+                  <label for="notes">Notes (optional)</label>
+                </div>
+              </div>
+
+              <!-- Submit button -->
+              <div class="form-floating col-lg-6 offset-lg-3 mt-4">
+                <p>
+                  By clicking "Submit", I authorize Capital Premium Finacing,
+                  Inc. to debit my account.
+                </p>
+                <button type="submit" class="btn btn-primary">
+                  Submit Payment Information
+                </button>
+              </div>
+            </div>
+          </Form>
+        </div>
+
+        <!-- ACH Transaction -->
+        <div class="mt-4" v-else>
+          <Form @submit="onSubmit" :validation-schema="validationSchemaAch">
+            <div class="row">
+              <h6 class="offset-lg-3 col-lg-6">ACH Transaction</h6>
+              <!-- Bank Account Holder -->
+              <div class="col-lg-6 offset-lg-3">
+                <div class="form-floating mb-3">
+                  <Field
+                    label="Bank Account Holder"
+                    name="paymentData.ach.accountHolder"
+                    class="form-control form-control-sm"
+                    id="bankAccountHolder"
+                    placeholder
+                  />
+                  <label for="bankAccountHolder">Bank Account Holder</label>
+                  <ErrorMessage
+                    class="text-danger"
+                    name="paymentData.ach.accountHolder"
+                  />
+                </div>
+              </div>
+
+              <!-- Bank Account Routing Number -->
+              <div class="col-lg-6 offset-lg-3">
+                <div class="form-floating mb-3">
+                  <Field
+                    label="Bank Account Routing Number"
+                    name="paymentData.ach.routingNumber"
+                    class="form-control form-control-sm"
+                    id="bankAccountRoutingNumber"
+                    placeholder
+                  />
+                  <label for="bankAccountRoutingNumber">Routing Number</label>
+                  <ErrorMessage
+                    class="text-danger"
+                    name="paymentData.ach.routingNumber"
+                  />
+                </div>
+              </div>
+
+              <!-- Bank Account Number -->
+              <div class="col-lg-6 offset-lg-3">
+                <div class="form-floating mb-3">
+                  <Field
+                    label="Bank Account Number"
+                    name="paymentData.ach.accountNumber"
+                    class="form-control form-control-sm"
+                    id="bankAccountNumber"
+                    placeholder
+                  />
+                  <label for="bankAccountNumber">Account Number</label>
+                  <ErrorMessage
+                    class="text-danger"
+                    name="paymentData.ach.accountNumber"
+                  />
+                </div>
+              </div>
+
+              <!-- Confirm Bank Account Number -->
+              <div class="col-lg-6 offset-lg-3">
+                <div class="form-floating mb-3">
+                  <Field
+                    label="Confirm Bank Account Number"
+                    name="paymentData.ach.confirmAccountNumber"
+                    class="form-control form-control-sm"
+                    id="confirmBankAccountNumber"
+                    placeholder
+                  />
+                  <label for="confirmBankAccountNumber"
+                    >Confirm Account Number</label
+                  >
+                  <ErrorMessage
+                    class="text-danger"
+                    name="paymentData.ach.confirmAccountNumber"
+                  />
+                </div>
+              </div>
+
+              <!-- Notes -->
+              <div class="col-lg-6 offset-lg-3 mt-3">
+                <h6>Notes</h6>
+                <div class="form-floating mb-3">
+                  <Field
+                    as="textarea"
+                    name="paymentData.notes"
+                    id="notes"
+                    class="form-control"
+                    placeholder
+                  />
+                  <label for="notes">Notes (optional)</label>
+                </div>
+              </div>
+
+              <!-- Submit button -->
+              <div class="form-floating col-lg-6 offset-lg-3 mt-4">
+                <p>
+                  By clicking "Submit", I authorize Capital Premium Finacing,
+                  Inc. to debit my account.
+                </p>
+                <button type="submit" class="btn btn-primary">
+                  Submit Payment Information
+                </button>
+              </div>
+            </div>
+          </Form>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped></style>
