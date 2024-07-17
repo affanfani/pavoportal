@@ -26,7 +26,6 @@ export const usePaymentStore = defineStore("payment", {
             applicationUID
         )
         .then((res) => {
-          console.log(res);
           if (res.status === 200) {
             this.paymentData = res.data;
           }
@@ -37,8 +36,7 @@ export const usePaymentStore = defineStore("payment", {
       return;
     },
 
-    async savePayment(data) {
-      console.log(data);
+    async submitPayment(data) {
       this.paymentData = data;
     },
   },

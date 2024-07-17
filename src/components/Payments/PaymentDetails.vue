@@ -20,8 +20,8 @@ const route = useRoute();
 // Get application Payment data
 const paymentData = computed(() => paymentStore.getApplicationPaymentData);
 
-// Payment Type (Card or ACH)
-const paymentType = ref("card");
+// Payment Method (Card or ACH)
+const paymentMethod = ref("card");
 
 // Validation Schema for Credit Card
 const validationSchemaCard = yup.object({
@@ -74,7 +74,8 @@ const getImageUrl = (providerShortName) => {
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
-  formData.paymentType = paymentType.value;
+  formData.paymentMethod = paymentMethod.value;
+
   // Save insured information
   paymentStore.savePayment(formData);
 };
@@ -142,8 +143,8 @@ onBeforeMount(() => {
           <div class="offset-lg-3 col-sm-6 col-lg-3">
             <div
               class="card clickable"
-              :class="{ activePayment: paymentType == 'card' }"
-              @click="paymentType = 'card'"
+              :class="{ activePayment: paymentMethod == 'card' }"
+              @click="paymentMethod = 'card'"
             >
               <div class="card-body">
                 <h5 class="card-title">Credit Card</h5>
@@ -178,8 +179,8 @@ onBeforeMount(() => {
           <div class="col-lg-3 col-sm-6">
             <div
               class="card clickable"
-              :class="{ activePayment: paymentType == 'ach' }"
-              @click="paymentType = 'ach'"
+              :class="{ activePayment: paymentMethod == 'ach' }"
+              @click="paymentMethod = 'ach'"
             >
               <div class="card-body">
                 <h5 class="card-title">ACH</h5>
@@ -215,7 +216,7 @@ onBeforeMount(() => {
           </div>
         </div>
 
-        <div class="mt-4" v-if="paymentType == 'card'">
+        <div class="mt-4" v-if="paymentMethod == 'card'">
           <Form @submit="onSubmit" :validation-schema="validationSchemaCard">
             <div class="row">
               <h6 class="offset-lg-3 col-lg-6 subTitle">Credit/ Debit Card</h6>
