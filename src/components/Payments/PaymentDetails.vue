@@ -2,6 +2,9 @@
 import { usePaymentStore } from "@/stores/paymentStore";
 import { ref, onBeforeMount, computed } from "vue";
 import { useRoute } from "vue-router";
+import capital from "@/assets/img/capital.png";
+import stetson from "@/assets/img/stetson.png";
+import agile from "@/assets/img/agile.png";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 
@@ -12,7 +15,7 @@ const paymentStore = usePaymentStore();
 const route = useRoute();
 
 // Get application Payment data
-const paymentData = computed(() => paymentStore.getPaymentData);
+const paymentData = computed(() => paymentStore.getApplicationPaymentData);
 
 // Payment Type (Card or ACH)
 const paymentType = ref("card");
@@ -52,6 +55,20 @@ const validationSchemaAch = yup.object({
   }),
 });
 
+// Get Image URL based on provider short name
+const getImageUrl = (providerShortName) => {
+  switch (providerShortName) {
+    case "capital":
+      return capital;
+    case "stetson":
+      return stetson;
+    case "agile":
+      return agile;
+    default:
+      return "";
+  }
+};
+
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
   formData.paymentType = paymentType.value;
@@ -59,7 +76,7 @@ const onSubmit = async (formData) => {
   paymentStore.savePayment(formData);
 };
 
-onBeforeMount(async () => {
+onBeforeMount(() => {
   // get uid from param and load application data
   paymentStore.getPaymentdata(route.params.uid);
 });
