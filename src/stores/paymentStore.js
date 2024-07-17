@@ -4,21 +4,11 @@ import axios from "axios";
 export const usePaymentStore = defineStore("payment", {
   state: () => ({
     paymentData: null,
-
-    paymentSchema: {
-      applicationUid: "",
-      paymentType: "down_payment",
-      paymentMethod: "",
-      notes: "",
-      creditCard: {},
-      bankAccount: {},
-    },
   }),
 
   actions: {
     async getPaymentdata(applicationUID) {
       // Fetch payment data from API
-      console.log(applicationUID);
       await axios
         .get(
           import.meta.env.VITE_PAVO_API_URL +
@@ -36,8 +26,8 @@ export const usePaymentStore = defineStore("payment", {
       return;
     },
 
-    async submitPayment(data) {
-      this.paymentData = data;
+    async submitPayment(paymentData) {
+      console.log(paymentData);
     },
   },
 

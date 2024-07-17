@@ -21,7 +21,7 @@ const route = useRoute();
 const paymentData = computed(() => paymentStore.getApplicationPaymentData);
 
 // Payment Method (Card or ACH)
-const paymentMethod = ref("card");
+const payMethod = ref("CC");
 
 // Validation Schema for Credit Card
 const validationSchemaCard = yup.object({
@@ -74,10 +74,36 @@ const getImageUrl = (providerShortName) => {
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
-  formData.paymentMethod = paymentMethod.value;
+  console.log(payMethod);
+  const paymentData = {
+    applicationUid: route.params.uid,
+    paymentType: "down_payment",
+    paymentMethod: payMethod,
+    notes: formData.paymentData.notes,
+  };
+
+  // Check if payment method is Credit Card
+  if (payMethod == "CC") {
+    paymentData["creditCard"] = {
+      accountHolder: formData.paymentData.card.name,
+      cardNumber: formData.paymentData.card.number,
+      cvc: formData.paymentData.card.cvc,
+      expirationMonth: formData.paymentData.card.month,
+      expirationYear: formData.paymentData.card.year,
+      zipCode: formData.paymentData.card.zip,
+    };
+    // Else save ACH information
+  } else {
+    paymentData["bankAccount"] = {
+      accountHolder: formData.paymentData.ach.accountHolder,
+      accountNumber: formData.paymentData.ach.accountNumber,
+      routingNumber: formData.paymentData.ach.routingNumber,
+      accountType: "PersonalChecking",
+    };
+  }
 
   // Save insured information
-  paymentStore.savePayment(formData);
+  paymentStore.submitPayment(paymentData);
 };
 
 onBeforeMount(() => {
@@ -143,8 +169,8 @@ onBeforeMount(() => {
           <div class="offset-lg-3 col-sm-6 col-lg-3">
             <div
               class="card clickable"
-              :class="{ activePayment: paymentMethod == 'card' }"
-              @click="paymentMethod = 'card'"
+              :class="{ activePayment: payMethod == 'CC' }"
+              @click="payMethod = 'CC'"
             >
               <div class="card-body">
                 <h5 class="card-title">Credit Card</h5>
@@ -179,8 +205,8 @@ onBeforeMount(() => {
           <div class="col-lg-3 col-sm-6">
             <div
               class="card clickable"
-              :class="{ activePayment: paymentMethod == 'ach' }"
-              @click="paymentMethod = 'ach'"
+              :class="{ activePayment: payMethod == 'ACH' }"
+              @click="payMethod = 'ACH'"
             >
               <div class="card-body">
                 <h5 class="card-title">ACH</h5>
@@ -216,7 +242,7 @@ onBeforeMount(() => {
           </div>
         </div>
 
-        <div class="mt-4" v-if="paymentMethod == 'card'">
+        <div class="mt-4" v-if="payMethod == 'CC'">
           <Form @submit="onSubmit" :validation-schema="validationSchemaCard">
             <div class="row">
               <h6 class="offset-lg-3 col-lg-6 subTitle">Credit/ Debit Card</h6>
