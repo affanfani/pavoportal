@@ -4,17 +4,24 @@ import pavoAstronauts202 from "@/assets/img/pavo_astronauts202.png";
 
 <template>
   <div
-    class="d-grid align-items-center justify-content-center"
+    class="d-grid main-grid gridContainer align-items-center justify-content-center"
     style="height: 90vh"
   >
     <div class="text-center">
+      <h4 class="mb-3 pavoColor">We Have Liftoff!</h4>
       <img :src="pavoAstronauts202" width="200" alt="" />
 
-      <h3 class="mt-4 mb-3 subTitle">Success!</h3>
-      <h5>
-        The down payment has been successfully processed. <br />Thank you for
-        your business!
-      </h5>
+      <div class="mt-4 p-3">
+        <p>Downpayment has been successfully processed.</p>
+        <p>Thank you for your busineess.</p>
+      </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.gridContainer {
+  margin: auto;
+  max-width: 480px;
+}
+</style>

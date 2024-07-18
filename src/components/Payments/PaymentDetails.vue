@@ -23,7 +23,7 @@ const route = useRoute();
 const paymentData = computed(() => paymentStore.getApplicationPaymentData);
 
 // Payemnt Proccessed Status
-const paymentProccessed = ref(null);
+const paymentProccessed = ref();
 
 // Processing Payment loader
 const procesingPayment = ref(false);
