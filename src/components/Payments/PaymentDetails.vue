@@ -1,7 +1,8 @@
 <script setup>
 import { usePaymentStore } from "@/stores/paymentStore";
 import MainLoading from "@/components/Loaders/MainLoading.vue";
-import PavoLogo from "@/assets/img/pavo_logo.png";
+import PaymentLoader from "@/components/Loaders/PaymentLoader.vue";
+import PaymentSucceed from "@/components/Payments/PaymentSucceed.vue";
 import capital from "@/assets/img/capital.png";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
@@ -19,6 +20,12 @@ const route = useRoute();
 
 // Get application Payment data
 const paymentData = computed(() => paymentStore.getApplicationPaymentData);
+
+// Payemnt Proccessed Status
+const PaymentProccessed = ref(null);
+
+// Processing Payment loader
+const procesingPayment = ref(false);
 
 // Payment Method (Card or ACH)
 const payMethod = ref("CC");
@@ -74,7 +81,6 @@ const getImageUrl = (providerShortName) => {
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
-  console.log(payMethod);
   const paymentData = {
     applicationUid: route.params.uid,
     paymentType: "down_payment",
@@ -101,9 +107,16 @@ const onSubmit = async (formData) => {
       accountType: "PersonalChecking",
     };
   }
+  // Set processing to true
+  procesingPayment.value = true;
 
   // Save insured information
-  paymentStore.submitPayment(paymentData);
+  PaymentProccessed.value = await paymentStore.submitPayment(paymentData);
+
+  // Set processing to false
+  procesingPayment.value = false;
+
+  console.log(PaymentProccessed.value);
 };
 
 onBeforeMount(() => {
@@ -118,8 +131,15 @@ onBeforeMount(() => {
       <h5 class="card-header">
         <div class="float-start">Payment Information</div>
       </h5>
+
       <!-- Show Loader while getting data -->
       <MainLoading v-if="!paymentData" />
+
+      <!-- Show Loader while getting data -->
+      <PaymentLoader v-else-if="procesingPayment" />
+
+      <!-- Payment Succeed  -->
+      <PaymentSucceed v-else-if="procesingPayment" />
 
       <!-- When getting data show -->
       <div class="card-body py-4" v-else>

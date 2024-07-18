@@ -27,13 +27,32 @@ export const usePaymentStore = defineStore("payment", {
     },
 
     async submitPayment(paymentData) {
-      console.log(paymentData);
+      // Submit payment data to API
+      let response = false;
+      await axios
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/payments",
+          paymentData
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            response = true;
+          }
+        })
+        .catch((e) => {
+          console.log(e);
+          response = false;
+        });
+      return response;
     },
   },
 
   getters: {
     getApplicationPaymentData(state) {
       return state.paymentData;
+    },
+    getPaymentStatus(state) {
+      return state.paymentProcessed;
     },
   },
 });
