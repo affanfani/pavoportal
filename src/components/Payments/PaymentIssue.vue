@@ -1,5 +1,5 @@
 <script setup>
-import PavoLogo from "@/assets/img/pavo_logo.png";
+import pavoAstronauts202 from "@/assets/img/pavo_astronauts202.png";
 </script>
 
 <template>
@@ -8,11 +8,13 @@ import PavoLogo from "@/assets/img/pavo_logo.png";
     style="height: 90vh"
   >
     <div class="text-center">
-      <img :src="PavoLogo" width="200" alt="" />
+      <img :src="pavoAstronauts202" width="200" alt="" />
+
+      <h4 class="mt-3 pavoColor">Houston, we have a problem!</h4>
       <h5 class="mt-5">
         Something went wrong, please try again in a couple of minutes.
         <br /><br />
-        If this issue persist please contact us at
+        If this issue persist(s) please contact us at
         <a href="mailto:hello@pavoinsure.com">hello@pavoinsure.com</a>
       </h5>
     </div>

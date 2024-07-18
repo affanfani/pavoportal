@@ -23,7 +23,7 @@ const route = useRoute();
 const paymentData = computed(() => paymentStore.getApplicationPaymentData);
 
 // Payemnt Proccessed Status
-const PaymentProccessed = ref(null);
+const paymentProccessed = ref(null);
 
 // Processing Payment loader
 const procesingPayment = ref(false);
@@ -112,7 +112,7 @@ const onSubmit = async (formData) => {
   procesingPayment.value = true;
 
   // Save insured information
-  PaymentProccessed.value = await paymentStore.submitPayment(paymentData);
+  paymentProccessed.value = await paymentStore.submitPayment(paymentData);
 
   // Set processing to false
   procesingPayment.value = false;
@@ -138,7 +138,7 @@ onBeforeMount(() => {
       <PaymentLoader v-else-if="procesingPayment" />
 
       <!-- Payment Succeed  -->
-      <PaymentSucceed v-else-if="PaymentProccessed" />
+      <PaymentSucceed v-else-if="paymentProccessed" />
 
       <!-- Payment Issue  -->
       <PaymentIssue
