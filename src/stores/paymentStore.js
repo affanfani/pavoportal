@@ -17,6 +17,11 @@ export const usePaymentStore = defineStore("payment", {
         )
         .then((res) => {
           if (res.status === 200) {
+            // If no payment data found
+            if (res.data === null) {
+              this.paymentData = false;
+              return;
+            }
             this.paymentData = res.data;
           }
         })
