@@ -78,12 +78,12 @@ const onSubmit = async (formData) => {
   const paymentData = {
     applicationUid: route.params.uid,
     paymentType: "down_payment",
-    paymentMethod: payMethod,
+    paymentMethod: payMethod.value,
     notes: formData.paymentData.notes,
   };
 
   // Check if payment method is Credit Card
-  if (payMethod == "CC") {
+  if (payMethod.value == "CC") {
     paymentData["creditCard"] = {
       accountHolder: formData.paymentData.card.name,
       cardNumber: formData.paymentData.card.number,
@@ -290,6 +290,7 @@ onBeforeMount(() => {
                     name="paymentData.card.month"
                     class="form-control"
                     id="creditCardMonth"
+                    maxlength="2"
                     placeholder
                   />
                   <label for="creditCardMonth">Month (MM)</label>
@@ -308,6 +309,7 @@ onBeforeMount(() => {
                     name="paymentData.card.year"
                     class="form-control"
                     id="creditCardYear"
+                    maxlength="4"
                     placeholder
                   />
                   <label for="creditCardYear">Year (YYYY)</label>
@@ -326,6 +328,7 @@ onBeforeMount(() => {
                     name="paymentData.card.cvc"
                     class="form-control"
                     id="creditCardCvc"
+                    maxlength="4"
                     placeholder
                   />
                   <label for="creditCardCvc">CVC</label>
@@ -340,6 +343,7 @@ onBeforeMount(() => {
               <div class="col-lg-3">
                 <div class="form-floating mb-3">
                   <Field
+                    maxlength="5"
                     label="Postal Code"
                     name="paymentData.card.zip"
                     class="form-control"
