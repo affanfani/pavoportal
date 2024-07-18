@@ -21,6 +21,7 @@ export const usePaymentStore = defineStore("payment", {
           }
         })
         .catch((e) => {
+          this.paymentData = false;
           console.log(e);
         });
       return;

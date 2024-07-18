@@ -3,6 +3,7 @@ import { usePaymentStore } from "@/stores/paymentStore";
 import MainLoading from "@/components/Loaders/MainLoading.vue";
 import PaymentLoader from "@/components/Loaders/PaymentLoader.vue";
 import PaymentSucceed from "@/components/Payments/PaymentSucceed.vue";
+import PaymentIssue from "@/components/Payments/PaymentIssue.vue";
 import capital from "@/assets/img/capital.png";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
@@ -115,8 +116,6 @@ const onSubmit = async (formData) => {
 
   // Set processing to false
   procesingPayment.value = false;
-
-  console.log(PaymentProccessed.value);
 };
 
 onBeforeMount(() => {
@@ -133,13 +132,18 @@ onBeforeMount(() => {
       </h5>
 
       <!-- Show Loader while getting data -->
-      <MainLoading v-if="!paymentData" />
+      <MainLoading v-if="!paymentData && paymentData != false" />
 
       <!-- Show Loader while getting data -->
       <PaymentLoader v-else-if="procesingPayment" />
 
       <!-- Payment Succeed  -->
-      <PaymentSucceed v-else-if="procesingPayment" />
+      <PaymentSucceed v-else-if="PaymentProccessed" />
+
+      <!-- Payment Issue  -->
+      <PaymentIssue
+        v-else-if="paymentProccessed == false || paymentData == false"
+      />
 
       <!-- When getting data show -->
       <div class="card-body py-4" v-else>
