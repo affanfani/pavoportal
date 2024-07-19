@@ -128,7 +128,7 @@ onBeforeMount(() => {
   <div>
     <div class="card mt-4 mb-5 boxShadow cardPavo">
       <h5 class="card-header">
-        <div class="float-start">Payment Information</div>
+        <div class="float-start">Payment Details</div>
       </h5>
 
       <!-- Show Loader while getting data -->
@@ -147,6 +147,7 @@ onBeforeMount(() => {
 
       <!-- When getting data show -->
       <div class="card-body py-4" v-else>
+        <!-- Selection between Credit Card Payment and ACH -->
         <div class="row">
           <div class="offset-lg-3 col-sm-6 col-lg-3">
             <img
