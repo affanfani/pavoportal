@@ -2,6 +2,7 @@
 
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
+import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import router from "@/router";
 import { ref, computed, onMounted } from "vue";
 import { getAddress } from "@/utils/addressAutocomplete";
@@ -416,46 +417,6 @@ onMounted(async () => {
         </div>
       </div>
 
-      <!-- Radio for Opt In -->
-      <div class="form-check">
-        <Field
-          class="form-check-input"
-          value="optIn"
-          type="radio"
-          name="agencyData.opt"
-          id="optIn"
-          :disabled="disableForm"
-        />
-        <label class="form-check-label xs-text" for="optIn">
-          <b>OPT IN</b> - By checking this box and signing below, you understand
-          that you OPT IN to receive electronic notices from US Premium Finance.
-          You knowingly and voluntarily give up and waive all rights to receive
-          written notices delivered by U.S. Mail and agree that receipt of said
-          notices delivered by electronic transmission satisfies any legal
-          notice requirements. Consent to receive electronic notices may be
-          withdrawn in writing at any time.
-        </label>
-      </div>
-
-      <!-- Radio for Opt Out -->
-      <div class="form-check">
-        <Field
-          class="form-check-input"
-          value="optOut"
-          type="radio"
-          name="agencyData.opt"
-          id="optOut"
-          :disabled="disableForm"
-        />
-        <label class="form-check-label xs-text" for="optOut">
-          <b>OPT OUT</b> - By checking this box and signing below, you
-          understand that you OPT OUT of receiving electronic notices. You will
-          only receive notices from US Premium Finance in written form delivered
-          via U.S. mail.
-        </label>
-      </div>
-      <ErrorMessage class="text-danger" name="agencyData.opt" />
-
       <!-- Checkbox Agreement -->
       <div class="form-check my-4">
         <Field
@@ -467,14 +428,15 @@ onMounted(async () => {
           :disabled="disableForm"
         />
         <label class="form-check-label xs-text" for="agreement">
-          I have read and agree to Pavo PavoInsure.com
+          I have read and agree to PAVO Insurance Solutions Inc.
           <a target="_blank" href="https://www.pavoinsure.com/terms"
-            >Terms of Service</a
-          >
-          and
+            >Terms of Service </a
+          >,
           <a target="_blank" href="https://www.pavoinsure.com/privacy"
-            >Privacy Policy</a
-          >
+            >Privacy Policy </a
+          >, and electronic notices. I elect to Opt In to receive electronic
+          notices from PAVO vendors and delivery by email satisfies any legal
+          notice requirements.
         </label>
         <ErrorMessage class="text-danger" name="agencyData.agreement" />
       </div>
@@ -494,6 +456,8 @@ onMounted(async () => {
         />
         <ErrorMessage class="text-danger" name="files.eoFile" />
       </div>
+
+      <div class="mt-3"><SignaturesForm /></div>
 
       <!-- Submit button -->
       <button

@@ -23,6 +23,12 @@
   src: url("@/assets/font/JosefinSans-VariableFont_wght.ttf") format("truetype");
 }
 
+@font-face {
+  font-family: "PlaywriteBEVLG";
+  src: url("@/assets/font/PlaywriteBEVLG-VariableFont_wght.ttf")
+    format("truetype");
+}
+
 body {
   font-family: var(--secondary-font);
   font-size: var(--main-font-size);
@@ -152,36 +158,39 @@ body {
 }
 
 .status-bg-select {
-  background-color: #FFCD6B;
+  background-color: #ffcd6b;
   color: #000;
 }
 
 .status-bg-signatures {
-  background-color: #FFCD6B;
+  background-color: #ffcd6b;
   color: #000;
 }
 
 .status-bg-pending {
-  background-color: #A5C1C4;
+  background-color: #a5c1c4;
   color: #000;
 }
 
 .status-bg-activated {
-  background-color: #007B86;
+  background-color: #007b86;
   color: #fff;
 }
 
 .status-bg-late {
-  background-color: #FF0000;
+  background-color: #ff0000;
   color: #fff;
 }
 
 .status-bg-intent {
-  background-color: #FF0000;
+  background-color: #ff0000;
   color: #fff;
 }
 
 .status-bg-cancelled {
-  background-color: #A2A2A2;
+  background-color: #a2a2a2;
   color: #fff;
+}
+.pavoColor {
+  color: var(--main-color);
 }
