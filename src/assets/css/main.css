@@ -152,36 +152,43 @@ body {
 }
 
 .status-bg-select {
-  background-color: #FFCD6B;
+  background-color: #ffcd6b;
   color: #000;
 }
 
 .status-bg-signatures {
-  background-color: #FFCD6B;
+  background-color: #ffcd6b;
   color: #000;
 }
 
 .status-bg-pending {
-  background-color: #A5C1C4;
+  background-color: #a5c1c4;
   color: #000;
 }
 
 .status-bg-activated {
-  background-color: #007B86;
+  background-color: #007b86;
   color: #fff;
 }
 
 .status-bg-late {
-  background-color: #FF0000;
+  background-color: #ff0000;
   color: #fff;
 }
 
 .status-bg-intent {
-  background-color: #FF0000;
+  background-color: #ff0000;
   color: #fff;
 }
 
 .status-bg-cancelled {
-  background-color: #A2A2A2;
+  background-color: #a2a2a2;
   color: #fff;
+}
+
+/* Prime Toast css overide */
+.p-toast-message-info {
+  border-color: #006269 !important;
+  background-color: #edf2f3 !important;
+  color: #006269 !important;
 }

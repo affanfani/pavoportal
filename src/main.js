@@ -6,6 +6,7 @@ import router from "./router";
 // PrimeVue
 import PrimeVue from "primevue/config";
 import Aura from "@primevue/themes/aura";
+import ToastService from "primevue/toastservice";
 
 // Bootstrap
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -24,6 +25,7 @@ const app = createApp(App);
 app.use(pinia);
 app.use(router);
 
+app.use(ToastService);
 app.use(PrimeVue, {
   theme: {
     preset: Aura,
