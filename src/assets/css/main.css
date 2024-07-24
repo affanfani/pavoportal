@@ -23,6 +23,12 @@
   src: url("@/assets/font/JosefinSans-VariableFont_wght.ttf") format("truetype");
 }
 
+@font-face {
+  font-family: "PlaywriteBEVLG";
+  src: url("@/assets/font/PlaywriteBEVLG-VariableFont_wght.ttf")
+    format("truetype");
+}
+
 body {
   font-family: var(--secondary-font);
   font-size: var(--main-font-size);

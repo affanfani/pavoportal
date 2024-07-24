@@ -1,0 +1,165 @@
+<script setup>
+import { ref } from "vue";
+
+const selectedSignatureOption = ref("drawSignature");
+const signature = ref("");
+const manualCanvas = ref(null);
+const inputCanvas = ref(null);
+const sign = ref(false);
+const manualSignature = ref(false);
+const prevX = ref(null);
+const prevY = ref(null);
+
+const addSignature = () => {
+  inputCanvas.value.getContext("2d").font = "26px PlaywriteBEVLG";
+  inputCanvas.value
+    .getContext("2d")
+    .clearRect(0, 0, inputCanvas.value.width, inputCanvas.value.height);
+  inputCanvas.value.getContext("2d").fillText(signature.value, 10, 80);
+};
+
+const onMouseDown = ($event) => {
+  sign.value = true;
+  manualSignature.value = true;
+  prevX.value = $event.offsetX;
+  prevY.value = $event.offsetY;
+};
+
+const onMouseMove = ($event) => {
+  if (sign.value) {
+    const currX = $event.offsetX;
+    const currY = $event.offsetY;
+    draw(prevX.value, prevY.value, currX, currY);
+    prevX.value = currX;
+    prevY.value = currY;
+  }
+};
+
+const draw = (depX, depY, destX, destY) => {
+  manualCanvas.value.getContext("2d").lineWidth = 2;
+  manualCanvas.value.getContext("2d").beginPath();
+  manualCanvas.value.getContext("2d").moveTo(depX, depY);
+  manualCanvas.value.getContext("2d").lineTo(destX, destY);
+  manualCanvas.value.getContext("2d").closePath();
+  manualCanvas.value.getContext("2d").stroke();
+};
+
+const clearCanvas = () => {
+  manualCanvas.value
+    .getContext("2d")
+    .clearRect(0, 0, manualCanvas.value.width, manualCanvas.value.height);
+  manualSignature.value = false;
+};
+
+const getSignatureFile = async () => {
+  let imgURL = null;
+  let imgBlob = null;
+
+  if (manualSignature.value != false) {
+    imgURL = manualCanvas.value
+      .toDataURL("image/png")
+      .replace("image/png", "image/octet-stream");
+  } else {
+    imgURL = inputCanvas.value
+      .toDataURL("image/png")
+      .replace("image/png", "image/octet-stream");
+  }
+
+  let arr = imgURL.split(","),
+    mime = arr[0].match(/:(.*?);/)[1],
+    bstr = atob(arr[1]),
+    n = bstr.length,
+    u8arr = new Uint8Array(n);
+  while (n--) {
+    u8arr[n] = bstr.charCodeAt(n);
+  }
+  imgBlob = new Blob([u8arr], { type: mime });
+
+  return new File([imgBlob], "signature.png", { type: "image/png" });
+};
+
+defineExpose({ getSignatureFile });
+</script>
+
+<template>
+  <div class="container p-3">
+    <!-- Signature Option Select -->
+    <div class="row mb-2">
+      <div class="col">
+        <div class="form-check form-check-inline">
+          <input
+            class="form-check-input"
+            type="radio"
+            value="drawSignature"
+            name="signatureOption"
+            id="drawSignature"
+            v-model="selectedSignatureOption"
+            checked
+          />
+          <label class="form-check-label" for="drawSignature">
+            Draw your Signature
+          </label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="signatureOption"
+            value="typeSignature"
+            id="typeSignature"
+            v-model="selectedSignatureOption"
+          />
+          <label class="form-check-label" for="typeSignature">
+            Type your Signature
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Type Signature -->
+    <div class="row" v-if="selectedSignatureOption == 'typeSignature'">
+      <div class="col-md-5 col-lg-3">
+        <label for="signature">Type your signature</label>
+        <input
+          autocomplete="off"
+          type="text"
+          class="form-control"
+          id="signature"
+          v-model="signature"
+          @input="addSignature"
+        />
+      </div>
+      <div class="mt-3">
+        <canvas ref="inputCanvas" />
+      </div>
+    </div>
+
+    <!-- Draw Signature -->
+    <div class="row" v-else>
+      <div class="col">
+        <p class="mb-1" for="signature">Draw your signature</p>
+        <canvas
+          id="manualCanvas"
+          ref="manualCanvas"
+          @mousedown="onMouseDown"
+          @mousemove="onMouseMove"
+          @mouseup="sign = false"
+          @mouseout="sign = false"
+        /><br />
+        <button class="btn btn-sm btn-info mt-1" @click="clearCanvas">
+          Clear signature
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+canvas {
+  border: 1px solid black;
+  background-color: white;
+}
+canvas#manualCanvas {
+  cursor: pointer;
+}
+</style>
