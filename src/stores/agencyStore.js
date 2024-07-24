@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
-import { useSignatureStore } from "@/stores/signatureStore";
+import { useToastStore } from "@/stores/toastStore";
 import axios from "axios";
 
 export const useAgencyStore = defineStore("agency", {
@@ -12,20 +12,9 @@ export const useAgencyStore = defineStore("agency", {
   actions: {
     // Create New Agency
     async createAgency(formParams) {
-      // Show loader
-      this.isLoadingCreate = true;
-
-      // get Auth and Signature Variables
+      // get Auth and Upload Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      const signStore = useSignatureStore();
-
-      // If file is uploaded then true else False
-      if (typeof formParams.files.eoFile === "undefined") {
-        formParams.agencyData.eoUpload = false;
-      } else {
-        formParams.agencyData.eoUpload = true;
-      }
 
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
@@ -41,18 +30,8 @@ export const useAgencyStore = defineStore("agency", {
         // if response is 200 ok
         .then((res) => {
           if (res.status === 200) {
-            // get user to signature if no file
-            if (typeof formParams.files.eoFile === "undefined") {
-              window.location.href = res.data.signatureURL;
-
-              // else upload file and redirect to signature
-            } else {
-              // Upload Signature to agency
-              signStore.uploadSignature();
-
-              // Upload Eo File to agency
-              this.uploadEoFile(res.data, formParams.files.eoFile);
-            }
+            // Reload page in pending to get new data
+            window.location.href = "/pending/";
           }
         })
         // Catch error or issues
@@ -74,41 +53,6 @@ export const useAgencyStore = defineStore("agency", {
         });
       return;
     },
-
-    async uploadEoFile(resData, file) {
-      // get Auth Variables
-      const authStore = useAuthStore();
-      const agentEmail = authStore.getAuthUser.email;
-      const signatureURL = resData.signatureURL;
-      const agencyUID = resData.agencyUID;
-
-      // Create a new FormData object
-      const formData = new FormData();
-
-      // Append the file to the FormData object
-      formData.append("File", file);
-      formData.append("agent_email", agentEmail);
-      formData.append("agency_uid", agencyUID);
-      formData.append("agency_name", resData.name);
-
-      // Call endpoint agencies to add and verify it doesnt exist
-      await axios
-        .post(
-          "https://hooks.zapier.com/hooks/catch/18694567/37rk2dz/",
-          formData
-        )
-        // if response is 200 ok
-        .then((res) => {
-          if (res.status === 200) {
-            window.location.href = signatureURL;
-          }
-        })
-        // Catch error or issues
-        .catch((e) => {
-          window.location.href = signatureURL;
-          console.log(e);
-        });
-    },
   },
 
   getters: {
@@ -119,9 +63,4 @@ export const useAgencyStore = defineStore("agency", {
       return state.isLoadingCreate;
     },
   },
-
-  // persist: {
-  //   storage: sessionStorage,
-  //   key: "pavoAgency",
-  // },
 });

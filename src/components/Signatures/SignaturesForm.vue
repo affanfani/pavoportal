@@ -51,25 +51,34 @@ const clearCanvas = () => {
   manualSignature.value = false;
 };
 
-const completeSignature = async () => {
-  console.log("completeSignature");
-  return;
-  var img = null;
+const getSignatureFile = async () => {
+  let imgURL = null;
+  let imgBlob = null;
 
   if (manualSignature.value != false) {
-    img = manualCanvas.value
+    imgURL = manualCanvas.value
       .toDataURL("image/png")
       .replace("image/png", "image/octet-stream");
   } else {
-    img = inputCanvas.value
+    imgURL = inputCanvas.value
       .toDataURL("image/png")
       .replace("image/png", "image/octet-stream");
   }
 
-  console.log(img);
+  let arr = imgURL.split(","),
+    mime = arr[0].match(/:(.*?);/)[1],
+    bstr = atob(arr[1]),
+    n = bstr.length,
+    u8arr = new Uint8Array(n);
+  while (n--) {
+    u8arr[n] = bstr.charCodeAt(n);
+  }
+  imgBlob = new Blob([u8arr], { type: mime });
+
+  return new File([imgBlob], "signature.png", { type: "image/png" });
 };
 
-defineExpose({ completeSignature });
+defineExpose({ getSignatureFile });
 </script>
 
 <template>
@@ -142,13 +151,6 @@ defineExpose({ completeSignature });
         </button>
       </div>
     </div>
-
-    <!-- complete  -->
-    <!-- <div class="row">
-      <button class="btn btn-primary mt-1 float-end" @click="completeSignature">
-        Sign
-      </button>
-    </div> -->
   </div>
 </template>
 

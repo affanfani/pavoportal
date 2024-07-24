@@ -1,0 +1,38 @@
+import { defineStore } from "pinia";
+import { useAuthStore } from "@/stores/authStore";
+import axios from "axios";
+
+export const useFileUploadStore = defineStore("fileUpload", {
+  actions: {
+    async uploadFile(file) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      let response = null;
+
+      // Create a new fileData object
+      const fileData = new FormData();
+      fileData.append("file", file);
+
+      // Call endpoint agencies to add and verify it doesnt exist
+      await axios
+        .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/files/", fileData, {
+          headers: {
+            Authorization: "Bearer " + authToken,
+          },
+        })
+        // if response is 200 ok
+        .then((res) => {
+          if (res.status === 200) {
+            console.log(res);
+            response = res.data.fileName;
+          }
+        })
+        // Catch error or issues
+        .catch((e) => {
+          console.log(e);
+        });
+      return response;
+    },
+  },
+});

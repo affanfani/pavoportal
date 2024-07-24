@@ -1,5 +1,3 @@
-<!-- @format -->
-
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
 import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
@@ -8,12 +6,16 @@ import { ref, computed, onMounted } from "vue";
 import { getAddress } from "@/utils/addressAutocomplete";
 import { useAgencyStore } from "@/stores/agencyStore";
 import { useAuthStore } from "@/stores/authStore";
+import { useToastStore } from "@/stores/toastStore";
+import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
 const agencyStore = useAgencyStore();
 const authStore = useAuthStore();
+const fileUpload = useFileUploadStore();
+const toastStore = useToastStore();
 
 // Main Const
 const signaturesFormRef = ref(null);
@@ -86,8 +88,33 @@ const onSubmit = async (formData) => {
   // disable form
   disableForm.value = true;
 
-  // Saves Signature in store
-  await signaturesFormRef.value.completeSignature();
+  // show loader
+  agencyStore.isLoadingCreate = true;
+
+  // Get Signature File
+  const signatureFile = await signaturesFormRef.value.getSignatureFile();
+  // upload Signature File
+  const signFileName = await fileUpload.uploadFile(signatureFile);
+  // Add Signature File Name to Form Data
+  if (signFileName !== null) {
+    formData.agencyData.signatureFileName = signFileName;
+  } else {
+    // Turn off loader and cancel submission
+    agencyStore.isLoadingCreate = false;
+    toastStore.showToastNotification(
+      "Agency Error",
+      "We are having issues creating your Agency.  Please try again, and if issues continue, contact us at hello@pavoinsure.com"
+    );
+    return;
+  }
+
+  // Get E&O File and Upload it if not empty
+  if (typeof formData.files.eoFile !== "undefined") {
+    // Upload E&O File
+    const eoFileName = await fileUpload.uploadFile(formData.files.eoFile);
+    // Add E&O File Name to Form Data
+    formData.agencyData.eoFileName = eoFileName;
+  }
 
   // Send Data to Store
   await agencyStore.createAgency(formData);
