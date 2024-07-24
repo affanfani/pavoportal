@@ -11,7 +11,7 @@ const prevX = ref(null);
 const prevY = ref(null);
 
 const addSignature = () => {
-  inputCanvas.value.getContext("2d").font = "30px PlaywriteBEVLG";
+  inputCanvas.value.getContext("2d").font = "26px PlaywriteBEVLG";
   inputCanvas.value
     .getContext("2d")
     .clearRect(0, 0, inputCanvas.value.width, inputCanvas.value.height);
@@ -117,7 +117,7 @@ const completeSignature = () => {
         />
       </div>
       <div class="mt-3">
-        <canvas ref="inputCanvas" height="100px" />
+        <canvas ref="inputCanvas" />
       </div>
     </div>
 
@@ -128,7 +128,6 @@ const completeSignature = () => {
         <canvas
           id="manualCanvas"
           ref="manualCanvas"
-          height="100px"
           @mousedown="onMouseDown"
           @mousemove="onMouseMove"
           @mouseup="sign = false"
