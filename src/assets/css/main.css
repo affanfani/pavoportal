@@ -188,3 +188,10 @@ body {
 .pavoColor {
   color: var(--main-color);
 }
+
+/* Prime Toast css overide */
+.p-toast-message-info {
+  border-color: #006269 !important;
+  background-color: #edf2f3 !important;
+  color: #006269 !important;
+}
