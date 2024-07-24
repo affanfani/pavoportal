@@ -16,6 +16,7 @@ const agencyStore = useAgencyStore();
 const authStore = useAuthStore();
 
 // Main Const
+const signaturesFormRef = ref(null);
 const agentEmail = authStore.getAuthUser.email;
 const anualFinanceVolumeOptions = ["25%", "50%", "75%+"];
 const brokerageTotalAnnualPremiumOptions = ["Below $10M", "Above $10M"];
@@ -73,7 +74,6 @@ const validationSchema = yup.object({
     employees: yup.number().required("Required"),
     annualVolume: yup.string().required("Required"),
     annualPremium: yup.string().required("Required"),
-    opt: yup.string().required("Please select OPT"),
     agreement: yup.string().required(" You must agree with Pavo Policies"),
   }),
   files: yup.object({
@@ -85,6 +85,9 @@ const validationSchema = yup.object({
 const onSubmit = async (formData) => {
   // disable form
   disableForm.value = true;
+
+  // Saves Signature in store
+  await signaturesFormRef.value.completeSignature();
 
   // Send Data to Store
   await agencyStore.createAgency(formData);
@@ -457,7 +460,7 @@ onMounted(async () => {
         <ErrorMessage class="text-danger" name="files.eoFile" />
       </div>
 
-      <div class="mt-3"><SignaturesForm /></div>
+      <div class="mt-3"><SignaturesForm ref="signaturesFormRef" /></div>
 
       <!-- Submit button -->
       <button

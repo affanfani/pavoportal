@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
+import { useSignatureStore } from "@/stores/signatureStore";
 import axios from "axios";
 
 export const useAgencyStore = defineStore("agency", {
@@ -14,9 +15,10 @@ export const useAgencyStore = defineStore("agency", {
       // Show loader
       this.isLoadingCreate = true;
 
-      // get Auth Variables
+      // get Auth and Signature Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
+      const signStore = useSignatureStore();
 
       // If file is uploaded then true else False
       if (typeof formParams.files.eoFile === "undefined") {
@@ -45,6 +47,10 @@ export const useAgencyStore = defineStore("agency", {
 
               // else upload file and redirect to signature
             } else {
+              // Upload Signature to agency
+              signStore.uploadSignature();
+
+              // Upload Eo File to agency
               this.uploadEoFile(res.data, formParams.files.eoFile);
             }
           }

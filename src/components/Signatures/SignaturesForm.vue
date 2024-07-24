@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref } from "vue";
 
 const selectedSignatureOption = ref("drawSignature");
 const signature = ref("");
@@ -51,7 +51,9 @@ const clearCanvas = () => {
   manualSignature.value = false;
 };
 
-const completeSignature = () => {
+const completeSignature = async () => {
+  console.log("completeSignature");
+  return;
   var img = null;
 
   if (manualSignature.value != false) {
@@ -66,6 +68,8 @@ const completeSignature = () => {
 
   console.log(img);
 };
+
+defineExpose({ completeSignature });
 </script>
 
 <template>
