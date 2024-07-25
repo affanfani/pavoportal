@@ -35,8 +35,8 @@ export const useFileUploadStore = defineStore("fileUpload", {
       return response;
     },
 
-    // Create Signature
-    async uploadSignature(signFileName) {
+    // Upload Signature Agent
+    async uploadSignAgent(signFileName) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -49,6 +49,40 @@ export const useFileUploadStore = defineStore("fileUpload", {
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/signatures/",
           {
             email: userEmail,
+            signatureFileName: signFileName,
+          },
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        // if response is 200 ok
+        .then((res) => {
+          if (res.status === 200) {
+            response = true;
+          }
+        })
+        // Catch error or issues
+        .catch((e) => {
+          console.log(e);
+        });
+      return response;
+    },
+
+    // Upload Signature Agent
+    async uploadSignInsured(signFileName, applicationUID) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      let response = null;
+
+      // Call endpoint agencies to add and verify it doesnt exist
+      await axios
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/signatures/",
+          {
+            application_uid: applicationUID,
             signatureFileName: signFileName,
           },
           {

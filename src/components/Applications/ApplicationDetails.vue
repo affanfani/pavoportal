@@ -288,13 +288,8 @@ watch(applicationData, (newValue) => {
               >
                 Click to Copy Link <i class="bi bi-link-45deg"></i>
               </button>
-
-              <span class="pavoColor"></span>
             </div>
           </div>
-        </div>
-        <div class="row my-4">
-          <div class="col"></div>
         </div>
       </div>
     </div>

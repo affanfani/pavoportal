@@ -7,6 +7,9 @@ import PaymentIssue from "@/components/Payments/PaymentIssue.vue";
 import capital from "@/assets/img/capital.png";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
+import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
+import { useToastStore } from "@/stores/toastStore";
+import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
 import { ref, onBeforeMount, computed } from "vue";
 import { useRoute } from "vue-router";
@@ -15,6 +18,8 @@ import * as yup from "yup";
 
 // Loading Stores
 const paymentStore = usePaymentStore();
+const fileUpload = useFileUploadStore();
+const toastStore = useToastStore();
 
 // load route data
 const route = useRoute();
@@ -27,6 +32,9 @@ const paymentProccessed = ref();
 
 // Processing Payment loader
 const procesingPayment = ref(false);
+
+// Signatures Form Ref
+const signaturesFormRef = ref(null);
 
 // Payment Method (Card or ACH)
 const payMethod = ref("CC");
@@ -82,6 +90,27 @@ const getImageUrl = (providerShortName) => {
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
+  // Get Signature File
+  const signatureFile = await signaturesFormRef.value.getSignatureFile();
+
+  // upload Signature File
+  const signFileName = await fileUpload.uploadFile(signatureFile);
+
+  // attach signature to Insure
+  const signUploaded = await fileUpload.uploadSignInsured(
+    signFileName,
+    route.params.uid
+  );
+
+  // If Signature File is null, show error
+  if (signFileName === null || signUploaded !== true) {
+    toastStore.showToastNotification(
+      "Signature Error",
+      "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+    );
+    return;
+  }
+
   const paymentData = {
     applicationUid: route.params.uid,
     paymentType: "down_payment",
@@ -398,14 +427,20 @@ onBeforeMount(() => {
                 </div>
               </div>
 
+              <!-- Signature -->
+              <SignaturesForm
+                class="col-lg-6 offset-lg-3"
+                ref="signaturesFormRef"
+              />
+
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4">
                 <p>
-                  By clicking "Submit", I authorize Capital Premium Finacing,
-                  Inc. to debit my account.
+                  By clicking " Sign and Submit Payment ", I authorize
+                  {{ paymentData.provider }} to debit my account.
                 </p>
                 <button type="submit" class="btn btn-primary">
-                  Submit Payment
+                  Sign and Submit Payment
                 </button>
               </div>
             </div>
@@ -506,14 +541,20 @@ onBeforeMount(() => {
                 </div>
               </div>
 
+              <!-- Signature -->
+              <SignaturesForm
+                class="col-lg-6 offset-lg-3"
+                ref="signaturesFormRef"
+              />
+
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4">
                 <p>
-                  By clicking "Submit", I authorize Capital Premium Finacing,
-                  Inc. to debit my account.
+                  By clicking " Sign and Submit Payment ", I authorize
+                  {{ paymentData.provider }} to debit my account.
                 </p>
                 <button type="submit" class="btn btn-primary">
-                  Submit Payment
+                  Sign and Submit Payment
                 </button>
               </div>
             </div>

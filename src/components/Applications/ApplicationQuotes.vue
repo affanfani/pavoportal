@@ -12,19 +12,21 @@ import agile from "@/assets/img/agile.png";
 import * as yup from "yup";
 
 // Loading Stores
+const applicationStore = useApplicationStore();
 const fileUpload = useFileUploadStore();
 const toastStore = useToastStore();
 
+// refs and reactive
 const signatureRequest = ref(false);
 const signaturesFormRef = ref(null);
+const quoteSend = ref(false);
+const selectedQuote = ref("");
+const emailQuotesSelected = ref(false);
 
 // validation and Form scheme
 const validationSchema = yup.object({
   EmailQuotesEmail: yup.string().email().required().label("Email for Quotes"),
 });
-
-// Loading Stores
-const applicationStore = useApplicationStore();
 
 const props = defineProps({
   applicationData: {
@@ -48,10 +50,6 @@ watch(
 const filteredQuotes = computed(() => {
   return props.applicationData.quotes.filter((quote) => quote.verified);
 });
-
-const quoteSend = ref(false);
-const selectedQuote = ref("");
-const emailQuotesSelected = ref(false);
 
 const isQuoteSelected = () => {
   if (selectedQuote.value === "") {
@@ -109,6 +107,8 @@ const handleSelectQuote = (quoteUID) => {
 };
 
 const handleSignQuote = async () => {
+  quoteSend.value = true;
+
   // Go back to prev view
   signatureRequest.value = false;
 
@@ -128,11 +128,10 @@ const handleSignQuote = async () => {
   }
 
   // attach signature to UserEmail
-  const signUploaded = await fileUpload.uploadSignature(signFileName);
+  const signUploaded = await fileUpload.uploadSignAgent(signFileName);
 
   // Send Quote
   if (signUploaded === true) {
-    quoteSend.value = true;
     await applicationStore.acceptQuote(selectedQuote.value);
 
     for (let quote of props.applicationData.quotes) {
@@ -151,6 +150,7 @@ const handleSignQuote = async () => {
 
 const handleChangeQuote = () => {
   selectedQuote.value = "";
+  quoteSend.value = false;
   signatureRequest.value = false;
 };
 
@@ -189,6 +189,7 @@ const handleSendQuotes = async (formData) => {
       </div>
     </h5>
     <div class="card-body">
+      <!-- Display Signatures -->
       <div v-if="signatureRequest" class="p-3 col-lg-6">
         <p>
           Thank you for choosing the paperless premium finance option. The
@@ -214,6 +215,8 @@ const handleSendQuotes = async (formData) => {
           Sign Now
         </button>
       </div>
+
+      <!-- Display Select Quote options -->
       <div
         v-else-if="
           applicationData &&
