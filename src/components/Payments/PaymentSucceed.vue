@@ -12,7 +12,10 @@ import pavoAstronauts202 from "@/assets/img/pavo_astronauts202.png";
       <img :src="pavoAstronauts202" width="200" alt="" />
 
       <div class="mt-4 p-3">
-        <p>Downpayment has been successfully processed.</p>
+        <p>
+          The down payment has been successfully processed and is now in orbit.
+          For now, everything is on course—no further action is needed.
+        </p>
         <p>Thank you for your busineess.</p>
       </div>
     </div>

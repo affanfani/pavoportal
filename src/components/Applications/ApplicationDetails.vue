@@ -8,9 +8,16 @@ import { findLOB } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { computed, ref, watch } from "vue";
 import router from "@/router";
+import { useRoute } from "vue-router";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
+
+// load route data
+const route = useRoute();
+
+// Get env URL
+const envURL = import.meta.env.VITE_PORTAL_URL;
 
 // Get application data
 const applicationData = computed(
@@ -62,6 +69,17 @@ const financeDetails = ref({
   numberOfPayments: 0,
   paymentAmount: 0,
 });
+const handleCopyToClipboard = () => {
+  const data = envURL + "/payments/" + route.params.uid; // Replace this with the actual data you want to copy
+  navigator.clipboard.writeText(data).then(
+    () => {
+      console.log("Copied to clipboard successfully!");
+    },
+    (err) => {
+      console.error("Failed to copy: ", err);
+    }
+  );
+};
 
 const handleUpdateFinanceDetails = (updatedDetails) => {
   financeDetails.value = { ...financeDetails.value, ...updatedDetails };
@@ -246,6 +264,38 @@ watch(applicationData, (newValue) => {
             </div>
           </div>
         </div>
+
+        <!-- Public URL link to Payment Application -->
+        <div
+          v-if="applicationData && applicationData.status === 'completed'"
+          class="col-lg-12 d-flex"
+        >
+          <div class="card my-2 flex-fill">
+            <div class="card-body">
+              <h6 class="subTitle">Payment Options</h6>
+              <p>
+                Share the link below with the insured to complete the payment
+                application.
+              </p>
+              <button type="button" class="btn btn-primary">
+                Send To Insured <i class="bi bi-send-check-fill"></i>
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-light ms-5"
+                @click="handleCopyToClipboard"
+              >
+                Click to Copy Link <i class="bi bi-link-45deg"></i>
+              </button>
+
+              <span class="pavoColor"></span>
+            </div>
+          </div>
+        </div>
+        <div class="row my-4">
+          <div class="col"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -256,11 +306,6 @@ watch(applicationData, (newValue) => {
     :applicationData="applicationData"
     :financeDetails="financeDetails"
     @update-finance="handleUpdateFinanceDetails"
-  />
-
-  <!-- Payment Details component -->
-  <PaymentDetails
-    v-if="applicationData && applicationData.status === 'completed'"
   />
 </template>
 
