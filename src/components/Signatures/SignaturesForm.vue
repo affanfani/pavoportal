@@ -118,7 +118,7 @@ defineExpose({ getSignatureFile });
 
     <!-- Type Signature -->
     <div class="row" v-if="selectedSignatureOption == 'typeSignature'">
-      <div class="col-md-5 col-lg-3">
+      <div class="inputTypeSignature">
         <label for="signature">Type your signature</label>
         <input
           autocomplete="off"
@@ -161,5 +161,8 @@ canvas {
 }
 canvas#manualCanvas {
   cursor: pointer;
+}
+.inputTypeSignature {
+  max-width: 325px;
 }
 </style>

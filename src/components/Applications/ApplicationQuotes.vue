@@ -3,10 +3,20 @@ import { computed, ref, reactive, watch } from "vue";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useToastStore } from "@/stores/toastStore";
+import { useFileUploadStore } from "@/stores/fileUploadStore";
+import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import capital from "@/assets/img/capital.png";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
 import * as yup from "yup";
+
+// Loading Stores
+const fileUpload = useFileUploadStore();
+const toastStore = useToastStore();
+
+const signatureRequest = ref(false);
+const signaturesFormRef = ref(null);
 
 // validation and Form scheme
 const validationSchema = yup.object({
@@ -99,19 +109,53 @@ const handleSelectQuote = (quoteUID) => {
 };
 
 const handleSignQuote = async () => {
-  quoteSend.value = true;
-  await applicationStore.acceptQuote(selectedQuote.value);
+  // Go back to prev view
+  signatureRequest.value = false;
 
-  for (let quote of props.applicationData.quotes) {
-    if (quote.uid === selectedQuote.value) {
-      localFinanceDetails.quoteSelected = true;
-      localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
-      localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
-      localFinanceDetails.numberOfPayments = quote.quoteTerms.numberOfPayments;
-      localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
-    }
+  // Get Signature File
+  const signatureFile = await signaturesFormRef.value.getSignatureFile();
+
+  // upload Signature File
+  const signFileName = await fileUpload.uploadFile(signatureFile);
+
+  // If Signature File is null, show error
+  if (signFileName === null) {
+    toastStore.showToastNotification(
+      "Signature Error",
+      "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+    );
+    return;
   }
-  emit("update-finance", localFinanceDetails);
+
+  // attach signature to UserEmail
+  const signUploaded = await fileUpload.uploadSignature(signFileName);
+
+  // Send Quote
+  if (signUploaded === true) {
+    quoteSend.value = true;
+    await applicationStore.acceptQuote(selectedQuote.value);
+
+    for (let quote of props.applicationData.quotes) {
+      if (quote.uid === selectedQuote.value) {
+        localFinanceDetails.quoteSelected = true;
+        localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
+        localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
+        localFinanceDetails.numberOfPayments =
+          quote.quoteTerms.numberOfPayments;
+        localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
+      }
+    }
+    emit("update-finance", localFinanceDetails);
+  }
+};
+
+const handleChangeQuote = () => {
+  selectedQuote.value = "";
+  signatureRequest.value = false;
+};
+
+const handlePrepareSignature = () => {
+  signatureRequest.value = true;
 };
 
 const handleDownloadQuote = (url) => {
@@ -145,11 +189,37 @@ const handleSendQuotes = async (formData) => {
       </div>
     </h5>
     <div class="card-body">
+      <div v-if="signatureRequest" class="p-3 col-lg-6">
+        <p>
+          Thank you for choosing the paperless premium finance option. The
+          fastest and most convenient way to finance your policies.
+        </p>
+        <SignaturesForm class="my-4" ref="signaturesFormRef" />
+        <p>
+          By clicking " Sign Now " you are submiting this Finance Agreement to
+          us for processing and acceptance.
+        </p>
+        <button
+          @click="handleChangeQuote()"
+          type="button"
+          class="btn btn-secondary me-5"
+        >
+          Change Quote
+        </button>
+        <button
+          @click="handleSignQuote()"
+          type="button"
+          class="btn btn-primary ms-5"
+        >
+          Sign Now
+        </button>
+      </div>
       <div
-        v-if="
+        v-else-if="
           applicationData &&
           applicationData.quotes.length > 0 &&
-          filteredQuotes.length > 0
+          filteredQuotes.length > 0 &&
+          signatureRequest == false
         "
       >
         <div class="row justify-content-center">
@@ -208,18 +278,18 @@ const handleSendQuotes = async (formData) => {
                       Select Quote
                     </button>
                   </li>
-                  <li class="list-inline-item">
+                  <li class="list-inline-item mt-2">
                     <button
-                      @click="handleSignQuote()"
+                      @click="handlePrepareSignature()"
                       type="button"
                       class="btn btn-primary"
                       :id="'SignQuoteButton_' + quote.uid"
                       v-if="isSelected(quote.uid)"
                     >
-                      Send for Signatures
+                      Paperless Processing
                     </button>
                   </li>
-                  <li class="list-inline-item">
+                  <li class="list-inline-item mt-2">
                     <button
                       @click="
                         handleDownloadQuote(quote.agreements.unsigned.url)
@@ -229,13 +299,13 @@ const handleSendQuotes = async (formData) => {
                       :id="'DownloadQuoteButton_' + quote.uid"
                       v-if="isSelected(quote.uid)"
                     >
-                      Download Quote
+                      Download/View Quote
                     </button>
                   </li>
                 </ul>
                 <p class="mt-2 mb-0 main-text">
                   &nbsp;<a
-                    class="btn btn-sm p-0 s-text"
+                    class="btn btn-sm p-0 s-text mt-2"
                     v-if="isSelected(quote.uid)"
                     @click="handleCancelSelection()"
                     >Cancel Selection</a

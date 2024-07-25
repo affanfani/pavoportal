@@ -34,5 +34,40 @@ export const useFileUploadStore = defineStore("fileUpload", {
         });
       return response;
     },
+
+    // Create Signature
+    async uploadSignature(signFileName) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const userEmail = authStore.getAuthUser.email;
+      let response = null;
+
+      // Call endpoint agencies to add and verify it doesnt exist
+      await axios
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/signatures/",
+          {
+            email: userEmail,
+            signatureFileName: signFileName,
+          },
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        // if response is 200 ok
+        .then((res) => {
+          if (res.status === 200) {
+            response = true;
+          }
+        })
+        // Catch error or issues
+        .catch((e) => {
+          console.log(e);
+        });
+      return response;
+    },
   },
 });
