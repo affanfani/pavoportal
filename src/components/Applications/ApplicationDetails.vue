@@ -265,33 +265,43 @@ watch(applicationData, (newValue) => {
 
         <!-- Public URL link to Payment Application -->
         <div
-          v-if="applicationData && applicationData.status === 'pendingApproval'"
-          class="col-lg-12 d-flex"
+          v-if="applicationData && applicationData.status === 'quoteAccepted'"
         >
-          <div class="card my-2 flex-fill">
-            <div class="card-body">
-              <h6 class="subTitle">Payment Options</h6>
-              <p>
-                Share the link below with the insured to complete the payment
-                application.
-              </p>
-              <button type="button" class="btn btn-primary">
-                Send To Insured <i class="bi bi-send-check-fill"></i>
-              </button>
+          <div class="col-lg-12 d-flex">
+            <div class="card my-2 flex-fill">
+              <div class="card-body">
+                <h6 class="subTitle">Next Steps</h6>
+                <p>
+                  Click one of the links below so the insured may complete the
+                  finance agreement and down payment.
+                </p>
+                <button type="button" class="btn btn-primary">
+                  Send To Insured <i class="bi bi-send-check-fill"></i>
+                </button>
 
-              <button
-                type="button"
-                class="btn btn-light ms-5"
-                @click="handleCopyToClipboard"
-              >
-                Click to Copy Link <i class="bi bi-link-45deg"></i>
-              </button>
+                <button
+                  type="button"
+                  class="btn btn-light ms-5"
+                  @click="handleCopyToClipboard"
+                >
+                  Click to Copy Link <i class="bi bi-link-45deg"></i>
+                </button>
+              </div>
             </div>
           </div>
+          <h5 class="bg-pavogreen p-5 my-4">
+            Your electronic signature has been received. Once the borrower has
+            accepted and the down payment has been processed, the finance
+            company will fund the loan and the status will be changed to active.
+            If you need to edit or alter this quote, please contact
+            hello@pavoinsure.com.
+          </h5>
         </div>
       </div>
     </div>
   </div>
+
+  <!-- Quote Accepted text -->
 
   <!-- Quotes component -->
   <ApplicationQuotes
