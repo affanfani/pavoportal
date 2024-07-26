@@ -155,7 +155,7 @@ jobs:
 
 
       - name: Deploy to S3 and Cloudfront (sub2 Staging)
-        if: github.ref == 'refs/heads/develop-sub2'
+        if: github.ref == 'refs/heads/develop'
         run: |
           echo "[INFO] Deploying to S3 for sub2"
           aws s3 sync --delete --quiet dist/ s3://sub2.portal.pavoinsure.com/  --output text
