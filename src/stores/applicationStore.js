@@ -7,9 +7,10 @@ export const useApplicationStore = defineStore("application", {
   state: () => ({
     isLoadingApplication: false,
     allApplicationsData: null,
+    allApplicationsSearch: null,
     applicationDetailsData: null,
 
-    applicationSubmitData: {
+    applicationSchema: {
       agencyUID: "",
       brokerSignatureEmail: "",
       type: "Commercial",
@@ -17,7 +18,7 @@ export const useApplicationStore = defineStore("application", {
       policies: [],
     },
 
-    endorsementData: {
+    endorsementSchema: {
       uid: "",
       isEndorsement: true,
       policies: [],
@@ -25,8 +26,10 @@ export const useApplicationStore = defineStore("application", {
   }),
 
   actions: {
-    // Get Applications
-    async getApplications() {
+    ////////////////////////////////////////
+    // Get All Applications
+    ////////////////////////////////////////
+    async getApplications(offset = 0) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -37,6 +40,7 @@ export const useApplicationStore = defineStore("application", {
         .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/", {
           params: {
             agency_uid: authAgencyUUID,
+            offset: offset,
           },
           headers: {
             Authorization: "Bearer " + authToken,
@@ -44,20 +48,59 @@ export const useApplicationStore = defineStore("application", {
         })
         .then((res) => {
           if (res.status === 200) {
-            this.allApplicationsData = res.data.applications;
+            // if offset is 0, then replace the data
+            if (offset > 0) {
+              this.allApplicationsData = this.allApplicationsData.concat(
+                res.data.applications
+              );
+            } else {
+              this.allApplicationsData = res.data.applications;
+            }
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
+          this.checkSessionAndErrors(e);
+        });
+      return;
+    },
+
+    ////////////////////////////////////////
+    // Get Filtered Applications
+    ////////////////////////////////////////
+    async getFilteredApplications(
+      offset = 0,
+      filters = {},
+      limit = 10000,
+      count = false
+    ) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const authAgencyUUID = authStore.getAuthUser.agencyUID;
+
+      // Call endpoint to get all applications
+      await axios
+        .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/", {
+          params: {
+            agency_uid: authAgencyUUID,
+            offset: offset,
+            search: filters.search ? filters.search : "",
+            status: filters.status ? filters.status : "",
+            provider: filters.provider ? filters.provider : "",
+            limit: limit,
+            count: count,
+          },
+          headers: {
+            Authorization: "Bearer " + authToken,
+          },
+        })
+        .then((res) => {
+          if (res.status === 200) {
+            this.allApplicationsSearch = res.data.applications;
           }
-          console.log(e);
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
         });
       return;
     },
@@ -67,8 +110,8 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      this.applicationSubmitData.agencyUID = authStore.getAuthUser.agencyUID;
-      this.applicationSubmitData.brokerSignatureEmail = brokerSignatureEmail;
+      this.applicationSchema.agencyUID = authStore.getAuthUser.agencyUID;
+      this.applicationSchema.brokerSignatureEmail = brokerSignatureEmail;
 
       // Start the loader
       this.isLoadingApplication = true;
@@ -77,7 +120,7 @@ export const useApplicationStore = defineStore("application", {
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/",
-          this.applicationSubmitData,
+          this.applicationSchema,
           {
             headers: {
               Authorization: "Bearer " + authToken,
@@ -95,17 +138,10 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
-          }
-          console.log(e);
+          this.checkSessionAndErrors(e);
         });
+      // Stop the loader
+      this.isLoadingApplication = false;
       return;
     },
 
@@ -132,16 +168,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
-          }
-          console.log(e);
+          this.checkSessionAndErrors(e);
         });
       return;
     },
@@ -151,8 +178,8 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      this.applicationSubmitData.agencyUID = authStore.getAuthUser.agencyUID;
-      this.applicationSubmitData.brokerSignatureEmail = brokerSignatureEmail;
+      this.applicationSchema.agencyUID = authStore.getAuthUser.agencyUID;
+      this.applicationSchema.brokerSignatureEmail = brokerSignatureEmail;
 
       // Start the loader
       this.isLoadingApplication = true;
@@ -161,8 +188,8 @@ export const useApplicationStore = defineStore("application", {
         .put(
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/applications/" +
-            this.applicationSubmitData.uid,
-          this.applicationSubmitData,
+            this.applicationSchema.uid,
+          this.applicationSchema,
           {
             headers: {
               Authorization: "Bearer " + authToken,
@@ -180,17 +207,10 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
-          }
-          console.log(e);
+          this.checkSessionAndErrors(e);
         });
+      // Stop the loader
+      this.isLoadingApplication = false;
       return;
     },
 
@@ -226,16 +246,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
-          }
-          console.log(e);
+          this.checkSessionAndErrors(e);
         });
       return;
     },
@@ -270,16 +281,7 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
-          }
-          console.log(e);
+          this.checkSessionAndErrors(e);
         });
       return;
     },
@@ -289,9 +291,9 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      this.endorsementData.agencyUID = authStore.getAuthUser.agencyUID;
-      this.endorsementData.uid = appUID;
-      this.endorsementData.policies = formData;
+      this.endorsementSchema.agencyUID = authStore.getAuthUser.agencyUID;
+      this.endorsementSchema.uid = appUID;
+      this.endorsementSchema.policies = formData;
 
       // Start the loader
       this.isLoadingApplication = true;
@@ -300,7 +302,7 @@ export const useApplicationStore = defineStore("application", {
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/",
-          this.endorsementData,
+          this.endorsementSchema,
           {
             headers: {
               Authorization: "Bearer " + authToken,
@@ -317,33 +319,26 @@ export const useApplicationStore = defineStore("application", {
           }
         })
         .catch((e) => {
-          // Catch Unauthorized and sign out user
-          if (e.response && e.response.status && e.response.status === 401) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Session Expired",
-              "Your session has expired. Please sign in again."
-            );
-            authStore.signOutUser();
-          }
-          console.log(e);
+          this.checkSessionAndErrors(e);
         });
+      // Stop the loader
+      this.isLoadingApplication = false;
       return;
     },
 
     // Saves insured data
     async saveInsuredData(insuredData) {
-      this.applicationSubmitData.insured = insuredData;
+      this.applicationSchema.insured = insuredData;
     },
 
     // saves policy array
-    async savePolicy(policyData) {
-      this.applicationSubmitData.policies = policyData;
+    async savePolicyData(policyData) {
+      this.applicationSchema.policies = policyData;
     },
 
     // Buids the application data
     async buildSubmitData() {
-      this.applicationSubmitData = {
+      this.applicationSchema = {
         agencyUID: this.applicationDetailsData.agencyUID,
         brokerSignatureEmail: this.applicationDetailsData.brokerSignatureEmail,
         type: "Commercial",
@@ -351,6 +346,45 @@ export const useApplicationStore = defineStore("application", {
         policies: this.applicationDetailsData.policies,
         uid: this.applicationDetailsData.uid,
       };
+    },
+
+    // Reset the details data to null
+    async resetApplicationDetailsData(policyData) {
+      this.applicationDetailsData = null;
+    },
+
+    // Reset the application schema
+    async resetApplicationSchema() {
+      this.applicationSchema = {
+        agencyUID: "",
+        brokerSignatureEmail: "",
+        type: "Commercial",
+        insured: {},
+        policies: [],
+      };
+    },
+
+    // Reset the endorsement schema
+    async resetEndorsementSchema() {
+      this.endorsementSchema = {
+        uid: "",
+        isEndorsement: true,
+        policies: [],
+      };
+    },
+
+    async checkSessionAndErrors(e) {
+      // Catch Unauthorized and sign out user
+      if (e.response && e.response.status && e.response.status === 401) {
+        const toastStore = useToastStore();
+        toastStore.showToastNotification(
+          "Session Expired",
+          "Your session has expired. Please sign in again."
+        );
+        const authStore = useAuthStore();
+        authStore.signOutUser();
+      }
+      console.log(e);
     },
   },
 
@@ -360,7 +394,11 @@ export const useApplicationStore = defineStore("application", {
     },
 
     getCurrentApplicationData(state) {
-      return state.applicationSubmitData;
+      return state.applicationSchema;
+    },
+
+    getApplicationsSearch(state) {
+      return state.allApplicationsSearch;
     },
 
     getApplicationDetailsData(state) {

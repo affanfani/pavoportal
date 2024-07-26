@@ -23,6 +23,12 @@
   src: url("@/assets/font/JosefinSans-VariableFont_wght.ttf") format("truetype");
 }
 
+@font-face {
+  font-family: "PlaywriteBEVLG";
+  src: url("@/assets/font/PlaywriteBEVLG-VariableFont_wght.ttf")
+    format("truetype");
+}
+
 body {
   font-family: var(--secondary-font);
   font-size: var(--main-font-size);
@@ -148,4 +154,50 @@ body {
 
 .rounded-pill.badge {
   font-weight: normal;
+  font-size: small;
+}
+
+.status-bg-select {
+  background-color: #ffcd6b;
+  color: #000;
+}
+
+.status-bg-signatures {
+  background-color: #ffcd6b;
+  color: #000;
+}
+
+.status-bg-pending {
+  background-color: #a5c1c4;
+  color: #000;
+}
+
+.status-bg-activated {
+  background-color: #007b86;
+  color: #fff;
+}
+
+.status-bg-late {
+  background-color: #ff0000;
+  color: #fff;
+}
+
+.status-bg-intent {
+  background-color: #ff0000;
+  color: #fff;
+}
+
+.status-bg-cancelled {
+  background-color: #a2a2a2;
+  color: #fff;
+}
+.pavoColor {
+  color: var(--main-color);
+}
+
+/* Prime Toast css overide */
+.p-toast-message-info {
+  border-color: #006269 !important;
+  background-color: #edf2f3 !important;
+  color: #006269 !important;
 }

@@ -10,6 +10,7 @@ const authStore = useAuthStore();
 // disable form when submit
 const disableForm = ref(false);
 const signinBtnText = ref("Sign In / Sign Up");
+const googleSSOBtnText = ref("Continue with Google");
 
 // validation scheme
 const validationSchema = yup.object({
@@ -18,6 +19,8 @@ const validationSchema = yup.object({
 
 // login with Google SSO
 const googleSSO = () => {
+  disableForm.value = true;
+  googleSSOBtnText.value = "Google is connecting ..";
   authStore.loginGoogleSSO();
 };
 
@@ -65,14 +68,21 @@ const onSubmit = (loginValues) => {
       >
         {{ signinBtnText }}
       </button>
-      <!-- Or -->
-      <div class="my-3 text-center">or</div>
-
-      <!-- Google SSO Button -->
-      <button type="button" class="btn btn-light w-100" @click="googleSSO()">
-        <img :src="googleIcon" width="25" alt="Google Icon" class="me-3" />
-        Continue with Google
-      </button>
     </Form>
+
+    <!-- Or google SSO -->
+    <div class="my-3">
+      <div class="text-center mb-3">or</div>
+      <!-- Google SSO Button -->
+      <button
+        type="button"
+        class="btn btn-light w-100"
+        :disabled="disableForm"
+        @click="googleSSO()"
+      >
+        <img :src="googleIcon" width="25" alt="Google Icon" class="me-3" />
+        {{ googleSSOBtnText }}
+      </button>
+    </div>
   </div>
 </template>

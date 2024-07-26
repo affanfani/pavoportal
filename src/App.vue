@@ -2,9 +2,9 @@
 import { RouterView } from "vue-router";
 import { computed } from "vue";
 import { useAuthStore } from "@/stores/authStore";
-import MainLoading from "./components/Loaders/MainLoading.vue";
+import MainLoading from "@/components/Loaders/MainLoading.vue";
 import TopNavbar from "@/components/TopNavbar.vue";
-import IdleTimer from "./components/IdleTimer.vue";
+import IdleTimer from "@/components/IdleTimer.vue";
 import ToastNotifications from "./components/ToastNotifications.vue";
 
 // Loading Stores

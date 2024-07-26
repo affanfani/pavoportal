@@ -6,9 +6,9 @@ import PavoLogo from "@/assets/img/pavo_logo.png";
 
 const texts = [
   "Welcome to PAVO Insure!",
-  "We are Creating your account..",
-  "Up next: Confirm details by signing the Form",
-  "Up next: Confirm details by signing the Form",
+  "Uploading Signature and Documents..",
+  "Creating your account..",
+  "Creating your account..",
   "We are almost there..",
   "We are almost there..",
   "We are almost there..",

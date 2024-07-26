@@ -26,7 +26,13 @@ const gAddressZip = ref("");
 const validationSchema = yup.object({
   contact: yup.object({
     name: yup.string().required().label("Name"),
-    phone: yup.string().required().label("Phone"),
+    phone: yup
+      .string()
+      .required()
+      .test("firstChar", "First character should not be 1", (value) => {
+        return value.charAt(0) !== "1" && value.charAt(1) !== "1";
+      })
+      .label("Phone"),
     email: yup.string().email().required().label("Email"),
   }),
   address: yup.object({
@@ -80,7 +86,11 @@ onMounted(async () => {
 
 <template>
   <div>
-    <Form @submit="onSubmit" :validation-schema="validationSchema">
+    <Form
+      @submit="onSubmit"
+      :validation-schema="validationSchema"
+      autocomplete="off"
+    >
       <div class="row">
         <!-- Insured Full Name -->
         <div class="col-lg-4">
@@ -126,6 +136,7 @@ onMounted(async () => {
             <Field name="contact.phone" v-slot="{ field }">
               <input
                 v-bind="field"
+                maxlength="10"
                 @input="formattedPhoneNumber = $event.target.value"
                 :value="
                   currentApplication.insured.contact
@@ -158,7 +169,7 @@ onMounted(async () => {
               placeholder
               v-model="gAddressAutocomplete"
             />
-            <label for="insuredAddress1">Address</label>
+            <label for="gAddressAutocomplete">Address</label>
             <ErrorMessage class="text-danger" name="address.address1" />
           </div>
         </div>
