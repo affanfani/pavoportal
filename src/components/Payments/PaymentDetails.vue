@@ -90,6 +90,10 @@ const getImageUrl = (providerShortName) => {
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
+  // check Required signature
+  if (!(await signaturesFormRef.value.signatureCheck())) {
+    return;
+  }
   // Get Signature File
   const signatureFile = await signaturesFormRef.value.getSignatureFile();
 

@@ -1,7 +1,6 @@
 <script setup>
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
-import PaymentDetails from "@/components/Payments/PaymentDetails.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";

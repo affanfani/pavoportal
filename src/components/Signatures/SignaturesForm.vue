@@ -23,6 +23,7 @@ const sign = ref(false);
 const manualSignature = ref(false);
 const prevX = ref(null);
 const prevY = ref(null);
+const required = ref(false);
 
 const addSignature = () => {
   inputCanvas.value.getContext("2d").font = "26px PlaywriteBEVLG";
@@ -65,6 +66,29 @@ const clearCanvas = () => {
   manualSignature.value = false;
 };
 
+const signatureCheck = async () => {
+  if (selectedSignatureOption.value !== "signatureExists") {
+    if (
+      selectedSignatureOption.value === "drawSignature" &&
+      !manualCanvas.value
+        .getContext("2d")
+        .getImageData(0, 0, manualCanvas.value.width, manualCanvas.value.height)
+        .data.some((channel) => channel !== 0)
+    ) {
+      required.value = true;
+      return false;
+    } else if (
+      selectedSignatureOption.value === "typeSignature" &&
+      !signature.value
+    ) {
+      required.value = true;
+      return false;
+    }
+  }
+  required.value = false;
+  return true;
+};
+
 const getSignatureFile = async () => {
   let imgURL = null;
   let imgBlob = null;
@@ -92,7 +116,7 @@ const getSignatureFile = async () => {
   return new File([imgBlob], "signature.png", { type: "image/png" });
 };
 
-defineExpose({ getSignatureFile });
+defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
 </script>
 
 <template>
@@ -186,6 +210,7 @@ defineExpose({ getSignatureFile });
         </button>
       </div>
     </div>
+    <h6 class="mt-2 text-danger" v-if="required">Signature is Required</h6>
   </div>
 </template>
 

@@ -112,13 +112,18 @@ const handleSelectQuote = (quoteUID) => {
 };
 
 const handleSignQuote = async () => {
+  // check Required signature
+  if (!(await signaturesFormRef.value.signatureCheck())) {
+    return;
+  }
+
   quoteSend.value = true;
 
   // Go back to prev view
   signatureRequest.value = false;
 
-  if (userSignature.value.length === 0) {
-    // Get Signature File
+  if (signaturesFormRef.value.selectedSignatureOption !== "signatureExists") {
+    // Check and Get Signature File
     const signatureFile = await signaturesFormRef.value.getSignatureFile();
 
     // upload Signature File
