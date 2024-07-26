@@ -4,6 +4,7 @@ import { Form, Field, ErrorMessage } from "vee-validate";
 import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useToastStore } from "@/stores/toastStore";
+import { useAuthStore } from "@/stores/authStore";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
 import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import capital from "@/assets/img/capital.png";
@@ -15,6 +16,10 @@ import * as yup from "yup";
 const applicationStore = useApplicationStore();
 const fileUpload = useFileUploadStore();
 const toastStore = useToastStore();
+const authStore = useAuthStore();
+
+// get user signature
+const userSignature = ref(authStore.getAuthUser.signatureFile);
 
 // refs and reactive
 const signatureRequest = ref(false);
@@ -112,40 +117,38 @@ const handleSignQuote = async () => {
   // Go back to prev view
   signatureRequest.value = false;
 
-  // Get Signature File
-  const signatureFile = await signaturesFormRef.value.getSignatureFile();
+  if (userSignature.value.length === 0) {
+    // Get Signature File
+    const signatureFile = await signaturesFormRef.value.getSignatureFile();
 
-  // upload Signature File
-  const signFileName = await fileUpload.uploadFile(signatureFile);
+    // upload Signature File
+    const signFileName = await fileUpload.uploadFile(signatureFile);
 
-  // If Signature File is null, show error
-  if (signFileName === null) {
-    toastStore.showToastNotification(
-      "Signature Error",
-      "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
-    );
-    return;
-  }
+    // attach signature to UserEmail
+    const signUploaded = await fileUpload.uploadSignAgent(signFileName);
 
-  // attach signature to UserEmail
-  const signUploaded = await fileUpload.uploadSignAgent(signFileName);
-
-  // Send Quote
-  if (signUploaded === true) {
-    await applicationStore.acceptQuote(selectedQuote.value);
-
-    for (let quote of props.applicationData.quotes) {
-      if (quote.uid === selectedQuote.value) {
-        localFinanceDetails.quoteAccepted = true;
-        localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
-        localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
-        localFinanceDetails.numberOfPayments =
-          quote.quoteTerms.numberOfPayments;
-        localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
-      }
+    // If Signature File is null, show error
+    if (signFileName === null || signUploaded === null) {
+      toastStore.showToastNotification(
+        "Signature Error",
+        "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+      );
+      return;
     }
-    emit("update-finance", localFinanceDetails);
   }
+
+  await applicationStore.acceptQuote(selectedQuote.value);
+
+  for (let quote of props.applicationData.quotes) {
+    if (quote.uid === selectedQuote.value) {
+      localFinanceDetails.quoteAccepted = true;
+      localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
+      localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
+      localFinanceDetails.numberOfPayments = quote.quoteTerms.numberOfPayments;
+      localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
+    }
+  }
+  emit("update-finance", localFinanceDetails);
 };
 
 const handleChangeQuote = () => {
