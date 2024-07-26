@@ -85,6 +85,11 @@ const validationSchema = yup.object({
 
 // Gets form data son submit and post
 const onSubmit = async (formData) => {
+  // check Required signature
+  if (!(await signaturesFormRef.value.signatureCheck())) {
+    return;
+  }
+
   // disable form
   disableForm.value = true;
 

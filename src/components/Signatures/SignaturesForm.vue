@@ -1,7 +1,21 @@
 <script setup>
 import { ref } from "vue";
+import { useAuthStore } from "@/stores/authStore";
 
-const selectedSignatureOption = ref("drawSignature");
+// loading store
+const authStore = useAuthStore();
+
+// Get env URL
+const envURL = import.meta.env.VITE_PORTAL_URL;
+
+// get user signature
+const userSignature = ref(authStore.getAuthUser.signatureFile);
+
+// if user has signature, set selectedSignatureOption to signatureExists
+const selectedSignatureOption = ref(
+  userSignature.value ? "signatureExists" : "drawSignature"
+);
+
 const signature = ref("");
 const manualCanvas = ref(null);
 const inputCanvas = ref(null);
@@ -9,6 +23,7 @@ const sign = ref(false);
 const manualSignature = ref(false);
 const prevX = ref(null);
 const prevY = ref(null);
+const required = ref(false);
 
 const addSignature = () => {
   inputCanvas.value.getContext("2d").font = "26px PlaywriteBEVLG";
@@ -51,6 +66,29 @@ const clearCanvas = () => {
   manualSignature.value = false;
 };
 
+const signatureCheck = async () => {
+  if (selectedSignatureOption.value !== "signatureExists") {
+    if (
+      selectedSignatureOption.value === "drawSignature" &&
+      !manualCanvas.value
+        .getContext("2d")
+        .getImageData(0, 0, manualCanvas.value.width, manualCanvas.value.height)
+        .data.some((channel) => channel !== 0)
+    ) {
+      required.value = true;
+      return false;
+    } else if (
+      selectedSignatureOption.value === "typeSignature" &&
+      !signature.value
+    ) {
+      required.value = true;
+      return false;
+    }
+  }
+  required.value = false;
+  return true;
+};
+
 const getSignatureFile = async () => {
   let imgURL = null;
   let imgBlob = null;
@@ -78,7 +116,7 @@ const getSignatureFile = async () => {
   return new File([imgBlob], "signature.png", { type: "image/png" });
 };
 
-defineExpose({ getSignatureFile });
+defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
 </script>
 
 <template>
@@ -86,15 +124,29 @@ defineExpose({ getSignatureFile });
     <!-- Signature Option Select -->
     <div class="row mb-2">
       <div class="col">
+        <!-- Signature Exist -->
+        <div class="form-check mb-2" v-if="userSignature">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="signatureOption"
+            value="signatureExists"
+            id="signatureExists"
+            v-model="selectedSignatureOption"
+          />
+          <label class="form-check-label" for="signatureExists">
+            Use Existing Signature
+          </label>
+        </div>
+
         <div class="form-check form-check-inline">
           <input
             class="form-check-input"
             type="radio"
-            value="drawSignature"
             name="signatureOption"
+            value="drawSignature"
             id="drawSignature"
             v-model="selectedSignatureOption"
-            checked
           />
           <label class="form-check-label" for="drawSignature">
             Draw your Signature
@@ -117,8 +169,15 @@ defineExpose({ getSignatureFile });
     </div>
 
     <!-- Type Signature -->
-    <div class="row" v-if="selectedSignatureOption == 'typeSignature'">
-      <div class="col-md-5 col-lg-3">
+    <div class="row" v-if="selectedSignatureOption == 'signatureExists'">
+      <div class="mt-3">
+        <img :src="envURL + '/' + userSignature" alt="signature" />
+      </div>
+    </div>
+
+    <!-- Type Signature -->
+    <div class="row" v-else-if="selectedSignatureOption == 'typeSignature'">
+      <div class="inputTypeSignature">
         <label for="signature">Type your signature</label>
         <input
           autocomplete="off"
@@ -151,6 +210,7 @@ defineExpose({ getSignatureFile });
         </button>
       </div>
     </div>
+    <h6 class="mt-2 text-danger" v-if="required">Signature is Required</h6>
   </div>
 </template>
 
@@ -161,5 +221,8 @@ canvas {
 }
 canvas#manualCanvas {
   cursor: pointer;
+}
+.inputTypeSignature {
+  max-width: 325px;
 }
 </style>

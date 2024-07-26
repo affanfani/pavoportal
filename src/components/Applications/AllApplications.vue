@@ -45,10 +45,8 @@ const handleNewQuote = () => {
 // Status Text depending on status
 const statusText = computed(() => ({
   created: "Select Quote",
-  quoteSelected: "Need Signatures",
-  insuredSigned: "Need Signatures",
-  brokerSigned: "Need Signatures",
-  completed: "Pending Approval",
+  quoteAccepted: "Waiting for Insured",
+  pendingApproval: "Pending Approval",
   activated: "Active",
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
@@ -146,16 +144,11 @@ onBeforeMount(() => {
                 class="badge rounded-pill"
                 :class="{
                   'status-bg-select': slotProps.data.status === 'created',
-                  'status-bg-signatures': [
-                    'quoteSelected',
-                    'insuredSigned',
-                    'brokerSigned',
-                  ].includes(slotProps.data.status),
-                  'status-bg-pending': slotProps.data.status === 'completed',
+                  'status-bg-signatures': slotProps.data.status === 'quoteAccepted',
+                  'status-bg-pending': slotProps.data.status === 'pendingApproval',
                   'status-bg-activated': slotProps.data.status === 'activated',
                   'status-bg-late': slotProps.data.status === 'latePayment',
-                  'status-bg-intent':
-                    slotProps.data.status === 'intentToCancel',
+                  'status-bg-intent': slotProps.data.status === 'intentToCancel',
                   'status-bg-cancelled': slotProps.data.status === 'cancelled',
                 }"
                 >{{ statusText[slotProps.data.status] }}</span

@@ -3,18 +3,35 @@ import { computed, ref, reactive, watch } from "vue";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useToastStore } from "@/stores/toastStore";
+import { useAuthStore } from "@/stores/authStore";
+import { useFileUploadStore } from "@/stores/fileUploadStore";
+import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import capital from "@/assets/img/capital.png";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
 import * as yup from "yup";
 
+// Loading Stores
+const applicationStore = useApplicationStore();
+const fileUpload = useFileUploadStore();
+const toastStore = useToastStore();
+const authStore = useAuthStore();
+
+// get user signature
+const userSignature = ref(authStore.getAuthUser.signatureFile);
+
+// refs and reactive
+const signatureRequest = ref(false);
+const signaturesFormRef = ref(null);
+const quoteSend = ref(false);
+const selectedQuote = ref("");
+const emailQuotesSelected = ref(false);
+
 // validation and Form scheme
 const validationSchema = yup.object({
   EmailQuotesEmail: yup.string().email().required().label("Email for Quotes"),
 });
-
-// Loading Stores
-const applicationStore = useApplicationStore();
 
 const props = defineProps({
   applicationData: {
@@ -39,11 +56,7 @@ const filteredQuotes = computed(() => {
   return props.applicationData.quotes.filter((quote) => quote.verified);
 });
 
-const quoteSend = ref(false);
-const selectedQuote = ref("");
-const emailQuotesSelected = ref(false);
-
-const isQuoteSelected = () => {
+const isQuoteAccepted = () => {
   if (selectedQuote.value === "") {
     return false;
   }
@@ -99,12 +112,41 @@ const handleSelectQuote = (quoteUID) => {
 };
 
 const handleSignQuote = async () => {
+  // check Required signature
+  if (!(await signaturesFormRef.value.signatureCheck())) {
+    return;
+  }
+
   quoteSend.value = true;
+
+  // Go back to prev view
+  signatureRequest.value = false;
+
+  if (signaturesFormRef.value.selectedSignatureOption !== "signatureExists") {
+    // Check and Get Signature File
+    const signatureFile = await signaturesFormRef.value.getSignatureFile();
+
+    // upload Signature File
+    const signFileName = await fileUpload.uploadFile(signatureFile);
+
+    // attach signature to UserEmail
+    const signUploaded = await fileUpload.uploadSignAgent(signFileName);
+
+    // If Signature File is null, show error
+    if (signFileName === null || signUploaded === null) {
+      toastStore.showToastNotification(
+        "Signature Error",
+        "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+      );
+      return;
+    }
+  }
+
   await applicationStore.acceptQuote(selectedQuote.value);
 
   for (let quote of props.applicationData.quotes) {
     if (quote.uid === selectedQuote.value) {
-      localFinanceDetails.quoteSelected = true;
+      localFinanceDetails.quoteAccepted = true;
       localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
       localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
       localFinanceDetails.numberOfPayments = quote.quoteTerms.numberOfPayments;
@@ -114,13 +156,23 @@ const handleSignQuote = async () => {
   emit("update-finance", localFinanceDetails);
 };
 
+const handleChangeQuote = () => {
+  selectedQuote.value = "";
+  quoteSend.value = false;
+  signatureRequest.value = false;
+};
+
+const handlePrepareSignature = () => {
+  signatureRequest.value = true;
+};
+
 const handleDownloadQuote = (url) => {
   window.open(url, "_blank");
 };
 
 const handleCancelSelection = () => {
   selectedQuote.value = "";
-  localFinanceDetails.quoteSelected = false;
+  localFinanceDetails.quoteAccepted = false;
 };
 
 const handleEmailQuotes = () => {
@@ -145,11 +197,40 @@ const handleSendQuotes = async (formData) => {
       </div>
     </h5>
     <div class="card-body">
+      <!-- Display Signatures -->
+      <div v-if="signatureRequest" class="p-3 col-lg-6">
+        <p>
+          Thank you for choosing the paperless premium finance option. The
+          fastest and most convenient way to finance your policies.
+        </p>
+        <SignaturesForm class="my-4" ref="signaturesFormRef" />
+        <p>
+          By clicking " Sign Now " you are submiting this Finance Agreement to
+          us for processing and acceptance.
+        </p>
+        <button
+          @click="handleChangeQuote()"
+          type="button"
+          class="btn btn-secondary me-5"
+        >
+          Change Quote
+        </button>
+        <button
+          @click="handleSignQuote()"
+          type="button"
+          class="btn btn-primary ms-5"
+        >
+          Sign Now
+        </button>
+      </div>
+
+      <!-- Display Select Quote options -->
       <div
-        v-if="
+        v-else-if="
           applicationData &&
           applicationData.quotes.length > 0 &&
-          filteredQuotes.length > 0
+          filteredQuotes.length > 0 &&
+          signatureRequest == false
         "
       >
         <div class="row justify-content-center">
@@ -160,7 +241,7 @@ const handleSendQuotes = async (formData) => {
           >
             <div class="card my-2 boxShadow text-center position-relative">
               <div
-                v-if="isQuoteSelected() && !isSelected(quote.uid)"
+                v-if="isQuoteAccepted() && !isSelected(quote.uid)"
                 class="card disabled-overlay"
               ></div>
               <div
@@ -208,18 +289,18 @@ const handleSendQuotes = async (formData) => {
                       Select Quote
                     </button>
                   </li>
-                  <li class="list-inline-item">
+                  <li class="list-inline-item mt-2">
                     <button
-                      @click="handleSignQuote()"
+                      @click="handlePrepareSignature()"
                       type="button"
                       class="btn btn-primary"
                       :id="'SignQuoteButton_' + quote.uid"
                       v-if="isSelected(quote.uid)"
                     >
-                      Send for Signatures
+                      Paperless Processing
                     </button>
                   </li>
-                  <li class="list-inline-item">
+                  <li class="list-inline-item mt-2">
                     <button
                       @click="
                         handleDownloadQuote(quote.agreements.unsigned.url)
@@ -229,13 +310,13 @@ const handleSendQuotes = async (formData) => {
                       :id="'DownloadQuoteButton_' + quote.uid"
                       v-if="isSelected(quote.uid)"
                     >
-                      Download Quote
+                      Download/View Quote
                     </button>
                   </li>
                 </ul>
                 <p class="mt-2 mb-0 main-text">
                   &nbsp;<a
-                    class="btn btn-sm p-0 s-text"
+                    class="btn btn-sm p-0 s-text mt-2"
                     v-if="isSelected(quote.uid)"
                     @click="handleCancelSelection()"
                     >Cancel Selection</a
@@ -250,7 +331,7 @@ const handleSendQuotes = async (formData) => {
             <Form
               @submit="handleSendQuotes"
               :validation-schema="validationSchema"
-              v-if="isEmailQuotesSelected() && !isQuoteSelected()"
+              v-if="isEmailQuotesSelected() && !isQuoteAccepted()"
               class="d-flex flex-column"
             >
               <div class="d-flex flex-grow-1">
@@ -274,7 +355,7 @@ const handleSendQuotes = async (formData) => {
                   @click="handleEmailQuotes()"
                   type="button"
                   class="btn btn-info"
-                  v-if="!isQuoteSelected() && !isEmailQuotesSelected()"
+                  v-if="!isQuoteAccepted() && !isEmailQuotesSelected()"
                 >
                   Email Quotes
                 </button>
@@ -285,7 +366,7 @@ const handleSendQuotes = async (formData) => {
             @click="handleDownloadQuotes()"
             type="button"
             class="btn btn-info"
-            v-if="!isQuoteSelected()"
+            v-if="!isQuoteAccepted()"
           >
             Download Quotes
           </button>

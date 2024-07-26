@@ -201,3 +201,8 @@ body {
   background-color: #edf2f3 !important;
   color: #006269 !important;
 }
+
+.bg-pavogreen {
+  background-color: var(--main-color);
+  color: #fff;
+}

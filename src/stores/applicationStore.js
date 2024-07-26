@@ -276,7 +276,7 @@ export const useApplicationStore = defineStore("application", {
             const toastStore = useToastStore();
             toastStore.showToastNotification(
               "Quote Accepted",
-              "The Finance Agreement has been sent to the Insured for signature!"
+              "Please choose the one of the following options to send the finance agreement to your insured."
             );
           }
         })
