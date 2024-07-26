@@ -7,6 +7,7 @@ on:
       - "fix/*"
       - develop
       - main
+      - develop-sub2
     paths-ignore:
       - "Terraform/**"
   pull_request:
@@ -146,6 +147,18 @@ jobs:
           echo "[INFO] Invalidation ID: $INVALIDATION_ID"
           #until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id E14MK8425SLZ9R | grep -q Completed; do sleep 30; done
           echo "[INFO] Deployment completed"
+
+
+      - name: Deploy to S3 and Cloudfront (sub2 Staging)
+        if: github.ref == 'refs/heads/develop-sub2'
+        run: |
+          echo "[INFO] Deploying to S3 for sub2"
+          aws s3 sync --delete --quiet dist/ s3://sub2.portal.pavoinsure.com/  --output text
+          echo "[INFO] Invalidating Cloudfront cache"
+          INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id EFUC6YVG3IIC6 --paths "/*" | jq .Invalidation.Id)
+          echo "[INFO] Invalidation ID: $INVALIDATION_ID"
+          #until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id EFUC6YVG3IIC6 | grep -q Completed; do sleep 30; done
+          echo "[INFO] Deployment completed for sub2"
 
       - name: Configure AWS Credentials (Prod)
         if: github.ref == 'refs/heads/main'
