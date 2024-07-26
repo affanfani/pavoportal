@@ -51,7 +51,7 @@ const filteredQuotes = computed(() => {
   return props.applicationData.quotes.filter((quote) => quote.verified);
 });
 
-const isQuoteSelected = () => {
+const isQuoteAccepted = () => {
   if (selectedQuote.value === "") {
     return false;
   }
@@ -136,7 +136,7 @@ const handleSignQuote = async () => {
 
     for (let quote of props.applicationData.quotes) {
       if (quote.uid === selectedQuote.value) {
-        localFinanceDetails.quoteSelected = true;
+        localFinanceDetails.quoteAccepted = true;
         localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
         localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
         localFinanceDetails.numberOfPayments =
@@ -164,7 +164,7 @@ const handleDownloadQuote = (url) => {
 
 const handleCancelSelection = () => {
   selectedQuote.value = "";
-  localFinanceDetails.quoteSelected = false;
+  localFinanceDetails.quoteAccepted = false;
 };
 
 const handleEmailQuotes = () => {
@@ -233,7 +233,7 @@ const handleSendQuotes = async (formData) => {
           >
             <div class="card my-2 boxShadow text-center position-relative">
               <div
-                v-if="isQuoteSelected() && !isSelected(quote.uid)"
+                v-if="isQuoteAccepted() && !isSelected(quote.uid)"
                 class="card disabled-overlay"
               ></div>
               <div
@@ -323,7 +323,7 @@ const handleSendQuotes = async (formData) => {
             <Form
               @submit="handleSendQuotes"
               :validation-schema="validationSchema"
-              v-if="isEmailQuotesSelected() && !isQuoteSelected()"
+              v-if="isEmailQuotesSelected() && !isQuoteAccepted()"
               class="d-flex flex-column"
             >
               <div class="d-flex flex-grow-1">
@@ -347,7 +347,7 @@ const handleSendQuotes = async (formData) => {
                   @click="handleEmailQuotes()"
                   type="button"
                   class="btn btn-info"
-                  v-if="!isQuoteSelected() && !isEmailQuotesSelected()"
+                  v-if="!isQuoteAccepted() && !isEmailQuotesSelected()"
                 >
                   Email Quotes
                 </button>
@@ -358,7 +358,7 @@ const handleSendQuotes = async (formData) => {
             @click="handleDownloadQuotes()"
             type="button"
             class="btn btn-info"
-            v-if="!isQuoteSelected()"
+            v-if="!isQuoteAccepted()"
           >
             Download Quotes
           </button>

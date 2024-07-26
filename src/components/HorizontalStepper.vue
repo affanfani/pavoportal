@@ -5,19 +5,17 @@ const props = defineProps(["status"]);
 // Status Text depending on status
 const steps = {
   created: "Select Quote",
-  quoteSelected: "Insured to Sign",
-  insuredSigned: "Broker to Sign",
-  completed: "Pending Approval",
+  quoteAccepted: "Broker Quote Accepted",
+  pendingApproval: ['pendingApproval', 'activated'].includes(props.status) ? "Insured Accepted" : "Waiting for Insured",
   activated: "Approved",
 };
 
 // Status Number depending on status
 const stepperStatus = {
   created: 1,
-  quoteSelected: 2,
-  insuredSigned: 3,
-  completed: 4,
-  activated: 5,
+  quoteAccepted: 2,
+  pendingApproval: 3,
+  activated: 4,
 };
 </script>
 
