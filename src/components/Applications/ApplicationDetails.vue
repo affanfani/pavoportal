@@ -18,6 +18,9 @@ const route = useRoute();
 // Get env URL
 const envURL = import.meta.env.VITE_PORTAL_URL;
 
+// Copy Link Text
+const copyLinktext = ref("Click to Copy Link");
+
 // Get application data
 const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
@@ -70,7 +73,11 @@ const handleCopyToClipboard = () => {
   const data = envURL + "/payments/" + route.params.uid; // Replace this with the actual data you want to copy
   navigator.clipboard.writeText(data).then(
     () => {
-      console.log("Copied to clipboard successfully!");
+      copyLinktext.value = "Link Copied Successfully!";
+      // Change the value back after 3 seconds
+      setTimeout(() => {
+        copyLinktext.value = "Click to copy link";
+      }, 3000);
     },
     (err) => {
       console.error("Failed to copy: ", err);
@@ -275,7 +282,7 @@ watch(applicationData, (newValue) => {
                   finance agreement and down payment.
                 </p>
                 <button type="button" class="btn btn-primary">
-                  Send To Insured <i class="bi bi-send-check-fill"></i>
+                  <i class="bi bi-send-check-fill"></i> Send To Insured
                 </button>
 
                 <button
@@ -283,7 +290,7 @@ watch(applicationData, (newValue) => {
                   class="btn btn-light ms-5"
                   @click="handleCopyToClipboard"
                 >
-                  Click to Copy Link <i class="bi bi-link-45deg"></i>
+                  <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
                 </button>
               </div>
             </div>
