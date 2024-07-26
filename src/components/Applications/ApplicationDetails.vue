@@ -2,6 +2,7 @@
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useEmailStore } from "@/stores/emailStore";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
@@ -11,6 +12,7 @@ import { useRoute } from "vue-router";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
+const emailStore = useEmailStore();
 
 // load route data
 const route = useRoute();
@@ -20,6 +22,11 @@ const envURL = import.meta.env.VITE_PORTAL_URL;
 
 // Copy Link Text
 const copyLinktext = ref("Click to Copy Link");
+
+// Send Email to Insured text
+const sendEmailText = ref("Send Email to Insured");
+
+const isSendingEmail = ref(false);
 
 // Get application data
 const applicationData = computed(
@@ -69,6 +76,27 @@ const financeDetails = ref({
   numberOfPayments: 0,
   paymentAmount: 0,
 });
+
+const handleEmailFinanceAgreement = async () => {
+  if (isSendingEmail.value) return; // Prevent multiple clicks
+
+  isSendingEmail.value = true;
+  sendEmailText.value = "Sending..";
+  const emailSent = await emailStore.sendFinanceAgreementEmail(
+    route.params.uid
+  );
+
+  if (emailSent) {
+    sendEmailText.value = "Email Sent!";
+    setTimeout(() => {
+      sendEmailText.value = "Resend Email to Insured";
+    }, 3000);
+  } else {
+    sendEmailText.value = "Failed to send email! Try again";
+  }
+  isSendingEmail.value = false; // Re-enable the button
+};
+
 const handleCopyToClipboard = () => {
   const data = envURL + "/payments/" + route.params.uid; // Replace this with the actual data you want to copy
   navigator.clipboard.writeText(data).then(
@@ -281,8 +309,12 @@ watch(applicationData, (newValue) => {
                   Click one of the links below so the insured may complete the
                   finance agreement and down payment.
                 </p>
-                <button type="button" class="btn btn-primary">
-                  <i class="bi bi-send-check-fill"></i> Send To Insured
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  @click="handleEmailFinanceAgreement"
+                >
+                  <i class="bi bi-send-check-fill"></i> {{ sendEmailText }}
                 </button>
 
                 <button
