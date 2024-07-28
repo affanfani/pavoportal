@@ -263,7 +263,7 @@ export const useApplicationStore = defineStore("application", {
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/applications/quote/" +
             quoteUID +
-            "/accept/",
+            "/accept",
           {},
           {
             headers: {
