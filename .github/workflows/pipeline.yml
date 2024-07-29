@@ -22,6 +22,10 @@ env:
   #VITE_PORTAL_URL_STAGING: "https://d3ozlzw21q5lif.cloudfront.net" #"https://sub.portal.pavoinsure.com"
   VITE_PORTAL_URL_STAGING: "https://d10avauy96gtdd.cloudfront.net" #"https://sub2.portal.pavoinsure.com"
 
+  VITE_AWS_FILE_BUCKET_STAGING: "https://dev-pavo-portal-uploads.s3.amazonaws.com/"
+  VITE_AWS_FILE_BUCKET_PROD: "https://pavo-portal-uploads.s3.amazonaws.com/"
+
+
   VITE_IFRAME_URL_PROD: "https://d12nqouadwsnz9.cloudfront.net" #"https://emb.api.pavoinsure.com"
   VITE_PORTAL_URL_PROD: "https://d6lk8ee6rb754.cloudfront.net" #"https://portal.pavoinsure.com"
 
@@ -83,6 +87,7 @@ jobs:
           echo "VITE_GOOGLE_SSO" = ${{ secrets.VITE_GOOGLE_SSO }} >> .env
           echo "VITE_STYTCH_GOOGLE_SSO" = $VITE_STYTCH_GOOGLE_SSO_STAGING >> .env
           echo "VITE_STYTCH_GOOGLE_SSO_REDIRECT" = $VITE_STYTCH_GOOGLE_SSO_REDIRECT_STAGING >> .env
+          echo "VITE_AWS_FILE_BUCKET" = $VITE_AWS_FILE_BUCKET_STAGING >> .env
 
       - name: Update .env file for main branch
         if: github.ref == 'refs/heads/main'
@@ -96,6 +101,7 @@ jobs:
           echo "VITE_GOOGLE_SSO" = ${{ secrets.VITE_GOOGLE_SSO }} >> .env
           echo "VITE_STYTCH_GOOGLE_SSO" = $VITE_STYTCH_GOOGLE_SSO_PROD >> .env
           echo "VITE_STYTCH_GOOGLE_SSO_REDIRECT" = $VITE_STYTCH_GOOGLE_SSO_REDIRECT_PROD >> .env
+          echo "VITE_AWS_FILE_BUCKET" = $VITE_AWS_FILE_BUCKET_PROD >> .env
 
       - name: list .env file
         run: ls -l .env
