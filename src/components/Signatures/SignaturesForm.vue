@@ -172,7 +172,7 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
     <!-- Type Signature -->
     <div class="row" v-if="selectedSignatureOption == 'signatureExists'">
       <div class="mt-3">
-        <img :src="envURL + '/' + userSignature" alt="signature" />
+        <img :src="envURL + userSignature" alt="signature" />
       </div>
     </div>
 
