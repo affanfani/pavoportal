@@ -16,7 +16,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
 
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
-        .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/files/", fileData, {
+        .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/files", fileData, {
           headers: {
             Authorization: "Bearer " + authToken,
           },
@@ -46,7 +46,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
         .post(
-          import.meta.env.VITE_PAVO_API_URL + "/api/v1/signatures/",
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/signatures",
           {
             email: userEmail,
             signatureFileName: signFileName,
@@ -80,7 +80,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
         .post(
-          import.meta.env.VITE_PAVO_API_URL + "/api/v1/signatures/",
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/signatures",
           {
             application_uid: applicationUID,
             signatureFileName: signFileName,

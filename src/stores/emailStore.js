@@ -15,7 +15,7 @@ export const useEmailStore = defineStore("emailSend", {
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/applications/" +
             applicationUID +
-            "/sendlink/",
+            "/sendlink",
           {},
           {
             headers: {

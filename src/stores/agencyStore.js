@@ -19,7 +19,7 @@ export const useAgencyStore = defineStore("agency", {
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
         .post(
-          import.meta.env.VITE_PAVO_API_URL + "/api/v1/agencies/",
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/agencies",
           formParams.agencyData,
           {
             headers: {
