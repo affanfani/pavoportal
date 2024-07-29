@@ -7,6 +7,7 @@ const authStore = useAuthStore();
 
 // Get env URL
 const envURL = import.meta.env.VITE_AWS_FILE_BUCKET;
+console.log(envURL);
 
 // get user signature
 const userSignature = ref(authStore.getAuthUser.signatureFile);
