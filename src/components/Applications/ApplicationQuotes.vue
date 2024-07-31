@@ -198,7 +198,7 @@ const handleSendQuotes = async (formData) => {
     </h5>
     <div class="card-body">
       <!-- Display Signatures -->
-      <div v-if="signatureRequest" class="p-3 col-lg-6">
+      <div v-if="signatureRequest" class="p-3">
         <p>
           Thank you for choosing the paperless premium finance option. The
           fastest and most convenient way to finance your policies.

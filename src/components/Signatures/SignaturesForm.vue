@@ -7,7 +7,6 @@ const authStore = useAuthStore();
 
 // Get env URL
 const envURL = import.meta.env.VITE_AWS_FILE_BUCKET;
-console.log(envURL);
 
 // get user signature
 const userSignature = ref(authStore.getAuthUser.signatureFile);
@@ -17,21 +16,33 @@ const selectedSignatureOption = ref(
   userSignature.value ? "signatureExists" : "drawSignature"
 );
 
+const selectedCanvas = ref("inputCanvas");
+
 const signature = ref("");
+const inputSignature = ref(null);
 const manualCanvas = ref(null);
 const inputCanvas = ref(null);
+const inputCanvas1 = ref(null);
+const inputCanvas2 = ref(null);
+const inputCanvas3 = ref(null);
 const sign = ref(false);
 const manualSignature = ref(false);
 const prevX = ref(null);
 const prevY = ref(null);
 const required = ref(false);
 
+const drawSignature = (canvasRef, font, text) => {
+  const ctx = canvasRef.value.getContext("2d");
+  ctx.font = font;
+  ctx.clearRect(0, 0, canvasRef.value.width, canvasRef.value.height);
+  ctx.fillText(text, 10, 35);
+};
+
 const addSignature = () => {
-  inputCanvas.value.getContext("2d").font = "26px PlaywriteBEVLG";
-  inputCanvas.value
-    .getContext("2d")
-    .clearRect(0, 0, inputCanvas.value.width, inputCanvas.value.height);
-  inputCanvas.value.getContext("2d").fillText(signature.value, 10, 80);
+  drawSignature(inputCanvas, "22px PlaywriteBEVLG", signature.value);
+  drawSignature(inputCanvas1, "22px PlaywriteNO", signature.value);
+  drawSignature(inputCanvas2, "26px Caveat", signature.value);
+  drawSignature(inputCanvas3, "26px GreatVibes", signature.value);
 };
 
 const onMouseDown = ($event) => {
@@ -60,11 +71,17 @@ const draw = (depX, depY, destX, destY) => {
   manualCanvas.value.getContext("2d").stroke();
 };
 
-const clearCanvas = () => {
-  manualCanvas.value
-    .getContext("2d")
-    .clearRect(0, 0, manualCanvas.value.width, manualCanvas.value.height);
-  manualSignature.value = false;
+const clearCanvas = (canvasRef, signatureRef) => {
+  canvasRef.getContext("2d").clearRect(0, 0, canvasRef.width, canvasRef.height);
+  if (signatureRef && canvasRef == inputCanvas.value) {
+    [inputCanvas1, inputCanvas2, inputCanvas3].forEach((canvas) => {
+      const context = canvas.value.getContext("2d");
+      context.clearRect(0, 0, canvas.value.width, canvas.value.height);
+    });
+    signatureRef.value = "";
+  } else {
+    manualSignature.value = false;
+  }
 };
 
 const signatureCheck = async () => {
@@ -99,7 +116,10 @@ const getSignatureFile = async () => {
       .toDataURL("image/png")
       .replace("image/png", "image/octet-stream");
   } else {
-    imgURL = inputCanvas.value
+    const canvasRef = { inputCanvas, inputCanvas1, inputCanvas2, inputCanvas3 }[
+      selectedCanvas.value
+    ];
+    imgURL = canvasRef.value
       .toDataURL("image/png")
       .replace("image/png", "image/octet-stream");
   }
@@ -121,109 +141,305 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
 </script>
 
 <template>
-  <div class="container p-3">
+  <div>
     <!-- Signature Option Select -->
-    <div class="row mb-2">
-      <div class="col">
-        <!-- Signature Exist -->
-        <div class="form-check mb-2" v-if="userSignature">
-          <input
-            class="form-check-input"
-            type="radio"
-            name="signatureOption"
-            value="signatureExists"
-            id="signatureExists"
-            v-model="selectedSignatureOption"
-          />
-          <label class="form-check-label" for="signatureExists">
-            Use Existing Signature
-          </label>
+    <ul
+      class="nav nav-tabs signature-tabs mb-2"
+      id="signatureTab"
+      role="tablist"
+    >
+      <!-- Signature Exist -->
+      <li class="nav-item border-end border-2" v-if="userSignature">
+        <a
+          class="nav-link"
+          :class="{ active: selectedSignatureOption === 'signatureExists' }"
+          @click="selectedSignatureOption = 'signatureExists'"
+          id="signatureExists-tab"
+          data-toggle="tab"
+          href="#signatureExists"
+          role="tab"
+          aria-controls="signatureExists"
+          :aria-selected="selectedSignatureOption === 'signatureExists'"
+        >
+          Saved
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          :class="{ active: selectedSignatureOption === 'drawSignature' }"
+          @click="selectedSignatureOption = 'drawSignature'"
+          id="drawSignature-tab"
+          data-toggle="tab"
+          href="#drawSignature"
+          role="tab"
+          aria-controls="drawSignature"
+          :aria-selected="selectedSignatureOption === 'drawSignature'"
+        >
+          Draw
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          :class="{ active: selectedSignatureOption === 'typeSignature' }"
+          @click="selectedSignatureOption = 'typeSignature'"
+          id="typeSignature-tab"
+          data-toggle="tab"
+          href="#typeSignature"
+          role="tab"
+          aria-controls="typeSignature"
+          :aria-selected="selectedSignatureOption === 'typeSignature'"
+        >
+          Type
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          :class="{ active: selectedSignatureOption === 'uploadSignature' }"
+          @click="selectedSignatureOption = 'uploadSignature'"
+          id="uploadSignature-tab"
+          data-toggle="tab"
+          href="#uploadSignature"
+          role="tab"
+          aria-controls="uploadSignature"
+          :aria-selected="selectedSignatureOption === 'uploadSignature'"
+        >
+          Upload
+        </a>
+      </li>
+    </ul>
+    <div
+      class="tab-content d-flex justify-content-center"
+      id="signatureTabContent"
+    >
+      <!-- Content for existing signature -->
+      <div
+        class="tab-pane fade"
+        :class="{
+          show: selectedSignatureOption === 'signatureExists',
+          active: selectedSignatureOption === 'signatureExists',
+        }"
+        id="signatureExists"
+        role="tabpanel"
+        aria-labelledby="signatureExists-tab"
+      >
+        <div class="mt-3">
+          <div
+            class="sign-container d-flex justify-content-center align-items-center"
+          >
+            <img :src="envURL + userSignature" alt="signature" />
+          </div>
         </div>
-
-        <div class="form-check form-check-inline">
-          <input
-            class="form-check-input"
-            type="radio"
-            name="signatureOption"
-            value="drawSignature"
-            id="drawSignature"
-            v-model="selectedSignatureOption"
+      </div>
+      <!-- Content for drawing signature -->
+      <div
+        class="tab-pane fade"
+        :class="{
+          show: selectedSignatureOption === 'drawSignature',
+          active: selectedSignatureOption === 'drawSignature',
+        }"
+        id="drawSignature"
+        role="tabpanel"
+        aria-labelledby="drawSignature-tab"
+      >
+        <div class="col d-flex flex-column align-items-center">
+          <canvas
+            id="manualCanvas"
+            ref="manualCanvas"
+            @mousedown="onMouseDown"
+            @mousemove="onMouseMove"
+            @mouseup="sign = false"
+            @mouseout="sign = false"
+            width="500"
+            height="300"
           />
-          <label class="form-check-label" for="drawSignature">
-            Draw your Signature
-          </label>
+          <button
+            class="btn clear-sign-btn text-primary border-0"
+            @click="clearCanvas(manualCanvas, manualSignature)"
+          >
+            Clear signature
+          </button>
         </div>
-        <div class="form-check form-check-inline">
+      </div>
+      <!-- Content for typing signature -->
+      <div
+        class="tab-pane fade"
+        :class="{
+          show: selectedSignatureOption === 'typeSignature',
+          active: selectedSignatureOption === 'typeSignature',
+        }"
+        id="typeSignature"
+        role="tabpanel"
+        aria-labelledby="typeSignature-tab"
+      >
+        <div class="inputTypeSignature mt-3">
           <input
-            class="form-check-input"
-            type="radio"
-            name="signatureOption"
-            value="typeSignature"
-            id="typeSignature"
-            v-model="selectedSignatureOption"
+            autocomplete="off"
+            type="text"
+            class="form-control"
+            id="signature"
+            ref="inputSignature"
+            v-model="signature"
+            @input="addSignature"
           />
-          <label class="form-check-label" for="typeSignature">
-            Type your Signature
-          </label>
+        </div>
+        <div class="d-flex flex-column align-items-center mb-5">
+          <button
+            class="btn clear-sign-btn text-primary border-0 my-3"
+            @click="clearCanvas(inputCanvas, inputSignature)"
+          >
+            Clear signature
+          </button>
+          <div class="row">
+            <div class="col-md-6 border d-flex gap-3">
+              <input
+                type="radio"
+                id="canvas0"
+                value="inputCanvas"
+                name="canvas-radio"
+                v-model="selectedCanvas"
+                selected
+              />
+              <canvas
+                ref="inputCanvas"
+                class="input-canvas"
+                width="300"
+                height="50"
+              />
+            </div>
+            <div class="col-md-6 border d-flex gap-3">
+              <input
+                type="radio"
+                id="canvas1"
+                value="inputCanvas1"
+                name="canvas-radio"
+                v-model="selectedCanvas"
+              />
+              <canvas
+                ref="inputCanvas1"
+                class="input-canvas"
+                width="300"
+                height="50"
+              />
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 border d-flex gap-3">
+              <input
+                type="radio"
+                id="canvas2"
+                value="inputCanvas2"
+                name="canvas-radio"
+                v-model="selectedCanvas"
+              />
+              <canvas
+                ref="inputCanvas2"
+                class="input-canvas"
+                width="300"
+                height="50"
+              />
+            </div>
+            <div class="col-md-6 border d-flex gap-3">
+              <input
+                type="radio"
+                id="canvas3"
+                value="inputCanvas3"
+                name="canvas-radio"
+                v-model="selectedCanvas"
+              />
+              <canvas
+                ref="inputCanvas3"
+                class="input-canvas"
+                width="300"
+                height="50"
+              />
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-
-    <!-- Type Signature -->
-    <div class="row" v-if="selectedSignatureOption == 'signatureExists'">
-      <div class="mt-3">
-        <img :src="envURL + userSignature" alt="signature" />
+      <!-- Content for uploading signature -->
+      <div
+        class="tab-pane fade"
+        :class="{
+          show: selectedSignatureOption === 'uploadSignature',
+          active: selectedSignatureOption === 'uploadSignature',
+        }"
+        id="uploadSignature"
+        role="tabpanel"
+        aria-labelledby="uploadSignature-tab"
+      >
+        <div
+          class="sign-container d-flex justify-content-center align-items-center"
+        >
+          <input
+            type="file"
+            ref="fileInput"
+            @change="onFileUpload"
+            class="d-none"
+          />
+          <button
+            @click="() => $refs.fileInput.click()"
+            class="btn btn-sm btn-secondary"
+          >
+            Select image
+          </button>
+        </div>
       </div>
+      <h6 class="mt-2 text-danger" v-if="required">Signature is Required</h6>
     </div>
-
-    <!-- Type Signature -->
-    <div class="row" v-else-if="selectedSignatureOption == 'typeSignature'">
-      <div class="inputTypeSignature">
-        <label for="signature">Type your signature</label>
-        <input
-          autocomplete="off"
-          type="text"
-          class="form-control"
-          id="signature"
-          v-model="signature"
-          @input="addSignature"
-        />
-      </div>
-      <div class="mt-3">
-        <canvas ref="inputCanvas" />
-      </div>
-    </div>
-
-    <!-- Draw Signature -->
-    <div class="row" v-else>
-      <div class="col">
-        <p class="mb-1" for="signature">Draw your signature</p>
-        <canvas
-          id="manualCanvas"
-          ref="manualCanvas"
-          @mousedown="onMouseDown"
-          @mousemove="onMouseMove"
-          @mouseup="sign = false"
-          @mouseout="sign = false"
-        /><br />
-        <button class="btn btn-sm btn-info mt-1" @click="clearCanvas">
-          Clear signature
-        </button>
-      </div>
-    </div>
-    <h6 class="mt-2 text-danger" v-if="required">Signature is Required</h6>
   </div>
 </template>
 
 <style scoped>
+.signature-tabs .nav-link {
+  color: black;
+  border: none;
+}
+
+.signature-tabs .nav-link.active {
+  color: #007bff;
+  border: none;
+  border-bottom: #007bff solid 1px;
+}
+
+.sign-container {
+  border: 1px dashed black;
+  width: 500px;
+  height: 300px;
+  margin: 30px 0px;
+}
+
 canvas {
-  border: 1px solid black;
   background-color: white;
+  margin: 10px 0px;
 }
 canvas#manualCanvas {
+  border: 1px dashed black;
   cursor: pointer;
+  margin: 30px 0px;
 }
 .inputTypeSignature {
-  max-width: 325px;
+  max-width: 100%;
+}
+
+@media screen and (max-width: 600px) {
+  .sign-container {
+    width: 250px;
+    height: 150px;
+  }
+  canvas#manualCanvas {
+    width: 250px;
+  }
+  canvas.input-canvas {
+    max-width: 80%;
+  }
+}
+
+@media screen and (min-width: 768px) and (max-width: 992px) {
+  canvas.input-canvas {
+    width: 250px;
+  }
 }
 </style>
