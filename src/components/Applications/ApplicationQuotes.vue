@@ -100,7 +100,13 @@ const getImageUrl = (providerShortName) => {
   }
 };
 
-const imageStyle = () => {
+const imageStyle = (providerShortName) => {
+  if (providerShortName == "stetson") {
+    return {
+      maxWidth: "80%",
+      maxHeight: "75px",
+    }
+  }
   return {
     maxWidth: "50%",
     maxHeight: "75px",
@@ -109,6 +115,7 @@ const imageStyle = () => {
 
 const handleSelectQuote = (quoteUID) => {
   selectedQuote.value = quoteUID;
+  signatureRequest.value = true;
 };
 
 const handleSignQuote = async () => {
@@ -162,9 +169,6 @@ const handleChangeQuote = () => {
   signatureRequest.value = false;
 };
 
-const handlePrepareSignature = () => {
-  signatureRequest.value = true;
-};
 
 const handleDownloadQuote = (url) => {
   window.open(url, "_blank");
@@ -213,7 +217,7 @@ const handleSendQuotes = async (formData) => {
           type="button"
           class="btn btn-secondary me-5"
         >
-          Change Quote
+          Cancel
         </button>
         <button
           @click="handleSignQuote()"
@@ -259,7 +263,7 @@ const handleSendQuotes = async (formData) => {
                   <img
                     :src="getImageUrl(quote.providerShortName)"
                     alt="Provider Image"
-                    :style="imageStyle()"
+                    :style="imageStyle(quote.providerShortName)"
                   />
                 </h5>
 
@@ -276,6 +280,10 @@ const handleSendQuotes = async (formData) => {
                     Monthly installments :
                     {{ formatCurrency(quote.quoteTerms.paymentAmount) }}
                   </li>
+                  <li>
+                    APR :
+                    {{ quote.quoteTerms.effectiveApr }} %
+                  </li>
                 </ul>
                 <ul class="list-inline p-0 my-0">
                   <li class="list-inline-item">
@@ -291,26 +299,13 @@ const handleSendQuotes = async (formData) => {
                   </li>
                   <li class="list-inline-item mt-2">
                     <button
-                      @click="handlePrepareSignature()"
-                      type="button"
-                      class="btn btn-primary"
-                      :id="'SignQuoteButton_' + quote.uid"
-                      v-if="isSelected(quote.uid)"
-                    >
-                      Paperless Processing
-                    </button>
-                  </li>
-                  <li class="list-inline-item mt-2">
-                    <button
-                      @click="
-                        handleDownloadQuote(quote.agreements.unsigned.url)
-                      "
+                      @click="handleDownloadQuote(quote.pfa)"
                       type="button"
                       class="btn btn-primary"
                       :id="'DownloadQuoteButton_' + quote.uid"
-                      v-if="isSelected(quote.uid)"
+                      v-if="!isSelected(quote.uid)"
                     >
-                      Download/View Quote
+                      View Quote
                     </button>
                   </li>
                 </ul>
