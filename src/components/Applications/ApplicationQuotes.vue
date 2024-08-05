@@ -70,15 +70,6 @@ const isEmailQuotesSelected = () => {
   return false;
 };
 
-const isSelected = (quoteUID) => {
-  if (
-    selectedQuote.value != "None Selected" &&
-    selectedQuote.value == quoteUID
-  ) {
-    return true;
-  }
-  return false;
-};
 
 const isSending = (quoteUID) => {
   if (selectedQuote.value == quoteUID && quoteSend.value) {
@@ -100,7 +91,13 @@ const getImageUrl = (providerShortName) => {
   }
 };
 
-const imageStyle = () => {
+const imageStyle = (providerShortName) => {
+  if (providerShortName == "stetson") {
+    return {
+      maxWidth: "80%",
+      maxHeight: "75px",
+    }
+  }
   return {
     maxWidth: "50%",
     maxHeight: "75px",
@@ -109,6 +106,7 @@ const imageStyle = () => {
 
 const handleSelectQuote = (quoteUID) => {
   selectedQuote.value = quoteUID;
+  signatureRequest.value = true;
 };
 
 const handleSignQuote = async () => {
@@ -162,18 +160,11 @@ const handleChangeQuote = () => {
   signatureRequest.value = false;
 };
 
-const handlePrepareSignature = () => {
-  signatureRequest.value = true;
-};
 
 const handleDownloadQuote = (url) => {
   window.open(url, "_blank");
 };
 
-const handleCancelSelection = () => {
-  selectedQuote.value = "";
-  localFinanceDetails.quoteAccepted = false;
-};
 
 const handleEmailQuotes = () => {
   emailQuotesSelected.value = true;
@@ -198,7 +189,7 @@ const handleSendQuotes = async (formData) => {
     </h5>
     <div class="card-body">
       <!-- Display Signatures -->
-      <div v-if="signatureRequest" class="p-3 col-lg-6">
+      <div v-if="signatureRequest" class="p-3">
         <p>
           Thank you for choosing the paperless premium finance option. The
           fastest and most convenient way to finance your policies.
@@ -213,7 +204,7 @@ const handleSendQuotes = async (formData) => {
           type="button"
           class="btn btn-secondary me-5"
         >
-          Change Quote
+          Cancel
         </button>
         <button
           @click="handleSignQuote()"
@@ -241,10 +232,6 @@ const handleSendQuotes = async (formData) => {
           >
             <div class="card my-2 boxShadow text-center position-relative">
               <div
-                v-if="isQuoteAccepted() && !isSelected(quote.uid)"
-                class="card disabled-overlay"
-              ></div>
-              <div
                 v-if="isSending(quote.uid)"
                 class="card disabled-overlay d-grid align-items-center justify-content-center"
               >
@@ -259,7 +246,7 @@ const handleSendQuotes = async (formData) => {
                   <img
                     :src="getImageUrl(quote.providerShortName)"
                     alt="Provider Image"
-                    :style="imageStyle()"
+                    :style="imageStyle(quote.providerShortName)"
                   />
                 </h5>
 
@@ -276,6 +263,10 @@ const handleSendQuotes = async (formData) => {
                     Monthly installments :
                     {{ formatCurrency(quote.quoteTerms.paymentAmount) }}
                   </li>
+                  <li>
+                    APR :
+                    {{ quote.quoteTerms.effectiveApr }} %
+                  </li>
                 </ul>
                 <ul class="list-inline p-0 my-0">
                   <li class="list-inline-item">
@@ -284,44 +275,21 @@ const handleSendQuotes = async (formData) => {
                       type="button"
                       class="btn btn-primary"
                       :id="'selectQuoteButton_' + quote.uid"
-                      v-if="!isSelected(quote.uid)"
                     >
                       Select Quote
                     </button>
                   </li>
                   <li class="list-inline-item mt-2">
                     <button
-                      @click="handlePrepareSignature()"
-                      type="button"
-                      class="btn btn-primary"
-                      :id="'SignQuoteButton_' + quote.uid"
-                      v-if="isSelected(quote.uid)"
-                    >
-                      Paperless Processing
-                    </button>
-                  </li>
-                  <li class="list-inline-item mt-2">
-                    <button
-                      @click="
-                        handleDownloadQuote(quote.agreements.unsigned.url)
-                      "
+                      @click="handleDownloadQuote(quote.pfa)"
                       type="button"
                       class="btn btn-primary"
                       :id="'DownloadQuoteButton_' + quote.uid"
-                      v-if="isSelected(quote.uid)"
                     >
-                      Download/View Quote
+                      View Quote
                     </button>
                   </li>
                 </ul>
-                <p class="mt-2 mb-0 main-text">
-                  &nbsp;<a
-                    class="btn btn-sm p-0 s-text mt-2"
-                    v-if="isSelected(quote.uid)"
-                    @click="handleCancelSelection()"
-                    >Cancel Selection</a
-                  >
-                </p>
               </div>
             </div>
           </div>

@@ -26,7 +26,22 @@
 @font-face {
   font-family: "PlaywriteBEVLG";
   src: url("@/assets/font/PlaywriteBEVLG-VariableFont_wght.ttf")
-    format("truetype");
+  format("truetype");
+}
+
+@font-face {
+  font-family: "PlaywriteNO";
+  src: url("@/assets/font/PlaywriteNO-VariableFont_wght.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Caveat";
+  src: url("@/assets/font/Caveat-VariableFont_wght.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "GreatVibes";
+  src: url("@/assets/font/GreatVibes-Regular.ttf") format("truetype");
 }
 
 body {
