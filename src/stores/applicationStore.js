@@ -37,7 +37,7 @@ export const useApplicationStore = defineStore("application", {
 
       // Call endpoint to get all applications
       await axios
-        .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/", {
+        .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications", {
           params: {
             agency_uid: authAgencyUUID,
             offset: offset,
@@ -80,7 +80,7 @@ export const useApplicationStore = defineStore("application", {
 
       // Call endpoint to get all applications
       await axios
-        .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/", {
+        .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications", {
           params: {
             agency_uid: authAgencyUUID,
             offset: offset,
@@ -119,7 +119,7 @@ export const useApplicationStore = defineStore("application", {
       // Call endpoint applications and create new application
       await axios
         .post(
-          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/",
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications",
           this.applicationSchema,
           {
             headers: {
@@ -226,7 +226,7 @@ export const useApplicationStore = defineStore("application", {
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/applications/" +
             applicationUID +
-            "/quotes/send/",
+            "/quotes/send",
           {
             email: email,
           },
@@ -263,7 +263,7 @@ export const useApplicationStore = defineStore("application", {
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/applications/quote/" +
             quoteUID +
-            "/accept/",
+            "/accept",
           {},
           {
             headers: {
@@ -276,7 +276,7 @@ export const useApplicationStore = defineStore("application", {
             const toastStore = useToastStore();
             toastStore.showToastNotification(
               "Quote Accepted",
-              "The Finance Agreement has been sent to the Insured for signature!"
+              "Please choose the one of the following options to send the finance agreement to your insured."
             );
           }
         })
@@ -301,7 +301,7 @@ export const useApplicationStore = defineStore("application", {
       // Call endpoint applications and create new application
       await axios
         .post(
-          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/",
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications",
           this.endorsementSchema,
           {
             headers: {

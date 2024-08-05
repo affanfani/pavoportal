@@ -2,14 +2,31 @@
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useEmailStore } from "@/stores/emailStore";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { computed, ref, watch } from "vue";
 import router from "@/router";
+import { useRoute } from "vue-router";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
+const emailStore = useEmailStore();
+
+// load route data
+const route = useRoute();
+
+// Get env URL
+const envURL = import.meta.env.VITE_PORTAL_URL;
+
+// Copy Link Text
+const copyLinktext = ref("Click to Copy Link");
+
+// Send Email to Insured text
+const sendEmailText = ref("Send Email to Insured");
+
+const isSendingEmail = ref(false);
 
 // Get application data
 const applicationData = computed(
@@ -26,10 +43,8 @@ const policiesNonEndorsement = computed(() => {
 // Status Text depending on status
 const statusText = computed(() => ({
   created: "Select Quote",
-  quoteSelected: "Need Signatures",
-  insuredSigned: "Need Signatures",
-  brokerSigned: "Need Signatures",
-  completed: "Pending Approval",
+  quoteAccepted: "Waiting for Insured",
+  pendingApproval: "Pending Approval",
   activated: "Active",
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
@@ -55,19 +70,55 @@ const handleEditApplication = (applicationUID) => {
 };
 
 const financeDetails = ref({
-  quoteSelected: false,
+  quoteAccepted: false,
   amountFinanced: 0,
   dueAtSigning: 0,
   numberOfPayments: 0,
   paymentAmount: 0,
 });
 
+const handleEmailFinanceAgreement = async () => {
+  if (isSendingEmail.value) return; // Prevent multiple clicks
+
+  isSendingEmail.value = true;
+  sendEmailText.value = "Sending..";
+  const emailSent = await emailStore.sendFinanceAgreementEmail(
+    route.params.uid
+  );
+
+  if (emailSent) {
+    sendEmailText.value = "Email Sent!";
+    setTimeout(() => {
+      sendEmailText.value = "Resend Email to Insured";
+    }, 3000);
+  } else {
+    sendEmailText.value = "Failed to send email! Try again";
+  }
+  isSendingEmail.value = false; // Re-enable the button
+};
+
+const handleCopyToClipboard = () => {
+  const data = envURL + "/payments/" + route.params.uid; // Replace this with the actual data you want to copy
+  navigator.clipboard.writeText(data).then(
+    () => {
+      copyLinktext.value = "Link Copied Successfully!";
+      // Change the value back after 3 seconds
+      setTimeout(() => {
+        copyLinktext.value = "Click to copy link";
+      }, 3000);
+    },
+    (err) => {
+      console.error("Failed to copy: ", err);
+    }
+  );
+};
+
 const handleUpdateFinanceDetails = (updatedDetails) => {
   financeDetails.value = { ...financeDetails.value, ...updatedDetails };
-  if (updatedDetails.quoteSelected) {
+  if (updatedDetails.quoteAccepted) {
     showQuotes.value = false;
     if (applicationData.value.status === "created") {
-      applicationData.value.status = "quoteSelected";
+      applicationData.value.status = "quoteAccepted";
     }
   }
 };
@@ -97,7 +148,7 @@ watch(applicationData, (newValue) => {
       showQuotes.value = true;
       openToEdit.value = true;
     } else {
-      financeDetails.value.quoteSelected = true;
+      financeDetails.value.quoteAccepted = true;
       financeDetails.value.amountFinanced =
         applicationData.value.quotes[0].quoteTerms.amountFinanced;
       financeDetails.value.dueAtSigning =
@@ -206,7 +257,7 @@ watch(applicationData, (newValue) => {
             <div class="card-body">
               <h5 class="card-title subTitle">Financing Info</h5>
 
-              <div v-if="!financeDetails.quoteSelected">
+              <div v-if="!financeDetails.quoteAccepted">
                 <p class="card-subtitle mb-2 text-body-secondary">
                   No quote has been selected yet
                 </p>
@@ -218,7 +269,7 @@ watch(applicationData, (newValue) => {
                   {{ applicationData.brokerSignatureEmail }}
                 </p>
               </div>
-              <ul v-if="financeDetails.quoteSelected" class="list-unstyled">
+              <ul v-if="financeDetails.quoteAccepted" class="list-unstyled">
                 <li>
                   Amount financed :
                   {{ formatCurrency(financeDetails.amountFinanced) }}
@@ -237,7 +288,7 @@ watch(applicationData, (newValue) => {
                 </li>
               </ul>
               <h6
-                v-if="financeDetails.quoteSelected"
+                v-if="financeDetails.quoteAccepted"
                 class="card-subtitle mb-2 text-body-secondary"
               >
                 <small><i>* Does not include endorsements</i></small>
@@ -245,9 +296,50 @@ watch(applicationData, (newValue) => {
             </div>
           </div>
         </div>
+
+        <!-- Public URL link to Payment Application -->
+        <div
+          v-if="applicationData && applicationData.status === 'quoteAccepted'"
+        >
+          <div class="col-lg-12 d-flex">
+            <div class="card my-2 flex-fill">
+              <div class="card-body">
+                <h6 class="subTitle">Next Steps</h6>
+                <p>
+                  Click one of the links below so the insured may complete the
+                  finance agreement and down payment.
+                </p>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  @click="handleEmailFinanceAgreement"
+                >
+                  <i class="bi bi-send-check-fill"></i> {{ sendEmailText }}
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-light ms-5"
+                  @click="handleCopyToClipboard"
+                >
+                  <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
+                </button>
+              </div>
+            </div>
+          </div>
+          <h5 class="bg-pavogreen p-5 my-4">
+            Your electronic signature has been received. Once the borrower has
+            accepted and the down payment has been processed, the finance
+            company will fund the loan and the status will be changed to active.
+            If you need to edit or alter this quote, please contact
+            hello@pavoinsure.com.
+          </h5>
+        </div>
       </div>
     </div>
   </div>
+
+  <!-- Quote Accepted text -->
 
   <!-- Quotes component -->
   <ApplicationQuotes

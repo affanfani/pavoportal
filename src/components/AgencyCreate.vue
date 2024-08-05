@@ -1,20 +1,24 @@
-<!-- @format -->
-
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
+import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import router from "@/router";
 import { ref, computed, onMounted } from "vue";
 import { getAddress } from "@/utils/addressAutocomplete";
 import { useAgencyStore } from "@/stores/agencyStore";
 import { useAuthStore } from "@/stores/authStore";
+import { useToastStore } from "@/stores/toastStore";
+import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
 const agencyStore = useAgencyStore();
 const authStore = useAuthStore();
+const fileUpload = useFileUploadStore();
+const toastStore = useToastStore();
 
 // Main Const
+const signaturesFormRef = ref(null);
 const agentEmail = authStore.getAuthUser.email;
 const anualFinanceVolumeOptions = ["25%", "50%", "75%+"];
 const brokerageTotalAnnualPremiumOptions = ["Below $10M", "Above $10M"];
@@ -72,7 +76,6 @@ const validationSchema = yup.object({
     employees: yup.number().required("Required"),
     annualVolume: yup.string().required("Required"),
     annualPremium: yup.string().required("Required"),
-    opt: yup.string().required("Please select OPT"),
     agreement: yup.string().required(" You must agree with Pavo Policies"),
   }),
   files: yup.object({
@@ -82,8 +85,41 @@ const validationSchema = yup.object({
 
 // Gets form data son submit and post
 const onSubmit = async (formData) => {
+  // check Required signature
+  if (!(await signaturesFormRef.value.signatureCheck())) {
+    return;
+  }
+
   // disable form
   disableForm.value = true;
+
+  // show loader
+  agencyStore.isLoadingCreate = true;
+
+  // Get Signature File
+  const signatureFile = await signaturesFormRef.value.getSignatureFile();
+  // upload Signature File
+  const signFileName = await fileUpload.uploadFile(signatureFile);
+  // Add Signature File Name to Form Data
+  if (signFileName !== null) {
+    formData.agencyData.signatureFileName = signFileName;
+  } else {
+    // Turn off loader and cancel submission
+    agencyStore.isLoadingCreate = false;
+    toastStore.showToastNotification(
+      "Agency Error",
+      "We are having issues creating your Agency.  Please try again, and if issues continue, contact us at hello@pavoinsure.com"
+    );
+    return;
+  }
+
+  // Get E&O File and Upload it if not empty
+  if (typeof formData.files.eoFile !== "undefined") {
+    // Upload E&O File
+    const eoFileName = await fileUpload.uploadFile(formData.files.eoFile);
+    // Add E&O File Name to Form Data
+    formData.agencyData.eoFileName = eoFileName;
+  }
 
   // Send Data to Store
   await agencyStore.createAgency(formData);
@@ -416,46 +452,6 @@ onMounted(async () => {
         </div>
       </div>
 
-      <!-- Radio for Opt In -->
-      <div class="form-check">
-        <Field
-          class="form-check-input"
-          value="optIn"
-          type="radio"
-          name="agencyData.opt"
-          id="optIn"
-          :disabled="disableForm"
-        />
-        <label class="form-check-label xs-text" for="optIn">
-          <b>OPT IN</b> - By checking this box and signing below, you understand
-          that you OPT IN to receive electronic notices from US Premium Finance.
-          You knowingly and voluntarily give up and waive all rights to receive
-          written notices delivered by U.S. Mail and agree that receipt of said
-          notices delivered by electronic transmission satisfies any legal
-          notice requirements. Consent to receive electronic notices may be
-          withdrawn in writing at any time.
-        </label>
-      </div>
-
-      <!-- Radio for Opt Out -->
-      <div class="form-check">
-        <Field
-          class="form-check-input"
-          value="optOut"
-          type="radio"
-          name="agencyData.opt"
-          id="optOut"
-          :disabled="disableForm"
-        />
-        <label class="form-check-label xs-text" for="optOut">
-          <b>OPT OUT</b> - By checking this box and signing below, you
-          understand that you OPT OUT of receiving electronic notices. You will
-          only receive notices from US Premium Finance in written form delivered
-          via U.S. mail.
-        </label>
-      </div>
-      <ErrorMessage class="text-danger" name="agencyData.opt" />
-
       <!-- Checkbox Agreement -->
       <div class="form-check my-4">
         <Field
@@ -467,14 +463,15 @@ onMounted(async () => {
           :disabled="disableForm"
         />
         <label class="form-check-label xs-text" for="agreement">
-          I have read and agree to Pavo PavoInsure.com
+          I have read and agree to PAVO Insurance Solutions Inc.
           <a target="_blank" href="https://www.pavoinsure.com/terms"
-            >Terms of Service</a
-          >
-          and
+            >Terms of Service </a
+          >,
           <a target="_blank" href="https://www.pavoinsure.com/privacy"
-            >Privacy Policy</a
-          >
+            >Privacy Policy </a
+          >, and electronic notices. I elect to Opt In to receive electronic
+          notices from PAVO vendors and delivery by email satisfies any legal
+          notice requirements.
         </label>
         <ErrorMessage class="text-danger" name="agencyData.agreement" />
       </div>
@@ -494,6 +491,8 @@ onMounted(async () => {
         />
         <ErrorMessage class="text-danger" name="files.eoFile" />
       </div>
+
+      <div class="mt-3"><SignaturesForm ref="signaturesFormRef" /></div>
 
       <!-- Submit button -->
       <button

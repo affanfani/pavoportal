@@ -23,6 +23,27 @@
   src: url("@/assets/font/JosefinSans-VariableFont_wght.ttf") format("truetype");
 }
 
+@font-face {
+  font-family: "PlaywriteBEVLG";
+  src: url("@/assets/font/PlaywriteBEVLG-VariableFont_wght.ttf")
+  format("truetype");
+}
+
+@font-face {
+  font-family: "PlaywriteNO";
+  src: url("@/assets/font/PlaywriteNO-VariableFont_wght.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Caveat";
+  src: url("@/assets/font/Caveat-VariableFont_wght.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "GreatVibes";
+  src: url("@/assets/font/GreatVibes-Regular.ttf") format("truetype");
+}
+
 body {
   font-family: var(--secondary-font);
   font-size: var(--main-font-size);
@@ -185,10 +206,18 @@ body {
   background-color: #a2a2a2;
   color: #fff;
 }
+.pavoColor {
+  color: var(--main-color);
+}
 
 /* Prime Toast css overide */
 .p-toast-message-info {
   border-color: #006269 !important;
   background-color: #edf2f3 !important;
   color: #006269 !important;
+}
+
+.bg-pavogreen {
+  background-color: var(--main-color);
+  color: #fff;
 }
