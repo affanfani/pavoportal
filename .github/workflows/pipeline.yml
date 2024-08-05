@@ -23,7 +23,7 @@ env:
   VITE_PORTAL_URL_STAGING: "https://d10avauy96gtdd.cloudfront.net" #"https://sub2.portal.pavoinsure.com"
 
   VITE_AWS_FILE_BUCKET_STAGING: "https://dev-pavo-portal-uploads.s3.amazonaws.com/"
-  VITE_AWS_FILE_BUCKET_PROD: "https://pavo-portal-uploads.s3.amazonaws.com/"
+  VITE_AWS_FILE_BUCKET_PROD: "https://prod-pavo-portal-uploads.s3.amazonaws.com/"
 
 
   VITE_IFRAME_URL_PROD: "https://d12nqouadwsnz9.cloudfront.net" #"https://emb.api.pavoinsure.com"
