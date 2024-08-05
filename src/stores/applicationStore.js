@@ -8,6 +8,7 @@ export const useApplicationStore = defineStore("application", {
     isLoadingApplication: false,
     allApplicationsData: null,
     allApplicationsSearch: null,
+    allApplicationsStats: null,
     applicationDetailsData: null,
 
     applicationSchema: {
@@ -97,6 +98,36 @@ export const useApplicationStore = defineStore("application", {
         .then((res) => {
           if (res.status === 200) {
             this.allApplicationsSearch = res.data.applications;
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      return;
+    },
+
+    ////////////////////////////////////////
+    // Get Applications Stats
+    ////////////////////////////////////////
+    async getApplicationsStats() {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const authAgencyUUID = authStore.getAuthUser.agencyUID;
+
+      // Call endpoint to get all applications
+      await axios
+        .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/stats/", {
+          params: {
+            agency_uid: authAgencyUUID,
+          },
+          headers: {
+            Authorization: "Bearer " + authToken,
+          },
+        })
+        .then((res) => {
+          if (res.status === 200) {
+            this.allApplicationsStats = res.data;
           }
         })
         .catch((e) => {
