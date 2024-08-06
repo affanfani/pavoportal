@@ -54,6 +54,10 @@ const validationSchemaCard = yup.object({
   }),
 });
 
+const handleDownloadQuote = (url) => {
+  window.open(url, "_blank");
+};
+
 // Validation Schema for ACH
 const validationSchemaAch = yup.object({
   paymentData: yup.object({
@@ -189,6 +193,13 @@ onBeforeMount(() => {
               alt="Provider Image"
               style="max-width: 100%"
             />
+            <button
+              @click="handleDownloadQuote(paymentData.financing_details.pfa)"
+              type="button"
+              class="btn btn-primary"
+            >
+              View Quote
+            </button>
           </div>
           <div class="col-sm-6 col-lg-3">
             <h5 class="subTitle">Finance Details</h5>
