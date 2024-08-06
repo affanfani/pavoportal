@@ -194,10 +194,9 @@ onBeforeMount(() => {
               style="max-width: 100%"
             />
             <button
-              @click="handleDownloadQuote(quote.pfa)"
+              @click="handleDownloadQuote(paymentData.financing_details.pfa)"
               type="button"
               class="btn btn-primary"
-              :id="'DownloadQuoteButton_' + quote.uid"
             >
               View Quote
             </button>
