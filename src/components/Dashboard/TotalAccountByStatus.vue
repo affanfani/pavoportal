@@ -6,7 +6,7 @@ import { computed, ref, onBeforeMount } from "vue";
 import GenericLoader from "../Loaders/GenericLoader.vue";
 
 // Status Text depending on status
-const statusText = computed(() => ({
+const STATUS_TEXT = {
   activated: "Active",
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
@@ -14,37 +14,39 @@ const statusText = computed(() => ({
   insuredSigned: "Need Signatures",
   brokerSigned: "Need Signatures",
   completed: "Pending Approval",
-}));
+};
+
+// Helper function to get class names based on status
+const getStatusClass = (status) => {
+  return {
+    'status-bg-select': status === 'created',
+    'status-bg-signatures': ['quoteSelected', 'insuredSigned', 'brokerSigned'].includes(status),
+    'status-bg-pending': status === 'completed',
+    'status-bg-activated': status === 'activated',
+    'status-bg-late': status === 'latePayment',
+    'status-bg-intent': status === 'intentToCancel',
+    'status-bg-cancelled': status === 'cancelled',
+  };
+};
 
 const applicationStore = useApplicationStore();
 const loading = ref(true);
-const totalByStatus = ref([]);
+
+// Computed property for total by status
+const totalByStatus = computed(() => {
+  const stats = applicationStore.allApplicationsStats;
+  return [
+    { total: stats.activated, status: "activated" },
+    { total: stats.latePayment, status: "latePayment" },
+    { total: stats.intentToCancel, status: "intentToCancel" },
+    { total: stats.needSignatures, status: "quoteSelected" },
+    { total: stats.completed, status: "completed" },
+  ];
+});
 
 // Fetch the application stats
 const fetchApplicationStats = async () => {
   await applicationStore.getApplicationsStats();
-  totalByStatus.value = [
-    {
-      total: applicationStore.allApplicationsStats.created,
-      status: "activated",
-    },
-    {
-      total: applicationStore.allApplicationsStats.latePayment,
-      status: "latePayment",
-    },
-    {
-      total: applicationStore.allApplicationsStats.intentToCancel,
-      status: "intentToCancel",
-    },
-    {
-      total: applicationStore.allApplicationsStats.quoteSelected,
-      status: "quoteSelected",
-    },
-    {
-      total: applicationStore.allApplicationsStats.completed,
-      status: "completed",
-    },
-  ];
   loading.value = false;
 };
 
@@ -60,35 +62,16 @@ onBeforeMount(() => {
     </h6>
     <div class="card-body">
       <template v-if="loading">
-        <GenericLoader logoHeight="50vh"/> <!-- Use the MainLoading component -->
+        <GenericLoader logoHeight="50vh" loadingText="Getting Stats..." />
       </template>
       <template v-else>
         <DataTable :value="totalByStatus" removableSort>
-          <Column
-            field="total"
-            header="Total"
-            sortable
-            style="width: 70%"
-          ></Column>
+          <Column field="total" header="Total" sortable style="width: 70%"></Column>
           <Column field="status" header="Status" sortable style="width: 30%">
             <template #body="slotProps">
-              <span
-                class="badge rounded-pill"
-                :class="{
-                  'status-bg-select': slotProps.data.status === 'created',
-                  'status-bg-signatures': [
-                    'quoteSelected',
-                    'insuredSigned',
-                    'brokerSigned',
-                  ].includes(slotProps.data.status),
-                  'status-bg-pending': slotProps.data.status === 'completed',
-                  'status-bg-activated': slotProps.data.status === 'activated',
-                  'status-bg-late': slotProps.data.status === 'latePayment',
-                  'status-bg-intent': slotProps.data.status === 'intentToCancel',
-                  'status-bg-cancelled': slotProps.data.status === 'cancelled',
-                }"
-                >{{ statusText[slotProps.data.status] }}</span
-              >
+              <span class="badge rounded-pill" :class="getStatusClass(slotProps.data.status)">
+                {{ STATUS_TEXT[slotProps.data.status] }}
+              </span>
             </template>
           </Column>
         </DataTable>
