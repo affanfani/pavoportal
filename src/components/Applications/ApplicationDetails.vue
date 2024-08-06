@@ -18,7 +18,7 @@ const emailStore = useEmailStore();
 const route = useRoute();
 
 // Get env URL
-const envURL = import.meta.env.VITE_PORTAL_URL;
+const envURL = import.meta.env.VITE_PAYMENT_URL;
 
 // Copy Link Text
 const copyLinktext = ref("Click to Copy Link");
