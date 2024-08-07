@@ -1,40 +1,12 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { onBeforeMount, ref } from "vue";
+import { useApplicationStore } from "@/stores/applicationStore";
 import Chart from "primevue/chart";
+import GenericLoader from "../Loaders/GenericLoader.vue";
 
-onMounted(() => {
-  chartData.value = setChartData();
-  chartOptions.value = setChartOptions();
-});
+const applicationStore = useApplicationStore();
+const loading = ref(true);
 
-const chartData = ref();
-const chartOptions = ref();
-
-const setChartData = () => {
-  return {
-    labels: ["Capital", "Agile", "Stetson", "Go 2"],
-    datasets: [
-      {
-        type: "bar",
-        label: "Active",
-        backgroundColor: "#006269",
-        data: [5, 3, 8, 6],
-      },
-      {
-        type: "bar",
-        label: "Pending Cancelation",
-        backgroundColor: "#ffe281",
-        data: [7, 4, 3, 1],
-      },
-      {
-        type: "bar",
-        label: "Canceled",
-        backgroundColor: "#00a0ae",
-        data: [8, 6, 5, 2],
-      },
-    ],
-  };
-};
 const setChartOptions = () => {
   return {
     maintainAspectRatio: true,
@@ -73,6 +45,53 @@ const setChartOptions = () => {
     },
   };
 };
+
+const chartOptions = ref(setChartOptions());
+
+const setChartData = (data) => {
+  if (!data) return null;
+
+  const labels = Object.keys(data);
+  const activeData = labels.map((label) => data[label][0]);
+  const pendingCancelationData = labels.map((label) => data[label][1]);
+  const canceledData = labels.map((label) => data[label][2]);
+
+  return {
+    labels: labels,
+    datasets: [
+      {
+        type: "bar",
+        label: "Active",
+        backgroundColor: "#006269",
+        data: activeData,
+      },
+      {
+        type: "bar",
+        label: "Pending Cancelation",
+        backgroundColor: "#ffe281",
+        data: pendingCancelationData,
+      },
+      {
+        type: "bar",
+        label: "Canceled",
+        backgroundColor: "#00a0ae",
+        data: canceledData,
+      },
+    ],
+  };
+};
+
+const chartData = ref(null);
+
+const fetchFinanceCompanyStats = async () => {
+  await applicationStore.getFinanceCompanyStats();
+  chartData.value = setChartData(applicationStore.allFinanceCompaniesStats);
+  loading.value = false;
+};
+
+onBeforeMount(() => {
+  fetchFinanceCompanyStats();
+});
 </script>
 
 <template>
@@ -82,12 +101,20 @@ const setChartOptions = () => {
         <div class="float-start">Finance Company Metrics</div>
       </h6>
       <div class="card-body">
-        <Chart
-          type="bar"
-          :data="chartData"
-          :options="chartOptions"
-          class="h-[30rem]"
-        />
+        <template v-if="loading">
+          <GenericLoader
+            logoHeight="50vh"
+            loadingText="Getting Finance Stats..."
+          />
+        </template>
+        <template v-else>
+          <Chart
+            type="bar"
+            :data="chartData"
+            :options="chartOptions"
+            class="h-[30rem]"
+          />
+        </template>
       </div>
     </div>
   </div>

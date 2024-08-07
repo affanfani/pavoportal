@@ -9,6 +9,7 @@ export const useApplicationStore = defineStore("application", {
     allApplicationsData: null,
     allApplicationsSearch: null,
     allApplicationsStats: null,
+    allFinanceCompaniesStats: null,
     applicationDetailsData: null,
 
     applicationSchema: {
@@ -117,17 +118,54 @@ export const useApplicationStore = defineStore("application", {
 
       // Call endpoint to get all applications
       await axios
-        .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/stats/", {
-          params: {
-            agency_uid: authAgencyUUID,
-          },
-          headers: {
-            Authorization: "Bearer " + authToken,
-          },
-        })
+        .get(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/stats/",
+          {
+            params: {
+              agency_uid: authAgencyUUID,
+            },
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
         .then((res) => {
           if (res.status === 200) {
             this.allApplicationsStats = res.data;
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      return;
+    },
+
+    ////////////////////////////////////////
+    // Get Finance Companies Stats
+    ////////////////////////////////////////
+    async getFinanceCompanyStats() {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const authAgencyUUID = authStore.getAuthUser.agencyUID;
+
+      // Call endpoint to get all applications
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/applications/finance-stats/",
+          {
+            params: {
+              agency_uid: authAgencyUUID,
+            },
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            this.allFinanceCompaniesStats = res.data;
           }
         })
         .catch((e) => {
