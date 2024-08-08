@@ -265,7 +265,7 @@ const handleSendQuotes = async (formData) => {
                   </li>
                   <li>
                     APR :
-                    {{ quote.quoteTerms.effectiveApr }} %
+                    {{ quote.quoteTerms.effectiveApr.toFixed(2) }} %
                   </li>
                 </ul>
                 <ul class="list-inline p-0 my-0">
