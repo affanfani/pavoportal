@@ -243,7 +243,7 @@ watch(applicationData, (newValue) => {
                     :key="policy.uid"
                   >
                     <td>{{ policy.effectiveDate }}</td>
-                    <td>{{ findLOB(LOBs, policy.lobUID) }}</td>
+                    <td>{{ findLOB(LOBs, policy.lobUid) }}</td>
                   </tr>
                 </tbody>
               </table>

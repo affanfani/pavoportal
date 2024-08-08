@@ -10,6 +10,7 @@ import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import capital from "@/assets/img/capital.png";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
+import input1 from "@/assets/img/input1.png";
 import * as yup from "yup";
 
 // Loading Stores
@@ -86,6 +87,8 @@ const getImageUrl = (providerShortName) => {
       return stetson;
     case "agile":
       return agile;
+    case "input1":
+      return input1;
     default:
       return "";
   }
@@ -95,6 +98,11 @@ const imageStyle = (providerShortName) => {
   if (providerShortName == "stetson") {
     return {
       maxWidth: "80%",
+      maxHeight: "75px",
+    }
+  } else if (providerShortName == "input1") {
+    return {
+      maxWidth: "90%",
       maxHeight: "75px",
     }
   }

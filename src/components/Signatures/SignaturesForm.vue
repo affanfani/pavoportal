@@ -84,6 +84,45 @@ const clearCanvas = (canvasRef, signatureRef) => {
   }
 };
 
+const cropCanvas = (canvas) => {
+  const ctx = canvas.getContext("2d");
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const { width, height, data } = imageData;
+
+  let minX = width, minY = height, maxX = 0, maxY = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const index = (y * width + x) * 4;
+      const alpha = data[index + 3];
+      if (alpha > 0) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  // Calculate the width and height of the cropped area
+  const cropWidth = maxX - minX + 1;
+  const cropHeight = maxY - minY + 1;
+
+  // Create a new canvas to draw the cropped image
+  const croppedCanvas = document.createElement("canvas");
+  const croppedCtx = croppedCanvas.getContext("2d");
+  croppedCanvas.width = cropWidth;
+  croppedCanvas.height = cropHeight;
+
+  // Draw the cropped image onto the new canvas
+  croppedCtx.putImageData(
+    ctx.getImageData(minX, minY, cropWidth, cropHeight),
+    0,
+    0
+  );
+
+  return croppedCanvas;
+};
+
 const signatureCheck = async () => {
   if (selectedSignatureOption.value !== "signatureExists") {
     if (
@@ -110,19 +149,20 @@ const signatureCheck = async () => {
 const getSignatureFile = async () => {
   let imgURL = null;
   let imgBlob = null;
+  let canvasRef;
 
   if (manualSignature.value != false) {
-    imgURL = manualCanvas.value
-      .toDataURL("image/png")
-      .replace("image/png", "image/octet-stream");
+    canvasRef = manualCanvas.value;
   } else {
-    const canvasRef = { inputCanvas, inputCanvas1, inputCanvas2, inputCanvas3 }[
+    canvasRef = { inputCanvas, inputCanvas1, inputCanvas2, inputCanvas3 }[
       selectedCanvas.value
-    ];
-    imgURL = canvasRef.value
+    ].value;
+  }
+
+  const croppedCanvas = cropCanvas(canvasRef);
+  imgURL = croppedCanvas
       .toDataURL("image/png")
       .replace("image/png", "image/octet-stream");
-  }
 
   let arr = imgURL.split(","),
     mime = arr[0].match(/:(.*?);/)[1],
