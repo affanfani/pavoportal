@@ -55,10 +55,10 @@ const statusText = computed(() => ({
   cancelled: "Canceled",
 }));
 
-const handleViewDetails = (applicationUID) => {
+const handleViewDetails = (applicationUid) => {
   router.push({
     name: "applicationdetails",
-    params: { uid: applicationUID },
+    params: { uid: applicationUid },
   });
 };
 

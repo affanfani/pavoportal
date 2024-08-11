@@ -72,8 +72,8 @@ const isEmailQuotesSelected = () => {
 };
 
 
-const isSending = (quoteUID) => {
-  if (selectedQuote.value == quoteUID && quoteSend.value) {
+const isSending = (quoteUid) => {
+  if (selectedQuote.value == quoteUid && quoteSend.value) {
     return true;
   }
   return false;
@@ -112,8 +112,8 @@ const imageStyle = (providerShortName) => {
   };
 };
 
-const handleSelectQuote = (quoteUID) => {
-  selectedQuote.value = quoteUID;
+const handleSelectQuote = (quoteUid) => {
+  selectedQuote.value = quoteUid;
   signatureRequest.value = true;
 };
 
@@ -148,7 +148,7 @@ const handleSignQuote = async () => {
     }
   }
 
-  await applicationStore.acceptQuote(selectedQuote.value);
+  await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value);
 
   for (let quote of props.applicationData.quotes) {
     if (quote.uid === selectedQuote.value) {

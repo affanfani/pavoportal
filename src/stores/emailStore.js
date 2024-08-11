@@ -4,7 +4,7 @@ import axios from "axios";
 
 export const useEmailStore = defineStore("emailSend", {
   actions: {
-    async sendFinanceAgreementEmail(applicationUID) {
+    async sendFinanceAgreementEmail(applicationUid) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -14,7 +14,7 @@ export const useEmailStore = defineStore("emailSend", {
         .post(
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/applications/" +
-            applicationUID +
+            applicationUid +
             "/sendlink",
           {},
           {

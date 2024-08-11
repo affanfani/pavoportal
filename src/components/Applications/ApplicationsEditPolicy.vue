@@ -31,12 +31,12 @@ const schema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        lobUID: yup.string().required().label("Coverage Type"),
+        lobUid: yup.string().required().label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.number().required().label("Policy Premium"),
-        carrierUID: yup.string().required().label("Insurance Company"),
-        intermediaryUID: yup
+        carrierUid: yup.string().required().label("Insurance Company"),
+        intermediaryUid: yup
           .string()
           .required()
           .label("Wholesaler Or General Agent"),
@@ -69,7 +69,7 @@ function onSubmit(formData) {
   formData.policies.forEach((formDataValues) => {
     formDataValues["policyNumber"] = "TBD";
     formDataValues["expirationDate"] = "";
-    formDataValues["customGUID"] = "";
+    formDataValues["customGuid"] = "";
   });
 
   // Save insured information
@@ -98,18 +98,18 @@ function onSubmit(formData) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].lobUID`"
+                      :name="`policies[${idx}].lobUid`"
                       :id="`lob_${idx}`"
                       class="form-select"
                       as="select"
-                      :value="currentApplication.policies[idx].lobUID"
+                      :value="currentApplication.policies[idx].lobUid"
                     >
                       <option
                         v-for="(option, key) in sortLOBs(LOBs)"
                         :key="key"
                         :value="option.lob_uid"
                         :selected="
-                          currentApplication.policies[idx].lobUID ==
+                          currentApplication.policies[idx].lobUid ==
                           option.lob_uid
                             ? true
                             : false
@@ -122,7 +122,7 @@ function onSubmit(formData) {
                     <label :for="`lob_${idx}`">Coverage Type</label>
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].lobUID`"
+                      :name="`policies[${idx}].lobUid`"
                     />
                   </div>
                 </div>
@@ -241,18 +241,18 @@ function onSubmit(formData) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].carrierUID`"
+                      :name="`policies[${idx}].carrierUid`"
                       :id="`insuranceCompany_${idx}`"
                       class="form-select"
                       as="select"
-                      :value="currentApplication.policies[idx].carrierUID"
+                      :value="currentApplication.policies[idx].carrierUid"
                     >
                       <option
                         v-for="(option, key) in sortCarriers(Carriers)"
                         :key="key"
                         :value="option.carrier_uid"
                         :selected="
-                          currentApplication.policies[idx].carrierUID ==
+                          currentApplication.policies[idx].carrierUid ==
                           option.carrier_uid
                             ? true
                             : false
@@ -267,7 +267,7 @@ function onSubmit(formData) {
                     >
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].carrierUID`"
+                      :name="`policies[${idx}].carrierUid`"
                     />
                   </div>
                 </div>
@@ -276,11 +276,11 @@ function onSubmit(formData) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].intermediaryUID`"
-                      :id="`intermediaryUID_${idx}`"
+                      :name="`policies[${idx}].intermediaryUid`"
+                      :id="`intermediaryUid_${idx}`"
                       class="form-select"
                       as="select"
-                      :value="currentApplication.policies[idx].intermediaryUID"
+                      :value="currentApplication.policies[idx].intermediaryUid"
                     >
                       <option
                         v-for="(option, key) in sortIntermediaries(
@@ -289,7 +289,7 @@ function onSubmit(formData) {
                         :key="key"
                         :value="option.intermediary_uid"
                         :selected="
-                          currentApplication.policies[idx].intermediaryUID ==
+                          currentApplication.policies[idx].intermediaryUid ==
                           option.intermediary_uid
                             ? true
                             : false
@@ -299,12 +299,12 @@ function onSubmit(formData) {
                       </option>
                     </Field>
 
-                    <label :for="`intermediaryUID_${idx}`"
+                    <label :for="`intermediaryUid_${idx}`"
                       >Wholesaler Or General Agent</label
                     >
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].intermediaryUID`"
+                      :name="`policies[${idx}].intermediaryUid`"
                     />
                   </div>
                 </div>

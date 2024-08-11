@@ -62,10 +62,10 @@ const warningText = computed(() => ({
 }));
 
 // Handle Edit Application
-const handleEditApplication = (applicationUID) => {
+const handleEditApplication = (applicationUid) => {
   router.push({
     name: "applicationedit",
-    params: { uid: applicationUID },
+    params: { uid: applicationUid },
   });
 };
 
