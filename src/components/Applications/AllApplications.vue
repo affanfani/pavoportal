@@ -5,6 +5,8 @@ import { useApplicationStore } from "@/stores/applicationStore";
 import { computed, onBeforeMount, ref } from "vue";
 import DataTable from "primevue/datatable";
 import Column from "primevue/column";
+import LOBs from "@/assets/json/lob.json";
+import Carriers from "@/assets/json/carriers.json";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -53,12 +55,22 @@ const statusText = computed(() => ({
   cancelled: "Canceled",
 }));
 
-const handleViewDetails = (applicationUID) => {
+const handleViewDetails = (applicationUid) => {
   router.push({
     name: "applicationdetails",
-    params: { uid: applicationUID },
+    params: { uid: applicationUid },
   });
 };
+
+const lobNames = LOBs.reduce((acc, lob) => {
+  acc[lob.lob_uid] = lob.lob_name;
+  return acc;
+}, {});
+
+const carrierNames = Carriers.reduce((acc, carrier) => {
+  acc[carrier.carrier_uid] = carrier.carrier_name;
+  return acc;
+}, {});
 
 // When loading methods to Run :
 onBeforeMount(() => {
@@ -98,7 +110,7 @@ onBeforeMount(() => {
             </template>
           </Column>
           <Column
-            field="policyLOBs"
+            field="policyLobs"
             header="Policy Type"
             :sortable="true"
             style="width: 25%"
@@ -106,10 +118,10 @@ onBeforeMount(() => {
             <template #body="slotProps">
               <ul class="detail-list">
                 <li
-                  v-for="(lob, index) in slotProps.data.policyLOBs.split(', ')"
+                  v-for="(lob, index) in slotProps.data.policyLobs.split(', ')"
                   :key="index"
                 >
-                  {{ lob }}
+                {{ lobNames[lob] || 'Unknown LOB' }}
                 </li>
               </ul>
             </template>
@@ -128,7 +140,7 @@ onBeforeMount(() => {
                   )"
                   :key="index"
                 >
-                  {{ carrier }}
+                {{ carrierNames[carrier] || 'Unknown carrier' }}
                 </li>
               </ul>
             </template>

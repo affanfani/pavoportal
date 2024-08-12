@@ -10,6 +10,7 @@ import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import capital from "@/assets/img/capital.png";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
+import input1 from "@/assets/img/input1.png";
 import * as yup from "yup";
 
 // Loading Stores
@@ -71,8 +72,8 @@ const isEmailQuotesSelected = () => {
 };
 
 
-const isSending = (quoteUID) => {
-  if (selectedQuote.value == quoteUID && quoteSend.value) {
+const isSending = (quoteUid) => {
+  if (selectedQuote.value == quoteUid && quoteSend.value) {
     return true;
   }
   return false;
@@ -86,6 +87,8 @@ const getImageUrl = (providerShortName) => {
       return stetson;
     case "agile":
       return agile;
+    case "input1":
+      return input1;
     default:
       return "";
   }
@@ -97,6 +100,11 @@ const imageStyle = (providerShortName) => {
       maxWidth: "80%",
       maxHeight: "75px",
     }
+  } else if (providerShortName == "input1") {
+    return {
+      maxWidth: "90%",
+      maxHeight: "75px",
+    }
   }
   return {
     maxWidth: "50%",
@@ -104,8 +112,8 @@ const imageStyle = (providerShortName) => {
   };
 };
 
-const handleSelectQuote = (quoteUID) => {
-  selectedQuote.value = quoteUID;
+const handleSelectQuote = (quoteUid) => {
+  selectedQuote.value = quoteUid;
   signatureRequest.value = true;
 };
 
@@ -140,7 +148,7 @@ const handleSignQuote = async () => {
     }
   }
 
-  await applicationStore.acceptQuote(selectedQuote.value);
+  await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value);
 
   for (let quote of props.applicationData.quotes) {
     if (quote.uid === selectedQuote.value) {
@@ -265,7 +273,7 @@ const handleSendQuotes = async (formData) => {
                   </li>
                   <li>
                     APR :
-                    {{ quote.quoteTerms.effectiveApr }} %
+                    {{ quote.quoteTerms.effectiveApr.toFixed(2) }} %
                   </li>
                 </ul>
                 <ul class="list-inline p-0 my-0">

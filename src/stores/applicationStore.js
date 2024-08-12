@@ -11,7 +11,7 @@ export const useApplicationStore = defineStore("application", {
     applicationDetailsData: null,
 
     applicationSchema: {
-      agencyUID: "",
+      agencyUid: "",
       brokerSignatureEmail: "",
       type: "Commercial",
       insured: {},
@@ -33,13 +33,13 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      const authAgencyUUID = authStore.getAuthUser.agencyUID;
+      const authAgencyUid = authStore.getAuthUser.agencyUid;
 
       // Call endpoint to get all applications
       await axios
         .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications", {
           params: {
-            agency_uid: authAgencyUUID,
+            agency_uid: authAgencyUid,
             offset: offset,
           },
           headers: {
@@ -76,13 +76,13 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      const authAgencyUUID = authStore.getAuthUser.agencyUID;
+      const authAgencyUid = authStore.getAuthUser.agencyUid;
 
       // Call endpoint to get all applications
       await axios
         .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications", {
           params: {
-            agency_uid: authAgencyUUID,
+            agency_uid: authAgencyUid,
             offset: offset,
             search: filters.search ? filters.search : "",
             status: filters.status ? filters.status : "",
@@ -110,7 +110,7 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      this.applicationSchema.agencyUID = authStore.getAuthUser.agencyUID;
+      this.applicationSchema.agencyUid = authStore.getAuthUser.agencyUid;
       this.applicationSchema.brokerSignatureEmail = brokerSignatureEmail;
 
       // Start the loader
@@ -146,7 +146,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // GET Application
-    async getApplication(applicationUID) {
+    async getApplication(applicationUid) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -155,7 +155,7 @@ export const useApplicationStore = defineStore("application", {
         .get(
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/applications/" +
-            applicationUID,
+            applicationUid,
           {
             headers: {
               Authorization: "Bearer " + authToken,
@@ -178,7 +178,7 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      this.applicationSchema.agencyUID = authStore.getAuthUser.agencyUID;
+      this.applicationSchema.agencyUid = authStore.getAuthUser.agencyUid;
       this.applicationSchema.brokerSignatureEmail = brokerSignatureEmail;
 
       // Start the loader
@@ -215,7 +215,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // Send Quotes to Insured
-    async sendQuotes(applicationUID, email) {
+    async sendQuotes(applicationUid, email) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -225,7 +225,7 @@ export const useApplicationStore = defineStore("application", {
         .post(
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/applications/" +
-            applicationUID +
+            applicationUid +
             "/quotes/send",
           {
             email: email,
@@ -252,7 +252,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // Accept Quote
-    async acceptQuote(quoteUID) {
+    async acceptQuote(applicationUid, quoteUid) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -261,8 +261,10 @@ export const useApplicationStore = defineStore("application", {
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL +
-            "/api/v1/applications/quote/" +
-            quoteUID +
+            "/api/v1/applications/" +
+            applicationUid +
+            "/quote/" +
+            quoteUid +
             "/accept",
           {},
           {
@@ -287,12 +289,12 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // create endorsement
-    async createEndorsement(formData, appUID) {
+    async createEndorsement(formData, appUid) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      this.endorsementSchema.agencyUID = authStore.getAuthUser.agencyUID;
-      this.endorsementSchema.uid = appUID;
+      this.endorsementSchema.agencyUid = authStore.getAuthUser.agencyUid;
+      this.endorsementSchema.uid = appUid;
       this.endorsementSchema.policies = formData;
 
       // Start the loader
@@ -339,7 +341,7 @@ export const useApplicationStore = defineStore("application", {
     // Buids the application data
     async buildSubmitData() {
       this.applicationSchema = {
-        agencyUID: this.applicationDetailsData.agencyUID,
+        agencyUid: this.applicationDetailsData.agencyUid,
         brokerSignatureEmail: this.applicationDetailsData.brokerSignatureEmail,
         type: "Commercial",
         insured: this.applicationDetailsData.insured,
@@ -356,7 +358,7 @@ export const useApplicationStore = defineStore("application", {
     // Reset the application schema
     async resetApplicationSchema() {
       this.applicationSchema = {
-        agencyUID: "",
+        agencyUid: "",
         brokerSignatureEmail: "",
         type: "Commercial",
         insured: {},
@@ -405,7 +407,7 @@ export const useApplicationStore = defineStore("application", {
       return state.applicationDetailsData;
     },
 
-    getApplicationResponseUID(state) {
+    getApplicationResponseUid(state) {
       return state.applicationDetailsData.uid;
     },
 

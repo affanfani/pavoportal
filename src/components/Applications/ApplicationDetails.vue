@@ -62,10 +62,10 @@ const warningText = computed(() => ({
 }));
 
 // Handle Edit Application
-const handleEditApplication = (applicationUID) => {
+const handleEditApplication = (applicationUid) => {
   router.push({
     name: "applicationedit",
-    params: { uid: applicationUID },
+    params: { uid: applicationUid },
   });
 };
 
@@ -243,7 +243,7 @@ watch(applicationData, (newValue) => {
                     :key="policy.uid"
                   >
                     <td>{{ policy.effectiveDate }}</td>
-                    <td>{{ findLOB(LOBs, policy.lobUID) }}</td>
+                    <td>{{ findLOB(LOBs, policy.lobUid) }}</td>
                   </tr>
                 </tbody>
               </table>
