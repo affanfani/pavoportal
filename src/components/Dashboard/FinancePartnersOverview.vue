@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeMount, ref } from "vue";
+import { ref, watch } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import Chart from "primevue/chart";
 import GenericLoader from "../Loaders/GenericLoader.vue";
@@ -83,15 +83,17 @@ const setChartData = (data) => {
 
 const chartData = ref(null);
 
-const fetchFinanceCompanyStats = async () => {
-  await applicationStore.getFinanceCompanyStats();
-  chartData.value = setChartData(applicationStore.allFinanceCompaniesStats);
-  loading.value = false;
-};
-
-onBeforeMount(() => {
-  fetchFinanceCompanyStats();
-});
+// Watch for changes to the allFinanceCompaniesStats in the store
+watch(
+  () => applicationStore.allFinanceCompaniesStats,
+  (newStats) => {
+    if (newStats) {
+      chartData.value = setChartData(newStats);
+      loading.value = false;
+    }
+  },
+  { immediate: true } // Runs the watcher immediately if the value is already set
+);
 </script>
 
 <template>

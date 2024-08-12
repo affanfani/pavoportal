@@ -2,7 +2,7 @@
 import { useApplicationStore } from "@/stores/applicationStore";
 import DataTable from "primevue/datatable";
 import Column from "primevue/column";
-import { computed, ref, onBeforeMount } from "vue";
+import { computed, ref, watch } from "vue";
 import GenericLoader from "../Loaders/GenericLoader.vue";
 
 // Status Text depending on status
@@ -34,25 +34,26 @@ const loading = ref(true);
 
 // Computed property for total by status
 const totalByStatus = computed(() => {
-  const stats = applicationStore.allApplicationsStats;
+  const stats = applicationStore.allApplicationsStats || {};
   return [
-    { total: stats.activated, status: "activated" },
-    { total: stats.latePayment, status: "latePayment" },
-    { total: stats.intentToCancel, status: "intentToCancel" },
-    { total: stats.needSignatures, status: "quoteSelected" },
-    { total: stats.completed, status: "completed" },
+    { total: stats.activated || 0, status: "activated" },
+    { total: stats.latePayment || 0, status: "latePayment" },
+    { total: stats.intentToCancel || 0, status: "intentToCancel" },
+    { total: stats.needSignatures || 0, status: "quoteSelected" },
+    { total: stats.completed || 0, status: "completed" },
   ];
 });
 
-// Fetch the application stats
-const fetchApplicationStats = async () => {
-  await applicationStore.getApplicationsStats();
-  loading.value = false;
-};
-
-onBeforeMount(() => {
-  fetchApplicationStats();
-});
+// Watch for changes to the allApplicationsStats in the store
+watch(
+  () => applicationStore.allApplicationsStats,
+  (newStats) => {
+    if (newStats) {
+      loading.value = false;
+    }
+  },
+  { immediate: true } // Runs the watcher immediately if the value is already set
+);
 </script>
 
 <template>

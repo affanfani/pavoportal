@@ -11,6 +11,8 @@ export const useApplicationStore = defineStore("application", {
     allApplicationsStats: null,
     allFinanceCompaniesStats: null,
     applicationDetailsData: null,
+    activeApplications: null,
+    performanceStats: null,
 
     applicationSchema: {
       agencyUID: "",
@@ -58,6 +60,9 @@ export const useApplicationStore = defineStore("application", {
             } else {
               this.allApplicationsData = res.data.applications;
             }
+            this.performanceStats = res.data.performanceStats;
+            this.allApplicationsStats = res.data.applicationsStatusStats;
+            this.allFinanceCompaniesStats = res.data.financeCompaniesStats;
           }
         })
         .catch((e) => {
@@ -132,11 +137,11 @@ export const useApplicationStore = defineStore("application", {
         .then((res) => {
           if (res.status === 200) {
             this.allApplicationsStats = res.data;
-          }
-        })
-        .catch((e) => {
-          this.checkSessionAndErrors(e);
-        });
+                  }
+      })
+      .catch((e) => {
+        this.checkSessionAndErrors(e);
+      });
       return;
     },
 
