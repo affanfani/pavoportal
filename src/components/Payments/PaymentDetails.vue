@@ -14,6 +14,7 @@ import { formatCurrency } from "@/utils/format";
 import { ref, onBeforeMount, computed } from "vue";
 import { useRoute } from "vue-router";
 import { Form, Field, ErrorMessage } from "vee-validate";
+import cardValidator from "card-validator";
 import * as yup from "yup";
 
 // Loading Stores
@@ -44,11 +45,36 @@ const validationSchemaCard = yup.object({
   paymentData: yup.object({
     card: yup.object({
       name: yup.string().required().label("Name On Card"),
-      number: yup.string().min(10).required().label("Credit Card Number"),
+      // number: yup.string().min(10).required().label("Credit Card Number"),
+      number: yup.string().required('Credit Card number is required!').test({
+        name: 'paymentData.card.number',
+        test(value, ctx) {
+          if (!cardValidator.number(value).isValid) {
+            return ctx.createError({ message: 'Credit card number is invalid!' })
+          }
+          return true
+        }
+      }),
       month: yup.string().min(2).required().label("Month (MM)"),
       year: yup.string().min(4).required().label("Year (YYYY)"),
-      cvc: yup.string().min(3).required().label("CVC"),
-      zip: yup.string().required().label("Postal Code"),
+      cvc: yup.string().required('CVC is required!').test({
+        name: 'paymentData.card.cvc',
+        test(value, ctx) {
+          if (!cardValidator.cvv(value).isValid) {
+            return ctx.createError({ message: 'CVC is invalid!' })
+          }
+          return true
+        }
+      }),
+      zip: yup.string().required('Postal Code is required!').test({
+        name: 'paymentData.card.zip',
+        test(value, ctx) {
+          if (!cardValidator.postalCode(value).isValid) {
+            return ctx.createError({ message: 'PostalCode is invalid!' })
+          }
+          return true
+        }
+      }),
       save: yup.bool().optional(),
     }),
   }),
@@ -178,26 +204,17 @@ onBeforeMount(() => {
       <PaymentSucceed v-else-if="paymentProccessed" />
 
       <!-- Payment Issue  -->
-      <PaymentIssue
-        v-else-if="paymentProccessed == false || paymentData == false"
-      />
+      <PaymentIssue v-else-if="paymentProccessed == false || paymentData == false" />
 
       <!-- When getting data show -->
       <div class="card-body py-4" v-else>
         <!-- Selection between Credit Card Payment and ACH -->
         <div class="row">
           <div class="offset-lg-3 col-sm-6 col-lg-3">
-            <img
-              class="py-5 px-4"
-              :src="getImageUrl(paymentData.provider)"
-              alt="Provider Image"
-              style="max-width: 100%"
-            />
-            <button
-              @click="handleDownloadQuote(paymentData.financing_details.pfa)"
-              type="button"
-              class="btn btn-primary"
-            >
+            <img class="py-5 px-4" :src="getImageUrl(paymentData.provider)" alt="Provider Image"
+              style="max-width: 100%" />
+            <button @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button"
+              class="btn btn-primary">
               View Quote
             </button>
           </div>
@@ -236,11 +253,7 @@ onBeforeMount(() => {
         <div class="row mt-4">
           <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Method</h6>
           <div class="offset-lg-3 col-sm-6 col-lg-3">
-            <div
-              class="card clickable"
-              :class="{ activePayment: payMethod == 'CC' }"
-              @click="payMethod = 'CC'"
-            >
+            <div class="card clickable" :class="{ activePayment: payMethod == 'CC' }" @click="payMethod = 'CC'">
               <div class="card-body">
                 <h5 class="card-title">Credit Card</h5>
                 <hr />
@@ -272,11 +285,7 @@ onBeforeMount(() => {
             </div>
           </div>
           <div class="col-lg-3 col-sm-6">
-            <div
-              class="card clickable"
-              :class="{ activePayment: payMethod == 'ACH' }"
-              @click="payMethod = 'ACH'"
-            >
+            <div class="card clickable" :class="{ activePayment: payMethod == 'ACH' }" @click="payMethod = 'ACH'">
               <div class="card-body">
                 <h5 class="card-title">ACH</h5>
                 <hr />
@@ -318,112 +327,60 @@ onBeforeMount(() => {
               <!-- Name on Card -->
               <div class="col-lg-6 offset-lg-3">
                 <div class="form-floating mb-3">
-                  <Field
-                    label="Name on Card"
-                    name="paymentData.card.name"
-                    class="form-control form-control-sm"
-                    id="nameOnCard"
-                    placeholder
-                  />
+                  <Field label="Name on Card" name="paymentData.card.name" class="form-control form-control-sm"
+                    id="nameOnCard" placeholder />
                   <label for="nameOnCard">Name on Card</label>
-                  <ErrorMessage
-                    class="text-danger"
-                    name="paymentData.card.name"
-                  />
+                  <ErrorMessage class="text-danger" name="paymentData.card.name" />
                 </div>
               </div>
 
               <!-- Credit Card Number -->
               <div class="col-lg-6 offset-lg-3">
                 <div class="form-floating mb-3">
-                  <Field
-                    label="Name on Card"
-                    name="paymentData.card.number"
-                    class="form-control"
-                    id="creditCardNumber"
-                    placeholder
-                  />
+                  <Field label="Name on Card" name="paymentData.card.number" class="form-control" id="creditCardNumber"
+                    placeholder />
                   <label for="creditCardNumber">Credit Card Number</label>
-                  <ErrorMessage
-                    class="text-danger"
-                    name="paymentData.card.number"
-                  />
+                  <ErrorMessage class="text-danger" name="paymentData.card.number" />
                 </div>
               </div>
 
               <!-- Month -->
               <div class="col-lg-3 offset-lg-3">
                 <div class="form-floating mb-3">
-                  <Field
-                    label="Name on Card"
-                    name="paymentData.card.month"
-                    class="form-control"
-                    id="creditCardMonth"
-                    maxlength="2"
-                    placeholder
-                  />
+                  <Field label="Name on Card" name="paymentData.card.month" class="form-control" id="creditCardMonth"
+                    maxlength="2" placeholder />
                   <label for="creditCardMonth">Month (MM)</label>
-                  <ErrorMessage
-                    class="text-danger"
-                    name="paymentData.card.month"
-                  />
+                  <ErrorMessage class="text-danger" name="paymentData.card.month" />
                 </div>
               </div>
 
               <!-- Year -->
               <div class="col-lg-3">
                 <div class="form-floating mb-3">
-                  <Field
-                    label="Name on Card"
-                    name="paymentData.card.year"
-                    class="form-control"
-                    id="creditCardYear"
-                    maxlength="4"
-                    placeholder
-                  />
+                  <Field label="Name on Card" name="paymentData.card.year" class="form-control" id="creditCardYear"
+                    maxlength="4" placeholder />
                   <label for="creditCardYear">Year (YYYY)</label>
-                  <ErrorMessage
-                    class="text-danger"
-                    name="paymentData.card.year"
-                  />
+                  <ErrorMessage class="text-danger" name="paymentData.card.year" />
                 </div>
               </div>
 
               <!-- CVC -->
               <div class="col-lg-3 offset-lg-3">
                 <div class="form-floating mb-3">
-                  <Field
-                    label="Name on Card"
-                    name="paymentData.card.cvc"
-                    class="form-control"
-                    id="creditCardCvc"
-                    maxlength="4"
-                    placeholder
-                  />
+                  <Field label="Name on Card" name="paymentData.card.cvc" class="form-control" id="creditCardCvc"
+                    maxlength="4" placeholder />
                   <label for="creditCardCvc">CVC</label>
-                  <ErrorMessage
-                    class="text-danger"
-                    name="paymentData.card.cvc"
-                  />
+                  <ErrorMessage class="text-danger" name="paymentData.card.cvc" />
                 </div>
               </div>
 
               <!-- Zip -->
               <div class="col-lg-3">
                 <div class="form-floating mb-3">
-                  <Field
-                    maxlength="5"
-                    label="Postal Code"
-                    name="paymentData.card.zip"
-                    class="form-control"
-                    id="creditCardZip"
-                    placeholder
-                  />
+                  <Field maxlength="5" label="Postal Code" name="paymentData.card.zip" class="form-control"
+                    id="creditCardZip" placeholder />
                   <label for="creditCardZip">Postal Code</label>
-                  <ErrorMessage
-                    class="text-danger"
-                    name="paymentData.card.zip"
-                  />
+                  <ErrorMessage class="text-danger" name="paymentData.card.zip" />
                 </div>
               </div>
 
@@ -431,22 +388,13 @@ onBeforeMount(() => {
               <div class="col-lg-6 offset-lg-3 mt-3">
                 <h6 class="subTitle">Notes</h6>
                 <div class="form-floating mb-3">
-                  <Field
-                    as="textarea"
-                    name="paymentData.notes"
-                    id="notes"
-                    class="form-control"
-                    placeholder
-                  />
+                  <Field as="textarea" name="paymentData.notes" id="notes" class="form-control" placeholder />
                   <label for="notes">Notes (optional)</label>
                 </div>
               </div>
 
               <!-- Signature -->
-              <SignaturesForm
-                class="col-lg-6 offset-lg-3"
-                ref="signaturesFormRef"
-              />
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" />
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4">
@@ -470,74 +418,40 @@ onBeforeMount(() => {
               <!-- Bank Account Holder -->
               <div class="col-lg-6 offset-lg-3">
                 <div class="form-floating mb-3">
-                  <Field
-                    label="Bank Account Holder"
-                    name="paymentData.ach.accountHolder"
-                    class="form-control form-control-sm"
-                    id="bankAccountHolder"
-                    placeholder
-                  />
+                  <Field label="Bank Account Holder" name="paymentData.ach.accountHolder"
+                    class="form-control form-control-sm" id="bankAccountHolder" placeholder />
                   <label for="bankAccountHolder">Bank Account Holder</label>
-                  <ErrorMessage
-                    class="text-danger"
-                    name="paymentData.ach.accountHolder"
-                  />
+                  <ErrorMessage class="text-danger" name="paymentData.ach.accountHolder" />
                 </div>
               </div>
 
               <!-- Bank Account Routing Number -->
               <div class="col-lg-6 offset-lg-3">
                 <div class="form-floating mb-3">
-                  <Field
-                    label="Bank Account Routing Number"
-                    name="paymentData.ach.routingNumber"
-                    class="form-control form-control-sm"
-                    id="bankAccountRoutingNumber"
-                    placeholder
-                  />
+                  <Field label="Bank Account Routing Number" name="paymentData.ach.routingNumber"
+                    class="form-control form-control-sm" id="bankAccountRoutingNumber" placeholder />
                   <label for="bankAccountRoutingNumber">Routing Number</label>
-                  <ErrorMessage
-                    class="text-danger"
-                    name="paymentData.ach.routingNumber"
-                  />
+                  <ErrorMessage class="text-danger" name="paymentData.ach.routingNumber" />
                 </div>
               </div>
 
               <!-- Bank Account Number -->
               <div class="col-lg-6 offset-lg-3">
                 <div class="form-floating mb-3">
-                  <Field
-                    label="Bank Account Number"
-                    name="paymentData.ach.accountNumber"
-                    class="form-control form-control-sm"
-                    id="bankAccountNumber"
-                    placeholder
-                  />
+                  <Field label="Bank Account Number" name="paymentData.ach.accountNumber"
+                    class="form-control form-control-sm" id="bankAccountNumber" placeholder />
                   <label for="bankAccountNumber">Account Number</label>
-                  <ErrorMessage
-                    class="text-danger"
-                    name="paymentData.ach.accountNumber"
-                  />
+                  <ErrorMessage class="text-danger" name="paymentData.ach.accountNumber" />
                 </div>
               </div>
 
               <!-- Confirm Bank Account Number -->
               <div class="col-lg-6 offset-lg-3">
                 <div class="form-floating mb-3">
-                  <Field
-                    label="Confirm Bank Account Number"
-                    name="paymentData.ach.confirmAccountNumber"
-                    class="form-control form-control-sm"
-                    id="confirmBankAccountNumber"
-                    placeholder
-                  />
-                  <label for="confirmBankAccountNumber"
-                    >Confirm Account Number</label
-                  >
-                  <ErrorMessage
-                    class="text-danger"
-                    name="paymentData.ach.confirmAccountNumber"
-                  />
+                  <Field label="Confirm Bank Account Number" name="paymentData.ach.confirmAccountNumber"
+                    class="form-control form-control-sm" id="confirmBankAccountNumber" placeholder />
+                  <label for="confirmBankAccountNumber">Confirm Account Number</label>
+                  <ErrorMessage class="text-danger" name="paymentData.ach.confirmAccountNumber" />
                 </div>
               </div>
 
@@ -545,22 +459,13 @@ onBeforeMount(() => {
               <div class="col-lg-6 offset-lg-3 mt-3">
                 <h6 class="subTitle">Notes</h6>
                 <div class="form-floating mb-3">
-                  <Field
-                    as="textarea"
-                    name="paymentData.notes"
-                    id="notes"
-                    class="form-control"
-                    placeholder
-                  />
+                  <Field as="textarea" name="paymentData.notes" id="notes" class="form-control" placeholder />
                   <label for="notes">Notes (optional)</label>
                 </div>
               </div>
 
               <!-- Signature -->
-              <SignaturesForm
-                class="col-lg-6 offset-lg-3"
-                ref="signaturesFormRef"
-              />
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" />
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4">
