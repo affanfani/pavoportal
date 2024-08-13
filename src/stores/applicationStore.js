@@ -19,8 +19,8 @@ export const useApplicationStore = defineStore("application", {
     },
 
     endorsementSchema: {
-      uid: "",
-      isEndorsement: true,
+      agencyUid: "",
+      isCancellation: false,
       policies: [],
     },
   }),
@@ -303,7 +303,7 @@ export const useApplicationStore = defineStore("application", {
       // Call endpoint applications and create new application
       await axios
         .post(
-          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications",
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/" + appUid + "/endorsement",
           this.endorsementSchema,
           {
             headers: {
