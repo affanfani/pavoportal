@@ -11,7 +11,7 @@ export const useApplicationStore = defineStore("application", {
     applicationDetailsData: null,
 
     applicationSchema: {
-      agencyUID: "",
+      agencyUid: "",
       brokerSignatureEmail: "",
       type: "Commercial",
       insured: {},
@@ -33,7 +33,7 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      const authAgencyUUID = authStore.getAuthUser.agencyUID;
+      const authAgencyUUID = authStore.getAuthUser.agencyUid;
 
       // Call endpoint to get all applications
       await axios
@@ -76,8 +76,9 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      const authAgencyUUID = authStore.getAuthUser.agencyUID;
+      const authAgencyUUID = authStore.getAuthUser.agencyUid;
 
+      console.log("UID", authStore.getAuthUser)
       // Call endpoint to get all applications
       await axios
         .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications", {
@@ -110,7 +111,7 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      this.applicationSchema.agencyUID = authStore.getAuthUser.agencyUID;
+      this.applicationSchema.agencyUid = authStore.getAuthUser.agencyUid;
       this.applicationSchema.brokerSignatureEmail = brokerSignatureEmail;
 
       // Start the loader
@@ -178,7 +179,7 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      this.applicationSchema.agencyUID = authStore.getAuthUser.agencyUID;
+      this.applicationSchema.agencyUid = authStore.getAuthUser.agencyUid;
       this.applicationSchema.brokerSignatureEmail = brokerSignatureEmail;
 
       // Start the loader
@@ -291,7 +292,7 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      this.endorsementSchema.agencyUID = authStore.getAuthUser.agencyUID;
+      this.endorsementSchema.agencyUid = authStore.getAuthUser.agencyUid;
       this.endorsementSchema.uid = appUID;
       this.endorsementSchema.policies = formData;
 
@@ -339,7 +340,7 @@ export const useApplicationStore = defineStore("application", {
     // Buids the application data
     async buildSubmitData() {
       this.applicationSchema = {
-        agencyUID: this.applicationDetailsData.agencyUID,
+        agencyUid: this.applicationDetailsData.agencyUid,
         brokerSignatureEmail: this.applicationDetailsData.brokerSignatureEmail,
         type: "Commercial",
         insured: this.applicationDetailsData.insured,
@@ -356,7 +357,7 @@ export const useApplicationStore = defineStore("application", {
     // Reset the application schema
     async resetApplicationSchema() {
       this.applicationSchema = {
-        agencyUID: "",
+        agencyUid: "",
         brokerSignatureEmail: "",
         type: "Commercial",
         insured: {},

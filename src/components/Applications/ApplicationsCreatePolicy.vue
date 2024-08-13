@@ -22,7 +22,7 @@ const initialData = {
   policies: [
     {
       carrierUID: "",
-      lobUID: "",
+      lobUid: "",
       effectiveDate: "",
       policyTerm: "",
       premium: "",
@@ -47,7 +47,7 @@ const schema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        lobUID: yup.string().required().label("Coverage Type"),
+        lobUid: yup.string().required().label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.number().required().label("Policy Premium"),
@@ -124,7 +124,7 @@ function onSubmit(formData) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].lobUID`"
+                      :name="`policies[${idx}].lobUid`"
                       :id="`lob_${idx}`"
                       class="form-select"
                       as="select"
@@ -140,7 +140,7 @@ function onSubmit(formData) {
                     <label :for="`lob_${idx}`">Coverage Type</label>
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].lobUID`"
+                      :name="`policies[${idx}].lobUid`"
                     />
                   </div>
                 </div>

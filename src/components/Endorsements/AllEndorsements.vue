@@ -66,7 +66,7 @@ const applicationEndorsements = computed(() => {
             :key="index"
           >
             <td>{{ endorsement.effectiveDate }}</td>
-            <td>{{ findLOB(LOBs, endorsement.lobUID) }}</td>
+            <td>{{ findLOB(LOBs, endorsement.lobUid) }}</td>
             <td>{{ formatCurrency(endorsement.premium) }}</td>
             <td>{{ endorsement.description }}</td>
           </tr>

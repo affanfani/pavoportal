@@ -8,12 +8,12 @@ export const useUserStore = defineStore("user", {
     users: null,
 
     userCreateSchema: {
-      agencyUID: "",
+      agencyUid: "",
       invites: [],
     },
 
     userUpdateSchema: {
-      agencyUID: "",
+      agencyUid: "",
       user: {},
     },
   }),
@@ -24,7 +24,7 @@ export const useUserStore = defineStore("user", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      const authAgencyUUID = authStore.getAuthUser.agencyUID;
+      const authAgencyUUID = authStore.getAuthUser.agencyUid;
 
       // Call endpoint to get all Users
       await axios
@@ -66,7 +66,7 @@ export const useUserStore = defineStore("user", {
       const authToken = authStore.getAuthToken;
 
       // Populate Create Schema
-      this.userCreateSchema.agencyUID = authStore.getAuthUser.agencyUID;
+      this.userCreateSchema.agencyUid = authStore.getAuthUser.agencyUid;
       this.userCreateSchema.invites.push(formData);
 
       // Call endpoint create User
@@ -113,7 +113,7 @@ export const useUserStore = defineStore("user", {
       const authToken = authStore.getAuthToken;
 
       // Populate Update Schema
-      this.userUpdateSchema.agencyUID = authStore.getAuthUser.agencyUID;
+      this.userUpdateSchema.agencyUid = authStore.getAuthUser.agencyUid;
       this.userUpdateSchema.user = formData;
 
       // Call endpoint create User

@@ -170,7 +170,7 @@ const onSubmit = async (formData) => {
               </div>
 
               <div class="striped-row" v-if="policy">
-                {{ findLOB(LOBs, policy.lobUID) }}
+                {{ findLOB(LOBs, policy.lobUid) }}
               </div>
             </div>
 
