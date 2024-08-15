@@ -250,17 +250,17 @@ const onSubmit = async (formData) => {
                 <h6 class="card-subtitle">Insurance Company</h6>
               </div>
               <div class="striped-row" v-if="policy">
-                {{ findCarrier(Carriers, policy.carrierUID) }}
+                {{ findCarrier(Carriers, policy.carrierUid) }}
               </div>
             </div>
 
-            <!-- Policy intermediaryUID -->
+            <!-- Policy intermediaryUid -->
             <div class="col-sm-6 col-lg-3 p-0 mb-2">
               <div class="striped-row-title striped-row">
                 <h6 class="card-subtitle">Wholesaler Or General Agent</h6>
               </div>
               <div class="striped-row" v-if="policy">
-                {{ findIntermediary(Intermediaries, policy.intermediaryUID) }}
+                {{ findIntermediary(Intermediaries, policy.intermediaryUid) }}
               </div>
             </div>
 

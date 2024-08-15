@@ -7,13 +7,13 @@ export const usePaymentStore = defineStore("payment", {
   }),
 
   actions: {
-    async getPaymentdata(applicationUID) {
+    async getPaymentdata(applicationUid) {
       // Fetch payment data from API
       await axios
         .get(
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/payments/" +
-            applicationUID
+            applicationUid
         )
         .then((res) => {
           if (res.status === 200) {

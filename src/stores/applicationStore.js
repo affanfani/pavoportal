@@ -19,8 +19,8 @@ export const useApplicationStore = defineStore("application", {
     },
 
     endorsementSchema: {
-      uid: "",
-      isEndorsement: true,
+      agencyUid: "",
+      isCancellation: false,
       policies: [],
     },
   }),
@@ -33,13 +33,13 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      const authAgencyUUID = authStore.getAuthUser.agencyUid;
+      const authAgencyUid = authStore.getAuthUser.agencyUid;
 
       // Call endpoint to get all applications
       await axios
         .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications", {
           params: {
-            agency_uid: authAgencyUUID,
+            agency_uid: authAgencyUid,
             offset: offset,
           },
           headers: {
@@ -76,14 +76,14 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      const authAgencyUUID = authStore.getAuthUser.agencyUid;
+      const authAgencyUid = authStore.getAuthUser.agencyUid;
 
       console.log("UID", authStore.getAuthUser)
       // Call endpoint to get all applications
       await axios
         .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications", {
           params: {
-            agency_uid: authAgencyUUID,
+            agency_uid: authAgencyUid,
             offset: offset,
             search: filters.search ? filters.search : "",
             status: filters.status ? filters.status : "",
@@ -147,7 +147,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // GET Application
-    async getApplication(applicationUID) {
+    async getApplication(applicationUid) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -156,7 +156,7 @@ export const useApplicationStore = defineStore("application", {
         .get(
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/applications/" +
-            applicationUID,
+            applicationUid,
           {
             headers: {
               Authorization: "Bearer " + authToken,
@@ -216,7 +216,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // Send Quotes to Insured
-    async sendQuotes(applicationUID, email) {
+    async sendQuotes(applicationUid, email) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -226,7 +226,7 @@ export const useApplicationStore = defineStore("application", {
         .post(
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/applications/" +
-            applicationUID +
+            applicationUid +
             "/quotes/send",
           {
             email: email,
@@ -253,7 +253,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // Accept Quote
-    async acceptQuote(quoteUID) {
+    async acceptQuote(applicationUid, quoteUid) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -262,8 +262,10 @@ export const useApplicationStore = defineStore("application", {
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL +
-            "/api/v1/applications/quote/" +
-            quoteUID +
+            "/api/v1/applications/" +
+            applicationUid +
+            "/quote/" +
+            quoteUid +
             "/accept",
           {},
           {
@@ -288,12 +290,12 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // create endorsement
-    async createEndorsement(formData, appUID) {
+    async createEndorsement(formData, appUid) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       this.endorsementSchema.agencyUid = authStore.getAuthUser.agencyUid;
-      this.endorsementSchema.uid = appUID;
+      this.endorsementSchema.uid = appUid;
       this.endorsementSchema.policies = formData;
 
       // Start the loader
@@ -302,7 +304,7 @@ export const useApplicationStore = defineStore("application", {
       // Call endpoint applications and create new application
       await axios
         .post(
-          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications",
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/" + appUid + "/endorsement",
           this.endorsementSchema,
           {
             headers: {
@@ -406,7 +408,7 @@ export const useApplicationStore = defineStore("application", {
       return state.applicationDetailsData;
     },
 
-    getApplicationResponseUID(state) {
+    getApplicationResponseUid(state) {
       return state.applicationDetailsData.uid;
     },
 

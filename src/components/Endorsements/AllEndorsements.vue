@@ -23,9 +23,14 @@ const showEndorsements = computed(() =>
 
 // Get policy endorsements
 const applicationEndorsements = computed(() => {
-  return applicationData.value.policies.filter(
-    (policy) => policy.isEndorsement === true
-  );
+  let endorsements_list = [];
+  applicationData.value.endorsements.forEach((endorsement) => {
+    endorsement.policies.forEach((policy) => {
+      endorsements_list.push(policy);
+    });
+  });
+  
+  return endorsements_list;
 });
 </script>
 

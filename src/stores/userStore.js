@@ -24,14 +24,14 @@ export const useUserStore = defineStore("user", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      const authAgencyUUID = authStore.getAuthUser.agencyUid;
+      const authAgencyUid = authStore.getAuthUser.agencyUid;
 
       // Call endpoint to get all Users
       await axios
         .get(
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/agencies/" +
-            authAgencyUUID +
+            authAgencyUid +
             "/users",
           {
             headers: {
