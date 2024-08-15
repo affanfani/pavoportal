@@ -15,7 +15,7 @@ watch(toastStore.toastNotifications, () => {
     severity: "info",
     summary: notification.header,
     detail: notification.body,
-    life: 8000,
+    life: 3000,
   });
 });
 </script>
