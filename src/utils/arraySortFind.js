@@ -62,7 +62,6 @@ export function findCarrier(Carriers, uid) {
 
 // Find LOBs Uid and display Name
 export function findLOB(LOBs, uid) {
-  console.log(uid)
   const found = LOBs.find((item) => item.lob_uid === uid);
   return found.lob_name;
 }
