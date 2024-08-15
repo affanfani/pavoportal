@@ -78,7 +78,6 @@ export const useApplicationStore = defineStore("application", {
       const authToken = authStore.getAuthToken;
       const authAgencyUid = authStore.getAuthUser.agencyUid;
 
-      console.log("UID", authStore.getAuthUser)
       // Call endpoint to get all applications
       await axios
         .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications", {
