@@ -18,7 +18,7 @@ export const useAuthStore = defineStore("auth", {
     user: {
       name: "",
       email: "",
-      agencyUID: "",
+      agencyUid: "",
     },
   }),
 

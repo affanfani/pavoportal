@@ -13,9 +13,10 @@ watch(toastStore.toastNotifications, () => {
   const notification = toastStore.toastNotifications.slice(-1).pop();
   toast.add({
     severity: "info",
+    position: "bottom-right",
     summary: notification.header,
     detail: notification.body,
-    life: 8000,
+    life: 3000,
   });
 });
 </script>
