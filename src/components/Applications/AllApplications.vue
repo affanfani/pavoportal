@@ -52,7 +52,7 @@ const statusText = computed(() => ({
   activated: "Active",
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
-  cancelled: "Canceled",
+  canceled: "Canceled",
 }));
 
 const handleViewDetails = (applicationUid) => {
@@ -161,7 +161,7 @@ onBeforeMount(() => {
                   'status-bg-activated': slotProps.data.status === 'activated',
                   'status-bg-late': slotProps.data.status === 'latePayment',
                   'status-bg-intent': slotProps.data.status === 'intentToCancel',
-                  'status-bg-cancelled': slotProps.data.status === 'cancelled',
+                  'status-bg-cancelled': slotProps.data.status === 'canceled',
                 }"
                 >{{ statusText[slotProps.data.status] }}</span
               >

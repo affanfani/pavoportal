@@ -48,7 +48,7 @@ const statusText = computed(() => ({
   activated: "Active",
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
-  cancelled: "Canceled",
+  canceled: "Canceled",
 }));
 
 // Warning Text depending on status
@@ -57,7 +57,7 @@ const warningText = computed(() => ({
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Payment Overdue! Take action now to avoid cancellation.</span> <br>Contact hello@pavoinsure.com for assistance or connect with the policyholder to resolve the outstanding balance.",
   intentToCancel:
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Pending Cancellation! Take action now to avoid cancellation.</span> <br>Contact hello@pavoinsure.com for assistance or connect with the policyholder to resolve the outstanding balance.",
-  cancelled:
+  canceled:
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Cancelled due to Non-Payment!</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
 }));
 
@@ -131,14 +131,14 @@ const openToEdit = ref(false);
 watch(applicationData, (newValue) => {
   if (newValue) {
     if (
-      !["activated", "latePayment", "intentToCancel", "cancelled"].includes(
+      !["activated", "latePayment", "intentToCancel", "canceled"].includes(
         applicationData.value.status
       )
     ) {
       showStepper.value = true;
     }
     if (
-      ["latePayment", "intentToCancel", "cancelled"].includes(
+      ["latePayment", "intentToCancel", "canceled"].includes(
         applicationData.value.status
       )
     ) {
