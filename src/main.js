@@ -1,3 +1,4 @@
+import HoneybadgerVue from "@honeybadger-io/vue";
 import { createApp } from "vue";
 import { createPinia } from "pinia";
 import App from "./App.vue";
@@ -34,5 +35,12 @@ app.use(PrimeVue, {
     },
   },
 });
+
+const config = {
+  apiKey: "hbp_H0nn6phN5UOuxUTzeBgWeMmvkeVVDg0hN8ge",
+  environment: "production"
+}
+
+app.use(HoneybadgerVue, config)
 
 app.mount("#app");
