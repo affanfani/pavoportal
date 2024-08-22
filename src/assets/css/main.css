@@ -23,6 +23,37 @@
   src: url("@/assets/font/JosefinSans-VariableFont_wght.ttf") format("truetype");
 }
 
+@font-face {
+  font-family: "PlaywriteBEVLG";
+  src: url("@/assets/font/PlaywriteBEVLG-VariableFont_wght.ttf")
+  format("truetype");
+}
+
+@font-face {
+  font-family: "PlaywriteNO";
+  src: url("@/assets/font/PlaywriteNO-VariableFont_wght.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Caveat";
+  src: url("@/assets/font/Caveat-VariableFont_wght.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "GreatVibes";
+  src: url("@/assets/font/GreatVibes-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "GreatDay";
+  src: url("@/assets/font/GreatDayPersonalUse-14M2.ttf") format("truetype")
+}
+
+@font-face {
+  font-family: "HelloKetta";
+  src: url("@/assets/font/HelloKetta-d99oX.ttf") format("truetype")
+}
+
 body {
   font-family: var(--secondary-font);
   font-size: var(--main-font-size);
@@ -152,36 +183,51 @@ body {
 }
 
 .status-bg-select {
-  background-color: #FFCD6B;
+  background-color: #ffcd6b;
   color: #000;
 }
 
 .status-bg-signatures {
-  background-color: #FFCD6B;
+  background-color: #ffcd6b;
   color: #000;
 }
 
 .status-bg-pending {
-  background-color: #A5C1C4;
+  background-color: #a5c1c4;
   color: #000;
 }
 
 .status-bg-activated {
-  background-color: #007B86;
+  background-color: #007b86;
   color: #fff;
 }
 
 .status-bg-late {
-  background-color: #FF0000;
+  background-color: #ff0000;
   color: #fff;
 }
 
 .status-bg-intent {
-  background-color: #FF0000;
+  background-color: #ff0000;
   color: #fff;
 }
 
 .status-bg-cancelled {
-  background-color: #A2A2A2;
+  background-color: #a2a2a2;
+  color: #fff;
+}
+.pavoColor {
+  color: var(--main-color);
+}
+
+/* Prime Toast css overide */
+.p-toast-message-info {
+  border-color: #006269 !important;
+  background-color: #edf2f3 !important;
+  color: #006269 !important;
+}
+
+.bg-pavogreen {
+  background-color: var(--main-color);
   color: #fff;
 }

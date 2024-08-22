@@ -1,56 +1,28 @@
 <script setup>
 import { useToastStore } from "@/stores/toastStore";
-import { computed } from "vue";
+import { watch } from "vue";
+import { useToast } from "primevue/usetoast";
+import Toast from "primevue/toast";
 
 // Loading Stores
 const toastStore = useToastStore();
 
-// get notifications from store
-const toastNotifications = computed(() => toastStore.getToastNotifications);
+const toast = useToast();
 
-// get time of toast notification
-const getToastTime = (timestamp) => {
-  var toastTimestamp = new Date(timestamp).getTime();
-  var currentTimestamp = new Date().getTime();
-  const diff = currentTimestamp - toastTimestamp;
-
-  return Math.floor(diff / 1000);
-};
-
-// remove toast notification
-const handleRemoveToast = (key) => {
-  toastStore.removeNotification(key);
-};
+watch(toastStore.toastNotifications, () => {
+  const notification = toastStore.toastNotifications.slice(-1).pop();
+  toast.add({
+    severity: "info",
+    position: "bottom-right",
+    summary: notification.header,
+    detail: notification.body,
+    life: 3000,
+  });
+});
 </script>
 
 <template>
-  <div
-    class="position-fixed toast-container top-0 end-0 p-3"
-    style="z-index: 11"
-    v-if="toastNotifications.length > 0"
-  >
-    <div
-      v-for="(notification, key) in toastNotifications"
-      :v-key="key"
-      class="toast show"
-      role="alert"
-      aria-live="assertive"
-      aria-atomic="true"
-    >
-      <div v-if="notification">
-        <div class="toast-header">
-          <strong class="me-auto">{{ notification.header }}</strong>
-
-          <button
-            type="button"
-            class="btn-close"
-            data-bs-dismiss="toast"
-            aria-label="Close"
-            @click="handleRemoveToast(key)"
-          ></button>
-        </div>
-        <div class="toast-body">{{ notification.body }}</div>
-      </div>
-    </div>
+  <div>
+    <Toast />
   </div>
 </template>

@@ -7,8 +7,11 @@ import LoginView from "@/views/Login.vue";
 import PendingView from "@/views/Pending/index.vue";
 import AgencyCreateView from "@/views/Pending/AgencyCreate.vue";
 
-// Dashboard view
-import DashboardView from "@/views/Portal/Dashboard.vue";
+// // Dashboard view
+// import DashboardView from "@/views/Portal/Dashboard.vue";
+
+// Payments view
+import PaymentsView from "@/views/Portal/Payments.vue";
 
 // Applications views
 import ApplicationsView from "@/views/Portal/Applications/index.vue";
@@ -24,6 +27,7 @@ import UsersView from "@/views/Portal/Users/index.vue";
 
 // laoders
 import MainLoading from "@/components/Loaders/MainLoading.vue";
+import Payments from "../views/Portal/Payments.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -90,6 +94,13 @@ const router = createRouter({
       component: EndorsementCreateView,
     },
 
+    // Payments
+    {
+      path: "/payments/:uid",
+      name: "payments",
+      component: PaymentsView,
+    },
+
     // Users views
     {
       path: "/portal/users/",
@@ -128,7 +139,7 @@ router.beforeEach(async (to) => {
   }
 
   // Open routes
-  var openRoutes = ["login", "authMagicLink", "loginPartner"];
+  var openRoutes = ["login", "authMagicLink", "loginPartner", "payments"];
   var waitingRoutes = ["pending", "agencycreate"];
 
   // check if has referral "partner" and store it

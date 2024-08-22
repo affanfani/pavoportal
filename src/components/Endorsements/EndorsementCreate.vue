@@ -18,7 +18,7 @@ const applicationData = computed(
 // Get only the LOBs available in the list of policies
 const applicationLOBs = applicationData.value.policies
   .filter((policy) => !policy.isEndorsement)
-  .map((policy) => policy.lobUID);
+  .map((policy) => policy.lobUid);
 
 // Array to check for selected LOBs
 const selectedLOBs = ref([]);
@@ -27,7 +27,7 @@ const selectedLOBs = ref([]);
 const initialData = {
   policies: [
     {
-      lobUID: "",
+      lobUid: "",
       effectiveDate: "",
       premium: "",
       fees: {
@@ -46,7 +46,7 @@ const schema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        lobUID: yup.string().required().label("Coverage Type"),
+        lobUid: yup.string().required().label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         premium: yup.number().required().label("Policy Premium"),
         fees: yup.object({
@@ -147,28 +147,28 @@ const onSubmit = async (formData) => {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].lobUID`"
+                      :name="`policies[${idx}].lobUid`"
                       :id="`lob_${idx}`"
                       class="form-select"
                       as="select"
                       @change="updateLobs($event)"
                     >
                       <template
-                        v-for="(lobUID, key) in applicationLOBs"
+                        v-for="(lobUid, key) in applicationLOBs"
                         :key="key"
                       >
                         <option
-                          :value="lobUID"
-                          v-if="!lobIsSelected(lobUID, idx).length"
+                          :value="lobUid"
+                          v-if="!lobIsSelected(lobUid, idx).length"
                         >
-                          {{ findLOB(LOBs, lobUID) }}
+                          {{ findLOB(LOBs, lobUid) }}
                         </option>
                       </template>
                     </Field>
                     <label :for="`lob_${idx}`">Coverage Type</label>
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].lobUID`"
+                      :name="`policies[${idx}].lobUid`"
                     />
                   </div>
                 </div>

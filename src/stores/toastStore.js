@@ -26,9 +26,4 @@ export const useToastStore = defineStore("toast", {
       return state.toastNotifications;
     },
   },
-
-  // persist: {
-  //   storage: sessionStorage,
-  //   key: "pavoMain",
-  // },
 });

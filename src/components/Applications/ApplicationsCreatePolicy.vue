@@ -21,12 +21,12 @@ const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 const initialData = {
   policies: [
     {
-      carrierUID: "",
-      lobUID: "",
+      carrierUid: "",
+      lobUid: "",
       effectiveDate: "",
       policyTerm: "",
       premium: "",
-      intermediaryUID: "",
+      intermediaryUid: "",
       fees: {
         policyFee: 0,
         taxStampFee: 0,
@@ -47,12 +47,12 @@ const schema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        lobUID: yup.string().required().label("Coverage Type"),
+        lobUid: yup.string().required().label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.number().required().label("Policy Premium"),
-        carrierUID: yup.string().required().label("Insurance Company"),
-        intermediaryUID: yup.string().required().label("Intermediary"),
+        carrierUid: yup.string().required().label("Insurance Company"),
+        intermediaryUid: yup.string().required().label("Intermediary"),
         fees: yup.object({
           policyFee: yup.number().required().label("Policy Fees"),
           taxStampFee: yup.number().required().label("Taxes"),
@@ -82,7 +82,7 @@ function onSubmit(formData) {
   formData.policies.forEach((formDataValues) => {
     formDataValues["policyNumber"] = "TBD";
     formDataValues["expirationDate"] = "";
-    formDataValues["customGUID"] = "";
+    formDataValues["customGuid"] = "";
   });
 
   // Save insured information
@@ -124,7 +124,7 @@ function onSubmit(formData) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].lobUID`"
+                      :name="`policies[${idx}].lobUid`"
                       :id="`lob_${idx}`"
                       class="form-select"
                       as="select"
@@ -140,7 +140,7 @@ function onSubmit(formData) {
                     <label :for="`lob_${idx}`">Coverage Type</label>
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].lobUID`"
+                      :name="`policies[${idx}].lobUid`"
                     />
                   </div>
                 </div>
@@ -253,7 +253,7 @@ function onSubmit(formData) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].carrierUID`"
+                      :name="`policies[${idx}].carrierUid`"
                       :id="`insuranceCompany_${idx}`"
                       as="select"
                       class="form-select"
@@ -271,7 +271,7 @@ function onSubmit(formData) {
                     >
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].carrierUID`"
+                      :name="`policies[${idx}].carrierUid`"
                     />
                   </div>
                 </div>
@@ -280,8 +280,8 @@ function onSubmit(formData) {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field
-                      :name="`policies[${idx}].intermediaryUID`"
-                      :id="`intermediaryUID_${idx}`"
+                      :name="`policies[${idx}].intermediaryUid`"
+                      :id="`intermediaryUid_${idx}`"
                       as="select"
                       class="form-select"
                     >
@@ -295,12 +295,12 @@ function onSubmit(formData) {
                         {{ option.intermediary_name }}
                       </option>
                     </Field>
-                    <label :for="`intermediaryUID_${idx}`"
+                    <label :for="`intermediaryUid_${idx}`"
                       >Wholesaler Or General Agent</label
                     >
                     <ErrorMessage
                       class="text-danger"
-                      :name="`policies[${idx}].intermediaryUID`"
+                      :name="`policies[${idx}].intermediaryUid`"
                     />
                   </div>
                 </div>

@@ -5,6 +5,8 @@ import { useApplicationStore } from "@/stores/applicationStore";
 import { computed, onBeforeMount, ref } from "vue";
 import DataTable from "primevue/datatable";
 import Column from "primevue/column";
+import LOBs from "@/assets/json/lob.json";
+import Carriers from "@/assets/json/carriers.json";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -45,22 +47,30 @@ const handleNewQuote = () => {
 // Status Text depending on status
 const statusText = computed(() => ({
   created: "Select Quote",
-  quoteSelected: "Need Signatures",
-  insuredSigned: "Need Signatures",
-  brokerSigned: "Need Signatures",
-  completed: "Pending Approval",
+  quoteAccepted: "Waiting for Insured",
+  pendingApproval: "Pending Approval",
   activated: "Active",
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
   cancelled: "Canceled",
 }));
 
-const handleViewDetails = (applicationUID) => {
+const handleViewDetails = (applicationUid) => {
   router.push({
     name: "applicationdetails",
-    params: { uid: applicationUID },
+    params: { uid: applicationUid },
   });
 };
+
+const lobNames = LOBs.reduce((acc, lob) => {
+  acc[lob.lob_uid] = lob.lob_name;
+  return acc;
+}, {});
+
+const carrierNames = Carriers.reduce((acc, carrier) => {
+  acc[carrier.carrier_uid] = carrier.carrier_name;
+  return acc;
+}, {});
 
 // When loading methods to Run :
 onBeforeMount(() => {
@@ -100,7 +110,7 @@ onBeforeMount(() => {
             </template>
           </Column>
           <Column
-            field="policyLOBs"
+            field="policyLobs"
             header="Policy Type"
             :sortable="true"
             style="width: 25%"
@@ -108,10 +118,10 @@ onBeforeMount(() => {
             <template #body="slotProps">
               <ul class="detail-list">
                 <li
-                  v-for="(lob, index) in slotProps.data.policyLOBs.split(', ')"
+                  v-for="(lob, index) in slotProps.data.policyLobs.split(', ')"
                   :key="index"
                 >
-                  {{ lob }}
+                {{ lobNames[lob] || 'Unknown LOB' }}
                 </li>
               </ul>
             </template>
@@ -130,7 +140,7 @@ onBeforeMount(() => {
                   )"
                   :key="index"
                 >
-                  {{ carrier }}
+                {{ carrierNames[carrier] || 'Unknown carrier' }}
                 </li>
               </ul>
             </template>
@@ -146,16 +156,11 @@ onBeforeMount(() => {
                 class="badge rounded-pill"
                 :class="{
                   'status-bg-select': slotProps.data.status === 'created',
-                  'status-bg-signatures': [
-                    'quoteSelected',
-                    'insuredSigned',
-                    'brokerSigned',
-                  ].includes(slotProps.data.status),
-                  'status-bg-pending': slotProps.data.status === 'completed',
+                  'status-bg-signatures': slotProps.data.status === 'quoteAccepted',
+                  'status-bg-pending': slotProps.data.status === 'pendingApproval',
                   'status-bg-activated': slotProps.data.status === 'activated',
                   'status-bg-late': slotProps.data.status === 'latePayment',
-                  'status-bg-intent':
-                    slotProps.data.status === 'intentToCancel',
+                  'status-bg-intent': slotProps.data.status === 'intentToCancel',
                   'status-bg-cancelled': slotProps.data.status === 'cancelled',
                 }"
                 >{{ statusText[slotProps.data.status] }}</span
