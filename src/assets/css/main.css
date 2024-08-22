@@ -44,6 +44,16 @@
   src: url("@/assets/font/GreatVibes-Regular.ttf") format("truetype");
 }
 
+@font-face {
+  font-family: "GreatDay";
+  src: url("@/assets/font/GreatDayPersonalUse-14M2.ttf") format("truetype")
+}
+
+@font-face {
+  font-family: "HelloKetta";
+  src: url("@/assets/font/HelloKetta-d99oX.ttf") format("truetype")
+}
+
 body {
   font-family: var(--secondary-font);
   font-size: var(--main-font-size);
