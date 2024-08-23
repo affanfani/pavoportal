@@ -7,21 +7,19 @@ import GenericLoader from "../Loaders/GenericLoader.vue";
 
 // Status Text depending on status
 const STATUS_TEXT = {
+  quoteAccepted: "Awaiting Insured",
+  pendingApproval: "Pending Approval",
   activated: "Active",
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
-  quoteSelected: "Need Signatures",
-  insuredSigned: "Need Signatures",
-  brokerSigned: "Need Signatures",
-  completed: "Pending Approval",
 };
 
 // Helper function to get class names based on status
 const getStatusClass = (status) => {
   return {
     'status-bg-select': status === 'created',
-    'status-bg-signatures': ['quoteSelected', 'insuredSigned', 'brokerSigned'].includes(status),
-    'status-bg-pending': status === 'completed',
+    'status-bg-signatures': status === 'quoteAccepted',
+    'status-bg-pending': status === 'pendingApproval',
     'status-bg-activated': status === 'activated',
     'status-bg-late': status === 'latePayment',
     'status-bg-intent': status === 'intentToCancel',
@@ -36,11 +34,11 @@ const loading = ref(true);
 const totalByStatus = computed(() => {
   const stats = applicationStore.allApplicationsStats || {};
   return [
+    { total: stats.quoteAccepted || 0, status: "quoteAccepted" },
+    { total: stats.pendingApproval || 0, status: "pendingApproval" },
     { total: stats.activated || 0, status: "activated" },
     { total: stats.latePayment || 0, status: "latePayment" },
     { total: stats.intentToCancel || 0, status: "intentToCancel" },
-    { total: stats.needSignatures || 0, status: "quoteSelected" },
-    { total: stats.completed || 0, status: "completed" },
   ];
 });
 
@@ -67,14 +65,14 @@ watch(
       </template>
       <template v-else>
         <DataTable :value="totalByStatus" removableSort>
-          <Column field="total" header="Total" sortable style="width: 70%"></Column>
-          <Column field="status" header="Status" sortable style="width: 30%">
+          <Column field="status" header="Status" style="width: 70%">
             <template #body="slotProps">
               <span class="badge rounded-pill" :class="getStatusClass(slotProps.data.status)">
                 {{ STATUS_TEXT[slotProps.data.status] }}
               </span>
             </template>
           </Column>
+          <Column field="total" header="Total" style="width: 30%; text-align: center"></Column>
         </DataTable>
       </template>
     </div>

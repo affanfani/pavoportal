@@ -8,7 +8,7 @@ import PendingView from "@/views/Pending/index.vue";
 import AgencyCreateView from "@/views/Pending/AgencyCreate.vue";
 
 // // Dashboard view
-// import DashboardView from "@/views/Portal/Dashboard.vue";
+import DashboardView from "@/views/Portal/Dashboard.vue";
 
 // Payments view
 import PaymentsView from "@/views/Portal/Payments.vue";

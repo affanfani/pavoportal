@@ -22,8 +22,6 @@ const isApproved = computed(() => authStore.getIsApproved);
         <div class="col-lg-6 col-xl-5"><LatestApplications /></div>
         <div class="col-lg-6 col-xl-3"><TotalAccountByStatus /></div>
         <div class="col-lg-6 col-xl-4"><FinancePartnersOverview /></div>
-        <div class="col-lg-6 col-xl-6"><MonthlyActivityByStatus /></div>
-        <div class="col-lg-6 col-xl-6"><OverallPerformanceStats /></div>
       </div>
     </div>
   </div>
