@@ -179,7 +179,7 @@ router.beforeEach(async (to) => {
     authStore.isApproved &&
     waitingRoutes.includes(to.name)
   ) {
-    return { name: "applicationsall" };
+    return { name: "dashboard" };
   }
 
   // Check if path requires admin
