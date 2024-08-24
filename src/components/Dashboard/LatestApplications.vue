@@ -85,7 +85,7 @@ onBeforeMount(() => {
                 :class="{
                   'status-bg-select': slotProps.data.status === 'created',
                   'status-bg-signatures': slotProps.data.status === 'quoteAccepted',
-                  'status-bg-pending': slotProps.data.status === 'completed',
+                  'status-bg-pending': slotProps.data.status === 'pendingApproval',
                   'status-bg-activated': slotProps.data.status === 'activated',
                   'status-bg-late': slotProps.data.status === 'latePayment',
                   'status-bg-intent': slotProps.data.status === 'intentToCancel',
