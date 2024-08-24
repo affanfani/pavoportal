@@ -10,7 +10,7 @@ const loading = ref(true);
 const setChartOptions = () => {
   return {
     maintainAspectRatio: true,
-    indexAxis: "y",
+    indexAxis: "x",
     aspectRatio: 1.3,
     plugins: {
       tooltips: {
@@ -28,6 +28,7 @@ const setChartOptions = () => {
         stacked: true,
         ticks: {
           color: "#333",
+          stepSize: 1,
         },
         grid: {
           color: "transparent",
@@ -37,6 +38,7 @@ const setChartOptions = () => {
         stacked: true,
         ticks: {
           color: "#333",
+          stepSize: 1,
         },
         grid: {
           color: "#A2A2A2",
@@ -48,6 +50,10 @@ const setChartOptions = () => {
 
 const chartOptions = ref(setChartOptions());
 
+const capitalizeFirstLetter = (string) => {
+  return string.charAt(0).toUpperCase() + string.slice(1);
+};
+
 const setChartData = (data) => {
   if (!data) return null;
 
@@ -57,7 +63,7 @@ const setChartData = (data) => {
   const canceledData = labels.map((label) => data[label][2]);
 
   return {
-    labels: labels,
+    labels: labels.map(key => capitalizeFirstLetter(key)),
     datasets: [
       {
         type: "bar",
