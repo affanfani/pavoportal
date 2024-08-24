@@ -8,7 +8,11 @@ export const useApplicationStore = defineStore("application", {
     isLoadingApplication: false,
     allApplicationsData: null,
     allApplicationsSearch: null,
+    allApplicationsStats: null,
+    allFinanceCompaniesStats: null,
     applicationDetailsData: null,
+    activeApplications: null,
+    performanceStats: null,
 
     applicationSchema: {
       agencyUid: "",
@@ -56,6 +60,9 @@ export const useApplicationStore = defineStore("application", {
             } else {
               this.allApplicationsData = res.data.applications;
             }
+            this.performanceStats = res.data.performanceStats;
+            this.allApplicationsStats = res.data.applicationsStatusStats;
+            this.allFinanceCompaniesStats = res.data.financeCompaniesStats;
           }
         })
         .catch((e) => {
@@ -97,6 +104,73 @@ export const useApplicationStore = defineStore("application", {
         .then((res) => {
           if (res.status === 200) {
             this.allApplicationsSearch = res.data.applications;
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      return;
+    },
+
+    ////////////////////////////////////////
+    // Get Applications Stats
+    ////////////////////////////////////////
+    async getApplicationsStats() {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const authAgencyUUID = authStore.getAuthUser.agencyUID;
+
+      // Call endpoint to get all applications
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/stats/",
+          {
+            params: {
+              agency_uid: authAgencyUUID,
+            },
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            this.allApplicationsStats = res.data;
+                  }
+      })
+      .catch((e) => {
+        this.checkSessionAndErrors(e);
+      });
+      return;
+    },
+
+    ////////////////////////////////////////
+    // Get Finance Companies Stats
+    ////////////////////////////////////////
+    async getFinanceCompanyStats() {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const authAgencyUUID = authStore.getAuthUser.agencyUID;
+
+      // Call endpoint to get all applications
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/applications/finance-stats/",
+          {
+            params: {
+              agency_uid: authAgencyUUID,
+            },
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            this.allFinanceCompaniesStats = res.data;
           }
         })
         .catch((e) => {

@@ -70,7 +70,7 @@ const handleNewQuote = () => {
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
           <!-- Menu Links and options -->
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-            <!-- <li class="nav-item">
+            <li class="nav-item">
               <button
                 @click="handleGoToDashboard()"
                 class="nav-link active"
@@ -78,7 +78,7 @@ const handleNewQuote = () => {
               >
                 Dashboard
               </button>
-            </li> -->
+            </li>
             <li class="nav-item">
               <button
                 @click="handleGoToApplications()"

@@ -39,8 +39,8 @@ const drawSignature = (canvasRef, font, text) => {
 };
 
 const addSignature = () => {
-  drawSignature(inputCanvas, "22px PlaywriteBEVLG", signature.value);
-  drawSignature(inputCanvas1, "22px PlaywriteNO", signature.value);
+  drawSignature(inputCanvas, "45px HelloKetta", signature.value);
+  drawSignature(inputCanvas1, "39px GreatDay", signature.value);
   drawSignature(inputCanvas2, "26px Caveat", signature.value);
   drawSignature(inputCanvas3, "26px GreatVibes", signature.value);
 };
@@ -305,7 +305,7 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
       </div>
       <!-- Content for typing signature -->
       <div
-        class="tab-pane fade"
+        class="tab-pane fade w-70"
         :class="{
           show: selectedSignatureOption === 'typeSignature',
           active: selectedSignatureOption === 'typeSignature',
@@ -450,7 +450,11 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
   height: 300px;
   margin: 30px 0px;
 }
-
+#typeSignature{
+  border: 1px dashed black;
+  padding: 2rem;
+  margin-top: 20px;
+}
 canvas {
   background-color: white;
   margin: 10px 0px;
@@ -481,5 +485,6 @@ canvas#manualCanvas {
   canvas.input-canvas {
     width: 250px;
   }
+  
 }
 </style>
