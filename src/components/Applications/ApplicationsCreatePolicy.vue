@@ -42,12 +42,14 @@ const initialData = {
       auditablePolicy: false,
       hasShortRateTerms: false,
       hasFilings: false,
-      wholesalerDetails: {
+      intermediary: {
         name: "",
-        address: "",
-        city: "",
-        state: "",
-        zip: "",
+        address: {
+          address1: "",
+          city: "",
+          state: "",
+          zip: "",
+        }
       },
     },
   ],
@@ -63,18 +65,22 @@ const gAddressRefs = ref([{
 
 const wholesalerDetailsSchema = yup.object().shape({
   name: yup.string().required().label("Wholesaler Or General Agent"),
-  address: yup.string().required().label("Address"),
-  city: yup.string().required().label("City"),
-  state: yup.string().required().label("State"),
-  zip: yup.string().required().label("Zip Code"),
+  address: yup.object({
+    address1: yup.string().required("Required"),
+    city: yup.string().required("Required"),
+    state: yup.string().required("Required"),
+    zip: yup.string().required("Required"),
+  }),
 });
 
 const defaultWholesalerDetailsSchema = yup.object().shape({
   name: yup.string().notRequired(),
-  address: yup.string().notRequired(),
-  city: yup.string().notRequired(),
-  state: yup.string().notRequired(),
-  zip: yup.string().notRequired(),
+  address: yup.object({
+    address1: yup.string().notRequired(),
+    city: yup.string().notRequired(),
+    state: yup.string().notRequired(),
+    zip: yup.string().notRequired(),
+  }),
 });
 
 
@@ -91,7 +97,7 @@ const schema = yup.object().shape({
         carrierUid: yup.string().required().label("Insurance Company"),
         intermediaryUid: yup.string().required().label("Intermediary"),
         // Whole Saler details if the option is not-listed
-        wholesalerDetails: yup.object().when("intermediaryUid", {
+        intermediary: yup.object().when("intermediaryUid", {
           is: "1",
           then: () => wholesalerDetailsSchema,
           otherwise: () => defaultWholesalerDetailsSchema,
@@ -298,35 +304,35 @@ const handleRemove = (idx, removeFn) => {
                 <div v-if="fields[idx].value.intermediaryUid === '1'" class="row">
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
-                      <Field type="text" :name="`policies[${idx}].wholesalerDetails.name`" :id="`wholesalerName_${idx}`"
+                      <Field type="text" :name="`policies[${idx}].intermediary.name`" :id="`wholesalerName_${idx}`"
                         class="form-control" placeholder="Wholesaler Or General Agent" />
                       <label :for="`wholesalerName_${idx}`">Wholesaler Or General Agent</label>
                     </div>
-                    <ErrorMessage class="text-danger" :name="`policies[${idx}].wholesalerDetails.name`" />
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.name`" />
                   </div>
 
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
-                      <Field type="text" :name="`policies[${idx}].wholesalerDetails.address`"
+                      <Field type="text" :name="`policies[${idx}].intermediary.address.address1`"
                         :id="`wholesaleraddress_${idx}`" class="form-control" placeholder="Address"
                          />
                       <label :for="`gAddressAutocomplete`">Address</label>
                     </div>
-                    <ErrorMessage class="text-danger" :name="`policies[${idx}].wholesalerDetails.address`" />
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.address1`" />
                   </div>
 
                   <div class="col-lg-2 mb-3">
                     <div class="form-floating">
-                      <Field type="text" :name="`policies[${idx}].wholesalerDetails.city`" :id="`wholesalerCity_${idx}`"
+                      <Field type="text" :name="`policies[${idx}].intermediary.address.city`" :id="`wholesalerCity_${idx}`"
                         class="form-control" placeholder="City" v-model='gAddressRefs[idx].gAddressCity' />
                       <label :for="`wholesalerCity_${idx}`">City</label>
                     </div>
-                    <ErrorMessage class="text-danger" :name="`policies[${idx}].wholesalerDetails.city`" />
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.city`" />
                   </div>
 
                   <div class="col-lg-2 mb-3">
                     <div class="form-floating">
-                      <Field as="select" :name="`policies[${idx}].wholesalerDetails.state`"
+                      <Field as="select" :name="`policies[${idx}].intermediary.address.state`"
                         :id="`wholesalerState_${idx}`" class="form-select"
                         v-model="gAddressRefs[idx].gAddressState">
                         <option v-for="(state, key) in UsaStates" :key="key" :value="state.value">
@@ -335,16 +341,16 @@ const handleRemove = (idx, removeFn) => {
                       </Field>
                       <label :for="`wholesalerState_${idx}`">State</label>
                     </div>
-                    <ErrorMessage class="text-danger" :name="`policies[${idx}].wholesalerDetails.state`" />
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.state`" />
                   </div>
 
                   <div class="col-lg-2 mb-3">
                     <div class="form-floating">
-                      <Field type="text" :name="`policies[${idx}].wholesalerDetails.zip`" :id="`wholesalerZip_${idx}`"
+                      <Field type="text" :name="`policies[${idx}].intermediary.address.zip`" :id="`wholesalerZip_${idx}`"
                         class="form-control" placeholder="Zip Code" v-model="gAddressRefs[idx].gAddressZip" />
                       <label :for="`wholesalerZip_${idx}`">Zip Code</label>
                     </div>
-                    <ErrorMessage class="text-danger" :name="`policies[${idx}].wholesalerDetails.zip`" />
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.zip`" />
                   </div>
                 </div>
 
