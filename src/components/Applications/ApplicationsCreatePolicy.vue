@@ -5,12 +5,12 @@ import { onMounted, reactive, ref, watch } from "vue";
 import UsaStates from "@/assets/json/US-states.json";
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
-import Intermediaries from "@/assets/json/intermediaries.json";
+import axios from 'axios'; // Import Axios
+import { useAuthStore } from "@/stores/authStore";
 import { getAddressByRef } from "@/utils/addressAutocomplete";
 import {
   sortLOBs,
   sortCarriers,
-  sortIntermediaries,
 } from "@/utils/arraySortFind";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
@@ -21,6 +21,31 @@ const applicationStore = useApplicationStore();
 
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
+
+const intermediaries = ref([]);
+
+const authStore = useAuthStore();
+const authToken = authStore.getAuthToken;
+
+// Function to fetch intermediaries from the API
+async function fetchIntermediaries() {
+  try {
+    const response = await axios.get(import.meta.env.VITE_PAVO_API_URL + '/api/v1/intermediary/list', {
+      params: {
+        limit: 1000,
+        offset: 0,
+      },
+      headers: {
+        Authorization: "Bearer " + authToken,
+      },
+    });
+    intermediaries.value = response.data;
+  } catch (error) {
+    console.error("Failed to fetch intermediaries:", error);
+  }
+}
+// Fetch intermediaries on component mount
+onMounted(fetchIntermediaries);
 
 // Initial Structure data
 const initialData = {
@@ -276,10 +301,9 @@ const handleRemove = (idx, removeFn) => {
                   <div class="form-floating mb-3">
                     <Field :name="`policies[${idx}].intermediaryUid`" :id="`intermediaryUid_${idx}`" as="select"
                       class="form-select" @input="event => handleInput(event, idx)">
-                      <option v-for="(option, key) in sortIntermediaries(
-                        Intermediaries
-                      )" :key="key" :value="option.intermediary_uid">
-                        {{ option.intermediary_name }}
+                      <option v-for="intermediary in intermediaries" :key="intermediary.intermediary_uid"
+                        :value="intermediary.intermediary_uid">
+                        {{ intermediary.name }}
                       </option>
                     </Field>
                     <label :for="`intermediaryUid_${idx}`">Wholesaler Or General Agent</label>
@@ -314,8 +338,7 @@ const handleRemove = (idx, removeFn) => {
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].intermediary.address.address1`"
-                        :id="`wholesaleraddress_${idx}`" class="form-control" placeholder="Address"
-                         />
+                        :id="`wholesaleraddress_${idx}`" class="form-control" placeholder="Address" />
                       <label :for="`gAddressAutocomplete`">Address</label>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.address1`" />
@@ -323,8 +346,9 @@ const handleRemove = (idx, removeFn) => {
 
                   <div class="col-lg-2 mb-3">
                     <div class="form-floating">
-                      <Field type="text" :name="`policies[${idx}].intermediary.address.city`" :id="`wholesalerCity_${idx}`"
-                        class="form-control" placeholder="City" v-model='gAddressRefs[idx].gAddressCity' />
+                      <Field type="text" :name="`policies[${idx}].intermediary.address.city`"
+                        :id="`wholesalerCity_${idx}`" class="form-control" placeholder="City"
+                        v-model='gAddressRefs[idx].gAddressCity' />
                       <label :for="`wholesalerCity_${idx}`">City</label>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.city`" />
@@ -333,8 +357,7 @@ const handleRemove = (idx, removeFn) => {
                   <div class="col-lg-2 mb-3">
                     <div class="form-floating">
                       <Field as="select" :name="`policies[${idx}].intermediary.address.state`"
-                        :id="`wholesalerState_${idx}`" class="form-select"
-                        v-model="gAddressRefs[idx].gAddressState">
+                        :id="`wholesalerState_${idx}`" class="form-select" v-model="gAddressRefs[idx].gAddressState">
                         <option v-for="(state, key) in UsaStates" :key="key" :value="state.value">
                           {{ state.text }}
                         </option>
@@ -346,8 +369,9 @@ const handleRemove = (idx, removeFn) => {
 
                   <div class="col-lg-2 mb-3">
                     <div class="form-floating">
-                      <Field type="text" :name="`policies[${idx}].intermediary.address.zip`" :id="`wholesalerZip_${idx}`"
-                        class="form-control" placeholder="Zip Code" v-model="gAddressRefs[idx].gAddressZip" />
+                      <Field type="text" :name="`policies[${idx}].intermediary.address.zip`"
+                        :id="`wholesalerZip_${idx}`" class="form-control" placeholder="Zip Code"
+                        v-model="gAddressRefs[idx].gAddressZip" />
                       <label :for="`wholesalerZip_${idx}`">Zip Code</label>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.zip`" />
