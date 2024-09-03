@@ -214,7 +214,7 @@ onMounted(async () => {
         <div class="card-header">Brokerage Information</div>
         <div class="card-body">
           <div class="row">
-            <!-- Residence Brokerage License -->
+            <!-- Individual Agent/Producer License # -->
             <div class="col-lg-4">
               <div class="form-floating mb-3">
                 <Field
@@ -224,7 +224,7 @@ onMounted(async () => {
                   :disabled="disableForm"
                   placeholder
                 />
-                <label for="brokerLicense">Residence Broker License</label>
+                <label for="brokerLicense">Individual Agent/Producer License #</label>
                 <ErrorMessage class="text-danger" name="agencyData.license" />
               </div>
             </div>
@@ -485,7 +485,7 @@ onMounted(async () => {
         <Field
           name="files.eoFile"
           type="file"
-          accept=".jpg, .png, .jpeg, .doc, .docx, .pdf, .tif, .tiff|image/*"
+          accept=".docx, .pdf"
           class="form-control"
           id="inputGroupFile"
         />
