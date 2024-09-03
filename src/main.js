@@ -37,8 +37,8 @@ app.use(PrimeVue, {
 });
 
 const config = {
-  apiKey: "hbp_H0nn6phN5UOuxUTzeBgWeMmvkeVVDg0hN8ge",
-  environment: "production"
+  apiKey: import.meta.env.VITE_HONEYBADGER_API_KEY,
+  environment: import.meta.env.VITE_HONEYBADGER_ENV
 }
 
 app.use(HoneybadgerVue, config)
