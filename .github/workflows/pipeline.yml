@@ -26,6 +26,12 @@ env:
   VITE_AWS_FILE_BUCKET_STAGING: "https://dev-pavo-portal-uploads.s3.amazonaws.com/"
   VITE_AWS_FILE_BUCKET_PROD: "https://prod-pavo-portal-uploads.s3.amazonaws.com/"
 
+  VITE_HONETBADGER_API_KEY_STAGING: ""
+  VITE_HONETBADGER_API_KEY_PROD: "hbp_H0nn6phN5UOuxUTzeBgWeMmvkeVVDg0hN8ge"
+
+  VITE_HONEYBADGER_ENV_STAGING: "development"
+  VITE_HONEYBADGER_ENV_PROD: "production"
+
 
   VITE_IFRAME_URL_PROD: "https://d12nqouadwsnz9.cloudfront.net" #"https://emb.api.pavoinsure.com"
   VITE_PORTAL_URL_PROD: "https://d6lk8ee6rb754.cloudfront.net" #"https://portal.pavoinsure.com"
@@ -91,6 +97,8 @@ jobs:
           echo "VITE_STYTCH_GOOGLE_SSO" = $VITE_STYTCH_GOOGLE_SSO_STAGING >> .env
           echo "VITE_STYTCH_GOOGLE_SSO_REDIRECT" = $VITE_STYTCH_GOOGLE_SSO_REDIRECT_STAGING >> .env
           echo "VITE_AWS_FILE_BUCKET" = $VITE_AWS_FILE_BUCKET_STAGING >> .env
+          echo "VITE_HONETBADGER_API_KEY" = $VITE_HONETBADGER_API_KEY_STAGING >> .env
+          echo "VITE_HONEYBADGER_ENV" = $VITE_HONEYBADGER_ENV_STAGING >> .env
 
       - name: Update .env file for main branch
         if: github.ref == 'refs/heads/main'
@@ -106,6 +114,8 @@ jobs:
           echo "VITE_STYTCH_GOOGLE_SSO" = $VITE_STYTCH_GOOGLE_SSO_PROD >> .env
           echo "VITE_STYTCH_GOOGLE_SSO_REDIRECT" = $VITE_STYTCH_GOOGLE_SSO_REDIRECT_PROD >> .env
           echo "VITE_AWS_FILE_BUCKET" = $VITE_AWS_FILE_BUCKET_PROD >> .env
+          echo "VITE_HONETBADGER_API_KEY" = $VITE_HONETBADGER_API_KEY_PROD >> .env
+          echo "VITE_HONEYBADGER_ENV" = $VITE_HONEYBADGER_ENV_PROD >> .env
 
       - name: list .env file
         run: ls -l .env

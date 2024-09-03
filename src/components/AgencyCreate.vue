@@ -485,7 +485,7 @@ onMounted(async () => {
         <Field
           name="files.eoFile"
           type="file"
-          accept=".jpg, .png, .jpeg, .doc, .docx, .pdf, .tif, .tiff|image/*"
+          accept=".docx, .pdf"
           class="form-control"
           id="inputGroupFile"
         />
