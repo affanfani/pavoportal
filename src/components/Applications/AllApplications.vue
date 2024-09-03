@@ -7,9 +7,11 @@ import DataTable from "primevue/datatable";
 import Column from "primevue/column";
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
+import GenericLoader from "../Loaders/GenericLoader.vue";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
+const loading = ref(true);
 
 // Get Applications Search
 const allApplicationsSearch = computed(
@@ -73,9 +75,12 @@ const carrierNames = Carriers.reduce((acc, carrier) => {
 }, {});
 
 // When loading methods to Run :
-onBeforeMount(() => {
-  // get applications
-  applicationStore.getApplications();
+onBeforeMount(async () => {
+  try {
+    await applicationStore.getApplications();
+  } finally {
+    loading.value = false;
+  }
 });
 </script>
 
@@ -91,8 +96,11 @@ onBeforeMount(() => {
     </h5>
     <div class="card-body">
       <ApplicationsSearch :status-text="statusText" />
+      <div v-if="loading">
+        <GenericLoader logoHeight="50vh" loadingText="Getting Agencies..." />
+      </div>
 
-      <div v-if="allApplications">
+      <div v-else-if="allApplications && allApplications.length > 0">
         <DataTable
           :value="allApplications.slice(0, limit)"
           stripedRows
