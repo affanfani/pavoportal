@@ -330,7 +330,7 @@ const handleRemove = (idx, removeFn) => {
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].intermediary.name`" :id="`wholesalerName_${idx}`"
                         class="form-control" placeholder="Wholesaler Or General Agent" />
-                      <label :for="`wholesalerName_${idx}`">Wholesaler Or General Agent</label>
+                      <label :for="`wholesalerName_${idx}`" class="custom-floating-label">Wholesaler Or General Agent</label>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.name`" />
                   </div>
@@ -339,7 +339,7 @@ const handleRemove = (idx, removeFn) => {
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].intermediary.address.address1`"
                         :id="`wholesaleraddress_${idx}`" class="form-control" placeholder="Address" />
-                      <label :for="`gAddressAutocomplete`">Address</label>
+                      <label :for="`gAddressAutocomplete`" class="custom-floating-label">Address</label>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.address1`" />
                   </div>
@@ -349,7 +349,7 @@ const handleRemove = (idx, removeFn) => {
                       <Field type="text" :name="`policies[${idx}].intermediary.address.city`"
                         :id="`wholesalerCity_${idx}`" class="form-control" placeholder="City"
                         v-model='gAddressRefs[idx].gAddressCity' />
-                      <label :for="`wholesalerCity_${idx}`">City</label>
+                      <label :for="`wholesalerCity_${idx}`" class="custom-floating-label">City</label>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.city`" />
                   </div>
@@ -372,7 +372,7 @@ const handleRemove = (idx, removeFn) => {
                       <Field type="text" :name="`policies[${idx}].intermediary.address.zip`"
                         :id="`wholesalerZip_${idx}`" class="form-control" placeholder="Zip Code"
                         v-model="gAddressRefs[idx].gAddressZip" />
-                      <label :for="`wholesalerZip_${idx}`">Zip Code</label>
+                      <label :for="`wholesalerZip_${idx}`" class="custom-floating-label">Zip Code</label>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.zip`" />
                   </div>
@@ -445,3 +445,9 @@ const handleRemove = (idx, removeFn) => {
     </Form>
   </div>
 </template>
+<style scoped>
+.custom-floating-label {
+  color: rgba(var(--bs-body-color-rgb), .65); 
+  transform: scale(.85) translateY(-.5rem) translateX(.15rem); 
+}
+</style>

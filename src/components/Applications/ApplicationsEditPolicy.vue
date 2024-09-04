@@ -3,15 +3,15 @@
 <script setup>
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
-import Intermediaries from "@/assets/json/intermediaries.json";
 import {
   sortLOBs,
   sortCarriers,
-  sortIntermediaries,
 } from "@/utils/arraySortFind";
-import { computed } from "vue";
+import { computed, onMounted, ref } from "vue";
+import { useAuthStore } from "@/stores/authStore";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
+import axios from 'axios';
 import * as yup from "yup";
 
 // Loading Stores
@@ -24,6 +24,31 @@ const currentApplication = computed(
 
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
+
+const intermediaries = ref([]);
+
+const authStore = useAuthStore();
+const authToken = authStore.getAuthToken;
+
+// Function to fetch intermediaries from the API
+async function fetchIntermediaries() {
+  try {
+    const response = await axios.get(import.meta.env.VITE_PAVO_API_URL + '/api/v1/intermediary/list', {
+      params: {
+        limit: 1000,
+        offset: 0,
+      },
+      headers: {
+        Authorization: "Bearer " + authToken,
+      },
+    });
+    intermediaries.value = response.data;
+  } catch (error) {
+    console.error("Failed to fetch intermediaries:", error);
+  }
+}
+// Fetch intermediaries on component mount
+onMounted(fetchIntermediaries);
 
 // validation and Form scheme
 const schema = yup.object().shape({
@@ -70,6 +95,7 @@ function onSubmit(formData) {
     formDataValues["policyNumber"] = "TBD";
     formDataValues["expirationDate"] = "";
     formDataValues["customGuid"] = "";
+    formDataValues["intermediary"] = null
   });
 
   // Save insured information
@@ -275,27 +301,11 @@ function onSubmit(formData) {
                 <!-- Wholesaler Or General Agent -->
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
-                    <Field
-                      :name="`policies[${idx}].intermediaryUid`"
-                      :id="`intermediaryUid_${idx}`"
-                      class="form-select"
-                      as="select"
-                      :value="currentApplication.policies[idx].intermediaryUid"
-                    >
-                      <option
-                        v-for="(option, key) in sortIntermediaries(
-                          Intermediaries
-                        )"
-                        :key="key"
-                        :value="option.intermediary_uid"
-                        :selected="
-                          currentApplication.policies[idx].intermediaryUid ==
-                          option.intermediary_uid
-                            ? true
-                            : false
-                        "
-                      >
-                        {{ option.intermediary_name }}
+                    <Field :name="`policies[${idx}].intermediaryUid`" :id="`intermediaryUid_${idx}`" as="select"
+                      class="form-select" :value="currentApplication.policies[idx].intermediaryUid">
+                      <option v-for="intermediary in intermediaries" :key="intermediary.intermediary_uid"
+                        :value="intermediary.intermediary_uid">
+                        {{ intermediary.name }}
                       </option>
                     </Field>
 
