@@ -11,7 +11,7 @@ import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import { useToastStore } from "@/stores/toastStore";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
-import { ref, onBeforeMount, computed } from "vue";
+import { ref, onBeforeMount, computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import cardValidator from "card-validator";
@@ -39,6 +39,15 @@ const signaturesFormRef = ref(null);
 
 // Payment Method (Card or ACH)
 const payMethod = ref("CC");
+
+// Payment Type (Recurring or One Time)
+const payType = ref("OT");
+
+const paymentType = ref("down_payment");
+
+watch(paymentData, (newPaymentData) => {
+  paymentType.value = newPaymentData.app_status ? "one_time_payment" : "down_payment";
+}, { immediate: true }); 
 
 // Validation Schema for Credit Card
 const validationSchemaCard = yup.object({
@@ -147,7 +156,7 @@ const onSubmit = async (formData) => {
 
   const paymentData = {
     applicationUid: route.params.uid,
-    paymentType: "down_payment",
+    paymentType: paymentType.value,
     paymentMethod: payMethod.value,
     notes: formData.paymentData.notes,
   };
@@ -246,6 +255,33 @@ onBeforeMount(() => {
                 }}
               </li>
             </ul>
+          </div>
+        </div>
+
+        <!-- Payment Type -->
+        <div class="row mt-4"  v-if="paymentData.app_status">
+          <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Type</h6>
+          <div class="offset-lg-3 col-sm-6 col-lg-3">
+            <div class="card clickable" :class="{ activePayment: payType == 'R' }" @click="payType = 'R'">
+              <div class="card-body">
+                <h5 class="card-title">Recurring Payment</h5>
+                <hr />
+                <p>Your chosen Payment Method will be charged each month for the amount of your Monthly Payment plus fees</p>
+                <br/>
+
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-sm-6">
+            <div class="card clickable" :class="{ activePayment: payType == 'OT' }" @click="payType = 'OT'">
+              <div class="card-body">
+                <h5 class="card-title">One Time Payment</h5>
+                <hr />
+                <p>
+                  You will make one payment towards your Monthly Payment amount. 
+                  You will be required to do this each month untill all payments are completed</p>
+              </div>
+            </div>
           </div>
         </div>
 
