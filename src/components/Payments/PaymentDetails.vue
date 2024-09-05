@@ -45,8 +45,8 @@ const paymentType = ref("down_payment");
 
 watch(paymentData, (newPaymentData) => {
 
-  // Set paymentType based on app_status
-  const status = newPaymentData.app_status;
+  // Set paymentType based on applicaton status
+  const status = newPaymentData.status;
       if (status === 'activated' || status === 'latePayment' || status === 'intentToCancel') {
         paymentType.value = 'recurring_scheduled';
       } else {
@@ -270,7 +270,7 @@ onBeforeMount(() => {
         </div>
 
         <!-- Payment Type -->
-        <div class="row mt-4"  v-if="paymentData.app_status === 'activated' || paymentData.app_status === 'latePayment' || paymentData.app_status === 'intentToCancel'">
+        <div class="row mt-4"  v-if="paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel'">
           <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Type</h6>
           <div class="offset-lg-3 col-sm-6 col-lg-3">
             <div class="card clickable" :class="{ activePayment: paymentType == 'recurring_scheduled' }" @click="setPaymentType('recurring_scheduled')">
