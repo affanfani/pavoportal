@@ -41,12 +41,18 @@ const signaturesFormRef = ref(null);
 const payMethod = ref("CC");
 
 // Payment Type (Recurring or One Time)
-const payType = ref("OT");
-
 const paymentType = ref("down_payment");
 
 watch(paymentData, (newPaymentData) => {
-  paymentType.value = newPaymentData.app_status ? "one_time_payment" : "down_payment";
+
+  // Set paymentType based on app_status
+  const status = newPaymentData.app_status;
+      if (status === 'activated' || status === 'latePayment' || status === 'intentToCancel') {
+        paymentType.value = 'recurring_scheduled';
+      } else {
+        paymentType.value = 'down_payment';
+      }
+
 }, { immediate: true }); 
 
 // Validation Schema for Credit Card
@@ -125,6 +131,11 @@ const getImageUrl = (providerShortName) => {
     default:
       return "";
   }
+};
+
+// Setting the payment type value
+const setPaymentType = (type) => {
+      paymentType.value = type;
 };
 
 // Gets form data on submit and post
@@ -259,10 +270,10 @@ onBeforeMount(() => {
         </div>
 
         <!-- Payment Type -->
-        <div class="row mt-4"  v-if="paymentData.app_status">
+        <div class="row mt-4"  v-if="paymentData.app_status === 'activated' || paymentData.app_status === 'latePayment' || paymentData.app_status === 'intentToCancel'">
           <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Type</h6>
           <div class="offset-lg-3 col-sm-6 col-lg-3">
-            <div class="card clickable" :class="{ activePayment: payType == 'R' }" @click="payType = 'R'">
+            <div class="card clickable" :class="{ activePayment: paymentType == 'recurring_scheduled' }" @click="setPaymentType('recurring_scheduled')">
               <div class="card-body">
                 <h5 class="card-title">Recurring Payment</h5>
                 <hr />
@@ -273,7 +284,7 @@ onBeforeMount(() => {
             </div>
           </div>
           <div class="col-lg-3 col-sm-6">
-            <div class="card clickable" :class="{ activePayment: payType == 'OT' }" @click="payType = 'OT'">
+            <div class="card clickable" :class="{ activePayment: paymentType == 'monthly_payment' }" @click="setPaymentType('monthly_payment')">
               <div class="card-body">
                 <h5 class="card-title">One Time Payment</h5>
                 <hr />
