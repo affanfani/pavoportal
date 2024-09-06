@@ -1,22 +1,39 @@
 <script setup>
 import { useAuthStore } from "@/stores/authStore";
-import { computed } from "vue";
+import { computed, onBeforeMount, ref } from "vue";
 import NotYetApproved from "@/components/NotYetApproved.vue";
 import TotalAccountByStatus from "@/components/Dashboard/TotalAccountByStatus.vue";
 import FinancePartnersOverview from "@/components/Dashboard/FinancePartnersOverview.vue";
 import LatestApplications from "@/components/Dashboard/LatestApplications.vue";
 import MonthlyActivityByStatus from "@/components/Dashboard/MonthlyActivityByStatus.vue";
 import OverallPerformanceStats from "@/components/Dashboard/OverallPerformanceStats.vue";
+import GenericLoader from "@/components/Loaders/GenericLoader.vue";
+import { useApplicationStore } from "@/stores/applicationStore";
+
 // Loading Stores
 const authStore = useAuthStore();
+const loading = ref(true);
 
 // Get isApproved
 const isApproved = computed(() => authStore.getIsApproved);
+
+const applicationStore = useApplicationStore();
+
+onBeforeMount(async () => {
+  try {
+    await applicationStore.getApplications();
+  } finally {
+    loading.value = false;
+  }
+});
 </script>
 
 <template>
   <div class="container">
     <NotYetApproved v-if="!isApproved" />
+    <div v-else-if="loading">
+      <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
+    </div>
     <div class="main-container" v-else>
       <div class="row">
         <div class="col-lg-6 col-xl-5"><LatestApplications /></div>

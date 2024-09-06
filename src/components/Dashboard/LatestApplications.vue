@@ -4,7 +4,6 @@ import { useApplicationStore } from "@/stores/applicationStore";
 import { computed, onBeforeMount, ref } from "vue";
 import DataTable from "primevue/datatable";
 import Column from "primevue/column";
-import GenericLoader from "../Loaders/GenericLoader.vue";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -38,15 +37,6 @@ const handleViewDetails = (applicationUID) => {
     params: { uid: applicationUID },
   });
 };
-
-// When loading methods to Run :
-onBeforeMount(async () => {
-  try {
-    await applicationStore.getApplications();
-  } finally {
-    loading.value = false;
-  }
-});
 </script>
 
 <template>
@@ -60,10 +50,7 @@ onBeforeMount(async () => {
       </div>
     </h6>
     <div class="card-body">
-      <div v-if="loading">
-        <GenericLoader logoHeight="50vh" loadingText="Getting Agencies..." />
-      </div>
-      <div v-else-if="allApplications && allApplications.length > 0">
+      <div v-if="allApplications && allApplications.length > 0">
         <DataTable
           :value="allApplications.slice(0, limit)"
           stripedRows

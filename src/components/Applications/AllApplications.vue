@@ -96,8 +96,9 @@ onBeforeMount(async () => {
     </h5>
     <div class="card-body">
       <ApplicationsSearch :status-text="statusText" />
+      
       <div v-if="loading">
-        <GenericLoader logoHeight="50vh" loadingText="Getting Agencies..." />
+        <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
       </div>
 
       <div v-else-if="allApplications && allApplications.length > 0">
