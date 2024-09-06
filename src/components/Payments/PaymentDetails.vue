@@ -37,6 +37,8 @@ const procesingPayment = ref(false);
 // Signatures Form Ref
 const signaturesFormRef = ref(null);
 
+const status = ref("quoteAccepted");
+
 // Payment Method (Card or ACH)
 const payMethod = ref("CC");
 
@@ -44,14 +46,13 @@ const payMethod = ref("CC");
 const paymentType = ref("down_payment");
 
 watch(paymentData, (newPaymentData) => {
-
   // Set paymentType based on applicaton status
-  const status = newPaymentData.status;
-      if (status === 'activated' || status === 'latePayment' || status === 'intentToCancel') {
-        paymentType.value = 'recurring_scheduled';
-      } else {
-        paymentType.value = 'down_payment';
-      }
+  status.value = newPaymentData.status;
+  if (status.value === 'activated' || status.value === 'latePayment' || status.value === 'intentToCancel') {
+    paymentType.value = 'recurring_scheduled';
+  } else {
+    paymentType.value = 'down_payment';
+  }
 
 }, { immediate: true }); 
 
@@ -140,29 +141,31 @@ const setPaymentType = (type) => {
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
-  // check Required signature
-  if (!(await signaturesFormRef.value.signatureCheck())) {
-    return;
-  }
-  // Get Signature File
-  const signatureFile = await signaturesFormRef.value.getSignatureFile();
+  if (status === 'quoteAccepted') {
+    // check Required signature
+    if (!(await signaturesFormRef.value.signatureCheck())) {
+      return;
+    }
+    // Get Signature File
+    const signatureFile = await signaturesFormRef.value.getSignatureFile();
 
-  // upload Signature File
-  const signFileName = await fileUpload.uploadFile(signatureFile);
+    // upload Signature File
+    const signFileName = await fileUpload.uploadFile(signatureFile);
 
-  // attach signature to Insure
-  const signUploaded = await fileUpload.uploadSignInsured(
-    signFileName,
-    route.params.uid
-  );
-
-  // If Signature File is null, show error
-  if (signFileName === null || signUploaded !== true) {
-    toastStore.showToastNotification(
-      "Signature Error",
-      "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+    // attach signature to Insure
+    const signUploaded = await fileUpload.uploadSignInsured(
+      signFileName,
+      route.params.uid
     );
-    return;
+
+    // If Signature File is null, show error
+    if (signFileName === null || signUploaded !== true) {
+      toastStore.showToastNotification(
+        "Signature Error",
+        "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+      );
+      return;
+    }
   }
 
   const paymentData = {
@@ -233,7 +236,7 @@ onBeforeMount(() => {
           <div class="offset-lg-3 col-sm-6 col-lg-3">
             <img class="py-5 px-4" :src="getImageUrl(paymentData.provider)" alt="Provider Image"
               style="max-width: 100%" />
-            <button @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button"
+            <button v-if="paymentData.status === 'quoteAccepted'" @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button"
               class="btn btn-primary">
               View Quote
             </button>
@@ -441,16 +444,25 @@ onBeforeMount(() => {
               </div>
 
               <!-- Signature -->
-              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" />
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" v-if="paymentData.status === 'quoteAccepted'" />
 
               <!-- Submit button -->
-              <div class="form-floating col-lg-6 offset-lg-3 mt-4">
+              <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted'">
                 <p>
                   By clicking " Sign and Submit Payment ", I authorize
                   {{ paymentData.provider }} to debit my account.
                 </p>
                 <button type="submit" class="btn btn-primary">
                   Sign and Submit Payment
+                </button>
+              </div>
+              <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-else>
+                <p>
+                  By clicking " Submit Payment ", I authorize
+                  {{ paymentData.provider }} to debit my account.
+                </p>
+                <button type="submit" class="btn btn-primary">
+                  Submit Payment
                 </button>
               </div>
             </div>
@@ -512,16 +524,25 @@ onBeforeMount(() => {
               </div>
 
               <!-- Signature -->
-              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" />
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" v-if="paymentData.status === 'quoteAccepted'" />
 
               <!-- Submit button -->
-              <div class="form-floating col-lg-6 offset-lg-3 mt-4">
+              <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted'">
                 <p>
                   By clicking " Sign and Submit Payment ", I authorize
                   {{ paymentData.provider }} to debit my account.
                 </p>
                 <button type="submit" class="btn btn-primary">
                   Sign and Submit Payment
+                </button>
+              </div>
+              <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-else>
+                <p>
+                  By clicking " Submit Payment ", I authorize
+                  {{ paymentData.provider }} to debit my account.
+                </p>
+                <button type="submit" class="btn btn-primary">
+                  Submit Payment
                 </button>
               </div>
             </div>
