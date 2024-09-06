@@ -1,5 +1,13 @@
 <script setup>
 import pavoAstronauts202 from "@/assets/img/pavo_astronauts202.png";
+import { defineProps } from 'vue';
+
+const props = defineProps({
+  paymentType: {
+    type: String,
+    required: true
+  }
+});
 </script>
 
 <template>
@@ -12,8 +20,16 @@ import pavoAstronauts202 from "@/assets/img/pavo_astronauts202.png";
       <img :src="pavoAstronauts202" width="200" alt="" />
 
       <div class="mt-4 p-3">
-        <p>
+        <p v-if="props.paymentType ==='down_payment'">
           The down payment has been successfully processed and is now in orbit.
+          For now, everything is on course—no further action is needed.
+        </p>
+        <p v-else-if="props.paymentType ==='monthly_payment'">
+          The monthly payment has been successfully processed and is now in orbit.
+          For now, everything is on course—no further action is needed.
+        </p>
+        <p v-else-if="props.paymentType ==='recurring_scheduled'">
+          The monthly payment has been successfully scheduled and is now in orbit.
           For now, everything is on course—no further action is needed.
         </p>
         <p>Thank you for your busineess.</p>

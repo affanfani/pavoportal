@@ -224,7 +224,7 @@ onBeforeMount(() => {
       <PaymentLoader v-else-if="procesingPayment" />
 
       <!-- Payment Succeed  -->
-      <PaymentSucceed v-else-if="paymentProccessed" />
+      <PaymentSucceed v-else-if="paymentProccessed" :paymentType="paymentType" />
 
       <!-- Payment Issue  -->
       <PaymentIssue v-else-if="paymentProccessed == false || paymentData == false" />
