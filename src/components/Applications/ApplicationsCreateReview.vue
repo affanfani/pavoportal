@@ -3,20 +3,25 @@ import router from "@/router";
 import { computed } from "vue";
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
-import Intermediaries from "@/assets/json/intermediaries.json";
 import { findLOB, findCarrier, findIntermediary } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useIntermediaryStore } from "@/stores/intermediariesStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
+const intermediariesStore = useIntermediaryStore();
 
-// Get Current application data
+// Get Current application & intermediaries data
 const currentApplication = computed(
   () => applicationStore.getCurrentApplicationData
 );
+const intermediaries = computed(
+  () => intermediariesStore.getIntermediaries
+);
+
 
 // Get Response application data and Uid
 const applicationResponseUid = computed(
@@ -263,7 +268,7 @@ const onSubmit = async (formData) => {
                 <h6 class="card-subtitle">Wholesaler Or General Agent</h6>
               </div>
               <div class="striped-row" v-if="policy">
-                {{ findIntermediary(Intermediaries, policy.intermediaryUid) }}
+                {{ findIntermediary(intermediaries, policy.intermediaryUid) }}
               </div>
             </div>
 

@@ -1,51 +1,37 @@
 <!-- @format -->
 
 <script setup>
-import { onMounted, reactive, ref, watch } from "vue";
+import {computed, onMounted, ref} from "vue";
 import UsaStates from "@/assets/json/US-states.json";
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
-import axios from 'axios'; // Import Axios
-import { useAuthStore } from "@/stores/authStore";
 import { getAddressByRef } from "@/utils/addressAutocomplete";
 import {
   sortLOBs,
   sortCarriers,
 } from "@/utils/arraySortFind";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useIntermediaryStore } from "@/stores/intermediariesStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
+const intermediariesStore = useIntermediaryStore();
+
+// Fetch intermediaries on component mount
+onMounted(() => {
+  intermediariesStore.fetchIntermediaries();
+});
+
+// Get intermediaries data
+const intermediaries = computed(
+  () => intermediariesStore.getIntermediaries
+);
+
 
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
-
-const intermediaries = ref([]);
-
-const authStore = useAuthStore();
-const authToken = authStore.getAuthToken;
-
-// Function to fetch intermediaries from the API
-async function fetchIntermediaries() {
-  try {
-    const response = await axios.get(import.meta.env.VITE_PAVO_API_URL + '/api/v1/intermediary/list', {
-      params: {
-        limit: 1000,
-        offset: 0,
-      },
-      headers: {
-        Authorization: "Bearer " + authToken,
-      },
-    });
-    intermediaries.value = response.data;
-  } catch (error) {
-    console.error("Failed to fetch intermediaries:", error);
-  }
-}
-// Fetch intermediaries on component mount
-onMounted(fetchIntermediaries);
 
 // Initial Structure data
 const initialData = {
