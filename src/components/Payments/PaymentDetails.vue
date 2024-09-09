@@ -11,7 +11,7 @@ import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import { useToastStore } from "@/stores/toastStore";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
-import { ref, onBeforeMount, computed } from "vue";
+import { ref, onBeforeMount, computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import cardValidator from "card-validator";
@@ -37,8 +37,24 @@ const procesingPayment = ref(false);
 // Signatures Form Ref
 const signaturesFormRef = ref(null);
 
+const status = ref("quoteAccepted");
+
 // Payment Method (Card or ACH)
 const payMethod = ref("CC");
+
+// Payment Type (Recurring or One Time)
+const paymentType = ref("down_payment");
+
+watch(paymentData, (newPaymentData) => {
+  // Set paymentType based on applicaton status
+  status.value = newPaymentData.status;
+  if (status.value === 'activated' || status.value === 'latePayment' || status.value === 'intentToCancel') {
+    paymentType.value = 'recurring_scheduled';
+  } else {
+    paymentType.value = 'down_payment';
+  }
+
+}, { immediate: true }); 
 
 // Validation Schema for Credit Card
 const validationSchemaCard = yup.object({
@@ -118,36 +134,43 @@ const getImageUrl = (providerShortName) => {
   }
 };
 
+// Setting the payment type value
+const setPaymentType = (type) => {
+      paymentType.value = type;
+};
+
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
-  // check Required signature
-  if (!(await signaturesFormRef.value.signatureCheck())) {
-    return;
-  }
-  // Get Signature File
-  const signatureFile = await signaturesFormRef.value.getSignatureFile();
+  if (status === 'quoteAccepted') {
+    // check Required signature
+    if (!(await signaturesFormRef.value.signatureCheck())) {
+      return;
+    }
+    // Get Signature File
+    const signatureFile = await signaturesFormRef.value.getSignatureFile();
 
-  // upload Signature File
-  const signFileName = await fileUpload.uploadFile(signatureFile);
+    // upload Signature File
+    const signFileName = await fileUpload.uploadFile(signatureFile);
 
-  // attach signature to Insure
-  const signUploaded = await fileUpload.uploadSignInsured(
-    signFileName,
-    route.params.uid
-  );
-
-  // If Signature File is null, show error
-  if (signFileName === null || signUploaded !== true) {
-    toastStore.showToastNotification(
-      "Signature Error",
-      "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+    // attach signature to Insure
+    const signUploaded = await fileUpload.uploadSignInsured(
+      signFileName,
+      route.params.uid
     );
-    return;
+
+    // If Signature File is null, show error
+    if (signFileName === null || signUploaded !== true) {
+      toastStore.showToastNotification(
+        "Signature Error",
+        "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+      );
+      return;
+    }
   }
 
   const paymentData = {
     applicationUid: route.params.uid,
-    paymentType: "down_payment",
+    paymentType: paymentType.value,
     paymentMethod: payMethod.value,
     notes: formData.paymentData.notes,
   };
@@ -201,7 +224,7 @@ onBeforeMount(() => {
       <PaymentLoader v-else-if="procesingPayment" />
 
       <!-- Payment Succeed  -->
-      <PaymentSucceed v-else-if="paymentProccessed" />
+      <PaymentSucceed v-else-if="paymentProccessed" :paymentType="paymentType" />
 
       <!-- Payment Issue  -->
       <PaymentIssue v-else-if="paymentProccessed == false || paymentData == false" />
@@ -213,7 +236,7 @@ onBeforeMount(() => {
           <div class="offset-lg-3 col-sm-6 col-lg-3">
             <img class="py-5 px-4" :src="getImageUrl(paymentData.provider)" alt="Provider Image"
               style="max-width: 100%" />
-            <button @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button"
+            <button v-if="paymentData.status === 'quoteAccepted'" @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button"
               class="btn btn-primary">
               View Quote
             </button>
@@ -246,6 +269,33 @@ onBeforeMount(() => {
                 }}
               </li>
             </ul>
+          </div>
+        </div>
+
+        <!-- Payment Type -->
+        <div class="row mt-4"  v-if="paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel'">
+          <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Type</h6>
+          <div class="offset-lg-3 col-sm-6 col-lg-3">
+            <div class="card clickable" :class="{ activePayment: paymentType == 'recurring_scheduled' }" @click="setPaymentType('recurring_scheduled')">
+              <div class="card-body">
+                <h5 class="card-title">Recurring Payment</h5>
+                <hr />
+                <p>Your chosen Payment Method will be charged each month for the amount of your Monthly Payment plus fees</p>
+                <br/>
+
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-sm-6">
+            <div class="card clickable" :class="{ activePayment: paymentType == 'monthly_payment' }" @click="setPaymentType('monthly_payment')">
+              <div class="card-body">
+                <h5 class="card-title">One Time Payment</h5>
+                <hr />
+                <p>
+                  You will make one payment towards your Monthly Payment amount. 
+                  You will be required to do this each month untill all payments are completed</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -394,16 +444,25 @@ onBeforeMount(() => {
               </div>
 
               <!-- Signature -->
-              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" />
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" v-if="paymentData.status === 'quoteAccepted'" />
 
               <!-- Submit button -->
-              <div class="form-floating col-lg-6 offset-lg-3 mt-4">
+              <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted'">
                 <p>
                   By clicking " Sign and Submit Payment ", I authorize
                   {{ paymentData.provider }} to debit my account.
                 </p>
                 <button type="submit" class="btn btn-primary">
                   Sign and Submit Payment
+                </button>
+              </div>
+              <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-else>
+                <p>
+                  By clicking " Submit Payment ", I authorize
+                  {{ paymentData.provider }} to debit my account.
+                </p>
+                <button type="submit" class="btn btn-primary">
+                  Submit Payment
                 </button>
               </div>
             </div>
@@ -465,16 +524,25 @@ onBeforeMount(() => {
               </div>
 
               <!-- Signature -->
-              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" />
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" v-if="paymentData.status === 'quoteAccepted'" />
 
               <!-- Submit button -->
-              <div class="form-floating col-lg-6 offset-lg-3 mt-4">
+              <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted'">
                 <p>
                   By clicking " Sign and Submit Payment ", I authorize
                   {{ paymentData.provider }} to debit my account.
                 </p>
                 <button type="submit" class="btn btn-primary">
                   Sign and Submit Payment
+                </button>
+              </div>
+              <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-else>
+                <p>
+                  By clicking " Submit Payment ", I authorize
+                  {{ paymentData.provider }} to debit my account.
+                </p>
+                <button type="submit" class="btn btn-primary">
+                  Submit Payment
                 </button>
               </div>
             </div>
