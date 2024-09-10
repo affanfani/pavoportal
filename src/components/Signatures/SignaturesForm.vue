@@ -264,6 +264,7 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
         id="signatureExists"
         role="tabpanel"
         aria-labelledby="signatureExists-tab"
+        v-if="userSignature"
       >
         <div class="mt-3">
           <div
