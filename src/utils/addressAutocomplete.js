@@ -4,7 +4,8 @@ export async function getAddress(
   gAddressAutocomplete,
   gAddressCity,
   gAddressState,
-  gAddressZip
+  gAddressZip,
+  id,
 ) {
   // Set API key and API version
   const loader = new Loader({
@@ -13,10 +14,11 @@ export async function getAddress(
   });
 
   // Import the API library
+
   const Places = await loader.importLibrary("places");
 
   // The input element needs to be passed to the API
-  const input = document.getElementById("gAddressAutocomplete");
+  const input = document.getElementById(id);
 
   // Options to be passed to the API
   const options = {
@@ -36,6 +38,47 @@ export async function getAddress(
     gAddressCity.value = parsedAddress.city;
     gAddressState.value = parsedAddress.state;
     gAddressZip.value = parsedAddress.zip;
+  });
+}
+
+export async function getAddressByRef(
+  ref,
+  id,
+) {
+  // Set API key and API version
+  const loader = new Loader({
+    apiKey: "AIzaSyCm3qJQgPhsoX55IT55CTgjJQ_7h-W6Buk",
+    version: "weekly",
+  });
+
+  // Import the API library
+
+  const Places = await loader.importLibrary("places");
+
+  // The input element needs to be passed to the API
+  const input = document.getElementById(id);
+
+  console.log("Tag", input)
+
+  // Options to be passed to the API
+  const options = {
+    componentRestrictions: { country: "us" }, // Limit address to US only
+    fields: ["address_components"], // Fields to be returned by the API
+  };
+
+  // Create a new instance of the import
+  const autocomplete = new Places.Autocomplete(input, options);
+
+  // Parse results and display them on their respective fields
+  autocomplete.addListener("place_changed", () => {
+    console.log("called")
+    const place = autocomplete.getPlace();
+    const parsedAddress = parseAddress(place.address_components);
+    ref.gAddressAutocomplete =
+      parsedAddress.street_number + " " + parsedAddress.address;
+    ref.gAddressCity = parsedAddress.city;
+    ref.gAddressState = parsedAddress.state;
+    ref.gAddressZip = parsedAddress.zip;
   });
 }
 

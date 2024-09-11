@@ -1,18 +1,34 @@
+<!-- @format -->
+
 <script setup>
+import {computed, onMounted, ref} from "vue";
+import UsaStates from "@/assets/json/US-states.json";
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
-import Intermediaries from "@/assets/json/intermediaries.json";
+import { getAddressByRef } from "@/utils/addressAutocomplete";
 import {
   sortLOBs,
   sortCarriers,
-  sortIntermediaries,
 } from "@/utils/arraySortFind";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useIntermediaryStore } from "@/stores/intermediariesStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
+const intermediariesStore = useIntermediaryStore();
+
+// Fetch intermediaries on component mount
+onMounted(() => {
+  intermediariesStore.fetchIntermediaries();
+});
+
+// Get intermediaries data
+const intermediaries = computed(
+  () => intermediariesStore.getIntermediaries
+);
+
 
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
@@ -37,9 +53,47 @@ const initialData = {
       auditablePolicy: false,
       hasShortRateTerms: false,
       hasFilings: false,
+      intermediary: {
+        name: "",
+        address: {
+          address1: "",
+          city: "",
+          state: "",
+          zip: "",
+        }
+      },
     },
   ],
 };
+
+// GPlaces Autocomplete
+const gAddressRefs = ref([{
+  gAddressAutocomplete: "",
+  gAddressCity: "",
+  gAddressState: "",
+  gAddressZip: ""
+}])
+
+const wholesalerDetailsSchema = yup.object().shape({
+  name: yup.string().required().label("Wholesaler Or General Agent"),
+  address: yup.object({
+    address1: yup.string().required("Required"),
+    city: yup.string().required("Required"),
+    state: yup.string().required("Required"),
+    zip: yup.string().required("Required"),
+  }),
+});
+
+const defaultWholesalerDetailsSchema = yup.object().shape({
+  name: yup.string().notRequired(),
+  address: yup.object({
+    address1: yup.string().notRequired(),
+    city: yup.string().notRequired(),
+    state: yup.string().notRequired(),
+    zip: yup.string().notRequired(),
+  }),
+});
+
 
 // validation and Form scheme
 const schema = yup.object().shape({
@@ -53,6 +107,12 @@ const schema = yup.object().shape({
         premium: yup.number().required().label("Policy Premium"),
         carrierUid: yup.string().required().label("Insurance Company"),
         intermediaryUid: yup.string().required().label("Intermediary"),
+        // Whole Saler details if the option is not-listed
+        intermediary: yup.object().when("intermediaryUid", {
+          is: "1",
+          then: () => wholesalerDetailsSchema,
+          otherwise: () => defaultWholesalerDetailsSchema,
+        }),
         fees: yup.object({
           policyFee: yup.number().required().label("Policy Fees"),
           taxStampFee: yup.number().required().label("Taxes"),
@@ -91,30 +151,46 @@ function onSubmit(formData) {
   // after validations and submit open the next option
   openReviewInfo();
 }
+
+const handleInput = (value, idx) => {
+  getAddressByRef(
+    gAddressRefs.value[idx],
+    `wholesaleraddress_${idx}`
+  );
+}
+
+const handlePush = (pushFn) => {
+  pushFn({})
+  gAddressRefs.value.push({
+    gAddressAutocomplete: "",
+    gAddressCity: "",
+    gAddressState: "",
+    gAddressZip: ""
+  })
+}
+
+const handleRemove = (idx, removeFn) => {
+  removeFn(idx);
+  gAddressRefs.value.splice(idx, 1)
+}
+
+
+
+// Watch for the intermediaryUid and call getAddress when it changes to '1'
+
 </script>
+
 
 <template>
   <div>
-    <Form
-      @submit="onSubmit"
-      :initial-values="initialData"
-      :validation-schema="schema"
-    >
+    <Form @submit="onSubmit" :initial-values="initialData" :validation-schema="schema">
       <FieldArray name="policies" v-slot="{ fields, push, remove }">
-        <fieldset
-          class="InputGroup"
-          v-for="(field, idx) in fields"
-          :key="field.key"
-        >
+        <fieldset class="InputGroup" v-for="(field, idx) in fields" :key="field.key">
           <div class="card mb-4 cardPavo boxShadow">
             <div class="card-header">
               <div class="float-start">Policy {{ idx + 1 }}</div>
               <div class="float-end">
-                <div
-                  class="btn-link clickable"
-                  v-if="idx > 0"
-                  @click="remove(idx)"
-                >
+                <div class="btn-link clickable" v-if="idx > 0" @click="() => handleRemove(idx, remove)">
                   <small class="text-white">Remove</small>
                 </div>
               </div>
@@ -123,66 +199,33 @@ function onSubmit(formData) {
               <div class="row">
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
-                    <Field
-                      :name="`policies[${idx}].lobUid`"
-                      :id="`lob_${idx}`"
-                      class="form-select"
-                      as="select"
-                    >
-                      <option
-                        v-for="(option, key) in sortLOBs(LOBs)"
-                        :key="key"
-                        :value="option.lob_uid"
-                      >
+                    <Field :name="`policies[${idx}].lobUid`" :id="`lob_${idx}`" class="form-select" as="select">
+                      <option v-for="(option, key) in sortLOBs(LOBs)" :key="key" :value="option.lob_uid">
                         {{ option.lob_name }}
                       </option>
                     </Field>
                     <label :for="`lob_${idx}`">Coverage Type</label>
-                    <ErrorMessage
-                      class="text-danger"
-                      :name="`policies[${idx}].lobUid`"
-                    />
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].lobUid`" />
                   </div>
                 </div>
 
                 <!-- Policy Effective Date -->
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
-                    <Field
-                      type="date"
-                      :name="`policies[${idx}].effectiveDate`"
-                      :id="`effectiveDate_${idx}`"
-                      class="form-control"
-                      placeholder
-                    />
-                    <label :for="`effectiveDate_${idx}`"
-                      >Policy Effective Date</label
-                    >
-                    <ErrorMessage
-                      class="text-danger"
-                      :name="`policies[${idx}].effectiveDate`"
-                    />
+                    <Field type="date" :name="`policies[${idx}].effectiveDate`" :id="`effectiveDate_${idx}`"
+                      class="form-control" placeholder />
+                    <label :for="`effectiveDate_${idx}`">Policy Effective Date</label>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].effectiveDate`" />
                   </div>
                 </div>
 
                 <!-- Policy Term Months -->
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
-                    <Field
-                      type="number"
-                      :value="12"
-                      :name="`policies[${idx}].policyTerm`"
-                      :id="`policyTerm_${idx}`"
-                      class="form-control"
-                      placeholder
-                    />
-                    <label :for="`policyTerm_${idx}`"
-                      >Policy Terms in Months</label
-                    >
-                    <ErrorMessage
-                      class="text-danger"
-                      :name="`policies[${idx}].policyTerm`"
-                    />
+                    <Field type="number" :value="12" :name="`policies[${idx}].policyTerm`" :id="`policyTerm_${idx}`"
+                      class="form-control" placeholder />
+                    <label :for="`policyTerm_${idx}`">Policy Terms in Months</label>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].policyTerm`" />
                   </div>
                 </div>
 
@@ -191,20 +234,12 @@ function onSubmit(formData) {
                   <div class="input-group">
                     <span class="input-group-text">$</span>
                     <div class="form-floating">
-                      <Field
-                        type="number"
-                        :name="`policies[${idx}].premium`"
-                        :id="`premium_${idx}`"
-                        class="form-control"
-                        placeholder
-                      />
+                      <Field type="number" :name="`policies[${idx}].premium`" :id="`premium_${idx}`"
+                        class="form-control" placeholder />
                       <label :for="`premium_${idx}`">Policy Premium</label>
                     </div>
                   </div>
-                  <ErrorMessage
-                    class="text-danger"
-                    :name="`policies[${idx}].premium`"
-                  />
+                  <ErrorMessage class="text-danger" :name="`policies[${idx}].premium`" />
                 </div>
 
                 <!--  Taxes Fees -->
@@ -212,20 +247,12 @@ function onSubmit(formData) {
                   <div class="input-group">
                     <span class="input-group-text">$</span>
                     <div class="form-floating">
-                      <Field
-                        type="number"
-                        :name="`policies[${idx}].fees.taxStampFee`"
-                        :id="`taxStampFee_${idx}`"
-                        class="form-control"
-                        placeholder
-                      />
+                      <Field type="number" :name="`policies[${idx}].fees.taxStampFee`" :id="`taxStampFee_${idx}`"
+                        class="form-control" placeholder />
                       <label :for="`taxStampFee_${idx}`">Taxes</label>
                     </div>
                   </div>
-                  <ErrorMessage
-                    class="text-danger"
-                    :name="`policies[${idx}].fees.taxStampFee`"
-                  />
+                  <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.taxStampFee`" />
                 </div>
 
                 <!-- Policy Fees -->
@@ -233,75 +260,40 @@ function onSubmit(formData) {
                   <div class="input-group">
                     <span class="input-group-text">$</span>
                     <div class="form-floating">
-                      <Field
-                        type="number"
-                        :name="`policies[${idx}].fees.policyFee`"
-                        :id="`policyFee_${idx}`"
-                        class="form-control"
-                        placeholder
-                      />
+                      <Field type="number" :name="`policies[${idx}].fees.policyFee`" :id="`policyFee_${idx}`"
+                        class="form-control" placeholder />
                       <label :for="`policyFee_${idx}`">Policy Fees</label>
                     </div>
                   </div>
-                  <ErrorMessage
-                    class="text-danger"
-                    :name="`policies[${idx}].fees.policyFee`"
-                  />
+                  <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.policyFee`" />
                 </div>
 
                 <!-- Insurance Company -->
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
-                    <Field
-                      :name="`policies[${idx}].carrierUid`"
-                      :id="`insuranceCompany_${idx}`"
-                      as="select"
-                      class="form-select"
-                    >
-                      <option
-                        v-for="(option, key) in sortCarriers(Carriers)"
-                        :key="key"
-                        :value="option.carrier_uid"
-                      >
+                    <Field :name="`policies[${idx}].carrierUid`" :id="`insuranceCompany_${idx}`" as="select"
+                      class="form-select">
+                      <option v-for="(option, key) in sortCarriers(Carriers)" :key="key" :value="option.carrier_uid">
                         {{ option.carrier_name }}
                       </option>
                     </Field>
-                    <label :for="`insuranceCompany_${idx}`"
-                      >Insurance Company</label
-                    >
-                    <ErrorMessage
-                      class="text-danger"
-                      :name="`policies[${idx}].carrierUid`"
-                    />
+                    <label :for="`insuranceCompany_${idx}`">Insurance Company</label>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].carrierUid`" />
                   </div>
                 </div>
 
                 <!-- Wholesaler Or General Agent -->
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
-                    <Field
-                      :name="`policies[${idx}].intermediaryUid`"
-                      :id="`intermediaryUid_${idx}`"
-                      as="select"
-                      class="form-select"
-                    >
-                      <option
-                        v-for="(option, key) in sortIntermediaries(
-                          Intermediaries
-                        )"
-                        :key="key"
-                        :value="option.intermediary_uid"
-                      >
-                        {{ option.intermediary_name }}
+                    <Field :name="`policies[${idx}].intermediaryUid`" :id="`intermediaryUid_${idx}`" as="select"
+                      class="form-select" @input="event => handleInput(event, idx)">
+                      <option v-for="intermediary in intermediaries" :key="intermediary.intermediary_uid"
+                        :value="intermediary.intermediary_uid">
+                        {{ intermediary.name }}
                       </option>
                     </Field>
-                    <label :for="`intermediaryUid_${idx}`"
-                      >Wholesaler Or General Agent</label
-                    >
-                    <ErrorMessage
-                      class="text-danger"
-                      :name="`policies[${idx}].intermediaryUid`"
-                    />
+                    <label :for="`intermediaryUid_${idx}`">Wholesaler Or General Agent</label>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediaryUid`" />
                   </div>
                 </div>
 
@@ -310,44 +302,79 @@ function onSubmit(formData) {
                   <div class="input-group">
                     <span class="input-group-text">$</span>
                     <div class="form-floating">
-                      <Field
-                        type="number"
-                        :name="`policies[${idx}].fees.brokerFee`"
-                        :id="`brokerFee_${idx}`"
-                        class="form-control"
-                        placeholder
-                      />
+                      <Field type="number" :name="`policies[${idx}].fees.brokerFee`" :id="`brokerFee_${idx}`"
+                        class="form-control" placeholder />
                       <label :for="`brokerFee_${idx}`">Broker Fees</label>
                     </div>
                   </div>
-                  <ErrorMessage
-                    class="text-danger"
-                    :name="`policies[${idx}].fees.brokerFee`"
-                  />
+                  <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.brokerFee`" />
+                </div>
+
+                <!-- Additional Wholesaler Fields -->
+                <div v-if="fields[idx].value.intermediaryUid === '1'" class="row">
+                  <div class="col-lg-3 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].intermediary.name`" :id="`wholesalerName_${idx}`"
+                        class="form-control" placeholder="Wholesaler Or General Agent" />
+                      <label :for="`wholesalerName_${idx}`" class="custom-floating-label">Wholesaler Or General Agent</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.name`" />
+                  </div>
+
+                  <div class="col-lg-3 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].intermediary.address.address1`"
+                        :id="`wholesaleraddress_${idx}`" class="form-control" placeholder="Address" />
+                      <label :for="`gAddressAutocomplete`" class="custom-floating-label">Address</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.address1`" />
+                  </div>
+
+                  <div class="col-lg-2 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].intermediary.address.city`"
+                        :id="`wholesalerCity_${idx}`" class="form-control" placeholder="City"
+                        v-model='gAddressRefs[idx].gAddressCity' />
+                      <label :for="`wholesalerCity_${idx}`" class="custom-floating-label">City</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.city`" />
+                  </div>
+
+                  <div class="col-lg-2 mb-3">
+                    <div class="form-floating">
+                      <Field as="select" :name="`policies[${idx}].intermediary.address.state`"
+                        :id="`wholesalerState_${idx}`" class="form-select" v-model="gAddressRefs[idx].gAddressState">
+                        <option v-for="(state, key) in UsaStates" :key="key" :value="state.value">
+                          {{ state.text }}
+                        </option>
+                      </Field>
+                      <label :for="`wholesalerState_${idx}`">State</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.state`" />
+                  </div>
+
+                  <div class="col-lg-2 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].intermediary.address.zip`"
+                        :id="`wholesalerZip_${idx}`" class="form-control" placeholder="Zip Code"
+                        v-model="gAddressRefs[idx].gAddressZip" />
+                      <label :for="`wholesalerZip_${idx}`" class="custom-floating-label">Zip Code</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.zip`" />
+                  </div>
                 </div>
 
                 <!-- Days to Cancel -->
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
-                    <Field
-                      :name="`policies[${idx}].daysToCancel`"
-                      :id="`daysToCancel_${idx}`"
-                      as="select"
-                      class="form-select"
-                    >
-                      <option
-                        v-for="(option, key) in daysToCancel"
-                        :key="key"
-                        :value="option"
-                      >
+                    <Field :name="`policies[${idx}].daysToCancel`" :id="`daysToCancel_${idx}`" as="select"
+                      class="form-select">
+                      <option v-for="(option, key) in daysToCancel" :key="key" :value="option">
                         {{ option }}
                       </option>
                     </Field>
                     <label :for="`daysToCancel_${idx}`">Days to Cancel</label>
-                    <ErrorMessage
-                      class="text-danger"
-                      :name="`policies[${idx}].daysToCancel`"
-                    />
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].daysToCancel`" />
                   </div>
                 </div>
 
@@ -355,56 +382,31 @@ function onSubmit(formData) {
                 <div class="col-lg-4 mb-3">
                   <div class="input-group">
                     <div class="form-floating">
-                      <Field
-                        type="number"
-                        :name="`policies[${idx}].minimumEarnedPercent`"
-                        :id="`minimumEarnedPercent_${idx}`"
-                        class="form-control"
-                        placeholder
-                      />
-                      <label :for="`minimumEarnedPercent_${idx}`"
-                        >Minimum Earned Premium</label
-                      >
+                      <Field type="number" :name="`policies[${idx}].minimumEarnedPercent`"
+                        :id="`minimumEarnedPercent_${idx}`" class="form-control" placeholder />
+                      <label :for="`minimumEarnedPercent_${idx}`">Minimum Earned Premium</label>
                     </div>
                     <span class="input-group-text">%</span>
                   </div>
-                  <ErrorMessage
-                    class="text-danger"
-                    :name="`policies[${idx}].minimumEarnedPercent`"
-                  />
+                  <ErrorMessage class="text-danger" :name="`policies[${idx}].minimumEarnedPercent`" />
                 </div>
 
                 <div class="col-lg-4">
                   <div class="mb-3">
                     <p>Does the policy have?</p>
                     <label :for="`auditablePolicy_${idx}`">
-                      <Field
-                        type="checkbox"
-                        :name="`policies[${idx}].auditablePolicy`"
-                        :id="`auditablePolicy_${idx}`"
-                        :value="true"
-                        class="form-check-input"
-                      />
-                      Auditable Policy </label
-                    ><br />
+                      <Field type="checkbox" :name="`policies[${idx}].auditablePolicy`" :id="`auditablePolicy_${idx}`"
+                        :value="true" class="form-check-input" />
+                      Auditable Policy
+                    </label><br />
                     <label :for="`shortRateCancellation_${idx}`">
-                      <Field
-                        type="checkbox"
-                        :name="`policies[${idx}].hasShortRateTerms`"
-                        :id="`shortRateCancellation_${idx}`"
-                        :value="true"
-                        class="form-check-input"
-                      />
-                      Short Rate Cancellation </label
-                    ><br />
+                      <Field type="checkbox" :name="`policies[${idx}].hasShortRateTerms`"
+                        :id="`shortRateCancellation_${idx}`" :value="true" class="form-check-input" />
+                      Short Rate Cancellation
+                    </label><br />
                     <label :for="`pucDotAutoFilling_${idx}`">
-                      <Field
-                        type="checkbox"
-                        :name="`policies[${idx}].hasFilings`"
-                        :id="`pucDotAutoFilling_${idx}`"
-                        :value="true"
-                        class="form-check-input"
-                      />
+                      <Field type="checkbox" :name="`policies[${idx}].hasFilings`" :id="`pucDotAutoFilling_${idx}`"
+                        :value="true" class="form-check-input" />
                       PUC or DOT Auto Filling
                     </label>
                   </div>
@@ -414,7 +416,7 @@ function onSubmit(formData) {
           </div>
         </fieldset>
         <div class="row">
-          <button type="button" class="btn btn-link mb-3" @click="push({})">
+          <button type="button" class="btn btn-link mb-3" @click="() => handlePush(push)">
             + Add Another Policy
           </button>
         </div>
@@ -422,14 +424,16 @@ function onSubmit(formData) {
 
       <!-- Submit button -->
       <div class="col text-center">
-        <button
-          type="submit"
-          id="submitApplicationPolicy"
-          class="btn btn-primary mt-2"
-        >
+        <button type="submit" id="submitApplicationPolicy" class="btn btn-primary mt-2">
           Save & Review <i class="bi bi-arrow-bar-down"></i>
         </button>
       </div>
     </Form>
   </div>
 </template>
+<style scoped>
+.custom-floating-label {
+  color: rgba(var(--bs-body-color-rgb), .65); 
+  transform: scale(.85) translateY(-.5rem) translateX(.15rem); 
+}
+</style>
