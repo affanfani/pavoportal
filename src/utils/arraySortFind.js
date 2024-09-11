@@ -51,7 +51,7 @@ export function sortIntermediaries(Intermediaries) {
 // Find intermediary Uid and display name
 export function findIntermediary(Intermediaries, uid) {
   const found = Intermediaries.find((item) => item.intermediary_uid === uid);
-  return found.intermediary_name;
+  return found.name;
 }
 
 // Find Carrier Uid and display Name

@@ -3,27 +3,44 @@
 <script setup>
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
-import Intermediaries from "@/assets/json/intermediaries.json";
+import UsaStates from "@/assets/json/US-states.json";
 import {
   sortLOBs,
   sortCarriers,
-  sortIntermediaries,
 } from "@/utils/arraySortFind";
-import { computed } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useIntermediaryStore } from "@/stores/intermediariesStore";
+import { getAddressByRef } from "@/utils/addressAutocomplete";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
+const intermediariesStore = useIntermediaryStore();
 
-// Get application data
+// Fetch intermediaries on component mount
+onMounted(() => {
+  intermediariesStore.fetchIntermediaries();
+});
+
+// Get application & intermediaries data
 const currentApplication = computed(
   () => applicationStore.getCurrentApplicationData
+);
+const intermediaries = computed(
+  () => intermediariesStore.getIntermediaries
 );
 
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
+const gAddressRefs = ref([{
+  gAddressAutocomplete: "",
+  gAddressCity: "",
+  gAddressState: "",
+  gAddressZip: ""
+}])
+
 
 // validation and Form scheme
 const schema = yup.object().shape({
@@ -77,6 +94,12 @@ function onSubmit(formData) {
 
   // after validations and submit open the next option
   openReviewInfo();
+}
+const handleInput = (value, idx) => {
+  getAddressByRef(
+    gAddressRefs.value[idx],
+    `wholesaleraddress_${idx}`
+  );
 }
 </script>
 
@@ -275,33 +298,27 @@ function onSubmit(formData) {
                 <!-- Wholesaler Or General Agent -->
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
-                    <Field
-                      :name="`policies[${idx}].intermediaryUid`"
-                      :id="`intermediaryUid_${idx}`"
-                      class="form-select"
+                    <Field 
+                      :name="`policies[${idx}].intermediaryUid`" 
+                      :id="`intermediaryUid_${idx}`" 
                       as="select"
+                      class="form-select"
+                      @input="event => handleInput(event, idx)"
                       :value="currentApplication.policies[idx].intermediaryUid"
+                      v-model="currentApplication.policies[idx].intermediaryUid" 
                     >
-                      <option
-                        v-for="(option, key) in sortIntermediaries(
-                          Intermediaries
-                        )"
-                        :key="key"
-                        :value="option.intermediary_uid"
-                        :selected="
-                          currentApplication.policies[idx].intermediaryUid ==
-                          option.intermediary_uid
-                            ? true
-                            : false
-                        "
+                      <option 
+                        v-for="intermediary in intermediaries" 
+                        :key="intermediary.intermediary_uid" 
+                        :value="intermediary.intermediary_uid"
                       >
-                        {{ option.intermediary_name }}
+                        {{ intermediary.name }}
                       </option>
                     </Field>
 
-                    <label :for="`intermediaryUid_${idx}`"
-                      >Wholesaler Or General Agent</label
-                    >
+                    <label :for="`intermediaryUid_${idx}`">
+                      Wholesaler Or General Agent
+                    </label>
                     <ErrorMessage
                       class="text-danger"
                       :name="`policies[${idx}].intermediaryUid`"
@@ -331,6 +348,57 @@ function onSubmit(formData) {
                   />
                 </div>
 
+                <!-- Additional Wholesaler Fields -->
+                <div v-if = "currentApplication.policies[idx].intermediaryUid === '1'" class="row">
+                  <div class="col-lg-3 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].intermediary.name`" :id="`wholesalerName_${idx}`"
+                        class="form-control" placeholder="Wholesaler Or General Agent" />
+                      <label :for="`wholesalerName_${idx}`" class="custom-floating-label">Wholesaler Or General Agent</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.name`" />
+                  </div>
+                  <div class="col-lg-3 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].intermediary.address.address1`"
+                        :id="`wholesaleraddress_${idx}`" class="form-control" placeholder="Address" />
+                      <label :for="`gAddressAutocomplete`" class="custom-floating-label">Address</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.address1`" />
+                  </div>
+                  <div class="col-lg-2 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].intermediary.address.city`"
+                        :id="`wholesalerCity_${idx}`" class="form-control" placeholder="City"
+                        v-model='gAddressRefs[idx].gAddressCity' />
+                      <label :for="`wholesalerCity_${idx}`" class="custom-floating-label">City</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.city`" />
+                  </div>
+                  <div class="col-lg-2 mb-3">
+                    <div class="form-floating">
+                      <Field as="select" :name="`policies[${idx}].intermediary.address.state`"
+                        :id="`wholesalerState_${idx}`" class="form-select" v-model="gAddressRefs[idx].gAddressState">
+                        <option v-for="(state, key) in UsaStates" :key="key" :value="state.value">
+                          {{ state.text }}
+                        </option>
+                      </Field>
+                      <label :for="`wholesalerState_${idx}`">State</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.state`" />
+                  </div>
+                  <div class="col-lg-2 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].intermediary.address.zip`"
+                        :id="`wholesalerZip_${idx}`" class="form-control" placeholder="Zip Code"
+                        v-model="gAddressRefs[idx].gAddressZip" />
+                      <label :for="`wholesalerZip_${idx}`" class="custom-floating-label">Zip Code</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.zip`" />
+                  </div>
+                  
+                </div>
+            
                 <!-- Days to Cancel -->
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
@@ -459,3 +527,9 @@ function onSubmit(formData) {
     </Form>
   </div>
 </template>
+<style scoped>
+.custom-floating-label {
+  color: rgba(var(--bs-body-color-rgb), .65); 
+  transform: scale(.85) translateY(-.5rem) translateX(.15rem); 
+}
+</style>

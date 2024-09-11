@@ -80,8 +80,8 @@ const onSubmit = (formData) => {
 
 // On Mounted activate GPlaces Autocomplete
 onMounted(async () => {
-  getAddress(gAddressAutocomplete, gAddressCity, gAddressState, gAddressZip);
-});
+  getAddress(gAddressAutocomplete, gAddressCity, gAddressState, gAddressZip, "gAddressAutocomplete");
+}); 
 </script>
 
 <template>
