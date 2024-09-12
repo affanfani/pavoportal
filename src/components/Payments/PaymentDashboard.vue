@@ -8,7 +8,7 @@ import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
 import { ref, onBeforeMount, computed, watch } from "vue";
 import { formatCurrency } from "@/utils/format";
-import { useRoute, useRouter } from "vue-router"; 
+import { useRoute, useRouter } from "vue-router";
 
 // Loading Stores
 const paymentStore = usePaymentStore();
@@ -59,23 +59,43 @@ onBeforeMount(() => {
 </script>
 
 <template>
-  <div>
+  <MainLoading v-if="!paymentData && paymentData != false" />
+  <div v-else>
+    <div class="row mt-4">
+      <div class="col-lg-3 d-flex">
+        <h3>{{ paymentData.agency.name }}</h3>
+      </div>
+      <div class="col-lg-3 d-flex">
+        <p>
+          {{ paymentData.agency.address1 }},
+          {{ paymentData.agency.city }},<br/>
+          {{ paymentData.agency.state }}
+          {{ paymentData.agency.zip }}
+        </p>
+      </div>
+      <div class="col-lg-3 d-flex">
+        <p>
+          {{ paymentData.agency.name }}<br/>
+          {{ paymentData.agency.email }}
+        </p>
+      </div>
+      <div class="col-lg-3 d-flex justify-content-end">
+        <img  :src="getImageUrl(paymentData.provider)" alt="Provider Image" style="max-width: 75%" />
+      </div>
+
+    </div>
     <div class="card mt-4 mb-5 boxShadow cardPavo">
       <h5 class="card-header">
         <div class="float-start mt-1">Loan Details</div>
         <div class="float-end">
-          <button 
-            @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button" class="btn btn-info me-2">
+          <button @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button"
+            class="btn btn-info me-2">
             View Finance Agreement
           </button>
         </div>
       </h5>
 
-      <!-- Show Loader while getting data -->
-      <MainLoading v-if="!paymentData && paymentData != false" />
-
-      <!-- When getting data show -->
-      <div class="card-body py-4" v-else>
+      <div class="card-body py-4">
         <div class="row">
           <!-- Insured Info -->
           <div class="col-lg-4 d-flex">
@@ -155,12 +175,9 @@ onBeforeMount(() => {
                     }}
                   </li>
                 </ul>
-                <h6
-                v-if="paymentData.status === 'quoteAccepted'"
-                class="card-subtitle mb-2 text-body-secondary"
-              >
-                <small><i>* Does not include endorsements</i></small>
-              </h6>
+                <h6 v-if="paymentData.status === 'quoteAccepted'" class="card-subtitle mb-2 text-body-secondary">
+                  <small><i>* Does not include endorsements</i></small>
+                </h6>
 
               </div>
             </div>
