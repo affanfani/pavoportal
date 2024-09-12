@@ -246,7 +246,7 @@ onBeforeMount(() => {
             <ul class="list-unstyled">
               <li>
                 <b>Insured :</b>
-                {{ paymentData.insured }}
+                {{ paymentData.insured.name }}
               </li>
               <li>
                 <b>Amount financed :</b>

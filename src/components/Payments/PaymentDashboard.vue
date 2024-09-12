@@ -1,0 +1,181 @@
+<script setup>
+import { usePaymentStore } from "@/stores/paymentStore";
+import MainLoading from "@/components/Loaders/MainLoading.vue";
+import LOBs from "@/assets/json/lob.json";
+import { findLOB } from "@/utils/arraySortFind"
+import capital from "@/assets/img/capital.png";
+import stetson from "@/assets/img/stetson.png";
+import agile from "@/assets/img/agile.png";
+import { ref, onBeforeMount, computed, watch } from "vue";
+import { formatCurrency } from "@/utils/format";
+import { useRoute, useRouter } from "vue-router"; 
+
+// Loading Stores
+const paymentStore = usePaymentStore();
+
+
+// load route data
+const route = useRoute();
+const router = useRouter();
+
+// Get application Payment data
+const paymentData = computed(() => paymentStore.getApplicationPaymentData);
+
+// policies non endorsements
+const policiesNonEndorsement = computed(() => {
+  return paymentData.value.policies.filter(
+    (policy) => !policy.isEndorsement
+  );
+});
+
+
+const handleDownloadQuote = (url) => {
+  window.open(url, "_blank");
+};
+
+// This function will be used to navigate to payments page
+const handleMakePayment = () => {
+  router.push(`/payments/${paymentData.value.application_uid}`);
+};
+
+// Get Image URL based on provider short name
+const getImageUrl = (providerShortName) => {
+  switch (providerShortName) {
+    case "capital":
+      return capital;
+    case "stetson":
+      return stetson;
+    case "agile":
+      return agile;
+    default:
+      return "";
+  }
+};
+
+onBeforeMount(() => {
+  // get uid from param and load application data
+  paymentStore.getPaymentdata(route.params.uid);
+});
+</script>
+
+<template>
+  <div>
+    <div class="card mt-4 mb-5 boxShadow cardPavo">
+      <h5 class="card-header">
+        <div class="float-start mt-1">Loan Details</div>
+        <div class="float-end">
+          <button 
+            @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button" class="btn btn-info me-2">
+            View Finance Agreement
+          </button>
+        </div>
+      </h5>
+
+      <!-- Show Loader while getting data -->
+      <MainLoading v-if="!paymentData && paymentData != false" />
+
+      <!-- When getting data show -->
+      <div class="card-body py-4" v-else>
+        <div class="row">
+          <!-- Insured Info -->
+          <div class="col-lg-4 d-flex">
+            <div class="card my-2 flex-fill">
+              <div class="card-body">
+                <h5 class="card-title subTitle">Insured Info</h5>
+                <h6 class="card-subtitle mb-2 text-body-secondary">
+                  {{ paymentData.insured.name }}
+                </h6>
+                <p class="card-text">
+                  {{ paymentData.insured.addresses.mailing.address1 }}<br />
+                  {{ paymentData.insured.addresses.mailing.city }},
+                  {{ paymentData.insured.addresses.mailing.state }}
+                  {{ paymentData.insured.addresses.mailing.zip }}
+                  <br /><br />
+                </p>
+                <p>
+                  {{ paymentData.insured.contact.email }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Policy Info -->
+          <div class="col-lg-4 d-flex">
+            <div class="card my-2 flex-fill">
+              <div class="card-body">
+                <h5 class="card-title subTitle">Policy Info</h5>
+
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Effective Date</th>
+                      <th scope="col">Coverage</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    <tr v-for="policy in policiesNonEndorsement" :key="policy.uid">
+                      <td>{{ policy.effectiveDate }}</td>
+                      <td>{{ findLOB(LOBs, policy.lobUid) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Financing Info -->
+          <div class="col-lg-4 d-flex">
+            <div class="card my-2 flex-fill">
+              <div class="card-body">
+                <h5 class="card-title subTitle">Financing Info</h5>
+                <ul class="list-unstyled">
+                  <li>
+                    Insured :
+                    {{ paymentData.insured.name }}
+                  </li>
+                  <li>
+                    Amount financed :
+                    {{
+                      formatCurrency(paymentData.financing_details.amount_financed)
+                    }}
+                  </li>
+                  <li>
+                    Down Payment :
+                    {{ formatCurrency(paymentData.financing_details.down_payment) }}
+                  </li>
+                  <li>
+                    Number of Payments :
+                    {{ paymentData.financing_details.number_of_payments }}
+                  </li>
+                  <li>
+                    Monthly Payment :
+                    {{
+                      formatCurrency(paymentData.financing_details.monthly_payment)
+                    }}
+                  </li>
+                </ul>
+                <h6
+                v-if="paymentData.status === 'quoteAccepted'"
+                class="card-subtitle mb-2 text-body-secondary"
+              >
+                <small><i>* Does not include endorsements</i></small>
+              </h6>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+table thead th {
+  font-size: 13px;
+  font-weight: 500;
+  color: #006269 !important;
+}
+</style>
