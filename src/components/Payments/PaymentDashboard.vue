@@ -61,6 +61,8 @@ onBeforeMount(() => {
 <template>
   <MainLoading v-if="!paymentData && paymentData != false" />
   <div v-else>
+
+    <!-- Header Section  -->
     <div class="row mt-4">
       <div class="col-lg-3 d-flex">
         <h3>{{ paymentData.agency.name }}</h3>
@@ -79,7 +81,7 @@ onBeforeMount(() => {
           {{ paymentData.agency.email }}
         </p>
       </div>
-      <div class="col-lg-3 d-flex justify-content-end">
+      <div class="col-lg-3 d-flex justify-content-lg-end justify-content-start">
         <img :src="getImageUrl(paymentData.provider)" alt="Provider Image" style="max-width: 75%" />
       </div>
 
@@ -95,6 +97,7 @@ onBeforeMount(() => {
         </div>
       </h5>
 
+      <!-- loan details section -->
       <div class="card-body py-4">
         <div class="row">
           <!-- Insured Info -->
@@ -124,7 +127,6 @@ onBeforeMount(() => {
             <div class="card my-2 flex-fill">
               <div class="card-body">
                 <h5 class="card-title subTitle">Policy Info</h5>
-
                 <table class="table">
                   <thead>
                     <tr>
@@ -186,9 +188,12 @@ onBeforeMount(() => {
 
       </div>
     </div>
+
+    <!-- Payment Details & Payment History -->
     <div class="row">
+      <!-- Payment Details section -->
       <div class="col-lg-4 flex">
-        <div class="card mt-4 mb-5 boxShadow cardPavo">
+        <div class="card mt-4 mb-2 boxShadow cardPavo">
           <h5 class="card-header">
             <div class="float-start mt-1">Payment Details</div>
           </h5>
@@ -242,14 +247,52 @@ onBeforeMount(() => {
                 formatCurrency(paymentData.payment_details.amount) }}</h3>
               <p><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
               <p>
-                No action required!<br/>
+                No action required!<br />
                 Your payment has been scheduled.
               </p>
             </div>
           </div>
         </div>
       </div>
+      <div class="col-lg flex">
+        <div class="card mt-4 mb-2 boxShadow cardPavo">
+          <h5 class="card-header">
+            <div class="float-start mt-1">Payment History</div>
+          </h5>
+          <div class="card-body py-4 card-table">
+            <div v-if="!paymentData.payment_histories">No payments have been made yet</div>
+            <div v-else>
+              <div class="table-container">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Date</th>
+                      <th scope="col">Type</th>
+                      <th scope="col">Amount</th>
+                      <th scope="col">Status</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    <tr v-for="payment_history in paymentData.payment_histories" :key="payment_history.uid">
+                      <td>{{ payment_history.created_at.split('T')[0] }}</td>
+                      <td v-if="payment_history.payment_type == 'down_payment'">Down Payment</td>
+                      <td v-else>Monthly Payment</td>
+                      <td>{{
+                        formatCurrency(payment_history.payment_amount)
+                        }}</td>
+                      <td>Processed</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
+
   </div>
 </template>
 
@@ -258,5 +301,20 @@ table thead th {
   font-size: 13px;
   font-weight: 500;
   color: #006269 !important;
+}
+
+.card-table {
+  height: 212px;
+}
+
+.card-table table thead th {
+  color: black !important;
+  font-weight: 700;
+}
+
+.table-container {
+  max-height: 175px;
+  overflow-y: auto;
+  overflow-x: auto;
 }
 </style>
