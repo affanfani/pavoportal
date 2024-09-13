@@ -260,7 +260,7 @@ onBeforeMount(() => {
             <div class="float-start mt-1">Payment History</div>
           </h5>
           <div class="card-body py-4 card-table">
-            <div v-if="!paymentData.payment_histories">No payments have been made yet</div>
+            <div v-if="!paymentData.payment_histories || paymentData.payment_histories.length === 0">No payments have been made yet</div>
             <div v-else>
               <div class="table-container">
                 <table class="table">
