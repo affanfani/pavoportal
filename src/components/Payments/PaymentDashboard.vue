@@ -68,23 +68,23 @@ onBeforeMount(() => {
       <div class="col-lg-3 d-flex">
         <p>
           {{ paymentData.agency.address1 }},
-          {{ paymentData.agency.city }},<br/>
+          {{ paymentData.agency.city }},<br />
           {{ paymentData.agency.state }}
           {{ paymentData.agency.zip }}
         </p>
       </div>
       <div class="col-lg-3 d-flex">
         <p>
-          {{ paymentData.agency.name }}<br/>
+          {{ paymentData.agency.name }}<br />
           {{ paymentData.agency.email }}
         </p>
       </div>
       <div class="col-lg-3 d-flex justify-content-end">
-        <img  :src="getImageUrl(paymentData.provider)" alt="Provider Image" style="max-width: 75%" />
+        <img :src="getImageUrl(paymentData.provider)" alt="Provider Image" style="max-width: 75%" />
       </div>
 
     </div>
-    <div class="card mt-4 mb-5 boxShadow cardPavo">
+    <div class="card mt-4 mb-2 boxShadow cardPavo">
       <h5 class="card-header">
         <div class="float-start mt-1">Loan Details</div>
         <div class="float-end">
@@ -184,6 +184,70 @@ onBeforeMount(() => {
           </div>
         </div>
 
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-lg-4 flex">
+        <div class="card mt-4 mb-5 boxShadow cardPavo">
+          <h5 class="card-header">
+            <div class="float-start mt-1">Payment Details</div>
+          </h5>
+          <div class="card-body py-4 d-flex justify-content-center align-items-center">
+            <div class="text-center"
+              v-if="paymentData.status === 'quoteAccepted' && paymentData.payment_details.down_payment_overdue">
+              <div class="mb-2">
+                Amount Due <br />
+                (Down Payment + 1st Monthly Payment)
+              </div>
+              <h2>{{
+                formatCurrency(paymentData.payment_details.amount) }}</h2>
+              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                Make Payment
+              </button>
+            </div>
+            <div class="text-center" v-else-if="paymentData.status === 'quoteAccepted'">
+              <div class="mb-2">
+                Amount Due
+                (Down Payment)
+              </div>
+              <h2>{{
+                formatCurrency(paymentData.payment_details.amount) }}</h2>
+              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                Make Payment
+              </button>
+            </div>
+            <div class="text-center"
+              v-else-if="paymentData.status === 'activated' && !paymentData.payment_details.autopay">
+              <p class="mb-2">
+                Amount Due
+              </p>
+              <h3>{{
+                formatCurrency(paymentData.payment_details.amount) }}</h3>
+              <p><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
+              <div class="d-flex gap-4">
+                <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                  Make Payment
+                </button>
+                <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                  Setup Autopay
+                </button>
+              </div>
+            </div>
+            <div class="text-center"
+              v-else-if="paymentData.status === 'activated' && paymentData.payment_details.autopay">
+              <p class="mb-2">
+                Amount Due
+              </p>
+              <h3>{{
+                formatCurrency(paymentData.payment_details.amount) }}</h3>
+              <p><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
+              <p>
+                No action required!<br/>
+                Your payment has been scheduled.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
