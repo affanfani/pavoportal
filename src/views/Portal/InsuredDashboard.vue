@@ -1,12 +1,12 @@
 <script setup>
-import PaymentDashboard from "@/components/Payments/PaymentDashboard.vue";
+import InsuredDashboard from "@/components/Payments/InsuredDashboard.vue";
 </script>
 
 <template>
   <div class="container">
     <div class="main-container">
       <div class="row">
-        <div class="col"><PaymentDashboard /></div>
+        <div class="col"><InsuredDashboard /></div>
       </div>
     </div>
   </div>

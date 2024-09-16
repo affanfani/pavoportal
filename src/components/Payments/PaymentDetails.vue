@@ -16,11 +16,18 @@ import { useRoute } from "vue-router";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import cardValidator from "card-validator";
 import * as yup from "yup";
+import { defineProps } from 'vue';
 
 // Loading Stores
 const paymentStore = usePaymentStore();
 const fileUpload = useFileUploadStore();
 const toastStore = useToastStore();
+const props = defineProps({
+  makePayment:{
+    type: Boolean,
+    default: false
+  }
+});
 
 // load route data
 const route = useRoute();
@@ -214,7 +221,8 @@ onBeforeMount(() => {
   <div>
     <div class="card mt-4 mb-5 boxShadow cardPavo">
       <h5 class="card-header">
-        <div class="float-start">Payment Details</div>
+        <div class="float-start" v-if="props.makePayment">Make Payment</div>
+        <div class="float-start" v-else>Payment Details</div>
       </h5>
 
       <!-- Show Loader while getting data -->
@@ -232,7 +240,7 @@ onBeforeMount(() => {
       <!-- When getting data show -->
       <div class="card-body py-4" v-else>
         <!-- Selection between Credit Card Payment and ACH -->
-        <div class="row">
+        <div class="row" v-if="!props.makePayment">
           <div class="offset-lg-3 col-sm-6 col-lg-3">
             <img class="py-5 px-4" :src="getImageUrl(paymentData.provider)" alt="Provider Image"
               style="max-width: 100%" />
