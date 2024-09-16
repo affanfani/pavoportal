@@ -29,6 +29,8 @@ const policiesNonEndorsement = computed(() => {
 });
 
 const showPaymentDetail = ref(false);
+const makePayment = ref(false);
+const setupAutoPay = ref(false);
 
 const handleDownloadQuote = (url) => {
   window.open(url, "_blank");
@@ -37,6 +39,22 @@ const handleDownloadQuote = (url) => {
 // This function will be used to navigate to payments page
 const handleMakePayment = () => {
   showPaymentDetail.value = !showPaymentDetail.value;
+  if (setupAutoPay.value){
+    setupAutoPay.value = false;
+  }
+  else{
+    makePayment.value = !makePayment.value; 
+  }
+};
+
+const handleSetupAutoPay = () => {
+  showPaymentDetail.value = !showPaymentDetail.value;
+  if (makePayment.value){
+      makePayment.value = false;
+  }
+  else{
+    setupAutoPay.value = !setupAutoPay.value;
+  }
 };
 
 // Get Image URL based on provider short name
@@ -235,7 +253,7 @@ onBeforeMount(() => {
                 <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
                 </button>
-                <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                <button @click="handleSetupAutoPay()" type="button" class="btn btn-info me-2">
                   Setup Autopay
                 </button>
               </div>
@@ -296,7 +314,7 @@ onBeforeMount(() => {
 
     </div>
 
-    <PaymentDetail v-if="showPaymentDetail"  :makePayment="true"/>
+    <PaymentDetail v-if="showPaymentDetail"  :makePayment="makePayment" :setupAutoPay="setupAutoPay"/>
 
   </div>
 </template>
