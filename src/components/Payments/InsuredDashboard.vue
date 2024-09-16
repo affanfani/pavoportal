@@ -248,7 +248,8 @@ onBeforeMount(() => {
               </p>
               <h3>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h3>
-              <p><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
+              <p v-if="paymentData.payment_details.due_date"><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
+              <p v-else><b>No more payments due.</b></p>
               <div class="d-flex gap-4">
                 <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
