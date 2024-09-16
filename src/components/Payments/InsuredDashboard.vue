@@ -8,7 +8,8 @@ import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
 import { ref, onBeforeMount, computed, watch } from "vue";
 import { formatCurrency } from "@/utils/format";
-import { useRoute, useRouter } from "vue-router";
+import { useRoute } from "vue-router";
+import PaymentDetail from "@/components/Payments/PaymentDetails.vue";
 
 // Loading Stores
 const paymentStore = usePaymentStore();
@@ -16,7 +17,6 @@ const paymentStore = usePaymentStore();
 
 // load route data
 const route = useRoute();
-const router = useRouter();
 
 // Get application Payment data
 const paymentData = computed(() => paymentStore.getApplicationPaymentData);
@@ -28,6 +28,7 @@ const policiesNonEndorsement = computed(() => {
   );
 });
 
+const showPaymentDetail = ref(false);
 
 const handleDownloadQuote = (url) => {
   window.open(url, "_blank");
@@ -35,7 +36,7 @@ const handleDownloadQuote = (url) => {
 
 // This function will be used to navigate to payments page
 const handleMakePayment = () => {
-  router.push(`/payments/${paymentData.value.application_uid}`);
+  showPaymentDetail.value = !showPaymentDetail.value;
 };
 
 // Get Image URL based on provider short name
@@ -82,10 +83,12 @@ onBeforeMount(() => {
         </p>
       </div>
       <div class="col-lg-3 d-flex justify-content-lg-end justify-content-start">
-        <img :src="getImageUrl(paymentData.provider)" alt="Provider Image" style="max-width: 75%" />
+        <img :src="getImageUrl(paymentData.provider)" alt="Provider Image" style="max-width: 75%; max-height: 75%;" />
       </div>
 
     </div>
+    
+    <!-- loan details -->
     <div class="card mt-4 mb-2 boxShadow cardPavo">
       <h5 class="card-header">
         <div class="float-start mt-1">Loan Details</div>
@@ -97,7 +100,6 @@ onBeforeMount(() => {
         </div>
       </h5>
 
-      <!-- loan details section -->
       <div class="card-body py-4">
         <div class="row">
           <!-- Insured Info -->
@@ -197,7 +199,7 @@ onBeforeMount(() => {
           <h5 class="card-header">
             <div class="float-start mt-1">Payment Details</div>
           </h5>
-          <div class="card-body py-4 d-flex justify-content-center align-items-center">
+          <div class="card-body py-4 d-flex justify-content-center align-items-center card-table">
             <div class="text-center"
               v-if="paymentData.status === 'quoteAccepted' && paymentData.payment_details.down_payment_overdue">
               <div class="mb-2">
@@ -254,6 +256,7 @@ onBeforeMount(() => {
           </div>
         </div>
       </div>
+      <!-- Payment History -->
       <div class="col-lg flex">
         <div class="card mt-4 mb-2 boxShadow cardPavo">
           <h5 class="card-header">
@@ -292,6 +295,8 @@ onBeforeMount(() => {
       </div>
 
     </div>
+
+    <PaymentDetail v-if="showPaymentDetail"  :makePayment="true"/>
 
   </div>
 </template>
