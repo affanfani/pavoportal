@@ -248,8 +248,7 @@ onBeforeMount(() => {
               </p>
               <h3>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h3>
-              <p v-if="paymentData.payment_details.due_date"><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
-              <p v-else><b>No more payments due.</b></p>
+              <p><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
               <div class="d-flex gap-4">
                 <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
@@ -270,6 +269,19 @@ onBeforeMount(() => {
               <p>
                 No action required!<br />
                 Your payment has been scheduled.
+              </p>
+            </div>
+            <div class="text-center"
+              v-else-if="paymentData.status === 'pendingApproval'">
+              <p>
+                Please check back in a couple of days! Your Down Payment has been received and your loan is pending approval.  
+                Once approved, you will be able to set up Autopay or make individual payments towards your monthly amount due.
+              </p>
+            </div>
+            <div class="text-center"
+              v-else-if="!paymentData.payment_details.due_date">
+              <p>
+                No more payments due.
               </p>
             </div>
           </div>
