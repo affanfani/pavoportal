@@ -30,6 +30,10 @@ const props = defineProps({
   setupAutoPay: {
     type: Boolean,
     default: false
+  },
+  usePaymentLoader:{
+    type: Boolean,
+    default: false
   }
 });
 
@@ -44,6 +48,7 @@ const paymentProccessed = ref();
 
 // Processing Payment loader
 const procesingPayment = ref(false);
+const showPaymentLoader = ref(false);
 
 // Signatures Form Ref
 const signaturesFormRef = ref(null);
@@ -210,9 +215,17 @@ const onSubmit = async (formData) => {
   }
   // Set processing to true
   procesingPayment.value = true;
+  showPaymentLoader.value = true;
 
   // Save insured information
   paymentProccessed.value = await paymentStore.submitPayment(paymentData);
+
+  if((props.makePayment || props.setupAutoPay) &&  paymentProccessed.value){
+    window.location.reload();
+  }
+  if(!paymentProccessed.value || !props.usePaymentLoader){
+    showPaymentLoader.value = false;
+  }
 
   // Set processing to false
   procesingPayment.value = false;
@@ -237,10 +250,10 @@ onBeforeMount(() => {
       <MainLoading v-if="!paymentData && paymentData != false" />
 
       <!-- Show Loader while getting data -->
-      <PaymentLoader v-else-if="procesingPayment" />
+      <PaymentLoader v-else-if="procesingPayment || showPaymentLoader" />
 
       <!-- Payment Succeed  -->
-      <PaymentSucceed v-else-if="paymentProccessed" :paymentType="paymentType" />
+      <PaymentSucceed v-else-if="paymentProccessed && !props.setupAutoPay && !props.makePayment" :paymentType="paymentType" />
 
       <!-- Payment Issue  -->
       <PaymentIssue v-else-if="paymentProccessed == false || paymentData == false" />

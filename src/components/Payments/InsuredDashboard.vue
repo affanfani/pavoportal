@@ -242,6 +242,12 @@ onBeforeMount(() => {
               </button>
             </div>
             <div class="text-center"
+              v-else-if="!paymentData.payment_details.due_date">
+              <p>
+                No more payments due.
+              </p>
+            </div>
+            <div class="text-center"
               v-else-if="paymentData.status === 'activated' && !paymentData.payment_details.autopay">
               <p class="mb-2">
                 Amount Due
@@ -276,12 +282,6 @@ onBeforeMount(() => {
               <p>
                 Please check back in a couple of days! Your Down Payment has been received and your loan is pending approval.  
                 Once approved, you will be able to set up Autopay or make individual payments towards your monthly amount due.
-              </p>
-            </div>
-            <div class="text-center"
-              v-else-if="!paymentData.payment_details.due_date">
-              <p>
-                No more payments due.
               </p>
             </div>
           </div>
@@ -327,7 +327,7 @@ onBeforeMount(() => {
 
     </div>
 
-    <PaymentDetail v-if="showPaymentDetail"  :makePayment="makePayment" :setupAutoPay="setupAutoPay"/>
+    <PaymentDetail v-if="showPaymentDetail"  :makePayment="makePayment" :setupAutoPay="setupAutoPay" :usePaymentLoader="true"/>
 
   </div>
 </template>
