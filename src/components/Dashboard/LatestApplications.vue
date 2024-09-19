@@ -7,6 +7,7 @@ import Column from "primevue/column";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
+const loading = ref(true);
 
 // Get Applications
 const allApplications = computed(() => applicationStore.getAllApplicationsData);
@@ -36,12 +37,6 @@ const handleViewDetails = (applicationUID) => {
     params: { uid: applicationUID },
   });
 };
-
-// When loading methods to Run :
-onBeforeMount(() => {
-  // get applications
-  applicationStore.getApplications();
-});
 </script>
 
 <template>
@@ -55,7 +50,7 @@ onBeforeMount(() => {
       </div>
     </h6>
     <div class="card-body">
-      <div v-if="allApplications">
+      <div v-if="allApplications && allApplications.length > 0">
         <DataTable
           :value="allApplications.slice(0, limit)"
           stripedRows

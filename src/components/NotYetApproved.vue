@@ -13,7 +13,7 @@ const handleSignOut = () => {
   <div class="agency">
     <!-- Not Yet Invited Message -->
     <div class="my-5 text-center">
-      <h4 class="mb-3">You account has not yet been approved by Pavo</h4>
+      <h4 class="mb-3">Your account has not yet been approved by Pavo</h4>
       <p>Most accounts get approved within 24hrs after signup.</p>
       <p>
         If you do not hear back from us within that time, please contact us at

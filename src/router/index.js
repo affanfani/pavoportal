@@ -36,7 +36,7 @@ const router = createRouter({
     {
       path: "/",
       name: "home",
-      component: ApplicationsView,
+      component: DashboardView,
     },
     {
       path: "/login",
