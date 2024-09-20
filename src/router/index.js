@@ -99,7 +99,7 @@ const router = createRouter({
     {
       path: "/payments/:uid",
       name: "payments",
-      component: PaymentsView,
+      component: InsuredDashboardView,
     },
     {
       path: "/insured/dashboard/:uid",
