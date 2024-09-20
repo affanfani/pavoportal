@@ -11,6 +11,7 @@ import AgencyCreateView from "@/views/Pending/AgencyCreate.vue";
 import DashboardView from "@/views/Portal/Dashboard.vue";
 
 // Payments view
+import InsuredDashboardView from "@/views/Portal/InsuredDashboard.vue";
 import PaymentsView from "@/views/Portal/Payments.vue";
 
 // Applications views
@@ -100,6 +101,11 @@ const router = createRouter({
       name: "payments",
       component: PaymentsView,
     },
+    {
+      path: "/insured/dashboard/:uid",
+      name: "insuredDashboard",
+      component: InsuredDashboardView,
+    },
 
     // Users views
     {
@@ -139,7 +145,7 @@ router.beforeEach(async (to) => {
   }
 
   // Open routes
-  var openRoutes = ["login", "authMagicLink", "loginPartner", "payments"];
+  var openRoutes = ["login", "authMagicLink", "loginPartner", "payments", "insuredDashboard"];
   var waitingRoutes = ["pending", "agencycreate"];
 
   // check if has referral "partner" and store it
