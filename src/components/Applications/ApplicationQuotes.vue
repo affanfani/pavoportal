@@ -172,7 +172,8 @@ const handleSignQuote = async () => {
       fileRequired.value = true;
       return
     }
-    // const signedPfaName = await fileUpload.uploadFile(selectedFile.value);
+    const signedPfaName = await fileUpload.uploadFile(selectedFile.value);
+    
     if (selectedDownPaymentType.value === 'agency-comfirm') {
       await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval");
     }
@@ -183,15 +184,15 @@ const handleSignQuote = async () => {
 
   for (let quote of props.applicationData.quotes) {
     if (quote.uid === selectedQuote.value || quote.uid === activeQuote.value) {
-      if (selectedDownPaymentType.value === 'agency-comfirm') { 
-        console.log(localFinanceDetails);
-        localFinanceDetails.pendingApproval = true; 
-      }
-      else { localFinanceDetails.quoteAccepted = true; }
       localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
       localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
       localFinanceDetails.numberOfPayments = quote.quoteTerms.numberOfPayments;
       localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
+      if (selectedDownPaymentType.value === 'agency-comfirm'){
+        localFinanceDetails.pendingApproval = true;
+      }
+      else{localFinanceDetails.quoteAccepted = true; }
+      
     }
   }
   emit("update-finance", localFinanceDetails);
@@ -263,7 +264,7 @@ const handleSendQuotes = async (formData) => {
       ">
         <div class="row justify-content-center">
           <div v-for="quote in filteredQuotes" :key="quote.uid" class="col-lg-4">
-            <div class="card my-2 boxShadow text-center position-relative">
+            <div :class="'card my-2 boxShadow text-center position-relative ' + (activeQuote ? 'card-height' : '')">
               <div v-if="isSending(quote.uid)"
                 class="card disabled-overlay d-grid align-items-center justify-content-center">
                 <div class="text-center">
@@ -323,14 +324,14 @@ const handleSendQuotes = async (formData) => {
                       :style="imageStyle(quote.providerShortName, '45px')" />
                   </h5>
                   <ul class="list-unstyled mt-3">
-                    <li class="mb-3">
+                    <li :class="fileRequired? 'mb-2' : 'mb-4'">
                       <div class="upload-signed-pfa d-flex justify-content-center align-items-center py-3 px-2">
                         <input type="file" ref="fileInput" @change="onFileUpload" class="d-none" />
-                        <button @click="() => $refs.fileInput[0].click()" class="btn btn-secondary">
+                        <button @click="() => $refs.fileInput[0].click()" class="btn btn-sm btn-secondary">
                           Drag Signed PFA or Select file from device
                         </button>
                       </div>
-                      <h6 class="mt-2 text-danger text-start" v-if="fileRequired">*File is required</h6>
+                      <h6 class="text-danger text-start" v-if="fileRequired">*File is required</h6>
                     </li>
                     <li>
                       <div class="text-start">
@@ -429,5 +430,11 @@ const handleSendQuotes = async (formData) => {
 .disabled-card {
   opacity: 0.5;
   pointer-events: none;
+}
+
+@media (max-width: 1200px) {
+  .card-height {
+    height: 350px !important;
+  }
 }
 </style>

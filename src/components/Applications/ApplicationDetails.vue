@@ -115,10 +115,15 @@ const handleCopyToClipboard = () => {
 
 const handleUpdateFinanceDetails = (updatedDetails) => {
   financeDetails.value = { ...financeDetails.value, ...updatedDetails };
-  if (updatedDetails.quoteAccepted) {
+  if (updatedDetails.quoteAccepted || updatedDetails.pendingApproval) {
     showQuotes.value = false;
     if (applicationData.value.status === "created") {
-      applicationData.value.status = "quoteAccepted";
+      if (updatedDetails.quoteAccepted){
+        applicationData.value.status = "quoteAccepted";
+      }
+      else{
+        applicationData.value.status = "pendingApproval";
+      }
     }
   }
 };
