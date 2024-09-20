@@ -220,7 +220,7 @@ onBeforeMount(() => {
           <div class="card-body py-4 d-flex justify-content-center align-items-center card-table">
             <div class="text-center"
               v-if="paymentData.status === 'quoteAccepted' && paymentData.payment_details.down_payment_overdue">
-              <div class="mb-2">
+              <div class="mb-3 heading">
                 Amount Due <br />
                 (Down Payment + 1st Monthly Payment)
               </div>
@@ -231,7 +231,7 @@ onBeforeMount(() => {
               </button>
             </div>
             <div class="text-center" v-else-if="paymentData.status === 'quoteAccepted'">
-              <div class="mb-2">
+              <div class="mb-3 heading">
                 Amount Due
                 (Down Payment)
               </div>
@@ -249,9 +249,9 @@ onBeforeMount(() => {
             </div>
             <div class="text-center"
               v-else-if="paymentData.status === 'activated' && !paymentData.payment_details.autopay">
-              <p class="mb-2">
+              <div class="mb-3 heading">
                 Amount Due
-              </p>
+              </div>
               <h3>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h3>
               <p><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
@@ -266,9 +266,9 @@ onBeforeMount(() => {
             </div>
             <div class="text-center"
               v-else-if="paymentData.status === 'activated' && paymentData.payment_details.autopay">
-              <p class="mb-2">
+              <div class="mb-3 heading">
                 Amount Due
-              </p>
+              </div>
               <h3>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h3>
               <p><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
@@ -279,8 +279,11 @@ onBeforeMount(() => {
             </div>
             <div class="text-center"
               v-else-if="paymentData.status === 'pendingApproval'">
-              <p>
-                Please check back in a couple of days! Your Down Payment has been received and your loan is pending approval.  
+              <h5 class="mb-4">Please check back in a couple of days!</h5>
+              <p class="mb-4">
+                Your Down Payment has been received and your loan is pending approval. 
+              </p>
+              <p> 
                 Once approved, you will be able to set up Autopay or make individual payments towards your monthly amount due.
               </p>
             </div>
@@ -352,5 +355,8 @@ table thead th {
   max-height: 175px;
   overflow-y: auto;
   overflow-x: auto;
+}
+.heading{
+  font-size: large;
 }
 </style>
