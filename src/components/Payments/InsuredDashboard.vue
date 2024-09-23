@@ -219,10 +219,10 @@ onBeforeMount(() => {
           </h5>
           <div class="card-body py-4 d-flex justify-content-center align-items-center card-table">
             <div class="text-center"
-              v-if="paymentData.status === 'quoteAccepted' && paymentData.payment_details.down_payment_overdue">
+              v-if="paymentData.status === 'quoteAccepted' && paymentData.payment_details.number_of_monthly_payments_due > 0">
               <div class="mb-3 heading">
                 Amount Due <br />
-                (Down Payment + 1st Monthly Payment)
+                (Down Payment + {{ paymentData.payment_details.number_of_monthly_payments_due }} Monthly Payments)
               </div>
               <h2>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h2>
