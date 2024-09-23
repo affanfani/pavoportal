@@ -16,11 +16,26 @@ import { useRoute } from "vue-router";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import cardValidator from "card-validator";
 import * as yup from "yup";
+import { defineProps } from 'vue';
 
 // Loading Stores
 const paymentStore = usePaymentStore();
 const fileUpload = useFileUploadStore();
 const toastStore = useToastStore();
+const props = defineProps({
+  makePayment: {
+    type: Boolean,
+    default: false
+  },
+  setupAutoPay: {
+    type: Boolean,
+    default: false
+  },
+  usePaymentLoader:{
+    type: Boolean,
+    default: false
+  }
+});
 
 // load route data
 const route = useRoute();
@@ -33,6 +48,7 @@ const paymentProccessed = ref();
 
 // Processing Payment loader
 const procesingPayment = ref(false);
+const showPaymentLoader = ref(false);
 
 // Signatures Form Ref
 const signaturesFormRef = ref(null);
@@ -53,8 +69,11 @@ watch(paymentData, (newPaymentData) => {
   } else {
     paymentType.value = 'down_payment';
   }
+  if (props.makePayment && paymentType.value !== 'down_payment') {
+    paymentType.value = 'monthly_payment';
+  }
 
-}, { immediate: true }); 
+}, { immediate: true });
 
 // Validation Schema for Credit Card
 const validationSchemaCard = yup.object({
@@ -136,7 +155,7 @@ const getImageUrl = (providerShortName) => {
 
 // Setting the payment type value
 const setPaymentType = (type) => {
-      paymentType.value = type;
+  paymentType.value = type;
 };
 
 // Gets form data on submit and post
@@ -196,9 +215,17 @@ const onSubmit = async (formData) => {
   }
   // Set processing to true
   procesingPayment.value = true;
+  showPaymentLoader.value = true;
 
   // Save insured information
   paymentProccessed.value = await paymentStore.submitPayment(paymentData);
+
+  if((props.makePayment || props.setupAutoPay) &&  paymentProccessed.value){
+    window.location.reload();
+  }
+  if(!paymentProccessed.value || !props.usePaymentLoader){
+    showPaymentLoader.value = false;
+  }
 
   // Set processing to false
   procesingPayment.value = false;
@@ -214,17 +241,19 @@ onBeforeMount(() => {
   <div>
     <div class="card mt-4 mb-5 boxShadow cardPavo">
       <h5 class="card-header">
-        <div class="float-start">Payment Details</div>
+        <div class="float-start" v-if="props.makePayment">Make Payment</div>
+        <div class="float-start" v-else-if="props.setupAutoPay">Setup Autopay</div>
+        <div class="float-start" v-else>Payment Details</div>
       </h5>
 
       <!-- Show Loader while getting data -->
       <MainLoading v-if="!paymentData && paymentData != false" />
 
       <!-- Show Loader while getting data -->
-      <PaymentLoader v-else-if="procesingPayment" />
+      <PaymentLoader v-else-if="procesingPayment || showPaymentLoader" />
 
       <!-- Payment Succeed  -->
-      <PaymentSucceed v-else-if="paymentProccessed" :paymentType="paymentType" />
+      <PaymentSucceed v-else-if="paymentProccessed && !props.setupAutoPay && !props.makePayment" :paymentType="paymentType" />
 
       <!-- Payment Issue  -->
       <PaymentIssue v-else-if="paymentProccessed == false || paymentData == false" />
@@ -232,12 +261,12 @@ onBeforeMount(() => {
       <!-- When getting data show -->
       <div class="card-body py-4" v-else>
         <!-- Selection between Credit Card Payment and ACH -->
-        <div class="row">
+        <div class="row" v-if="!props.makePayment && !props.setupAutoPay">
           <div class="offset-lg-3 col-sm-6 col-lg-3">
             <img class="py-5 px-4" :src="getImageUrl(paymentData.provider)" alt="Provider Image"
               style="max-width: 100%" />
-            <button v-if="paymentData.status === 'quoteAccepted'" @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button"
-              class="btn btn-primary">
+            <button v-if="paymentData.status === 'quoteAccepted'"
+              @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button" class="btn btn-primary">
               View Quote
             </button>
           </div>
@@ -246,7 +275,7 @@ onBeforeMount(() => {
             <ul class="list-unstyled">
               <li>
                 <b>Insured :</b>
-                {{ paymentData.insured }}
+                {{ paymentData.insured.name }}
               </li>
               <li>
                 <b>Amount financed :</b>
@@ -273,27 +302,33 @@ onBeforeMount(() => {
         </div>
 
         <!-- Payment Type -->
-        <div class="row mt-4"  v-if="paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel'">
-          <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Type</h6>
-          <div class="offset-lg-3 col-sm-6 col-lg-3">
-            <div class="card clickable" :class="{ activePayment: paymentType == 'recurring_scheduled' }" @click="setPaymentType('recurring_scheduled')">
-              <div class="card-body">
-                <h5 class="card-title">Recurring Payment</h5>
-                <hr />
-                <p>Your chosen Payment Method will be charged each month for the amount of your Monthly Payment plus fees</p>
-                <br/>
+        <div v-if="!props.makePayment && !props.setupAutoPay">
+          <div class="row mt-4"
+            v-if="paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel'">
+            <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Type</h6>
+            <div class="offset-lg-3 col-sm-6 col-lg-3">
+              <div class="card clickable" :class="{ activePayment: paymentType == 'recurring_scheduled' }"
+                @click="setPaymentType('recurring_scheduled')">
+                <div class="card-body">
+                  <h5 class="card-title">Recurring Payment</h5>
+                  <hr />
+                  <p>Your chosen Payment Method will be charged each month for the amount of your Monthly Payment plus
+                    fees</p>
+                  <br />
 
+                </div>
               </div>
             </div>
-          </div>
-          <div class="col-lg-3 col-sm-6">
-            <div class="card clickable" :class="{ activePayment: paymentType == 'monthly_payment' }" @click="setPaymentType('monthly_payment')">
-              <div class="card-body">
-                <h5 class="card-title">One Time Payment</h5>
-                <hr />
-                <p>
-                  You will make one payment towards your Monthly Payment amount. 
-                  You will be required to do this each month untill all payments are completed</p>
+            <div class="col-lg-3 col-sm-6">
+              <div class="card clickable" :class="{ activePayment: paymentType == 'monthly_payment' }"
+                @click="setPaymentType('monthly_payment')">
+                <div class="card-body">
+                  <h5 class="card-title">One Time Payment</h5>
+                  <hr />
+                  <p>
+                    You will make one payment towards your Monthly Payment amount.
+                    You will be required to do this each month untill all payments are completed</p>
+                </div>
               </div>
             </div>
           </div>
@@ -444,7 +479,8 @@ onBeforeMount(() => {
               </div>
 
               <!-- Signature -->
-              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" v-if="paymentData.status === 'quoteAccepted'" />
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+                v-if="paymentData.status === 'quoteAccepted'" />
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted'">
@@ -524,7 +560,8 @@ onBeforeMount(() => {
               </div>
 
               <!-- Signature -->
-              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" v-if="paymentData.status === 'quoteAccepted'" />
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+                v-if="paymentData.status === 'quoteAccepted'" />
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted'">
