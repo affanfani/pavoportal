@@ -77,9 +77,11 @@ watch([paymentData, customAmountEntered, paymentOption], ([newPaymentData, newCu
     paymentType.value = 'monthly_payment';
   }
   customAmountEntered.value = newCustomAmountEntered;
-
   if (newPaymentOption != 'customAmount'){
     customAmountEntered.value = null;
+  }
+  if (newCustomAmountEntered != null){
+    paymentStore.getPaymentdata(route.params.uid, newCustomAmountEntered);
   }
 
 }, { immediate: true });
