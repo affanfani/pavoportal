@@ -160,17 +160,17 @@ const setPaymentType = (type) => {
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
-  if (status === 'quoteAccepted') {
+  if (status.value === 'quoteAccepted') {
     // check Required signature
     if (!(await signaturesFormRef.value.signatureCheck())) {
       return;
     }
     // Get Signature File
     const signatureFile = await signaturesFormRef.value.getSignatureFile();
-
+  
     // upload Signature File
     const signFileName = await fileUpload.uploadFile(signatureFile);
-
+  
     // attach signature to Insure
     const signUploaded = await fileUpload.uploadSignInsured(
       signFileName,
