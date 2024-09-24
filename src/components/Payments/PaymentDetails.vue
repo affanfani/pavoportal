@@ -163,13 +163,16 @@ const onSubmit = async (formData) => {
   if (status === 'quoteAccepted') {
     // check Required signature
     if (!(await signaturesFormRef.value.signatureCheck())) {
+      console.log("Signature Error");
       return;
     }
     // Get Signature File
     const signatureFile = await signaturesFormRef.value.getSignatureFile();
+    console.log(signatureFile);
 
     // upload Signature File
     const signFileName = await fileUpload.uploadFile(signatureFile);
+    console.log(signFileName);
 
     // attach signature to Insure
     const signUploaded = await fileUpload.uploadSignInsured(
