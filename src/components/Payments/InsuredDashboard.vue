@@ -20,7 +20,7 @@ const route = useRoute();
 
 // Get application Payment data
 const paymentData = computed(() => paymentStore.getApplicationPaymentData);
-const customPaymentData = computed(() => paymentStore.getApplicationCustomPaymenntData);
+const customPaymentData = computed(() => paymentStore.getApplicationCustomPaymentData);
 
 // policies non endorsements
 const policiesNonEndorsement = computed(() => {

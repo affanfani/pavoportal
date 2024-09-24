@@ -11,7 +11,7 @@ import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import { useToastStore } from "@/stores/toastStore";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
-import { ref, onBeforeMount, computed, watch } from "vue";
+import { ref, onBeforeMount, computed, watch, watchEffect} from "vue";
 import { useRoute } from "vue-router";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import cardValidator from "card-validator";
@@ -42,7 +42,7 @@ const route = useRoute();
 
 // Get application Payment data
 const paymentData = computed(() => paymentStore.getApplicationPaymentData);
-const customPaymentData = computed(() => paymentStore.getApplicationCustomPaymenntData);
+const customPaymentData = computed(() => paymentStore.getApplicationCustomPaymentData);
 
 // Payemnt Proccessed Status
 const paymentProccessed = ref();
@@ -65,7 +65,23 @@ const paymentType = ref("down_payment");
 const paymentOption = ref("amountDue")
 const customAmountEntered = ref(null);
 
-watch([paymentData, customAmountEntered, paymentOption], ([newPaymentData, newCustomAmountEntered, newPaymentOption]) => {
+const debouncedInput=ref('')
+let debounceTimer=null;
+const debounceHandleinput=()=>{
+  clearTimeout(debounceTimer)
+  debounceTimer=setTimeout(()=>{
+    debouncedInput.value=customAmountEntered.value
+  if (debouncedInput.value){
+    paymentStore.getPaymentdata(route.params.uid, debouncedInput.value);
+  }
+  },3000)
+}
+
+watchEffect(()=>{
+  return ()=>clearTimeout(debounceTimer)
+})
+
+watch([paymentData, paymentOption], ([newPaymentData, newPaymentOption]) => {
   // Set paymentType based on applicaton status
   status.value = newPaymentData.status;
   if (status.value === 'activated' || status.value === 'latePayment' || status.value === 'intentToCancel') {
@@ -76,12 +92,8 @@ watch([paymentData, customAmountEntered, paymentOption], ([newPaymentData, newCu
   if (props.makePayment && paymentType.value !== 'down_payment') {
     paymentType.value = 'monthly_payment';
   }
-  customAmountEntered.value = newCustomAmountEntered;
   if (newPaymentOption != 'customAmount'){
     customAmountEntered.value = null;
-  }
-  if (newCustomAmountEntered != null){
-    paymentStore.getPaymentdata(route.params.uid, newCustomAmountEntered);
   }
 
 }, { immediate: true });
@@ -130,9 +142,6 @@ const handleDownloadQuote = (url) => {
   window.open(url, "_blank");
 };
 
-if (customAmountEntered.value !== null) {
-    paymentStore.getPaymentdata(route.params.uid, customAmountEntered.value);
-  }
 // Validation Schema for ACH
 const validationSchemaAch = yup.object({
   paymentData: yup.object({
@@ -378,6 +387,7 @@ onBeforeMount(() => {
                 </label>
                 <input v-if="paymentOption === 'customAmount'" class="form-control ms-2" type="number"
                   placeholder="Enter amount" style="width: auto;" v-model="customAmountEntered"
+                  @input="debounceHandleinput"
                   id="customAmountInput" />
               </div>
             </div>

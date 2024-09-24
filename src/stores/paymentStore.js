@@ -11,7 +11,6 @@ export const usePaymentStore = defineStore("payment", {
   actions: {
     async getPaymentdata(applicationUid, customAmount=0) {
       // Fetch payment data from API
-      console.log(customAmount);
       await axios
         .get(
           import.meta.env.VITE_PAVO_API_URL +
@@ -68,7 +67,7 @@ export const usePaymentStore = defineStore("payment", {
       // console.log(state)
       return state.paymentData;
     },
-    getApplicationCustomPaymenntData(state){
+    getApplicationCustomPaymentData(state){
       return state.customPaymentData
     },
     getPaymentStatus(state) {
