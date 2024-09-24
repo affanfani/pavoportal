@@ -20,6 +20,7 @@ const route = useRoute();
 
 // Get application Payment data
 const paymentData = computed(() => paymentStore.getApplicationPaymentData);
+const customPaymentData = computed(() => paymentStore.getApplicationCustomPaymentData);
 
 // policies non endorsements
 const policiesNonEndorsement = computed(() => {
@@ -224,7 +225,9 @@ onBeforeMount(() => {
                 Amount Due <br />
                 (Down Payment + {{ paymentData.payment_details.number_of_monthly_payments_due }} Monthly Payments)
               </div>
-              <h2>{{
+              <h2 v-if="customPaymentData">{{
+                formatCurrency(customPaymentData.payment_details.amount) }}</h2>
+              <h2 v-else>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h2>
               <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                 Make Payment
@@ -235,8 +238,11 @@ onBeforeMount(() => {
                 Amount Due
                 (Down Payment)
               </div>
-              <h2>{{
+              <h2 v-if="customPaymentData">{{
+                formatCurrency(customPaymentData.payment_details.amount) }}</h2>
+              <h2 v-if="paymentData">{{
                 formatCurrency(paymentData.payment_details.amount) }}</h2>
+              
               <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                 Make Payment
               </button>
@@ -252,7 +258,9 @@ onBeforeMount(() => {
               <div class="mb-3 heading">
                 Amount Due
               </div>
-              <h3>{{
+              <h3 v-if="customPaymentData">{{
+                formatCurrency(customPaymentData.payment_details.amount) }}</h3>
+              <h3 v-else>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h3>
               <p><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
               <div class="d-flex gap-4">
@@ -269,7 +277,9 @@ onBeforeMount(() => {
               <div class="mb-3 heading">
                 Amount Due
               </div>
-              <h3>{{
+              <h3 v-if="customPaymentData">{{
+                formatCurrency(customPaymentData.payment_details.amount) }}</h3>
+              <h3 v-else>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h3>
               <p><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
               <p>

@@ -4,16 +4,19 @@ import axios from "axios";
 export const usePaymentStore = defineStore("payment", {
   state: () => ({
     paymentData: null,
+    customPaymentData:null,
+    flag:0
   }),
 
   actions: {
-    async getPaymentdata(applicationUid) {
+    async getPaymentdata(applicationUid, customAmount=0) {
       // Fetch payment data from API
       await axios
         .get(
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/payments/" +
-            applicationUid
+            applicationUid +
+            `?custom_amount=${customAmount}`
         )
         .then((res) => {
           if (res.status === 200) {
@@ -22,7 +25,13 @@ export const usePaymentStore = defineStore("payment", {
               this.paymentData = false;
               return;
             }
-            this.paymentData = res.data;
+            if(this.flag===0){
+              this.paymentData = res.data;
+              this.customPaymentData=res.data
+              this.flag+=1
+            }else{
+              this.paymentData = res.data;
+            }
           }
         })
         .catch((e) => {
@@ -55,7 +64,11 @@ export const usePaymentStore = defineStore("payment", {
 
   getters: {
     getApplicationPaymentData(state) {
+      // console.log(state)
       return state.paymentData;
+    },
+    getApplicationCustomPaymentData(state){
+      return state.customPaymentData
     },
     getPaymentStatus(state) {
       return state.paymentProcessed;
