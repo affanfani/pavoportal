@@ -16,7 +16,7 @@ import { useRoute } from "vue-router";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import cardValidator from "card-validator";
 import * as yup from "yup";
-import { defineProps } from 'vue';
+import { defineProps, reactive } from 'vue';
 
 // Loading Stores
 const paymentStore = usePaymentStore();
@@ -58,10 +58,20 @@ const status = ref("quoteAccepted");
 // Payment Method (Card or ACH)
 const payMethod = ref("CC");
 
+// Payment Method (Card or ACH)
+const payAmount = ref("Due");
+
 // Payment Type (Recurring or One Time)
 const paymentType = ref("down_payment");
 
+const amountDueData = reactive({
+  payment_details: {
+    amount: 100 // starting value
+  }
+});
+
 watch(paymentData, (newPaymentData) => {
+  updateAmount(newPaymentData.payment_details.amount);
   // Set paymentType based on applicaton status
   status.value = newPaymentData.status;
   if (status.value === 'activated' || status.value === 'latePayment' || status.value === 'intentToCancel') {
@@ -72,7 +82,7 @@ watch(paymentData, (newPaymentData) => {
   if (props.makePayment && paymentType.value !== 'down_payment') {
     paymentType.value = 'monthly_payment';
   }
-
+  
 }, { immediate: true });
 
 // Validation Schema for Credit Card
@@ -151,6 +161,31 @@ const getImageUrl = (providerShortName) => {
     default:
       return "";
   }
+};
+
+const custom_amount = ref(0);
+const displayValue = ref('');
+
+const FormatCurrency = (e) => {
+  const numericValue = parseFloat(displayValue.value.replace(/[^\d.-]/g, ''));
+  custom_amount.value = isNaN(numericValue) ? 0 : numericValue;
+  updateAmount(numericValue);
+};
+
+const UnformatCurrency = () => {
+  displayValue.value = custom_amount.value.toString();
+};
+
+watch(custom_amount, (newVal) => {
+  displayValue.value = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD'
+  }).format(newVal);
+
+});
+
+const updateAmount = (newAmount) => {
+  amountDueData.payment_details.amount = newAmount;
 };
 
 // Setting the payment type value
@@ -260,47 +295,6 @@ onBeforeMount(() => {
 
       <!-- When getting data show -->
       <div class="card-body py-4" v-else>
-        <!-- Selection between Credit Card Payment and ACH -->
-        <div class="row" v-if="!props.makePayment && !props.setupAutoPay">
-          <div class="offset-lg-3 col-sm-6 col-lg-3">
-            <img class="py-5 px-4" :src="getImageUrl(paymentData.provider)" alt="Provider Image"
-              style="max-width: 100%" />
-            <button v-if="paymentData.status === 'quoteAccepted'"
-              @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button" class="btn btn-primary">
-              View Quote
-            </button>
-          </div>
-          <div class="col-sm-6 col-lg-3">
-            <h5 class="subTitle">Finance Details</h5>
-            <ul class="list-unstyled">
-              <li>
-                <b>Insured :</b>
-                {{ paymentData.insured.name }}
-              </li>
-              <li>
-                <b>Amount financed :</b>
-                {{
-                  formatCurrency(paymentData.financing_details.amount_financed)
-                }}
-              </li>
-              <li>
-                <b>Down Payment :</b>
-                {{ formatCurrency(paymentData.financing_details.down_payment) }}
-              </li>
-              <li>
-                <b>Number of Payments :</b>
-                {{ paymentData.financing_details.number_of_payments }}
-              </li>
-              <li>
-                <b>Monthly Payment :</b>
-                {{
-                  formatCurrency(paymentData.financing_details.monthly_payment)
-                }}
-              </li>
-            </ul>
-          </div>
-        </div>
-
         <!-- Payment Type -->
         <div v-if="!props.makePayment && !props.setupAutoPay">
           <div class="row mt-4"
@@ -334,6 +328,35 @@ onBeforeMount(() => {
           </div>
         </div>
 
+        <!-- Payment Amounts -->
+        <div class="row mt-4">
+          <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Amount</h6>
+          <div class="offset-lg-3 col-sm-6 col-lg-3">
+            <div class="card clickable" :class="{ activePayment: payAmount == 'Due' }" @click="payAmount = 'Due'">
+              <div class="card-body">
+                <h5 class="card-title">Amount Due</h5>
+                <hr />
+                <h3 class=" text-center mb-4">{{
+                formatCurrency(paymentData.payment_details.amount) }}</h3>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-sm-6">
+            <div class="card clickable" :class="{ activePayment: payAmount == 'Custom' }" @click="payAmount = 'Custom'">
+              <div class="card-body">
+                <h5 class="card-title">Custom Amount</h5>
+                <hr />
+                <div class="form-floating">
+                  <Field v-model="displayValue" label="Custom Amount" name="paymentData.custom_amount" class="form-control form-control-sm"
+                    id="customAmount" placeholder @blur="FormatCurrency" @focus="UnformatCurrency" />
+                  <label for="customAmount"> Custom Amount </label>
+                  <ErrorMessage class="text-danger" name="paymentData.custom_amount" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Payment Methods -->
         <div class="row mt-4">
           <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Method</h6>
@@ -346,7 +369,7 @@ onBeforeMount(() => {
                   <li>
                     Amount
                     <span class="float-end">
-                      {{ formatCurrency(paymentData.payment_details.amount) }}
+                      {{ formatCurrency(amountDueData.payment_details.amount) }}
                     </span>
                   </li>
                   <li>
