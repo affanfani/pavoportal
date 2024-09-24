@@ -16,7 +16,7 @@ export const useIntermediaryStore = defineStore("intermediary", {
       axios
         .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/intermediary/list", {
           params: {
-            limit: 1000,
+            limit: 100000,
             offset: 0,
           },
           headers: {
