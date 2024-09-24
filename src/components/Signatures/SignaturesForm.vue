@@ -124,8 +124,6 @@ const cropCanvas = (canvas) => {
 };
 
 const signatureCheck = async () => {
-  console.log("Selected Signature Option");
-  console.log(selectedSignatureOption.value);
   if (selectedSignatureOption.value !== "signatureExists") {
     if (
       selectedSignatureOption.value === "drawSignature" &&
@@ -134,19 +132,16 @@ const signatureCheck = async () => {
         .getImageData(0, 0, manualCanvas.value.width, manualCanvas.value.height)
         .data.some((channel) => channel !== 0)
     ) {
-      console.log("Draw Signature False");
       required.value = true;
       return false;
     } else if (
       selectedSignatureOption.value === "typeSignature" &&
       !signature.value
     ) {
-      console.log("Type Signature False");
       required.value = true;
       return false;
     }
   }
-  console.log("Return True");
   required.value = false;
   return true;
 };

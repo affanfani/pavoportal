@@ -5,7 +5,6 @@ import axios from "axios";
 export const useFileUploadStore = defineStore("fileUpload", {
   actions: {
     async uploadFile(file) {
-      console.log("Uploading file");
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -38,7 +37,6 @@ export const useFileUploadStore = defineStore("fileUpload", {
 
     // Upload Signature Agent
     async uploadSignAgent(signFileName) {
-      console.log("Uploading signature");
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
