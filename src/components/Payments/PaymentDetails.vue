@@ -11,12 +11,13 @@ import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import { useToastStore } from "@/stores/toastStore";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
-import { ref, onBeforeMount, computed, watch, watchEffect} from "vue";
+import { ref, onBeforeMount, computed, watch, watchEffect } from "vue";
 import { useRoute } from "vue-router";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import cardValidator from "card-validator";
 import * as yup from "yup";
 import { defineProps } from 'vue';
+import GenericLoader from "@/components/Loaders/GenericLoader.vue";
 
 // Loading Stores
 const paymentStore = usePaymentStore();
@@ -31,7 +32,7 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
-  usePaymentLoader:{
+  usePaymentLoader: {
     type: Boolean,
     default: false
   }
@@ -64,21 +65,26 @@ const paymentType = ref("down_payment");
 
 const paymentOption = ref("amountDue")
 const customAmountEntered = ref(null);
+const cardloader = ref(false);
 
-const debouncedInput=ref('')
-let debounceTimer=null;
-const debounceHandleinput=()=>{
+const debouncedInput = ref('')
+let debounceTimer = null;
+const debounceHandleinput = () => {
   clearTimeout(debounceTimer)
-  debounceTimer=setTimeout(()=>{
-    debouncedInput.value=customAmountEntered.value
-  if (debouncedInput.value){
-    paymentStore.getPaymentdata(route.params.uid, debouncedInput.value);
-  }
-  },3000)
+  debounceTimer = setTimeout(() => {
+    debouncedInput.value = customAmountEntered.value
+    if (debouncedInput.value) {
+      cardloader.value = true;
+      paymentStore.getPaymentdata(route.params.uid, debouncedInput.value);
+      setTimeout(() => {
+        cardloader.value = false;
+      },15000)
+    }
+  }, 3000)
 }
 
-watchEffect(()=>{
-  return ()=>clearTimeout(debounceTimer)
+watchEffect(() => {
+  return () => clearTimeout(debounceTimer)
 })
 
 watch([paymentData, paymentOption], ([newPaymentData, newPaymentOption]) => {
@@ -92,7 +98,7 @@ watch([paymentData, paymentOption], ([newPaymentData, newPaymentOption]) => {
   if (props.makePayment && paymentType.value !== 'down_payment') {
     paymentType.value = 'monthly_payment';
   }
-  if (newPaymentOption != 'customAmount'){
+  if (newPaymentOption != 'customAmount') {
     customAmountEntered.value = null;
   }
 
@@ -387,8 +393,7 @@ onBeforeMount(() => {
                 </label>
                 <input v-if="paymentOption === 'customAmount'" class="form-control ms-2" type="number"
                   placeholder="Enter amount" style="width: auto;" v-model="customAmountEntered"
-                  @input="debounceHandleinput"
-                  id="customAmountInput" />
+                  @input="debounceHandleinput" id="customAmountInput" />
               </div>
             </div>
           </div>
@@ -399,7 +404,10 @@ onBeforeMount(() => {
           <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Method</h6>
           <div class="offset-lg-3 col-sm-6 col-lg-3">
             <div class="card clickable" :class="{ activePayment: payMethod == 'CC' }" @click="payMethod = 'CC'">
-              <div class="card-body">
+              <div v-if="cardloader">
+                <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
+              </div>
+              <div class="card-body" v-else>
                 <h5 class="card-title">Credit Card</h5>
                 <hr />
                 <ul class="list-unstyled">
@@ -444,7 +452,10 @@ onBeforeMount(() => {
           </div>
           <div class="col-lg-3 col-sm-6">
             <div class="card clickable" :class="{ activePayment: payMethod == 'ACH' }" @click="payMethod = 'ACH'">
-              <div class="card-body">
+              <div v-if="cardloader">
+                <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
+              </div>
+              <div class="card-body" v-else>
                 <h5 class="card-title">ACH</h5>
                 <hr />
                 <ul class="list-unstyled">
