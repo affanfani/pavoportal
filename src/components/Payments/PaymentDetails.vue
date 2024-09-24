@@ -160,6 +160,8 @@ const setPaymentType = (type) => {
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
+  console.log("Form Data", formData);
+  console.log("Status: " + status.value);
   if (status === 'quoteAccepted') {
     // check Required signature
     if (!(await signaturesFormRef.value.signatureCheck())) {
