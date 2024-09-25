@@ -98,6 +98,9 @@ watch([paymentData, paymentOption], ([newPaymentData, newPaymentOption]) => {
   if (props.makePayment && paymentType.value !== 'down_payment') {
     paymentType.value = 'monthly_payment';
   }
+  if (status.value === 'pendingApproval' && newPaymentData.payment_details.number_of_monthly_payments_due > 0) {
+    paymentType.value = 'monthly_payment';
+  }
   if (newPaymentOption != 'customAmount') {
     customAmountEntered.value = null;
   }

@@ -220,10 +220,10 @@ onBeforeMount(() => {
           </h5>
           <div class="card-body py-4 d-flex justify-content-center align-items-center card-table">
             <div class="text-center"
-              v-if="paymentData.status === 'quoteAccepted' && paymentData.payment_details.number_of_monthly_payments_due > 0">
+            v-if="['quoteAccepted', 'pendingApproval'].includes(paymentData.status) && paymentData.payment_details.number_of_monthly_payments_past_due > 0">
               <div class="mb-3 heading">
                 Amount Due <br />
-                (Down Payment + {{ paymentData.payment_details.number_of_monthly_payments_due }} Monthly Payments)
+                ( {{ paymentData.status === 'pendingApproval' ? '' : 'Down Payment + ' }}{{ paymentData.payment_details.number_of_monthly_payments_past_due }} Monthly Payment(s) )
               </div>
               <h2 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.payment_details.amount) }}</h2>
@@ -240,7 +240,7 @@ onBeforeMount(() => {
               </div>
               <h2 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.payment_details.amount) }}</h2>
-              <h2 v-else="paymentData">{{
+              <h2 v-if="paymentData">{{
                 formatCurrency(paymentData.payment_details.amount) }}</h2>
               
               <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
