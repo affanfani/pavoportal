@@ -11,12 +11,13 @@ import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import { useToastStore } from "@/stores/toastStore";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
-import { ref, onBeforeMount, computed, watch } from "vue";
+import { ref, onBeforeMount, computed, watch, watchEffect } from "vue";
 import { useRoute } from "vue-router";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import cardValidator from "card-validator";
 import * as yup from "yup";
 import { defineProps } from 'vue';
+import GenericLoader from "@/components/Loaders/GenericLoader.vue";
 
 // Loading Stores
 const paymentStore = usePaymentStore();
@@ -31,7 +32,7 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
-  usePaymentLoader:{
+  usePaymentLoader: {
     type: Boolean,
     default: false
   }
@@ -42,6 +43,7 @@ const route = useRoute();
 
 // Get application Payment data
 const paymentData = computed(() => paymentStore.getApplicationPaymentData);
+const customPaymentData = computed(() => paymentStore.getApplicationCustomPaymentData);
 
 // Payemnt Proccessed Status
 const paymentProccessed = ref();
@@ -61,7 +63,31 @@ const payMethod = ref("CC");
 // Payment Type (Recurring or One Time)
 const paymentType = ref("down_payment");
 
-watch(paymentData, (newPaymentData) => {
+const paymentOption = ref("amountDue")
+const customAmountEntered = ref(null);
+const cardloader = ref(false);
+
+const debouncedInput = ref('')
+let debounceTimer = null;
+const debounceHandleinput = () => {
+  clearTimeout(debounceTimer)
+  debounceTimer = setTimeout(() => {
+    debouncedInput.value = customAmountEntered.value
+    if (debouncedInput.value) {
+      cardloader.value = true;
+      paymentStore.getPaymentdata(route.params.uid, debouncedInput.value);
+      setTimeout(() => {
+        cardloader.value = false;
+      },15000)
+    }
+  }, 3000)
+}
+
+watchEffect(() => {
+  return () => clearTimeout(debounceTimer)
+})
+
+watch([paymentData, paymentOption], ([newPaymentData, newPaymentOption]) => {
   // Set paymentType based on applicaton status
   status.value = newPaymentData.status;
   if (status.value === 'activated' || status.value === 'latePayment' || status.value === 'intentToCancel') {
@@ -71,6 +97,9 @@ watch(paymentData, (newPaymentData) => {
   }
   if (props.makePayment && paymentType.value !== 'down_payment') {
     paymentType.value = 'monthly_payment';
+  }
+  if (newPaymentOption != 'customAmount') {
+    customAmountEntered.value = null;
   }
 
 }, { immediate: true });
@@ -192,7 +221,13 @@ const onSubmit = async (formData) => {
     paymentType: paymentType.value,
     paymentMethod: payMethod.value,
     notes: formData.paymentData.notes,
+
   };
+
+  // Check if there is custom amount
+  if (customAmountEntered.value !== null) {
+    paymentData.customAmount = customAmountEntered.value;
+  }
 
   // Check if payment method is Credit Card
   if (payMethod.value == "CC") {
@@ -220,10 +255,10 @@ const onSubmit = async (formData) => {
   // Save insured information
   paymentProccessed.value = await paymentStore.submitPayment(paymentData);
 
-  if((props.makePayment || props.setupAutoPay) &&  paymentProccessed.value){
+  if ((props.makePayment || props.setupAutoPay) && paymentProccessed.value) {
     window.location.reload();
   }
-  if(!paymentProccessed.value || !props.usePaymentLoader){
+  if (!paymentProccessed.value || !props.usePaymentLoader) {
     showPaymentLoader.value = false;
   }
 
@@ -253,7 +288,8 @@ onBeforeMount(() => {
       <PaymentLoader v-else-if="procesingPayment || showPaymentLoader" />
 
       <!-- Payment Succeed  -->
-      <PaymentSucceed v-else-if="paymentProccessed && !props.setupAutoPay && !props.makePayment" :paymentType="paymentType" />
+      <PaymentSucceed v-else-if="paymentProccessed && !props.setupAutoPay && !props.makePayment"
+        :paymentType="paymentType" />
 
       <!-- Payment Issue  -->
       <PaymentIssue v-else-if="paymentProccessed == false || paymentData == false" />
@@ -334,35 +370,80 @@ onBeforeMount(() => {
           </div>
         </div>
 
+        <div v-if="props.makePayment">
+          <div class="row mt-4">
+            <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Amount</h6>
+            <div class="col-lg-6 offset-lg-3">
+              <label v-if="customPaymentData">
+                <input class="form-check-input mb-2 me-1" type="radio" value="amountDue" v-model="paymentOption"
+                  id="amountDueID" />
+                Amount Due: ({{ formatCurrency(customPaymentData.payment_details.amount) }})
+              </label>
+              <label v-else>
+                <input class="form-check-input mb-2 me-1" type="radio" value="amountDue" v-model="paymentOption"
+                  id="amountDueID" />
+                Amount Due: ({{ formatCurrency(paymentData.payment_details.amount) }})
+              </label>
+              <br />
+              <div class="form-check d-flex align-items-center">
+                <label class="form-check-label" for="customAmount">
+                  <input class="form-check-input" type="radio" value="customAmount" v-model="paymentOption"
+                    id="customAmount" />
+                  Custom Amount
+                </label>
+                <input v-if="paymentOption === 'customAmount'" class="form-control ms-2" type="number"
+                  placeholder="Enter amount" style="width: auto;" v-model="customAmountEntered"
+                  @input="debounceHandleinput" id="customAmountInput" />
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Payment Methods -->
         <div class="row mt-4">
           <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Method</h6>
           <div class="offset-lg-3 col-sm-6 col-lg-3">
             <div class="card clickable" :class="{ activePayment: payMethod == 'CC' }" @click="payMethod = 'CC'">
-              <div class="card-body">
+              <div v-if="cardloader">
+                <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
+              </div>
+              <div class="card-body" v-else>
                 <h5 class="card-title">Credit Card</h5>
                 <hr />
                 <ul class="list-unstyled">
                   <li>
                     Amount
-                    <span class="float-end">
+                    <span class="float-end" v-if="customAmountEntered !== null">
                       {{ formatCurrency(paymentData.payment_details.amount) }}
+                    </span>
+                    <span class="float-end" v-else>
+                      {{ formatCurrency(customPaymentData.payment_details.amount) }}
                     </span>
                   </li>
                   <li>
                     Fee
-                    <span class="float-end">
+                    <span class="float-end" v-if="customAmountEntered !== null">
                       {{
                         formatCurrency(
                           paymentData.payment_details.fees.creditCardPayerFee
                         )
                       }}
                     </span>
+                    <span class="float-end" v-else>
+                      {{
+                        formatCurrency(
+                          customPaymentData.payment_details.fees.creditCardPayerFee
+                        )
+                      }}
+                    </span>
                   </li>
                   <li>
                     Total
-                    <span class="float-end">
+                    <span class="float-end" v-if="customAmountEntered !== null">
                       {{ formatCurrency(paymentData.payment_details.total.cc) }}
+                    </span>
+                    <span class="float-end" v-else>
+                      {{ formatCurrency(customPaymentData.payment_details.total.cc) }}
                     </span>
                   </li>
                 </ul>
@@ -371,31 +452,49 @@ onBeforeMount(() => {
           </div>
           <div class="col-lg-3 col-sm-6">
             <div class="card clickable" :class="{ activePayment: payMethod == 'ACH' }" @click="payMethod = 'ACH'">
-              <div class="card-body">
+              <div v-if="cardloader">
+                <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
+              </div>
+              <div class="card-body" v-else>
                 <h5 class="card-title">ACH</h5>
                 <hr />
                 <ul class="list-unstyled">
                   <li>
                     Amount
-                    <span class="float-end">
+                    <span class="float-end" v-if="customAmountEntered !== null">
                       {{ formatCurrency(paymentData.payment_details.amount) }}
+                    </span>
+                    <span class="float-end" v-else>
+                      {{ formatCurrency(customPaymentData.payment_details.amount) }}
                     </span>
                   </li>
                   <li>
                     Fee
-                    <span class="float-end">
+                    <span class="float-end" v-if="customAmountEntered !== null">
                       {{
                         formatCurrency(
                           paymentData.payment_details.fees.achPayerFee
                         )
                       }}
                     </span>
+                    <span class="float-end" v-else>
+                      {{
+                        formatCurrency(
+                          customPaymentData.payment_details.fees.achPayerFee
+                        )
+                      }}
+                    </span>
                   </li>
                   <li>
                     Total
-                    <span class="float-end">
+                    <span class="float-end" v-if="customAmountEntered !== null">
                       {{
                         formatCurrency(paymentData.payment_details.total.ach)
+                      }}
+                    </span>
+                    <span class="float-end" v-else>
+                      {{
+                        formatCurrency(customPaymentData.payment_details.total.ach)
                       }}
                     </span>
                   </li>
