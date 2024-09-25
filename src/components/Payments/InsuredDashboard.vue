@@ -240,7 +240,7 @@ onBeforeMount(() => {
               </div>
               <h2 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.payment_details.amount) }}</h2>
-              <h2 v-if="paymentData">{{
+              <h2 v-else="paymentData">{{
                 formatCurrency(paymentData.payment_details.amount) }}</h2>
               
               <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
