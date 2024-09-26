@@ -339,10 +339,10 @@ export const useApplicationStore = defineStore("application", {
             applicationUid +
             "/quote/" +
             quoteUid +
-            "/accept" +
-            "?application_status=" +
-            applicationStatus,
-          {},
+            "/accept",
+            {
+              applicationStatus: applicationStatus,
+            },
           {
             headers: {
               Authorization: "Bearer " + authToken,
