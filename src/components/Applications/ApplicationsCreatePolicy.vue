@@ -143,6 +143,7 @@ function onSubmit(formData) {
     formDataValues["policyNumber"] = "TBD";
     formDataValues["expirationDate"] = "";
     formDataValues["customGuid"] = "";
+    formDataValues["directAppointment"] = false;
   });
 
   // Save insured information
