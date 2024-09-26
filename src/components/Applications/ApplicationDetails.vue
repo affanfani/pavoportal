@@ -9,6 +9,9 @@ import { formatCurrency } from "@/utils/format";
 import { computed, ref, watch } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
+import capital from "@/assets/img/capital.png";
+import stetson from "@/assets/img/stetson.png";
+import agile from "@/assets/img/agile.png";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -128,6 +131,19 @@ const showStepper = ref(false);
 const showWarning = ref(false);
 const openToEdit = ref(false);
 
+const getImageUrl = (providerShortName) => {
+  switch (providerShortName) {
+    case "capital":
+      return capital;
+    case "stetson":
+      return stetson;
+    case "agile":
+      return agile;
+    default:
+      return "";
+  }
+};
+
 watch(applicationData, (newValue) => {
   if (newValue) {
     if (
@@ -157,6 +173,8 @@ watch(applicationData, (newValue) => {
         applicationData.value.quotes[0].quoteTerms.numberOfPayments;
       financeDetails.value.paymentAmount =
         applicationData.value.quotes[0].quoteTerms.paymentAmount;
+      financeDetails.value.providerShortName =
+        applicationData.value.quotes[0].providerShortName;
     }
   }
 });
@@ -255,44 +273,47 @@ watch(applicationData, (newValue) => {
         <div class="col-lg-4 d-flex">
           <div class="card my-2 flex-fill">
             <div class="card-body">
-              <h5 class="card-title subTitle">Financing Info</h5>
-
-              <div v-if="!financeDetails.quoteAccepted">
-                <p class="card-subtitle mb-2 text-body-secondary">
-                  No quote has been selected yet
-                </p>
-                Signature requests will be send to:
-                <p>
-                  <u>Insured</u> : {{ applicationData.insuredSignatureEmail }}
-                  <br />
-                  <u>Agent</u> :
-                  {{ applicationData.brokerSignatureEmail }}
-                </p>
+              <div class="row">
+                <div :class="financeDetails.quoteAccepted ? 'col-7' : 'col-12'">
+                  <h5 class="card-title subTitle">Financing Info</h5>
+                  <div v-if="!financeDetails.quoteAccepted">
+                    <p class="card-subtitle mb-2 text-body-secondary">
+                      No quote has been selected yet
+                    </p>
+                    Signature requests will be send to:
+                    <p>
+                      <u>Insured</u> : {{ applicationData.insuredSignatureEmail }}
+                      <br />
+                      <u>Agent</u> :
+                      {{ applicationData.brokerSignatureEmail }}
+                    </p>
+                  </div>
+                  <ul v-if="financeDetails.quoteAccepted" class="list-unstyled">
+                    <li>
+                      Amount financed :
+                      {{ formatCurrency(financeDetails.amountFinanced) }}
+                    </li>
+                    <li>
+                      Down Payment :
+                      {{ formatCurrency(financeDetails.dueAtSigning) }}
+                    </li>
+                    <li>
+                      Number of Payments :
+                      {{ financeDetails.numberOfPayments }}
+                    </li>
+                    <li>
+                      Monthly Payment :
+                      {{ formatCurrency(financeDetails.paymentAmount) }}
+                    </li>
+                  </ul>
+                  <h6 v-if="financeDetails.quoteAccepted" class="card-subtitle mb-2 text-body-secondary">
+                    <small><i>* Does not include endorsements</i></small>
+                  </h6>
+                </div>
+                <div v-if="financeDetails.quoteAccepted" class="col-5 d-flex ">
+                  <img class="responsive-image ms-auto" :src="getImageUrl(financeDetails.providerShortName)" alt="Provider Image" />
+                </div>
               </div>
-              <ul v-if="financeDetails.quoteAccepted" class="list-unstyled">
-                <li>
-                  Amount financed :
-                  {{ formatCurrency(financeDetails.amountFinanced) }}
-                </li>
-                <li>
-                  Down Payment :
-                  {{ formatCurrency(financeDetails.dueAtSigning) }}
-                </li>
-                <li>
-                  Number of Payments :
-                  {{ financeDetails.numberOfPayments }}
-                </li>
-                <li>
-                  Monthly Payment :
-                  {{ formatCurrency(financeDetails.paymentAmount) }}
-                </li>
-              </ul>
-              <h6
-                v-if="financeDetails.quoteAccepted"
-                class="card-subtitle mb-2 text-body-secondary"
-              >
-                <small><i>* Does not include endorsements</i></small>
-              </h6>
             </div>
           </div>
         </div>
@@ -355,5 +376,27 @@ table thead th {
   font-size: 13px;
   font-weight: 500;
   color: #006269 !important;
+}
+.responsive-image{
+max-width: 100%; 
+max-height: 27%;
+}
+@media (min-width: 1200px) and (max-width: 1399px) {
+    .responsive-image {
+        max-width: 100%;
+        max-height: 18%;
+    }
+}
+@media (min-width: 992px) and (max-width: 1199px) {
+    .responsive-image {
+        max-width: 100%;
+        max-height: 13%;
+    }
+}
+@media(max-width: 449px) {
+    .responsive-image {
+        max-width: 90%;
+        max-height: 15%;
+    }
 }
 </style>
