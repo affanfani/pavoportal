@@ -70,6 +70,7 @@ const schema = yup.object().shape({
         auditablePolicy: yup.bool(),
         hasShortRateTerms: yup.bool(),
         hasFilings: yup.bool(),
+        directAppointment: yup.bool()
       })
     )
     .strict(),
@@ -505,6 +506,17 @@ const handleInput = (value, idx) => {
                         v-model="currentApplication.policies[idx].hasFilings"
                       />
                       PUC or DOT Auto Filling
+                    </label>
+
+                    <label :for="`directAppointment_${idx}`">
+                      <Field
+                        type="checkbox"
+                        :name="`policies[${idx}].directAppointment`"
+                        :id="`directAppointment_${idx}`"
+                        :value="true"
+                        class="form-check-input d-none"
+                        v-model="currentApplication.policies[idx].directAppointment"
+                      />
                     </label>
                   </div>
                 </div>
