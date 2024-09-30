@@ -11,28 +11,46 @@ import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import { useToastStore } from "@/stores/toastStore";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
-import { ref, onBeforeMount, computed, watch } from "vue";
+import { ref, onBeforeMount, computed, watch, watchEffect } from "vue";
 import { useRoute } from "vue-router";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import cardValidator from "card-validator";
 import * as yup from "yup";
+import { defineProps } from 'vue';
+import GenericLoader from "@/components/Loaders/GenericLoader.vue";
 
 // Loading Stores
 const paymentStore = usePaymentStore();
 const fileUpload = useFileUploadStore();
 const toastStore = useToastStore();
+const props = defineProps({
+  makePayment: {
+    type: Boolean,
+    default: false
+  },
+  setupAutoPay: {
+    type: Boolean,
+    default: false
+  },
+  usePaymentLoader: {
+    type: Boolean,
+    default: false
+  }
+});
 
 // load route data
 const route = useRoute();
 
 // Get application Payment data
 const paymentData = computed(() => paymentStore.getApplicationPaymentData);
+const customPaymentData = computed(() => paymentStore.getApplicationCustomPaymentData);
 
 // Payemnt Proccessed Status
 const paymentProccessed = ref();
 
 // Processing Payment loader
 const procesingPayment = ref(false);
+const showPaymentLoader = ref(false);
 
 // Signatures Form Ref
 const signaturesFormRef = ref(null);
@@ -45,7 +63,31 @@ const payMethod = ref("CC");
 // Payment Type (Recurring or One Time)
 const paymentType = ref("down_payment");
 
-watch(paymentData, (newPaymentData) => {
+const paymentOption = ref("amountDue")
+const customAmountEntered = ref(null);
+const cardloader = ref(false);
+
+const debouncedInput = ref('')
+let debounceTimer = null;
+const debounceHandleinput = () => {
+  clearTimeout(debounceTimer)
+  debounceTimer = setTimeout(() => {
+    debouncedInput.value = customAmountEntered.value
+    if (debouncedInput.value) {
+      cardloader.value = true;
+      paymentStore.getPaymentdata(route.params.uid, debouncedInput.value);
+      setTimeout(() => {
+        cardloader.value = false;
+      },15000)
+    }
+  }, 3000)
+}
+
+watchEffect(() => {
+  return () => clearTimeout(debounceTimer)
+})
+
+watch([paymentData, paymentOption], ([newPaymentData, newPaymentOption]) => {
   // Set paymentType based on applicaton status
   status.value = newPaymentData.status;
   if (status.value === 'activated' || status.value === 'latePayment' || status.value === 'intentToCancel') {
@@ -53,8 +95,17 @@ watch(paymentData, (newPaymentData) => {
   } else {
     paymentType.value = 'down_payment';
   }
+  if (props.makePayment && paymentType.value !== 'down_payment') {
+    paymentType.value = 'monthly_payment';
+  }
+  if (status.value === 'pendingApproval' && newPaymentData.payment_details.number_of_monthly_payments_due > 0) {
+    paymentType.value = 'monthly_payment';
+  }
+  if (newPaymentOption != 'customAmount') {
+    customAmountEntered.value = null;
+  }
 
-}, { immediate: true }); 
+}, { immediate: true });
 
 // Validation Schema for Credit Card
 const validationSchemaCard = yup.object({
@@ -136,22 +187,22 @@ const getImageUrl = (providerShortName) => {
 
 // Setting the payment type value
 const setPaymentType = (type) => {
-      paymentType.value = type;
+  paymentType.value = type;
 };
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
-  if (status === 'quoteAccepted') {
+  if (status.value === 'quoteAccepted') {
     // check Required signature
     if (!(await signaturesFormRef.value.signatureCheck())) {
       return;
     }
     // Get Signature File
     const signatureFile = await signaturesFormRef.value.getSignatureFile();
-
+  
     // upload Signature File
     const signFileName = await fileUpload.uploadFile(signatureFile);
-
+  
     // attach signature to Insure
     const signUploaded = await fileUpload.uploadSignInsured(
       signFileName,
@@ -173,7 +224,13 @@ const onSubmit = async (formData) => {
     paymentType: paymentType.value,
     paymentMethod: payMethod.value,
     notes: formData.paymentData.notes,
+
   };
+
+  // Check if there is custom amount
+  if (customAmountEntered.value !== null) {
+    paymentData.customAmount = customAmountEntered.value;
+  }
 
   // Check if payment method is Credit Card
   if (payMethod.value == "CC") {
@@ -196,9 +253,17 @@ const onSubmit = async (formData) => {
   }
   // Set processing to true
   procesingPayment.value = true;
+  showPaymentLoader.value = true;
 
   // Save insured information
   paymentProccessed.value = await paymentStore.submitPayment(paymentData);
+
+  if ((props.makePayment || props.setupAutoPay) && paymentProccessed.value) {
+    window.location.reload();
+  }
+  if (!paymentProccessed.value || !props.usePaymentLoader) {
+    showPaymentLoader.value = false;
+  }
 
   // Set processing to false
   procesingPayment.value = false;
@@ -214,17 +279,20 @@ onBeforeMount(() => {
   <div>
     <div class="card mt-4 mb-5 boxShadow cardPavo">
       <h5 class="card-header">
-        <div class="float-start">Payment Details</div>
+        <div class="float-start" v-if="props.makePayment">Make Payment</div>
+        <div class="float-start" v-else-if="props.setupAutoPay">Setup Autopay</div>
+        <div class="float-start" v-else>Payment Details</div>
       </h5>
 
       <!-- Show Loader while getting data -->
       <MainLoading v-if="!paymentData && paymentData != false" />
 
       <!-- Show Loader while getting data -->
-      <PaymentLoader v-else-if="procesingPayment" />
+      <PaymentLoader v-else-if="procesingPayment || showPaymentLoader" />
 
       <!-- Payment Succeed  -->
-      <PaymentSucceed v-else-if="paymentProccessed" :paymentType="paymentType" />
+      <PaymentSucceed v-else-if="paymentProccessed && !props.setupAutoPay && !props.makePayment"
+        :paymentType="paymentType" />
 
       <!-- Payment Issue  -->
       <PaymentIssue v-else-if="paymentProccessed == false || paymentData == false" />
@@ -232,12 +300,12 @@ onBeforeMount(() => {
       <!-- When getting data show -->
       <div class="card-body py-4" v-else>
         <!-- Selection between Credit Card Payment and ACH -->
-        <div class="row">
+        <div class="row" v-if="!props.makePayment && !props.setupAutoPay">
           <div class="offset-lg-3 col-sm-6 col-lg-3">
             <img class="py-5 px-4" :src="getImageUrl(paymentData.provider)" alt="Provider Image"
               style="max-width: 100%" />
-            <button v-if="paymentData.status === 'quoteAccepted'" @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button"
-              class="btn btn-primary">
+            <button v-if="paymentData.status === 'quoteAccepted'"
+              @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button" class="btn btn-primary">
               View Quote
             </button>
           </div>
@@ -246,7 +314,7 @@ onBeforeMount(() => {
             <ul class="list-unstyled">
               <li>
                 <b>Insured :</b>
-                {{ paymentData.insured }}
+                {{ paymentData.insured.name }}
               </li>
               <li>
                 <b>Amount financed :</b>
@@ -273,27 +341,62 @@ onBeforeMount(() => {
         </div>
 
         <!-- Payment Type -->
-        <div class="row mt-4"  v-if="paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel'">
-          <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Type</h6>
-          <div class="offset-lg-3 col-sm-6 col-lg-3">
-            <div class="card clickable" :class="{ activePayment: paymentType == 'recurring_scheduled' }" @click="setPaymentType('recurring_scheduled')">
-              <div class="card-body">
-                <h5 class="card-title">Recurring Payment</h5>
-                <hr />
-                <p>Your chosen Payment Method will be charged each month for the amount of your Monthly Payment plus fees</p>
-                <br/>
+        <div v-if="!props.makePayment && !props.setupAutoPay">
+          <div class="row mt-4"
+            v-if="paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel'">
+            <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Type</h6>
+            <div class="offset-lg-3 col-sm-6 col-lg-3">
+              <div class="card clickable" :class="{ activePayment: paymentType == 'recurring_scheduled' }"
+                @click="setPaymentType('recurring_scheduled')">
+                <div class="card-body">
+                  <h5 class="card-title">Recurring Payment</h5>
+                  <hr />
+                  <p>Your chosen Payment Method will be charged each month for the amount of your Monthly Payment plus
+                    fees</p>
+                  <br />
 
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-3 col-sm-6">
+              <div class="card clickable" :class="{ activePayment: paymentType == 'monthly_payment' }"
+                @click="setPaymentType('monthly_payment')">
+                <div class="card-body">
+                  <h5 class="card-title">One Time Payment</h5>
+                  <hr />
+                  <p>
+                    You will make one payment towards your Monthly Payment amount.
+                    You will be required to do this each month untill all payments are completed</p>
+                </div>
               </div>
             </div>
           </div>
-          <div class="col-lg-3 col-sm-6">
-            <div class="card clickable" :class="{ activePayment: paymentType == 'monthly_payment' }" @click="setPaymentType('monthly_payment')">
-              <div class="card-body">
-                <h5 class="card-title">One Time Payment</h5>
-                <hr />
-                <p>
-                  You will make one payment towards your Monthly Payment amount. 
-                  You will be required to do this each month untill all payments are completed</p>
+        </div>
+
+        <div v-if="props.makePayment">
+          <div class="row mt-4">
+            <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Amount</h6>
+            <div class="col-lg-6 offset-lg-3">
+              <label v-if="customPaymentData">
+                <input class="form-check-input mb-2 me-1" type="radio" value="amountDue" v-model="paymentOption"
+                  id="amountDueID" />
+                Amount Due: ({{ formatCurrency(customPaymentData.payment_details.amount) }})
+              </label>
+              <label v-else>
+                <input class="form-check-input mb-2 me-1" type="radio" value="amountDue" v-model="paymentOption"
+                  id="amountDueID" />
+                Amount Due: ({{ formatCurrency(paymentData.payment_details.amount) }})
+              </label>
+              <br />
+              <div class="form-check d-flex align-items-center">
+                <label class="form-check-label" for="customAmount">
+                  <input class="form-check-input" type="radio" value="customAmount" v-model="paymentOption"
+                    id="customAmount" />
+                  Custom Amount
+                </label>
+                <input v-if="paymentOption === 'customAmount'" class="form-control ms-2" type="number"
+                  placeholder="Enter amount" style="width: auto;" v-model="customAmountEntered"
+                  @input="debounceHandleinput" id="customAmountInput" />
               </div>
             </div>
           </div>
@@ -304,30 +407,46 @@ onBeforeMount(() => {
           <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Method</h6>
           <div class="offset-lg-3 col-sm-6 col-lg-3">
             <div class="card clickable" :class="{ activePayment: payMethod == 'CC' }" @click="payMethod = 'CC'">
-              <div class="card-body">
+              <div v-if="cardloader">
+                <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
+              </div>
+              <div class="card-body" v-else>
                 <h5 class="card-title">Credit Card</h5>
                 <hr />
                 <ul class="list-unstyled">
                   <li>
                     Amount
-                    <span class="float-end">
+                    <span class="float-end" v-if="customAmountEntered !== null">
                       {{ formatCurrency(paymentData.payment_details.amount) }}
+                    </span>
+                    <span class="float-end" v-else>
+                      {{ formatCurrency(customPaymentData.payment_details.amount) }}
                     </span>
                   </li>
                   <li>
                     Fee
-                    <span class="float-end">
+                    <span class="float-end" v-if="customAmountEntered !== null">
                       {{
                         formatCurrency(
                           paymentData.payment_details.fees.creditCardPayerFee
                         )
                       }}
                     </span>
+                    <span class="float-end" v-else>
+                      {{
+                        formatCurrency(
+                          customPaymentData.payment_details.fees.creditCardPayerFee
+                        )
+                      }}
+                    </span>
                   </li>
                   <li>
                     Total
-                    <span class="float-end">
+                    <span class="float-end" v-if="customAmountEntered !== null">
                       {{ formatCurrency(paymentData.payment_details.total.cc) }}
+                    </span>
+                    <span class="float-end" v-else>
+                      {{ formatCurrency(customPaymentData.payment_details.total.cc) }}
                     </span>
                   </li>
                 </ul>
@@ -336,31 +455,49 @@ onBeforeMount(() => {
           </div>
           <div class="col-lg-3 col-sm-6">
             <div class="card clickable" :class="{ activePayment: payMethod == 'ACH' }" @click="payMethod = 'ACH'">
-              <div class="card-body">
+              <div v-if="cardloader">
+                <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
+              </div>
+              <div class="card-body" v-else>
                 <h5 class="card-title">ACH</h5>
                 <hr />
                 <ul class="list-unstyled">
                   <li>
                     Amount
-                    <span class="float-end">
+                    <span class="float-end" v-if="customAmountEntered !== null">
                       {{ formatCurrency(paymentData.payment_details.amount) }}
+                    </span>
+                    <span class="float-end" v-else>
+                      {{ formatCurrency(customPaymentData.payment_details.amount) }}
                     </span>
                   </li>
                   <li>
                     Fee
-                    <span class="float-end">
+                    <span class="float-end" v-if="customAmountEntered !== null">
                       {{
                         formatCurrency(
                           paymentData.payment_details.fees.achPayerFee
                         )
                       }}
                     </span>
+                    <span class="float-end" v-else>
+                      {{
+                        formatCurrency(
+                          customPaymentData.payment_details.fees.achPayerFee
+                        )
+                      }}
+                    </span>
                   </li>
                   <li>
                     Total
-                    <span class="float-end">
+                    <span class="float-end" v-if="customAmountEntered !== null">
                       {{
                         formatCurrency(paymentData.payment_details.total.ach)
+                      }}
+                    </span>
+                    <span class="float-end" v-else>
+                      {{
+                        formatCurrency(customPaymentData.payment_details.total.ach)
                       }}
                     </span>
                   </li>
@@ -444,7 +581,8 @@ onBeforeMount(() => {
               </div>
 
               <!-- Signature -->
-              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" v-if="paymentData.status === 'quoteAccepted'" />
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+                v-if="paymentData.status === 'quoteAccepted'" />
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted'">
@@ -524,7 +662,8 @@ onBeforeMount(() => {
               </div>
 
               <!-- Signature -->
-              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" v-if="paymentData.status === 'quoteAccepted'" />
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+                v-if="paymentData.status === 'quoteAccepted'" />
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted'">

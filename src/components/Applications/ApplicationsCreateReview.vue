@@ -1,6 +1,6 @@
 <script setup>
 import router from "@/router";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
 import { findLOB, findCarrier, findIntermediary } from "@/utils/arraySortFind";
@@ -21,6 +21,7 @@ const currentApplication = computed(
 const intermediaries = computed(
   () => intermediariesStore.getIntermediaries
 );
+const checkDirectAppointment = ref(false);
 
 
 // Get Response application data and Uid
@@ -39,7 +40,20 @@ const validationSchema = yup.object({
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
+
+  const allChecked = currentApplication.value.policies.every(policy => {
+    return policy.intermediaryUid !== '0' || policy.directAppointment;
+  });
+  if (!allChecked) {
+    checkDirectAppointment.value = true;
+    return;
+  }
+  // Save latest data of policies
+  applicationStore.savePolicyData(currentApplication.value.policies);
+
+  // Create application
   await applicationStore.createApplication(formData.brokerSignatureEmail);
+
   if (applicationResponseUid.value.length > 0) {
     router.push({
       name: "applicationdetails",
@@ -52,12 +66,10 @@ const onSubmit = async (formData) => {
 <template>
   <div>
     <!-- if no policy or insured information has been completed -->
-    <div
-      v-if="
-        !currentApplication.insured.contact ||
-        currentApplication.policies.length == 0
-      "
-    >
+    <div v-if="
+      !currentApplication.insured.contact ||
+      currentApplication.policies.length == 0
+    ">
       Please complete Insured and Policy Information
     </div>
 
@@ -73,10 +85,7 @@ const onSubmit = async (formData) => {
               <div class="striped-row-title striped-row">
                 <h6 class="card-subtitle">Name Insured</h6>
               </div>
-              <div
-                class="striped-row"
-                v-if="currentApplication.insured.contact"
-              >
+              <div class="striped-row" v-if="currentApplication.insured.contact">
                 {{ currentApplication.insured.contact.name }}
               </div>
             </div>
@@ -86,10 +95,7 @@ const onSubmit = async (formData) => {
               <div class="striped-row-title striped-row">
                 <h6 class="card-subtitle">Insured Email</h6>
               </div>
-              <div
-                class="striped-row"
-                v-if="currentApplication.insured.contact"
-              >
+              <div class="striped-row" v-if="currentApplication.insured.contact">
                 {{ currentApplication.insured.contact.email }}
               </div>
             </div>
@@ -99,10 +105,7 @@ const onSubmit = async (formData) => {
               <div class="striped-row-title striped-row">
                 <h6 class="card-subtitle">Insured Phone</h6>
               </div>
-              <div
-                class="striped-row"
-                v-if="currentApplication.insured.contact"
-              >
+              <div class="striped-row" v-if="currentApplication.insured.contact">
                 {{ currentApplication.insured.contact.phone }}
               </div>
             </div>
@@ -112,10 +115,7 @@ const onSubmit = async (formData) => {
               <div class="striped-row-title striped-row">
                 <h6 class="card-subtitle">Address</h6>
               </div>
-              <div
-                class="striped-row"
-                v-if="currentApplication.insured.address"
-              >
+              <div class="striped-row" v-if="currentApplication.insured.address">
                 {{ currentApplication.insured.address.address1 }}
               </div>
             </div>
@@ -125,10 +125,7 @@ const onSubmit = async (formData) => {
               <div class="striped-row-title striped-row">
                 <h6 class="card-subtitle">City</h6>
               </div>
-              <div
-                class="striped-row"
-                v-if="currentApplication.insured.address"
-              >
+              <div class="striped-row" v-if="currentApplication.insured.address">
                 {{ currentApplication.insured.address.city }}
               </div>
             </div>
@@ -138,10 +135,7 @@ const onSubmit = async (formData) => {
               <div class="striped-row-title striped-row">
                 <h6 class="card-subtitle">State</h6>
               </div>
-              <div
-                class="striped-row"
-                v-if="currentApplication.insured.address"
-              >
+              <div class="striped-row" v-if="currentApplication.insured.address">
                 {{ currentApplication.insured.address.state }}
               </div>
             </div>
@@ -151,10 +145,7 @@ const onSubmit = async (formData) => {
               <div class="striped-row-title striped-row">
                 <h6 class="card-subtitle">Zipcode</h6>
               </div>
-              <div
-                class="striped-row"
-                v-if="currentApplication.insured.address"
-              >
+              <div class="striped-row" v-if="currentApplication.insured.address">
                 {{ currentApplication.insured.address.zip }}
               </div>
             </div>
@@ -163,11 +154,8 @@ const onSubmit = async (formData) => {
       </div>
 
       <!-- Policies Info -->
-      <div
-        class="card text-bg-light mb-4 cardPavo boxShadow"
-        v-for="(policy, key) in currentApplication.policies"
-        :key="key"
-      >
+      <div class="card text-bg-light mb-4 cardPavo boxShadow" v-for="(policy, key) in currentApplication.policies"
+        :key="key">
         <div class="card-header">Policy {{ key + 1 }}</div>
         <div class="card-body card-body pb-4 striped-card">
           <div class="row">
@@ -301,6 +289,19 @@ const onSubmit = async (formData) => {
                 {{ policy.hasFilings ? "Yes" : "No" }}
               </div>
             </div>
+
+            <!-- Has  Direct Appointment - No Wholesaler/GA -->
+            <div class="p-0">
+              <div class="striped-row" v-if="policy && policy.intermediaryUid == '0'">
+                <label :for="`pucDirectAppointment_${key}`">
+                  <input type="checkbox" class="form-check-input me-2" v-model="policy.directAppointment" />
+                  <b>I confirm direct appointment with carrier, no GA or Wholesaler for the account</b>
+                </label>
+                <div class="text-danger"
+                  v-if="!policy.directAppointment && policy.intermediaryUid === '0' && checkDirectAppointment">Please
+                  confirm direct appointment with carrier</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -309,12 +310,7 @@ const onSubmit = async (formData) => {
         <!-- Insured Email -->
         <div class="col-lg-4">
           <div class="form-floating mb-3">
-            <Field
-              name="brokerSignatureEmail"
-              id="brokerSignatureEmail"
-              class="form-control"
-              placeholder
-            />
+            <Field name="brokerSignatureEmail" id="brokerSignatureEmail" class="form-control" placeholder />
             <label for="brokerSignatureEmail">Signing Broker Email</label>
             <ErrorMessage class="text-danger" name="brokerSignatureEmail" />
           </div>
@@ -334,6 +330,7 @@ const onSubmit = async (formData) => {
 .striped-row {
   padding: 5px 0px 16px 16px;
 }
+
 .striped-row-title {
   background-color: #efefef;
   padding: 12px 16px;
