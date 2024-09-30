@@ -274,10 +274,13 @@ watch(applicationData, (newValue) => {
           <div class="card my-2 flex-fill">
             <div class="card-body">
               <div class="row">
-                <div :class="financeDetails.quoteAccepted ? 'col-7' : 'col-12'">
-                  <h5 class="card-title subTitle">Financing Info</h5>
+                  <div class="d-flex">
+                    <h5 class="card-title subTitle mb-0">Financing Info</h5>
+                    <img  v-if="financeDetails.quoteAccepted" class="responsive-image ms-auto" :src="getImageUrl(financeDetails.providerShortName)" alt="Provider Image" />
+                  </div>
+
                   <div v-if="!financeDetails.quoteAccepted">
-                    <p class="card-subtitle mb-2 text-body-secondary">
+                    <p class="card-subtitle mb-2 text-body-secondary mt-3">
                       No quote has been selected yet
                     </p>
                     Signature requests will be send to:
@@ -309,10 +312,6 @@ watch(applicationData, (newValue) => {
                   <h6 v-if="financeDetails.quoteAccepted" class="card-subtitle mb-2 text-body-secondary">
                     <small><i>* Does not include endorsements</i></small>
                   </h6>
-                </div>
-                <div v-if="financeDetails.quoteAccepted" class="col-5 d-flex ">
-                  <img class="responsive-image ms-auto" :src="getImageUrl(financeDetails.providerShortName)" alt="Provider Image" />
-                </div>
               </div>
             </div>
           </div>
@@ -378,25 +377,7 @@ table thead th {
   color: #006269 !important;
 }
 .responsive-image{
-max-width: 100%; 
-max-height: 27%;
-}
-@media (min-width: 1200px) and (max-width: 1399px) {
-    .responsive-image {
-        max-width: 100%;
-        max-height: 18%;
-    }
-}
-@media (min-width: 992px) and (max-width: 1199px) {
-    .responsive-image {
-        max-width: 100%;
-        max-height: 13%;
-    }
-}
-@media(max-width: 449px) {
-    .responsive-image {
-        max-width: 90%;
-        max-height: 15%;
-    }
+max-width: 30%; 
+max-height: 100%;
 }
 </style>
