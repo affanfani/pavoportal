@@ -28,6 +28,10 @@ const signaturesFormRef = ref(null);
 const quoteSend = ref(false);
 const selectedQuote = ref("");
 const emailQuotesSelected = ref(false);
+const activeQuote = ref(null);
+const selectedDownPaymentType = ref('pavo-provide');
+const fileRequired = ref(false);
+const selectedFile = ref(null);
 
 // validation and Form scheme
 const validationSchema = yup.object({
@@ -94,21 +98,21 @@ const getImageUrl = (providerShortName) => {
   }
 };
 
-const imageStyle = (providerShortName) => {
+const imageStyle = (providerShortName, height) => {
   if (providerShortName == "stetson") {
     return {
       maxWidth: "80%",
-      maxHeight: "75px",
+      maxHeight: height,
     }
   } else if (providerShortName == "input1") {
     return {
       maxWidth: "90%",
-      maxHeight: "75px",
+      maxHeight: height,
     }
   }
   return {
     maxWidth: "50%",
-    maxHeight: "75px",
+    maxHeight: height,
   };
 };
 
@@ -117,46 +121,86 @@ const handleSelectQuote = (quoteUid) => {
   signatureRequest.value = true;
 };
 
+const setActiveQuote = (quoteUid) => {
+  activeQuote.value = quoteUid;
+};
+
+const onFileUpload = async (event) => {
+  const file = event.target.files[0];
+  if (file) {
+    const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + file.name.slice(file.name.lastIndexOf('.'));
+    const renamedFile = new File([file], newFileName, { type: file.type });
+    selectedFile.value = renamedFile;
+  }
+};
+
 const handleSignQuote = async () => {
   // check Required signature
-  if (!(await signaturesFormRef.value.signatureCheck())) {
-    return;
-  }
-
-  quoteSend.value = true;
-
-  // Go back to prev view
-  signatureRequest.value = false;
-
-  if (signaturesFormRef.value.selectedSignatureOption !== "signatureExists") {
-    // Check and Get Signature File
-    const signatureFile = await signaturesFormRef.value.getSignatureFile();
-
-    // upload Signature File
-    const signFileName = await fileUpload.uploadFile(signatureFile);
-
-    // attach signature to UserEmail
-    const signUploaded = await fileUpload.uploadSignAgent(signFileName);
-
-    // If Signature File is null, show error
-    if (signFileName === null || signUploaded === null) {
-      toastStore.showToastNotification(
-        "Signature Error",
-        "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
-      );
+  if (!activeQuote.value) {
+    if (!(await signaturesFormRef.value.signatureCheck())) {
       return;
+    }
+
+    quoteSend.value = true;
+
+    // Go back to prev view
+    signatureRequest.value = false;
+
+    if (signaturesFormRef.value.selectedSignatureOption !== "signatureExists") {
+      // Check and Get Signature File
+      const signatureFile = await signaturesFormRef.value.getSignatureFile();
+
+      // upload Signature File
+      const signFileName = await fileUpload.uploadFile(signatureFile);
+
+      // attach signature to UserEmail
+      const signUploaded = await fileUpload.uploadSignAgent(signFileName);
+
+      // If Signature File is null, show error
+      if (signFileName === null || signUploaded === null) {
+        toastStore.showToastNotification(
+          "Signature Error",
+          "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+        );
+        return;
+      }
+    }
+    await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted");
+  }
+  else {
+    if (!selectedFile.value) {
+      fileRequired.value = true;
+      return
+    }
+    const signedPfaName = await fileUpload.uploadFile(selectedFile.value);
+    
+    if (signedPfaName === null) {
+        toastStore.showToastNotification(
+          "File Upload Error",
+          "We are having issues with uploading your Financing Agreement.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+        );
+        return;
+    }
+    
+    if (selectedDownPaymentType.value === 'agency-comfirm') {
+      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true);
+    }
+    else {
+      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true);
     }
   }
 
-  await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value);
-
   for (let quote of props.applicationData.quotes) {
-    if (quote.uid === selectedQuote.value) {
-      localFinanceDetails.quoteAccepted = true;
+    if (quote.uid === selectedQuote.value || quote.uid === activeQuote.value) {
       localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
       localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
       localFinanceDetails.numberOfPayments = quote.quoteTerms.numberOfPayments;
       localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
+      if (selectedDownPaymentType.value === 'agency-comfirm'){
+        localFinanceDetails.pendingApproval = true;
+      }
+      else{localFinanceDetails.quoteAccepted = true; }
+      
     }
   }
   emit("update-finance", localFinanceDetails);
@@ -164,8 +208,12 @@ const handleSignQuote = async () => {
 
 const handleChangeQuote = () => {
   selectedQuote.value = "";
+  activeQuote.value = null;
   quoteSend.value = false;
   signatureRequest.value = false;
+  fileRequired.value = false;
+  selectedDownPaymentType.value = "pavo-provide";
+  selectedFile.value = null;
 };
 
 
@@ -207,42 +255,26 @@ const handleSendQuotes = async (formData) => {
           By clicking " Sign Now " you are submiting this Finance Agreement to
           us for processing and acceptance.
         </p>
-        <button
-          @click="handleChangeQuote()"
-          type="button"
-          class="btn btn-secondary me-5"
-        >
+        <button @click="handleChangeQuote()" type="button" class="btn btn-secondary me-5">
           Cancel
         </button>
-        <button
-          @click="handleSignQuote()"
-          type="button"
-          class="btn btn-primary ms-5"
-        >
+        <button @click="handleSignQuote()" type="button" class="btn btn-primary ms-5">
           Sign Now
         </button>
       </div>
 
       <!-- Display Select Quote options -->
-      <div
-        v-else-if="
-          applicationData &&
-          applicationData.quotes.length > 0 &&
-          filteredQuotes.length > 0 &&
-          signatureRequest == false
-        "
-      >
+      <div v-else-if="
+        applicationData &&
+        applicationData.quotes.length > 0 &&
+        filteredQuotes.length > 0 &&
+        signatureRequest == false
+      ">
         <div class="row justify-content-center">
-          <div
-            v-for="quote in filteredQuotes"
-            :key="quote.uid"
-            class="col-lg-4"
-          >
-            <div class="card my-2 boxShadow text-center position-relative">
-              <div
-                v-if="isSending(quote.uid)"
-                class="card disabled-overlay d-grid align-items-center justify-content-center"
-              >
+          <div v-for="quote in filteredQuotes" :key="quote.uid" class="col-lg-4">
+            <div :class="'card my-2 boxShadow text-center position-relative ' + (activeQuote ? 'card-height' : '')">
+              <div v-if="isSending(quote.uid)"
+                class="card disabled-overlay d-grid align-items-center justify-content-center">
                 <div class="text-center">
                   <div class="spinner-grow text-success mt-3" role="status">
                     <span class="visually-hidden"></span>
@@ -250,75 +282,107 @@ const handleSendQuotes = async (formData) => {
                 </div>
               </div>
               <div class="card-body">
-                <h5 class="card-title" style="height: 75px">
-                  <img
-                    :src="getImageUrl(quote.providerShortName)"
-                    alt="Provider Image"
-                    :style="imageStyle(quote.providerShortName)"
-                  />
-                </h5>
+                <!-- The main information about quotes is here -->
+                <div :class="{ 'disabled-card': activeQuote !== quote.uid && activeQuote }"
+                  v-if="activeQuote !== quote.uid">
+                  <h5 class="card-title" style="height: 75px">
+                    <img :src="getImageUrl(quote.providerShortName)" alt="Provider Image"
+                      :style="imageStyle(quote.providerShortName, '75px')" />
+                  </h5>
+                  <ul class="list-unstyled mt-3">
+                    <li>
+                      Down Payment :
+                      {{ formatCurrency(quote.quoteTerms.dueAtSigning) }}
+                    </li>
+                    <li>
+                      Number of Payments :
+                      {{ quote.quoteTerms.numberOfPayments }}
+                    </li>
+                    <li>
+                      Monthly installments :
+                      {{ formatCurrency(quote.quoteTerms.paymentAmount) }}
+                    </li>
+                    <li>
+                      APR :
+                      {{ quote.quoteTerms.effectiveApr.toFixed(2) }} %
+                    </li>
+                  </ul>
+                  <ul class="list-inline p-0 my-0 mb-2">
+                    <li class="list-inline-item">
+                      <button @click="handleSelectQuote(quote.uid)" type="button" class="btn btn-primary"
+                        :id="'selectQuoteButton_' + quote.uid">
+                        Sign in PAVO
+                      </button>
+                    </li>
+                    <li class="list-inline-item mt-2">
+                      <button type="button" class="btn btn-primary" @click="setActiveQuote(quote.uid)">Upload
+                        Signed</button>
+                    </li>
+                  </ul>
+                  <button @click="handleDownloadQuote(quote.pfa)" type="button" class="btn btn-link"
+                    :id="'DownloadQuoteButton_' + quote.uid">
+                    View PFA Quote
+                  </button>
+                </div>
 
-                <ul class="list-unstyled mt-3">
-                  <li>
-                    Down Payment :
-                    {{ formatCurrency(quote.quoteTerms.dueAtSigning) }}
-                  </li>
-                  <li>
-                    Number of Payments :
-                    {{ quote.quoteTerms.numberOfPayments }}
-                  </li>
-                  <li>
-                    Monthly installments :
-                    {{ formatCurrency(quote.quoteTerms.paymentAmount) }}
-                  </li>
-                  <li>
-                    APR :
-                    {{ quote.quoteTerms.effectiveApr.toFixed(2) }} %
-                  </li>
-                </ul>
-                <ul class="list-inline p-0 my-0">
-                  <li class="list-inline-item">
-                    <button
-                      @click="handleSelectQuote(quote.uid)"
-                      type="button"
-                      class="btn btn-primary"
-                      :id="'selectQuoteButton_' + quote.uid"
-                    >
-                      Select Quote
-                    </button>
-                  </li>
-                  <li class="list-inline-item mt-2">
-                    <button
-                      @click="handleDownloadQuote(quote.pfa)"
-                      type="button"
-                      class="btn btn-primary"
-                      :id="'DownloadQuoteButton_' + quote.uid"
-                    >
-                      View Quote
-                    </button>
-                  </li>
-                </ul>
+                <!-- To upload signed pfa document -->
+                <div v-if="activeQuote === quote.uid">
+                  <h5 class="card-title" style="height: 45px">
+                    <img :src="getImageUrl(quote.providerShortName)" alt="Provider Image"
+                      :style="imageStyle(quote.providerShortName, '45px')" />
+                  </h5>
+                  <ul class="list-unstyled mt-3">
+                    <li :class="fileRequired? 'mb-2' : 'mb-4'">
+                      <div class="upload-signed-pfa d-flex justify-content-center align-items-center py-3 px-2">
+                        <input type="file" ref="fileInput" @change="onFileUpload" class="d-none" />
+                        <button @click="() => $refs.fileInput[0].click()" class="btn btn-sm btn-secondary">
+                          Drag Signed PFA or Select file from device
+                        </button>
+                      </div>
+                      <h6 class="text-danger text-start" v-if="fileRequired">*File is required</h6>
+                    </li>
+                    <li>
+                      <div class="text-start">
+                        Select Down Payment Option:
+                        <label>
+                          <Field type="radio" name="down-payment-option" value="agency-comfirm"
+                            v-model="selectedDownPaymentType" class="form-check-input" />
+                          Agency confirms down payment was collected
+                        </label>
+                        <label>
+                          <Field type="radio" name="down-payment-option" value="pavo-provide"
+                            v-model="selectedDownPaymentType" class="form-check-input" />
+                          PAVO to provide payment link
+                        </label>
+                      </div>
+                    </li>
+                  </ul>
+                  <ul class="list-inline p-0 my-0 mb-2">
+                    <li class="list-inline-item">
+                      <button type="button" class="btn btn-secondary" @click="handleChangeQuote">
+                        Cancel
+                      </button>
+                    </li>
+                    <li class="list-inline-item mt-2">
+                      <button type="button" class="btn btn-primary" @click="handleSignQuote()">
+                        Update
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+
               </div>
             </div>
           </div>
         </div>
         <div class="row justify-content-center">
           <div class="col-lg-4 text-center mt-3">
-            <Form
-              @submit="handleSendQuotes"
-              :validation-schema="validationSchema"
-              v-if="isEmailQuotesSelected() && !isQuoteAccepted()"
-              class="d-flex flex-column"
-            >
+            <Form @submit="handleSendQuotes" :validation-schema="validationSchema"
+              v-if="isEmailQuotesSelected() && !isQuoteAccepted()" class="d-flex flex-column">
               <div class="d-flex flex-grow-1">
                 <div class="form-floating flex-grow-1">
-                  <Field
-                    :value="applicationData.insuredSignatureEmail"
-                    name="EmailQuotesEmail"
-                    id="EmailQuotesEmail"
-                    class="form-control"
-                    placeholder="Email for Quotes"
-                  />
+                  <Field :value="applicationData.insuredSignatureEmail" name="EmailQuotesEmail" id="EmailQuotesEmail"
+                    class="form-control" placeholder="Email for Quotes" />
                   <label for="EmailQuotesEmail">Email for Quotes</label>
                 </div>
                 <button type="submit" class="btn btn-info ms-2">Send</button>
@@ -327,12 +391,8 @@ const handleSendQuotes = async (formData) => {
             </Form>
             <ul class="list-inline p-0 m-0">
               <li class="list-inline-item">
-                <button
-                  @click="handleEmailQuotes()"
-                  type="button"
-                  class="btn btn-info"
-                  v-if="!isQuoteAccepted() && !isEmailQuotesSelected()"
-                >
+                <button @click="handleEmailQuotes()" type="button" class="btn btn-info"
+                  v-if="!isQuoteAccepted() && !isEmailQuotesSelected()">
                   Email Quotes
                 </button>
               </li>
@@ -369,5 +429,20 @@ const handleSendQuotes = async (formData) => {
 .alert.alert-warning {
   max-width: 480px;
   margin: auto;
+}
+
+.upload-signed-pfa {
+  border: 1px dashed black;
+}
+
+.disabled-card {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+@media (max-width: 1200px) {
+  .card-height {
+    height: 350px !important;
+  }
 }
 </style>

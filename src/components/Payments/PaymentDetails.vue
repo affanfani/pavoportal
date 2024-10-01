@@ -192,7 +192,7 @@ const setPaymentType = (type) => {
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
-  if (status.value === 'quoteAccepted') {
+  if (status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed) {
     // check Required signature
     if (!(await signaturesFormRef.value.signatureCheck())) {
       return;
@@ -596,10 +596,10 @@ onBeforeMount(() => {
 
               <!-- Signature -->
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
-                v-if="paymentData.status === 'quoteAccepted'" />
+                v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
 
               <!-- Submit button -->
-              <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted'">
+              <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
                 <p>
                   By clicking " Sign and Submit Payment ", I authorize
                   {{ paymentData.provider }} to debit my account.
@@ -677,10 +677,10 @@ onBeforeMount(() => {
 
               <!-- Signature -->
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
-                v-if="paymentData.status === 'quoteAccepted'" />
+                v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
 
               <!-- Submit button -->
-              <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted'">
+              <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
                 <p>
                   By clicking " Sign and Submit Payment ", I authorize
                   {{ paymentData.provider }} to debit my account.
