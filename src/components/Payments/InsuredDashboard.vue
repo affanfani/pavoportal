@@ -240,7 +240,7 @@ onBeforeMount(() => {
               </div>
               <h2 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.payment_details.amount) }}</h2>
-              <h2 v-if="paymentData">{{
+              <h2 v-else>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h2>
               
               <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
@@ -282,18 +282,21 @@ onBeforeMount(() => {
               <h3 v-else>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h3>
               <p><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
-              <p>
+              <button v-if="paymentData.payment_details.number_of_monthly_payments_past_due > 1" @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                  Make Payment
+              </button>
+              <p v-else>
                 No action required!<br />
                 Your payment has been scheduled.
               </p>
             </div>
             <div class="text-center"
               v-else-if="paymentData.status === 'pendingApproval'">
-              <h5 class="mb-4">Please check back in a couple of days!</h5>
-              <p class="mb-4">
+              <h5 class="mb-3 mt-4">Please check back in a couple of days!</h5>
+              <p class="mb-3">
                 Your Down Payment has been received and your loan is pending approval. 
               </p>
-              <p> 
+              <p > 
                 Once approved, you will be able to set up Autopay or make individual payments towards your monthly amount due.
               </p>
             </div>
