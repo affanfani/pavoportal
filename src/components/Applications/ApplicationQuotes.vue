@@ -174,11 +174,19 @@ const handleSignQuote = async () => {
     }
     const signedPfaName = await fileUpload.uploadFile(selectedFile.value);
     
+    if (signedPfaName === null) {
+        toastStore.showToastNotification(
+          "File Upload Error",
+          "We are having issues with uploading your Financing Agreement.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+        );
+        return;
+    }
+    
     if (selectedDownPaymentType.value === 'agency-comfirm') {
-      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval");
+      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true);
     }
     else {
-      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted");
+      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true);
     }
   }
 

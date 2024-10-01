@@ -326,7 +326,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // Accept Quote
-    async acceptQuote(applicationUid, quoteUid, applicationStatus) {
+    async acceptQuote(applicationUid, quoteUid, applicationStatus, pfaSigned = false) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -342,6 +342,7 @@ export const useApplicationStore = defineStore("application", {
             "/accept",
             {
               applicationStatus: applicationStatus,
+              pfaSigned: pfaSigned
             },
           {
             headers: {
