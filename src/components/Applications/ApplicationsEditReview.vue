@@ -24,17 +24,9 @@ const intermediaries = computed(
   () => intermediariesStore.getIntermediaries
 );
 const checkDirectAppointment = ref(false);
-// validation and Form scheme
-const validationSchema = yup.object({
-  brokerSignatureEmail: yup
-    .string()
-    .email()
-    .required()
-    .label("Broker Signature Email"),
-});
 
 // Gets form data on submit and post
-const onSubmit = async (formData) => {
+const onSubmit = async () => {
   const allChecked = currentApplication.value.policies.every(policy => {
     return policy.intermediaryUid !== '0' || policy.directAppointment;
   });
@@ -46,7 +38,7 @@ const onSubmit = async (formData) => {
   applicationStore.savePolicyData(currentApplication.value.policies);
 
   // Update application
-  await applicationStore.updateApplication(formData.brokerSignatureEmail);
+  await applicationStore.updateApplication();
 
   // Go back to Application View
   router.push({
@@ -300,15 +292,6 @@ const onSubmit = async (formData) => {
       </div>
 
       <Form @submit="onSubmit" :validation-schema="validationSchema">
-        <!-- Insured Email -->
-        <div class="col-lg-4">
-          <div class="form-floating mb-3">
-            <Field :value="currentApplication.brokerSignatureEmail" name="brokerSignatureEmail"
-              id="brokerSignatureEmail" class="form-control" placeholder />
-            <label for="brokerSignatureEmail">Signing Broker Email</label>
-            <ErrorMessage class="text-danger" name="brokerSignatureEmail" />
-          </div>
-        </div>
         <!-- Submit button -->
         <div class="col text-center">
           <button type="submit" class="btn btn-primary mt-2">

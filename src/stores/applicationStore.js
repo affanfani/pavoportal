@@ -16,7 +16,6 @@ export const useApplicationStore = defineStore("application", {
 
     applicationSchema: {
       agencyUid: "",
-      brokerSignatureEmail: "",
       type: "Commercial",
       insured: {},
       policies: [],
@@ -180,12 +179,11 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // Creates Application
-    async createApplication(brokerSignatureEmail) {
+    async createApplication() {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       this.applicationSchema.agencyUid = authStore.getAuthUser.agencyUid;
-      this.applicationSchema.brokerSignatureEmail = brokerSignatureEmail;
 
       // Start the loader
       this.isLoadingApplication = true;
@@ -248,12 +246,11 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // Update Application
-    async updateApplication(brokerSignatureEmail) {
+    async updateApplication() {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       this.applicationSchema.agencyUid = authStore.getAuthUser.agencyUid;
-      this.applicationSchema.brokerSignatureEmail = brokerSignatureEmail;
 
       // Start the loader
       this.isLoadingApplication = true;

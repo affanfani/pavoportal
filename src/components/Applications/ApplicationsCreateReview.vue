@@ -29,17 +29,9 @@ const applicationResponseUid = computed(
   () => applicationStore.getApplicationResponseUid
 );
 
-// validation and Form scheme
-const validationSchema = yup.object({
-  brokerSignatureEmail: yup
-    .string()
-    .email()
-    .required()
-    .label("Broker Signature Email"),
-});
 
 // Gets form data on submit and post
-const onSubmit = async (formData) => {
+const onSubmit = async () => {
 
   const allChecked = currentApplication.value.policies.every(policy => {
     return policy.intermediaryUid !== '0' || policy.directAppointment;
@@ -52,7 +44,7 @@ const onSubmit = async (formData) => {
   applicationStore.savePolicyData(currentApplication.value.policies);
 
   // Create application
-  await applicationStore.createApplication(formData.brokerSignatureEmail);
+  await applicationStore.createApplication();
 
   if (applicationResponseUid.value.length > 0) {
     router.push({
@@ -307,14 +299,6 @@ const onSubmit = async (formData) => {
       </div>
 
       <Form @submit="onSubmit" :validation-schema="validationSchema">
-        <!-- Insured Email -->
-        <div class="col-lg-4">
-          <div class="form-floating mb-3">
-            <Field name="brokerSignatureEmail" id="brokerSignatureEmail" class="form-control" placeholder />
-            <label for="brokerSignatureEmail">Signing Broker Email</label>
-            <ErrorMessage class="text-danger" name="brokerSignatureEmail" />
-          </div>
-        </div>
         <!-- Submit button -->
         <div class="col text-center">
           <button type="submit" class="btn btn-primary mt-2">
