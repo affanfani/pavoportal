@@ -224,7 +224,7 @@ const onSubmit = async (formData) => {
     paymentType: paymentType.value,
     paymentMethod: payMethod.value,
     notes: formData.paymentData.notes,
-
+    autopay: props.setupAutoPay
   };
 
   // Check if there is custom amount
@@ -420,7 +420,11 @@ onBeforeMount(() => {
                       {{ formatCurrency(paymentData.payment_details.amount) }}
                     </span>
                     <span class="float-end" v-else>
-                      {{ formatCurrency(customPaymentData.payment_details.amount) }}
+                      {{ 
+                        props.setupAutoPay ?
+                        formatCurrency(customPaymentData.payment_details.monthly_amount): 
+                        formatCurrency(customPaymentData.payment_details.amount) 
+                      }}
                     </span>
                   </li>
                   <li>
@@ -433,10 +437,10 @@ onBeforeMount(() => {
                       }}
                     </span>
                     <span class="float-end" v-else>
-                      {{
-                        formatCurrency(
-                          customPaymentData.payment_details.fees.creditCardPayerFee
-                        )
+                      {{ 
+                        props.setupAutoPay ?
+                        formatCurrency(customPaymentData.payment_details.monthly_payment_fees.creditCardPayerFee): 
+                        formatCurrency(customPaymentData.payment_details.fees.creditCardPayerFee) 
                       }}
                     </span>
                   </li>
@@ -446,7 +450,11 @@ onBeforeMount(() => {
                       {{ formatCurrency(paymentData.payment_details.total.cc) }}
                     </span>
                     <span class="float-end" v-else>
-                      {{ formatCurrency(customPaymentData.payment_details.total.cc) }}
+                      {{ 
+                        props.setupAutoPay ?
+                        formatCurrency(customPaymentData.payment_details.total_monthly_payment.cc): 
+                        formatCurrency(customPaymentData.payment_details.total.cc) 
+                      }}
                     </span>
                   </li>
                 </ul>
@@ -468,7 +476,11 @@ onBeforeMount(() => {
                       {{ formatCurrency(paymentData.payment_details.amount) }}
                     </span>
                     <span class="float-end" v-else>
-                      {{ formatCurrency(customPaymentData.payment_details.amount) }}
+                      {{ 
+                        props.setupAutoPay ?
+                        formatCurrency(customPaymentData.payment_details.monthly_amount): 
+                        formatCurrency(customPaymentData.payment_details.amount) 
+                      }}
                     </span>
                   </li>
                   <li>
@@ -481,10 +493,10 @@ onBeforeMount(() => {
                       }}
                     </span>
                     <span class="float-end" v-else>
-                      {{
-                        formatCurrency(
-                          customPaymentData.payment_details.fees.achPayerFee
-                        )
+                      {{ 
+                        props.setupAutoPay ?
+                        formatCurrency(customPaymentData.payment_details.monthly_payment_fees.achPayerFee): 
+                        formatCurrency(customPaymentData.payment_details.fees.achPayerFee) 
                       }}
                     </span>
                   </li>
@@ -496,8 +508,10 @@ onBeforeMount(() => {
                       }}
                     </span>
                     <span class="float-end" v-else>
-                      {{
-                        formatCurrency(customPaymentData.payment_details.total.ach)
+                      {{ 
+                        props.setupAutoPay ?
+                        formatCurrency(customPaymentData.payment_details.total_monthly_payment.ach): 
+                        formatCurrency(customPaymentData.payment_details.total.ach) 
                       }}
                     </span>
                   </li>
