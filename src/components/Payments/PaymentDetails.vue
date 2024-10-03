@@ -373,7 +373,7 @@ onBeforeMount(() => {
           </div>
         </div>
 
-        <div v-if="props.makePayment">
+        <div v-if="props.makePayment && paymentData.custom_amount">
           <div class="row mt-4">
             <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Amount</h6>
             <div class="col-lg-6 offset-lg-3">
