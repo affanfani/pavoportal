@@ -288,13 +288,6 @@ watch(applicationData, (newValue) => {
                     <p class="card-subtitle mb-2 text-body-secondary mt-3">
                       No quote has been selected yet
                     </p>
-                    Signature requests will be send to:
-                    <p>
-                      <u>Insured</u> : {{ applicationData.insuredSignatureEmail }}
-                      <br />
-                      <u>Agent</u> :
-                      {{ applicationData.brokerSignatureEmail }}
-                    </p>
                   </div>
                   <ul v-if="financeDetails.quoteAccepted" class="list-unstyled">
                     <li>
@@ -314,8 +307,8 @@ watch(applicationData, (newValue) => {
                       {{ formatCurrency(financeDetails.paymentAmount) }}
                     </li>
                   </ul>
-                  <h6 v-if="financeDetails.quoteAccepted" class="card-subtitle mb-2 text-body-secondary">
-                    <small><i>* Does not include endorsements</i></small>
+                  <h6 class="card-subtitle mb-2 text-body-secondary">
+                    <span class="main-text" style='font-weight: 600;'>Agent: {{ applicationData.brokerEmail }}</span>
                   </h6>
               </div>
             </div>
