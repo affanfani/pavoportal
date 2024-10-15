@@ -77,7 +77,7 @@ const carrierNames = Carriers.reduce((acc, carrier) => {
 // When loading methods to Run :
 onBeforeMount(async () => {
   try {
-    await applicationStore.getApplications();
+      await applicationStore.getApplications();
   } finally {
     loading.value = false;
   }
@@ -103,90 +103,99 @@ onBeforeMount(async () => {
 
       <div v-else-if="allApplications && allApplications.length > 0">
         <DataTable
-          :value="allApplications.slice(0, limit)"
-          stripedRows
-          removableSort
-          tableStyle="min-width: 100%"
+  :value="allApplications.slice(0, limit)"
+  stripedRows
+  removableSort
+  tableStyle="min-width: 100%"
+>
+  <Column
+    field="insuredName"
+    header="Insured"
+    :sortable="true"
+    style="width: 25%"
+  >
+    <template #body="slotProps">
+      {{ slotProps.data.insuredName }}
+    </template>
+  </Column>
+  <Column
+    field="policyLobs"
+    header="Policy Type"
+    :sortable="true"
+    style="width: 25%"
+  >
+    <template #body="slotProps">
+      <ul class="detail-list">
+        <li
+          v-for="(lob, index) in slotProps.data.policyLobs.split(', ')"
+          :key="index"
         >
-          <Column
-            field="insuredName"
-            header="Insured"
-            :sortable="true"
-            style="width: 25%"
-          >
-            <template #body="slotProps">
-              {{ slotProps.data.insuredName }}
-            </template>
-          </Column>
-          <Column
-            field="policyLobs"
-            header="Policy Type"
-            :sortable="true"
-            style="width: 25%"
-          >
-            <template #body="slotProps">
-              <ul class="detail-list">
-                <li
-                  v-for="(lob, index) in slotProps.data.policyLobs.split(', ')"
-                  :key="index"
-                >
-                {{ lobNames[lob] || 'Unknown LOB' }}
-                </li>
-              </ul>
-            </template>
-          </Column>
-          <Column
-            field="carriers"
-            header="Carrier"
-            :sortable="true"
-            style="width: 25%"
-          >
-            <template #body="slotProps">
-              <ul class="detail-list">
-                <li
-                  v-for="(carrier, index) in slotProps.data.carriers.split(
-                    ', '
-                  )"
-                  :key="index"
-                >
-                {{ carrierNames[carrier] || 'Unknown carrier' }}
-                </li>
-              </ul>
-            </template>
-          </Column>
-          <Column
-            field="status"
-            header="Status"
-            :sortable="true"
-            style="width: 25%"
-          >
-            <template #body="slotProps">
-              <span
-                class="badge rounded-pill"
-                :class="{
-                  'status-bg-select': slotProps.data.status === 'created',
-                  'status-bg-signatures': slotProps.data.status === 'quoteAccepted',
-                  'status-bg-pending': slotProps.data.status === 'pendingApproval',
-                  'status-bg-activated': slotProps.data.status === 'activated',
-                  'status-bg-late': slotProps.data.status === 'latePayment',
-                  'status-bg-intent': slotProps.data.status === 'intentToCancel',
-                  'status-bg-cancelled': slotProps.data.status === 'canceled',
-                }"
-                >{{ statusText[slotProps.data.status] }}</span
-              >
-            </template>
-          </Column>
-          <Column>
-            <template #body="slotProps">
-              <button
-                @click="handleViewDetails(slotProps.data.uid)"
-                class="btn btn-link btn-sm"
-              >
-                View&nbsp;Details
-              </button>
-            </template>
-          </Column>
-        </DataTable>
+          {{ lobNames[lob] || 'Unknown LOB' }}
+        </li>
+      </ul>
+    </template> 
+  </Column>
+  <Column
+  field="premium"
+  header="Premium"
+  :sortable="true"
+  style="width: 25%"
+>
+  <template #body="slotProps">
+    <ul class="detail-list">
+      <li>
+        {{ slotProps.data.premium !== undefined ? `$${slotProps.data.premium}` : 'No Premium Available' }}
+      </li>
+    </ul>
+  </template>
+</Column>
+  
+  <Column
+    field="Agent Email"
+    header="Agent Email"
+    :sortable="true"
+    style="width: 25%"
+  >
+    <template #body="slotProps">
+      <ul class="detail-list">
+        <li>
+          {{ slotProps.data.brokerEmail || 'No Broker Email Available' }}
+        </li>
+      </ul>
+    </template>
+  </Column>
+  <Column
+    field="status"
+    header="Status"
+    :sortable="true"
+    style="width: 25%"
+  >
+    <template #body="slotProps">
+      <span
+        class="badge rounded-pill"
+        :class="{
+          'status-bg-select': slotProps.data.status === 'created',
+          'status-bg-signatures': slotProps.data.status === 'quoteAccepted',
+          'status-bg-pending': slotProps.data.status === 'pendingApproval',
+          'status-bg-activated': slotProps.data.status === 'activated',
+          'status-bg-late': slotProps.data.status === 'latePayment',
+          'status-bg-intent': slotProps.data.status === 'intentToCancel',
+          'status-bg-cancelled': slotProps.data.status === 'canceled',
+        }"
+      >{{ statusText[slotProps.data.status] }}</span>
+    </template>
+  </Column>
+  <Column>
+    <template #body="slotProps">
+      <button
+        @click="handleViewDetails(slotProps.data.uid)"
+        class="btn btn-link btn-sm"
+      >
+        View&nbsp;Details
+      </button>
+    </template>
+  </Column>
+</DataTable>
 
         <!-- Show more applications if limit is less than applications length-->
         <div v-if="allApplications.length > limit">
