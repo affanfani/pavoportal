@@ -60,6 +60,10 @@ const statusText = computed(() => ({
   canceled: "Canceled",
 }));
 
+
+const excludedStatuses = ['quoteAccepted', 'created'];
+
+
 // Warning Text depending on status
 const warningText = computed(() => ({
   latePayment:
@@ -356,8 +360,7 @@ watch(
               class="card my-2 mt-4 mb-2 cardPavo"
               v-if="
                 applicationData &&
-                applicationData?.status !== 'quoteAccepted' &&
-                applicationData?.status !== 'created'
+                !excludedStatuses.includes(applicationData.status) 
               "
             >
               <div class="cardbody">
@@ -410,19 +413,18 @@ watch(
 
           <div 
     :class="applicationData && applicationData.status !== 'quoteAccepted' ? 'col-lg-6' : 'col-lg-12'"
-    v-if="applicationData && (applicationData.status === 'quoteAccepted' || applicationData.status === 'pendingApproval')"
+    v-if="applicationData && ['quoteAccepted', 'pendingApproval', 'activated'].includes(applicationData.status)"
   >
             <div class="card my-2 mt-4 mb-2">
               <div class="card-body">
                 <h6 class="subTitle">
-                  {{applicationData && applicationData.status !== 'quoteAccepted' && applicationData.status !== 'created' ? "Payment Link" : "Next Steps" }}
+                  {{applicationData && !excludedStatuses.includes(applicationData.status)  ? "Payment Link" : "Next Steps" }}
                 </h6>
                 <p>
                   Click one of the links below so the insured may complete the
                   {{
                     applicationData &&
-                    applicationData.status !== "quoteAccepted" &&
-                    applicationData.status !== "created"
+                    !excludedStatuses.includes(applicationData.status) 
                       ? "payments or set up Autopay."
                       : "finance agreement and down payment."
                   }}
