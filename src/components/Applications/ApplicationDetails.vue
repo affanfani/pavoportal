@@ -3,19 +3,23 @@ import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useEmailStore } from "@/stores/emailStore";
+import { usePaymentStore } from "@/stores/paymentStore";
+
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { computed, ref, watch } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
-import capital from "@/assets/img/capital.png";
+
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
+import capital from "@/assets/img/capital.png";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
 const emailStore = useEmailStore();
+const paymentStore = usePaymentStore();
 
 // load route data
 const route = useRoute();
@@ -30,6 +34,8 @@ const copyLinktext = ref("Click to Copy Link");
 const sendEmailText = ref("Send Email to Insured");
 
 const isSendingEmail = ref(false);
+
+const paymentData = ref(null);
 
 // Get application data
 const applicationData = computed(
@@ -123,7 +129,7 @@ const handleUpdateFinanceDetails = (updatedDetails) => {
     if (applicationData.value.status === "created") {
       if (updatedDetails.quoteAccepted){
         applicationData.value.status = "quoteAccepted";
-      }
+      } 
       else{
         applicationData.value.status = "pendingApproval";
       }
@@ -149,40 +155,52 @@ const getImageUrl = (providerShortName) => {
   }
 };
 
-watch(applicationData, (newValue) => {
-  if (newValue) {
+watch(
+  applicationData,
+  async (newValue) => {
     if (
-      !["activated", "latePayment", "intentToCancel", "canceled"].includes(
-        applicationData.value.status
-      )
+      applicationData?.value?.status !== "quoteAccepted" &&
+      applicationData?.value?.status !== "created"
     ) {
-      showStepper.value = true;
+      await paymentStore.getPaymentdata(route.params.uid);
+      paymentData.value = paymentStore.getApplicationPaymentData;
     }
-    if (
-      ["latePayment", "intentToCancel", "canceled"].includes(
-        applicationData.value.status
-      )
-    ) {
-      showWarning.value = true;
+
+    if (newValue) {
+      if (
+        !["activated", "latePayment", "intentToCancel", "canceled"].includes(
+          applicationData.value.status
+        )
+      ) {
+        showStepper.value = true;
+      }
+      if (
+        ["latePayment", "intentToCancel", "canceled"].includes(
+          applicationData.value.status
+        )
+      ) {
+        showWarning.value = true;
+      }
+      if (applicationData.value.status === "created") {
+        showQuotes.value = true;
+        openToEdit.value = true;
+      } else {
+        financeDetails.value.quoteAccepted = true;
+        financeDetails.value.amountFinanced =
+          applicationData.value.quotes[0].quoteTerms.amountFinanced;
+        financeDetails.value.dueAtSigning =
+          applicationData.value.quotes[0].quoteTerms.dueAtSigning;
+        financeDetails.value.numberOfPayments =
+          applicationData.value.quotes[0].quoteTerms.numberOfPayments;
+        financeDetails.value.paymentAmount =
+          applicationData.value.quotes[0].quoteTerms.paymentAmount;
+        financeDetails.value.providerShortName =
+          applicationData.value.quotes[0].providerShortName;
+      }
     }
-    if (applicationData.value.status === "created") {
-      showQuotes.value = true;
-      openToEdit.value = true;
-    } else {
-      financeDetails.value.quoteAccepted = true;
-      financeDetails.value.amountFinanced =
-        applicationData.value.quotes[0].quoteTerms.amountFinanced;
-      financeDetails.value.dueAtSigning =
-        applicationData.value.quotes[0].quoteTerms.dueAtSigning;
-      financeDetails.value.numberOfPayments =
-        applicationData.value.quotes[0].quoteTerms.numberOfPayments;
-      financeDetails.value.paymentAmount =
-        applicationData.value.quotes[0].quoteTerms.paymentAmount;
-      financeDetails.value.providerShortName =
-        applicationData.value.quotes[0].providerShortName;
-    }
-  }
-});
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
@@ -279,92 +297,170 @@ watch(applicationData, (newValue) => {
           <div class="card my-2 flex-fill">
             <div class="card-body">
               <div class="row">
-                  <div class="d-flex">
-                    <h5 class="card-title subTitle mb-0">Financing Info</h5>
-                    <img  v-if="financeDetails.quoteAccepted" class="responsive-image ms-auto" :src="getImageUrl(financeDetails.providerShortName)" alt="Provider Image" />
-                  </div>
+                <div class="d-flex">
+                  <h5 class="card-title subTitle mb-0">Financing Info</h5>
+                  <img
+                    v-if="financeDetails.quoteAccepted"
+                    class="responsive-image ms-auto"
+                    :src="getImageUrl(financeDetails.providerShortName)"
+                    alt="Provider Image"
+                  />
+                </div>
 
-                  <div v-if="!financeDetails.quoteAccepted">
-                    <p class="card-subtitle mb-2 text-body-secondary mt-3">
-                      No quote has been selected yet
-                    </p>
-                    Signature requests will be send to:
-                    <p>
-                      <u>Insured</u> : {{ applicationData.insuredSignatureEmail }}
-                      <br />
-                      <u>Agent</u> :
-                      {{ applicationData.brokerSignatureEmail }}
-                    </p>
-                  </div>
-                  <ul v-if="financeDetails.quoteAccepted" class="list-unstyled">
-                    <li>
-                      Amount financed :
-                      {{ formatCurrency(financeDetails.amountFinanced) }}
-                    </li>
-                    <li>
-                      Down Payment :
-                      {{ formatCurrency(financeDetails.dueAtSigning) }}
-                    </li>
-                    <li>
-                      Number of Payments :
-                      {{ financeDetails.numberOfPayments }}
-                    </li>
-                    <li>
-                      Monthly Payment :
-                      {{ formatCurrency(financeDetails.paymentAmount) }}
-                    </li>
-                  </ul>
-                  <h6 v-if="financeDetails.quoteAccepted" class="card-subtitle mb-2 text-body-secondary">
-                    <small><i>* Does not include endorsements</i></small>
-                  </h6>
+                <div v-if="!financeDetails.quoteAccepted">
+                  <p class="card-subtitle mb-2 text-body-secondary mt-3">
+                    No quote has been selected yet
+                  </p>
+                  Signature requests will be send to:
+                  <p>
+                    <u>Insured</u> : {{ applicationData.insuredSignatureEmail }}
+                    <br />
+                    <u>Agent</u> :
+                    {{ applicationData.brokerSignatureEmail }}
+                  </p>
+                </div>
+                <ul v-if="financeDetails.quoteAccepted" class="list-unstyled">
+                  <li>
+                    Amount financed :
+                    {{ formatCurrency(financeDetails.amountFinanced) }}
+                  </li>
+                  <li>
+                    Down Payment :
+                    {{ formatCurrency(financeDetails.dueAtSigning) }}
+                  </li>
+                  <li>
+                    Number of Payments :
+                    {{ financeDetails.numberOfPayments }}
+                  </li>
+                  <li>
+                    Monthly Payment :
+                    {{ formatCurrency(financeDetails.paymentAmount) }}
+                  </li>
+                </ul>
+                <h6
+                  v-if="financeDetails.quoteAccepted"
+                  class="card-subtitle mb-2 text-body-secondary"
+                >
+                  <small><i>* Does not include endorsements</i></small>
+                </h6>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Public URL link to Payment Application -->
-        <div
-          v-if="applicationData && applicationData.status === 'quoteAccepted'"
-        >
-          <div class="col-lg-12 d-flex">
-            <div class="card my-2 flex-fill">
-              <div class="card-body">
-                <h6 class="subTitle">Next Steps</h6>
-                <p>
-                  Click one of the links below so the insured may complete the
-                  finance agreement and down payment.
-                </p>
-                <button
-                  type="button"
-                  class="btn btn-primary"
-                  @click="handleEmailFinanceAgreement"
-                >
-                  <i class="bi bi-send-check-fill"></i> {{ sendEmailText }}
-                </button>
 
-                <button
-                  type="button"
-                  class="btn btn-light ms-5"
-                  @click="handleCopyToClipboard"
-                >
-                  <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
-                </button>
+        <div class="row">
+          <div class="col-lg-6">
+            <div
+              class="card my-2 mt-4 mb-2 cardPavo"
+              v-if="
+                applicationData &&
+                applicationData?.status !== 'quoteAccepted' &&
+                applicationData?.status !== 'created'
+              "
+            >
+              <div class="cardbody">
+                <h6 class="subTitle mt-3 ms-3">Payment History</h6>
+                <div class="card-body card-table">
+                  <div v-if="paymentData?.payment_histories?.length === 0">
+                    No payments have been made yet
+                  </div>
+                  <div v-else>
+                    <div class="table-container">
+                      <table class="table">
+                        <thead>
+                          <tr class="custom-row">
+                            <th scope="col">Date</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr
+                            v-for="payment_history in paymentData?.payment_histories"
+                            :key="payment_history?.uid"
+                          >
+                            <td>
+                              {{ payment_history?.created_at.split("T")[0] }}
+                            </td>
+                            <td>
+                              {{
+                                payment_history?.payment_type === "down_payment"
+                                  ? "Down Payment"
+                                  : "Monthly Payment"
+                              }}
+                            </td>
+                            <td>
+                              {{
+                                formatCurrency(payment_history?.payment_amount)
+                              }}
+                            </td>
+                            <td>Processed</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-          <h5 class="bg-pavogreen p-5 my-4">
-            Your electronic signature has been received. Once the borrower has
-            accepted and the down payment has been processed, the finance
-            company will fund the loan and the status will be changed to active.
-            If you need to edit or alter this quote, please contact
-            hello@pavoinsure.com.
-          </h5>
+
+          <div 
+    :class="applicationData && applicationData.status !== 'quoteAccepted' ? 'col-lg-6' : 'col-lg-12'"
+    v-if="applicationData && (applicationData.status === 'quoteAccepted' || applicationData.status === 'pendingApproval')"
+  >
+            <div class="card my-2 mt-4 mb-2">
+              <div class="card-body">
+                <h6 class="subTitle">
+                  {{applicationData && applicationData.status !== 'quoteAccepted' && applicationData.status !== 'created' ? "Payment Link" : "Next Steps" }}
+                </h6>
+                <p>
+                  Click one of the links below so the insured may complete the
+                  {{
+                    applicationData &&
+                    applicationData.status !== "quoteAccepted" &&
+                    applicationData.status !== "created"
+                      ? "payments or set up Autopay."
+                      : "finance agreement and down payment."
+                  }}
+                </p>
+                <div class="d-flex justify-content-start">
+                  <button
+                    type="button"
+                    class="btn btn-primary me-2"
+                    @click="handleEmailFinanceAgreement"
+                  >
+                    <i class="bi bi-send-check-fill"></i> {{ sendEmailText }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn-light"
+                    @click="handleCopyToClipboard"
+                  >
+                    <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <h5
+          class="bg-pavogreen p-5 my-4"
+          v-if="applicationData && (applicationData?.status ==='quoteAccepted')"
+        >
+          Your electronic signature has been received. Once the borrower has
+          accepted and the down payment has been processed, the finance company
+          will fund the loan and the status will be changed to active. If you
+          need to edit or alter this quote, please contact hello@pavoinsure.com.
+        </h5>
       </div>
     </div>
   </div>
-
-  <!-- Quote Accepted text -->
 
   <!-- Quotes component -->
   <ApplicationQuotes
@@ -381,8 +477,24 @@ table thead th {
   font-weight: 500;
   color: #006269 !important;
 }
-.responsive-image{
-max-width: 30%; 
-max-height: 100%;
+
+.responsive-image {
+  max-width: 30%;
+  max-height: 100%;
+}
+
+.table-container {
+  max-height: 175px;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+.card-table {
+  height: 212px;
+}
+
+.card-table table thead th {
+  color: black !important;
+  font-weight: 700;
 }
 </style>
