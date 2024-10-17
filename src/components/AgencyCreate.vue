@@ -22,6 +22,13 @@ const signaturesFormRef = ref(null);
 const agentEmail = authStore.getAuthUser.email;
 const anualFinanceVolumeOptions = ["25%", "50%", "75%+"];
 const brokerageTotalAnnualPremiumOptions = ["Below $10M", "Above $10M"];
+const brokerAddOnPointsOptions = ["0 Basis Points - 0%",
+                                 "100 Basis Points - 1%",
+                                 "200 Basis Points - 2%", 
+                                 "300 Basis Points - 3%", 
+                                 "400 Basis Points - 4%", 
+                                 "500 Basis Points - 5%"]
+const selectedFinanceBrokerFees = null
 const agencyExist = computed(() => agencyStore.getAgencyExits);
 const disableForm = ref(false);
 
@@ -76,6 +83,8 @@ const validationSchema = yup.object({
     employees: yup.number().required("Required"),
     annualVolume: yup.string().required("Required"),
     annualPremium: yup.string().required("Required"),
+    brokerAddOnPoints: yup.string().required("Required"),
+    financeBrokerFees: yup.boolean().required("Required"),
     agreement: yup.string().required(" You must agree with Pavo Policies"),
   }),
   files: yup.object({
@@ -445,6 +454,49 @@ onMounted(async () => {
                 <ErrorMessage
                   class="text-danger"
                   name="agencyData.annualPremium"
+                />
+              </div>
+            </div>
+            <div class="col-lg-3">
+              <div class="form-floating mb-3">
+                <Field
+                  name="agencyData.brokerAddOnPoints"
+                  as="select"
+                  class="form-select"
+                  id="brokerAddOnPoints"
+                  :disabled="disableForm"
+                >
+                  <option v-for="(option, key) in brokerAddOnPointsOptions"
+                  :key="key"
+                  :value="option"
+                  >
+                  {{ option }}
+                </option>
+                </Field>
+                <label for="brokerAddOnPoints">Broker Add-On Points</label>
+                <ErrorMessage
+                  class="text-danger"
+                  name="agencyData.brokerAddOnPoints"
+                />
+              </div>
+            </div>
+            <div class="col-lg-3">
+              <div class="form-floating mb-3">
+                <Field
+                  name="agencyData.financeBrokerFees"
+                  as="select"
+                  class="form-select"
+                  id="financeBrokerFees"
+                  :disabled="disableForm"
+                  :v-model = "selectedFinanceBrokerFees"
+                >
+                  <option :value="true">Yes</option>
+                  <option :value="false">No</option>
+                </Field>
+                <label for="financeBrokerFees">Finance Broker Fees</label>
+                <ErrorMessage
+                  class="text-danger"
+                  name="agencyData.financeBrokerFees"
                 />
               </div>
             </div>
