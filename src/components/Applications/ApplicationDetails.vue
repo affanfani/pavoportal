@@ -364,7 +364,7 @@ watch(
               "
             >
               <div class="cardbody">
-                <h6 class="subTitle mt-3 ms-3">Payment History</h6>
+                <h6 class="subTitle mt-3 ms-3 mb-0">Payment History</h6>
                 <div class="card-body card-table">
                   <div v-if="paymentData?.payment_histories?.length === 0">
                     No payments have been made yet
@@ -492,7 +492,7 @@ table thead th {
 }
 
 .card-table {
-  height: 212px;
+  max-height: 212px;
 }
 
 .card-table table thead th {
