@@ -45,20 +45,38 @@ const addSignature = () => {
   drawSignature(inputCanvas3, "26px GreatVibes", signature.value);
 };
 
+const getEventCoordinates = (event) => {
+  const rect = manualCanvas.value.getBoundingClientRect();
+  const scaleX = manualCanvas.value.width / rect.width;
+  const scaleY = manualCanvas.value.height / rect.height;
+
+  if (event.touches && event.touches.length > 0) {
+    return {
+      x: (event.touches[0].clientX - rect.left) * scaleX,
+      y: (event.touches[0].clientY - rect.top) * scaleY
+    };
+  } else {
+    return {
+      x: (event.offsetX) * scaleX,
+      y: (event.offsetY) * scaleY
+    };
+  }
+};
+
 const onMouseDown = ($event) => {
   sign.value = true;
   manualSignature.value = true;
-  prevX.value = $event.offsetX;
-  prevY.value = $event.offsetY;
+  const coords = getEventCoordinates($event);
+  prevX.value = coords.x;
+  prevY.value = coords.y;
 };
 
 const onMouseMove = ($event) => {
   if (sign.value) {
-    const currX = $event.offsetX;
-    const currY = $event.offsetY;
-    draw(prevX.value, prevY.value, currX, currY);
-    prevX.value = currX;
-    prevY.value = currY;
+    const coords = getEventCoordinates($event);
+    draw(prevX.value, prevY.value, coords.x, coords.y);
+    prevX.value = coords.x;
+    prevY.value = coords.y;
   }
 };
 
@@ -288,11 +306,14 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
         <div class="col d-flex flex-column align-items-center">
           <canvas
             id="manualCanvas"
-            ref="manualCanvas"
-            @mousedown="onMouseDown"
-            @mousemove="onMouseMove"
+            ref="manualCanvas" 
+            @mousedown.prevent="onMouseDown"
+            @mousemove.prevent="onMouseMove"
             @mouseup="sign = false"
             @mouseout="sign = false"
+            @touchstart.prevent="onMouseDown"
+            @touchmove.prevent="onMouseMove"
+            @touchend="sign = false"
             width="500"
             height="300"
           />
