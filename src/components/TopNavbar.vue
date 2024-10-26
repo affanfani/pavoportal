@@ -30,6 +30,10 @@ const handleGoToUsers = () => {
   router.push({ name: "usersall" });
 };
 
+const handleGoToLedger = () => {
+  router.push({ name: "ledgersall" });
+};
+
 // handle Signout
 const handleSignOut = () => {
   authStore.signOutUser();
@@ -97,6 +101,16 @@ const handleNewQuote = () => {
                 Users
               </button>
             </li>
+
+            <li class="nav-item" v-if="isAdmin">
+              <button
+                @click="handleGoToLedger()"
+                class="nav-link active"
+                aria-current="page"
+              >
+                Ledger
+              </button>
+            </li>
           </ul>
 
           <!-- Search option -->
@@ -130,7 +144,9 @@ const handleNewQuote = () => {
                   {{ userName }}
                 </a>
                 <ul class="dropdown-menu">
-                  <li><hr class="dropdown-divider" /></li>
+                  <li>
+                    <hr class="dropdown-divider" />
+                  </li>
                   <li class="dropdown-item clickable" @click="handleSignOut()">
                     Sign Out
                   </li>

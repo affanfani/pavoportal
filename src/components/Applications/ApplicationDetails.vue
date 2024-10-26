@@ -5,9 +5,14 @@ import { useApplicationStore } from "@/stores/applicationStore";
 import { useEmailStore } from "@/stores/emailStore";
 import { usePaymentStore } from "@/stores/paymentStore";
 
+import { useAuthStore } from "@/stores/authStore";
+import { useLedgerStore } from "../../stores/ledgerStore";
+
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
+import { downloadSheet } from "@/utils/sheetMap";
+
 import { computed, ref, watch } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
@@ -17,6 +22,7 @@ import agile from "@/assets/img/agile.png";
 import capital from "@/assets/img/capital.png";
 
 // Loading Stores
+const authStore = useAuthStore();
 const applicationStore = useApplicationStore();
 const emailStore = useEmailStore();
 const paymentStore = usePaymentStore();
@@ -60,9 +66,7 @@ const statusText = computed(() => ({
   canceled: "Canceled",
 }));
 
-
-const excludedStatuses = ['quoteAccepted', 'created'];
-
+const excludedStatuses = ["quoteAccepted", "created"];
 
 // Warning Text depending on status
 const warningText = computed(() => ({
@@ -131,10 +135,9 @@ const handleUpdateFinanceDetails = (updatedDetails) => {
   if (updatedDetails.quoteAccepted || updatedDetails.pendingApproval) {
     showQuotes.value = false;
     if (applicationData.value.status === "created") {
-      if (updatedDetails.quoteAccepted){
+      if (updatedDetails.quoteAccepted) {
         applicationData.value.status = "quoteAccepted";
-      } 
-      else{
+      } else {
         applicationData.value.status = "pendingApproval";
       }
     }
@@ -157,6 +160,13 @@ const getImageUrl = (providerShortName) => {
     default:
       return "";
   }
+};
+
+const downloadExcelSheet = async () => {
+  const ledgerStore = useLedgerStore();
+  const data = await ledgerStore.fetchLedgerData(applicationData.value.uid);
+  // Call downloadSheet with the ledger data
+  downloadSheet(data);
 };
 
 watch(
@@ -360,11 +370,29 @@ watch(
               class="card my-2 mt-4 mb-2 cardPavo"
               v-if="
                 applicationData &&
-                !excludedStatuses.includes(applicationData.status) 
+                !excludedStatuses.includes(applicationData.status)
               "
             >
               <div class="cardbody">
-                <h6 class="subTitle mt-3 ms-3 mb-0">Payment History</h6>
+                <div class="row align-items-center">
+                  <div class="d-flex justify-content-between w-100">
+                    <h6 class="subTitle mt-3 ms-3 mb-0">Payment History</h6>
+                    <h6
+                      class="subTitle mt-3 me-3 mb-0"
+                      v-if="authStore.isAdmin"
+                      @click="downloadExcelSheet()"
+                      style="color: red; cursor: pointer"
+                    >
+                      <img
+                        src="/download-icon.png"
+                        alt="Download Icon"
+                        style="width: 20px; height: 20px; margin-right: 5px"
+                      />
+                      Download Sheet
+                    </h6>
+                  </div>
+                </div>
+
                 <div class="card-body card-table">
                   <div v-if="paymentData?.payment_histories?.length === 0">
                     No payments have been made yet
@@ -411,20 +439,34 @@ watch(
             </div>
           </div>
 
-          <div 
-    :class="applicationData && applicationData.status !== 'quoteAccepted' ? 'col-lg-6' : 'col-lg-12'"
-    v-if="applicationData && ['quoteAccepted', 'pendingApproval', 'activated'].includes(applicationData.status)"
-  >
+          <div
+            :class="
+              applicationData && applicationData.status !== 'quoteAccepted'
+                ? 'col-lg-6'
+                : 'col-lg-12'
+            "
+            v-if="
+              applicationData &&
+              ['quoteAccepted', 'pendingApproval', 'activated'].includes(
+                applicationData.status
+              )
+            "
+          >
             <div class="card my-2 mt-4 mb-2">
               <div class="card-body">
                 <h6 class="subTitle">
-                  {{applicationData && !excludedStatuses.includes(applicationData.status)  ? "Payment Link" : "Next Steps" }}
+                  {{
+                    applicationData &&
+                    !excludedStatuses.includes(applicationData.status)
+                      ? "Payment Link"
+                      : "Next Steps"
+                  }}
                 </h6>
                 <p>
                   Click one of the links below so the insured may complete the
                   {{
                     applicationData &&
-                    !excludedStatuses.includes(applicationData.status) 
+                    !excludedStatuses.includes(applicationData.status)
                       ? "payments or set up Autopay."
                       : "finance agreement and down payment."
                   }}
@@ -453,7 +495,7 @@ watch(
 
         <h5
           class="bg-pavogreen p-5 my-4"
-          v-if="applicationData && (applicationData?.status ==='quoteAccepted')"
+          v-if="applicationData && applicationData?.status === 'quoteAccepted'"
         >
           Your electronic signature has been received. Once the borrower has
           accepted and the down payment has been processed, the finance company

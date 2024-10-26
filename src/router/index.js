@@ -22,6 +22,7 @@ import ApplicationEditView from "@/views/Portal/Applications/Edit.vue";
 
 // Endorsements views
 import EndorsementCreateView from "@/views/Portal/Endorsements/Create.vue";
+import AllLedgers from "@/views/Portal/Ledgers/index.vue";
 
 // Users views
 import UsersView from "@/views/Portal/Users/index.vue";
@@ -112,6 +113,12 @@ const router = createRouter({
       path: "/portal/users/",
       name: "usersall",
       component: UsersView,
+      meta: { requiresAdmin: true },
+    },
+    {
+      path: "/portal/ledgers/",
+      name: "ledgersall",
+      component: AllLedgers,
       meta: { requiresAdmin: true },
     },
     {
