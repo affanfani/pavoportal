@@ -110,28 +110,32 @@ export const downloadSheet = (ledgerData) => {
     { s: { c: 25, r: 2 }, e: { c: 34, r: 2 } },
   ];
 
-  const createStyle = (bgColor) => ({
-    fill: {
-      fgColor: { rgb: bgColor },
-    },
-    font: {
-      bold: true,
-      italic: true,
-      sz: 12,
-      color: { rgb: "000000" }, // Black text
-    },
-    alignment: {
-      horizontal: "center",
-      vertical: "center",
-    },
-  });
+  const createStyle = (bgColor) => {
+    const effectiveBgColor = bgColor || "FFFFFF";
+    
+    return{
+      fill: {
+        fgColor: { rgb: effectiveBgColor },
+      },
+      font: {
+        bold: true,
+        italic: true,
+        sz: 12,
+        color: { rgb: "000000" }, // Black text
+      },
+      alignment: {
+        horizontal: "center",
+        vertical: "center",
+      },
+    };
+  };
 
   // Define colors for each merged range
   const styles = [
-    createStyle("#aeaeae"),
-    createStyle("#84e291"),
-    createStyle("#e97132"),
-    createStyle("#83caeb"),
+    createStyle("aeaeae"),
+    createStyle("84e291"),
+    createStyle("e97132"),
+    createStyle("83caeb"),
     createStyle(null, true),
   ];
 

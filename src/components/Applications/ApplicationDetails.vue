@@ -378,17 +378,17 @@ watch(
                   <div class="d-flex justify-content-between w-100">
                     <h6 class="subTitle mt-3 ms-3 mb-0">Payment History</h6>
                     <h6
-                      class="subTitle mt-3 me-3 mb-0"
+                      class="mt-3 me-3 mb-0"
                       v-if="authStore.isAdmin"
                       @click="downloadExcelSheet()"
-                      style="color: red; cursor: pointer"
+                      style="cursor: pointer; font-size:14px; text-decoration: underline;"
                     >
                       <img
                         src="/download-icon.png"
                         alt="Download Icon"
-                        style="width: 20px; height: 20px; margin-right: 5px"
+                        style="width: 20px; height: 20px; margin-right: 5px; margin-top: -4px;"
                       />
-                      Download Sheet
+                      Export Ledger
                     </h6>
                   </div>
                 </div>
