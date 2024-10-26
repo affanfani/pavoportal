@@ -23,18 +23,27 @@ onBeforeMount(async () => {
 const allLedgers = computed(() => {
   const data = ledgerStore.ledgerData;
 
-  return data
-    ? data.map((entry) => ({
-        insuredName: entry.insured_name,
-        policyType: entry.coverage_type,
-        account: entry.application_id,
-        debit: entry.total,
-        paymentType: entry.payment_type,
-        date: entry.payment_date.split("T")[0],
-        status: "Approved",
-      }))
-    : [];
+  if (!data) return [];
+
+  const filteredData = data.filter(entry => entry.payment_type !== "recurring_scheduled");
+
+  return filteredData.map((entry) => ({
+    insuredName: entry.insured_name,
+    policyType: entry.coverage_type,
+    account: entry.application_id,
+    debit: formatCurrency(entry.total),
+    paymentType: entry.payment_type,
+    date: entry.payment_date.split("T")[0],  
+    status: "Approved", 
+  }));
 });
+
+const formatCurrency = (value) => {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(value);
+};
 
 // Filtered ledgers based on search term
 const filteredLedgers = computed(() => {
@@ -72,7 +81,7 @@ const handleIncreaseLimit = () => {
     </h5>
     <div class="card-body">
       <div class="row mt-2">
-        <div class="col-md-8">
+        <div class="col-md-12">
           <input
             class="form-control mb-4"
             @input="filteredLedgers()"
@@ -81,11 +90,11 @@ const handleIncreaseLimit = () => {
             placeholder="Search Insured..."
           />
         </div>
-        <div class="col-md-4">
+        <!--<div class="col-md-4">
           <select class="form-select" disabled>
             <option value="approved">Approved</option>
           </select>
-        </div>
+        </div>-->
       </div>
 
       <div v-if="loading">
