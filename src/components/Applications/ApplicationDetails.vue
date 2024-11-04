@@ -357,7 +357,11 @@ watch(
                     </li>
                   </ul>
                   <a
-                    v-if="applicationData.status == 'pendingApproval'"
+                    v-if="
+                      ['pendifapproval', 'activated'].include(
+                        applicationData?.status
+                      )
+                    "
                     :href="applicationData.pfa_signed"
                     class="text-end my-3 w-25"
                   >
