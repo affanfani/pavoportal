@@ -175,7 +175,25 @@ const handleRemove = (idx, removeFn) => {
   gAddressRefs.value.splice(idx, 1)
 }
 
+const showWarning = ref(false);
+const warningText = "<span style='font-weight: 600;'>Effective Date is more than 3 months from now.</span>"
 
+// Method to handle Effective date input
+const handleDateInput = (event) => {
+  const inputDate = new Date(event.target.value);
+  const currentDate = new Date();
+  currentDate.setMonth(currentDate.getMonth() + 3);
+  if (inputDate > currentDate) {
+    showWarning.value = true;
+  } else {
+    showWarning.value = false;
+  }
+};
+
+// Method to close the warning alert
+const closeWarning = () => {
+  showWarning.value = false;
+};
 
 // Watch for the intermediaryUid and call getAddress when it changes to '1'
 
@@ -198,6 +216,15 @@ const handleRemove = (idx, removeFn) => {
             </div>
             <div class="card-body">
               <div class="row">
+
+                <!-- Warning Alert -->
+                <div v-if="showWarning" class="col-12 text-center">
+                  <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <div v-html="warningText"></div>
+                    <button type="button" class="btn-close" aria-label="Close" @click="closeWarning"></button>
+                  </div>
+                </div>
+
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field :name="`policies[${idx}].lobUid`" :id="`lob_${idx}`" class="form-select" as="select">
@@ -214,7 +241,7 @@ const handleRemove = (idx, removeFn) => {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field type="date" :name="`policies[${idx}].effectiveDate`" :id="`effectiveDate_${idx}`"
-                      class="form-control" placeholder />
+                      class="form-control" @input="(event) => handleDateInput(event)" placeholder />
                     <label :for="`effectiveDate_${idx}`">Policy Effective Date</label>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].effectiveDate`" />
                   </div>
