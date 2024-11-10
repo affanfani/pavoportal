@@ -13,6 +13,7 @@ import DashboardView from "@/views/Portal/Dashboard.vue";
 // Payments view
 import InsuredDashboardView from "@/views/Portal/InsuredDashboard.vue";
 import PaymentsView from "@/views/Portal/Payments.vue";
+import PaymentsCreateView from "@/views/Portal/Payments/Create.vue";
 
 // Applications views
 import ApplicationsView from "@/views/Portal/Applications/index.vue";
@@ -97,6 +98,11 @@ const router = createRouter({
     },
 
     // Payments
+    {
+      path: "/portal/payments/create",
+      name: "makePayment",
+      component: PaymentsCreateView,
+    },
     {
       path: "/payments/:uid",
       name: "payments",
