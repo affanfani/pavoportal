@@ -359,7 +359,7 @@ watch(
                   <a
                     v-if="
                       ['pendingApproval', 'activated'].include(
-                        applicationData?.status
+                        applicationData.status
                       )
                     "
                     :href="applicationData.pfa_signed"
