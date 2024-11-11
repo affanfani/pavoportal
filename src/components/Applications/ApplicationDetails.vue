@@ -365,8 +365,8 @@ watch(
                     :href="applicationData.pfa_signed"
                     class="text-end my-3 w-25"
                   >
-                    <img class="img-fluid" style="height: 25px;" :src="signed_pfa" alt="signed PFA" />
-                    <p class="text-center btn-link">Signed PFA</p>
+                    <img class="img-fluid float-start" style="height: 25px;" :src="signed_pfa" alt="signed PFA" />
+                    <p class="text-center btn-link float-end">Signed PFA</p>
                   </a>
                 </div>
 
