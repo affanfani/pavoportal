@@ -20,6 +20,7 @@ import { useRoute } from "vue-router";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
 import capital from "@/assets/img/capital.png";
+import signed_pfa from "@/assets/img/signed_pfa.png";
 
 // Loading Stores
 const authStore = useAuthStore();
@@ -333,24 +334,42 @@ watch(
                     {{ applicationData.brokerSignatureEmail }}
                   </p>
                 </div>
-                <ul v-if="financeDetails.quoteAccepted" class="list-unstyled">
-                  <li>
-                    Amount financed :
-                    {{ formatCurrency(financeDetails.amountFinanced) }}
-                  </li>
-                  <li>
-                    Down Payment :
-                    {{ formatCurrency(financeDetails.dueAtSigning) }}
-                  </li>
-                  <li>
-                    Number of Payments :
-                    {{ financeDetails.numberOfPayments }}
-                  </li>
-                  <li>
-                    Monthly Payment :
-                    {{ formatCurrency(financeDetails.paymentAmount) }}
-                  </li>
-                </ul>
+                <div
+                  class="d-flex justify-content-between"
+                  v-if="financeDetails.quoteAccepted"
+                >
+                  <ul class="list-unstyled">
+                    <li>
+                      Amount financed :
+                      {{ formatCurrency(financeDetails.amountFinanced) }}
+                    </li>
+                    <li>
+                      Down Payment :
+                      {{ formatCurrency(financeDetails.dueAtSigning) }}
+                    </li>
+                    <li>
+                      Number of Payments :
+                      {{ financeDetails.numberOfPayments }}
+                    </li>
+                    <li>
+                      Monthly Payment :
+                      {{ formatCurrency(financeDetails.paymentAmount) }}
+                    </li>
+                  </ul>
+                  <a
+                    v-if="
+                      ['pendifapproval', 'activated'].include(
+                        applicationData?.status
+                      )
+                    "
+                    :href="applicationData.pfa_signed"
+                    class="text-end my-3 w-25"
+                  >
+                    <img class="img-fluid" :src="signed_pfa" alt="signed PFA" />
+                    <p class="text-center">Signed PFA</p>
+                  </a>
+                </div>
+
                 <h6
                   v-if="financeDetails.quoteAccepted"
                   class="card-subtitle mb-2 text-body-secondary"
@@ -381,12 +400,21 @@ watch(
                       class="mt-3 me-3 mb-0"
                       v-if="authStore.isAdmin"
                       @click="downloadExcelSheet()"
-                      style="cursor: pointer; font-size:14px; text-decoration: underline;"
+                      style="
+                        cursor: pointer;
+                        font-size: 14px;
+                        text-decoration: underline;
+                      "
                     >
                       <img
                         src="/download-icon.png"
                         alt="Download Icon"
-                        style="width: 20px; height: 20px; margin-right: 5px; margin-top: -4px;"
+                        style="
+                          width: 20px;
+                          height: 20px;
+                          margin-right: 5px;
+                          margin-top: -4px;
+                        "
                       />
                       Export Ledger
                     </h6>
