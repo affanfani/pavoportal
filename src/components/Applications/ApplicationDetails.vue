@@ -358,7 +358,7 @@ watch(
                   </ul>
                   <a
                     v-if="
-                      ['pendifapproval', 'activated'].include(
+                      ['pendingApproval', 'activated'].include(
                         applicationData?.status
                       )
                     "
