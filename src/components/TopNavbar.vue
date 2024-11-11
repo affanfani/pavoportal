@@ -43,6 +43,10 @@ const handleSignOut = () => {
 const handleNewQuote = () => {
   router.push({ name: "applicationcreate" });
 };
+
+const handleMakePayment = () => {
+  router.push({ name: "makePayment" });
+}
 </script>
 
 <template>
@@ -127,6 +131,11 @@ const handleNewQuote = () => {
           <!-- Profile  -->
           <div class="d-flex">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <li class="nav-item">
+                <button @click="handleMakePayment" class="btn btn-outline-dark me-4 mb-2 mb-lg-0">
+                  Make Payment
+                </button>
+              </li>
               <li class="nav-item">
                 <button @click="handleNewQuote" class="btn btn-info me-4">
                   Start New Quote
