@@ -16,10 +16,10 @@ const submittedData = ref(null);
 // Validation and form schema
 const schema = yup.object().shape({
     payment: yup.object().shape({
-        accountingNumber: yup.string().required().label("Accounting Number"),
-        memo: yup.string().required().label("Memo"),
-        paymentAmount: yup.string().required().label("Payment Amount"),
-        dueDate: yup.string().required().label("Due Date"),
+        accountingNumber: yup.string().label("Accounting Number"),
+        memo: yup.string().label("Memo"),
+        paymentAmount: yup.string().label("Payment Amount"),
+        dueDate: yup.string().label("Due Date"),
     })
 });
 

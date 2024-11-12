@@ -47,14 +47,14 @@ const transactionTypes = [
 // validation and Form scheme
 const schema = yup.object().shape({
     payment: yup.object().shape({
-        paymentType: yup.string().required().label("Payment Type"),
-        category: yup.string().required().label("Category"),
-        transaction: yup.string().required().label("Transaction"),
-        transactionType: yup.string().required().label("Transaction Type"),
-        companyName: yup.string().required().label("Company Name"),
-        contactName: yup.string().required().label("Contact Name"),
-        contactEmail: yup.string().required().label("Contact Email"),
-        phoneNumber: yup.string().required().label("Phone Number"),
+        paymentType: yup.string().label("Payment Type"),
+        category: yup.string().label("Category"),
+        transaction: yup.string().label("Transaction"),
+        transactionType: yup.string().label("Transaction Type"),
+        companyName: yup.string().label("Company Name"),
+        contactName: yup.string().label("Contact Name"),
+        contactEmail: yup.string().label("Contact Email"),
+        phoneNumber: yup.string().label("Phone Number"),
     })
 });
 

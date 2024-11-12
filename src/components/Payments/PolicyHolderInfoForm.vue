@@ -12,19 +12,19 @@ const paymentStore = usePaymentStore();
 // validation and Form scheme
 const schema = yup.object().shape({
     payment: yup.object().shape({
-        nameInsured: yup.string().required().label("Name Insured"),
-        policyNumber: yup.string().required().label("Policy Number"),
-        carrierName: yup.string().required().label("Carrier Name"),
-        coverageType: yup.string().required().label("Coverage Type"),
+        nameInsured: yup.string().label("Name Insured"),
+        policyNumber: yup.string().label("Policy Number"),
+        carrierName: yup.string().label("Carrier Name"),
+        coverageType: yup.string().label("Coverage Type"),
         address: yup.object({
-            address1: yup.string().required().label("Address"),
-            city: yup.string().required().label("City"),
-            state: yup.string().required().label("State"),
-            zipCode: yup.string().required().label("Zip Code"),
+            address1: yup.string().label("Address"),
+            city: yup.string().label("City"),
+            state: yup.string().label("State"),
+            zipCode: yup.string().label("Zip Code"),
         }),
-        email: yup.string().required().label("Email"),
-        effectiveDate: yup.string().required().label("Effective Date"),
-        description: yup.string().required().label("Description"),
+        email: yup.string().label("Email"),
+        effectiveDate: yup.string().label("Effective Date"),
+        description: yup.string().label("Description"),
     })
 });
 
