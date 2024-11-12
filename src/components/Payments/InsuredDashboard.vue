@@ -254,7 +254,7 @@ onBeforeMount(() => {
               </p>
             </div>
             <div class="text-center"
-              v-else-if="paymentData.status === 'activated' && !paymentData.payment_details.autopay">
+              v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && !paymentData.payment_details.autopay">
               <div class="mb-3 heading">
                 Amount Due
               </div>
@@ -273,7 +273,7 @@ onBeforeMount(() => {
               </div>
             </div>
             <div class="text-center"
-              v-else-if="paymentData.status === 'activated' && paymentData.payment_details.autopay">
+              v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && paymentData.payment_details.autopay">
               <div class="mb-3 heading">
                 Amount Due
               </div>
