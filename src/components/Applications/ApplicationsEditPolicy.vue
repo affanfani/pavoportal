@@ -102,6 +102,47 @@ const handleInput = (value, idx) => {
     `wholesaleraddress_${idx}`
   );
 }
+
+const handlePush = () => {
+  currentApplication.value.policies.push({
+    carrierUid: "",
+    lobUid: "",
+    effectiveDate: "",
+    policyTerm: "",
+    premium: "",
+    intermediaryUid: "",
+    fees: {
+      policyFee: 0,
+      taxStampFee: 0,
+      brokerFee: 0,
+    },
+    daysToCancel: "",
+    minimumEarnedPercent: 0,
+    auditablePolicy: false,
+    hasShortRateTerms: false,
+    hasFilings: false,
+    intermediary: {
+      name: "",
+      address: {
+        address1: "",
+        city: "",
+        state: "",
+        zip: "",
+      }
+    },
+  }
+  )
+  gAddressRefs.value.push({
+    gAddressAutocomplete: "",
+    gAddressCity: "",
+    gAddressState: "",
+    gAddressZip: ""
+  })
+}
+const handleRemove = (idx) => {
+  currentApplication.value.policies.splice(idx, 1);
+  gAddressRefs.value.splice(idx, 1)
+}
 </script>
 
 <template>
@@ -116,6 +157,11 @@ const handleInput = (value, idx) => {
           <div class="card mb-4 cardPavo">
             <div class="card-header">
               <div class="float-start">Policy {{ idx + 1 }}</div>
+              <div class="float-end">
+                <div class="btn-link clickable" v-if="idx > 0" @click="() => handleRemove(idx)">
+                  <small class="text-white">Remove</small>
+                </div>
+              </div>
             </div>
             <div class="card-body">
               <div class="row">
@@ -524,6 +570,11 @@ const handleInput = (value, idx) => {
             </div>
           </div>
         </fieldset>
+        <div class="row">
+          <button type="button" class="btn btn-link mb-3" @click="() => handlePush(push)">
+            + Add Another Policy
+          </button>
+        </div>
       </FieldArray>
 
       <!-- Submit button -->
