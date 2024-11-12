@@ -3,9 +3,13 @@ import PayeeInfoForm from "@/components/Payments/PayeeInfoForm.vue";
 import PolicyHolderInfoForm from "@/components/Payments/PolicyHolderInfoForm.vue";
 import PolicyDetailsInfoForm from "@/components/Payments/PaymentDetailsInfoForm.vue";
 import { usePaymentStore } from "../../../stores/paymentStore";
-import { onBeforeMount } from "vue";
+import { onBeforeMount, ref } from "vue";
+import GenericLoader from "@/components/Loaders/GenericLoader.vue";
 
-
+const isLoading = ref(false)
+const setIsLoading = (val) => {
+    isLoading.value = val
+}
 const paymentStore = usePaymentStore();
 onBeforeMount(() => {
     paymentStore.resetPaymentSchema();
@@ -15,7 +19,10 @@ onBeforeMount(() => {
 <template>
     <div class="paymentCreate">
         <div class="container">
-            <div class="card my-5 cardPavo boxShadow">
+            <div v-if="isLoading">
+                <GenericLoader logoHeight="50vh" loadingText="Submitting Data ..." />
+            </div>
+            <div v-else class="card my-5 cardPavo boxShadow">
                 <h5 class="card-header">Payment</h5>
                 <div class="">
                     <div class="accordion accordion-flush" id="accordionPayment">
@@ -60,7 +67,7 @@ onBeforeMount(() => {
                             <div id="collapseThree" class="accordion-collapse collapse"
                                 data-bs-parent="#accordionPayment">
                                 <div class="accordion-body">
-                                    <PolicyDetailsInfoForm />
+                                    <PolicyDetailsInfoForm @setIsLoading="setIsLoading" />
                                 </div>
                             </div>
                         </div>
