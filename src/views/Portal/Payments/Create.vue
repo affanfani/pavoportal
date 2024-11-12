@@ -1,0 +1,74 @@
+<script setup>
+import PayeeInfoForm from "@/components/Payments/PayeeInfoForm.vue";
+import PolicyHolderInfoForm from "@/components/Payments/PolicyHolderInfoForm.vue";
+import PolicyDetailsInfoForm from "@/components/Payments/PaymentDetailsInfoForm.vue";
+import { usePaymentStore } from "../../../stores/paymentStore";
+import { onBeforeMount } from "vue";
+
+
+const paymentStore = usePaymentStore();
+onBeforeMount(() => {
+    paymentStore.resetPaymentSchema();
+});
+</script>
+
+<template>
+    <div class="paymentCreate">
+        <div class="container">
+            <div class="card my-5 cardPavo boxShadow">
+                <h5 class="card-header">Payment</h5>
+                <div class="">
+                    <div class="accordion accordion-flush" id="accordionPayment">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                    Payee
+                                </button>
+                            </h2>
+                            <div id="collapseOne" class="accordion-collapse collapse show"
+                                data-bs-parent="#accordionPayment">
+                                <div class="accordion-body">
+                                    <PayeeInfoForm />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" id="policyHolderInfoBtn" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false"
+                                    aria-controls="collapseTwo">
+                                    Policyholder Info
+                                </button>
+                            </h2>
+
+                            <div id="collapseTwo" class="accordion-collapse collapse"
+                                data-bs-parent="#accordionPayment">
+                                <div class="accordion-body">
+                                    <PolicyHolderInfoForm />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button id="paymentDetailsBtn" class="accordion-button collapsed" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false"
+                                    aria-controls="collapseThree">
+                                    Payment Details
+                                </button>
+                            </h2>
+                            <div id="collapseThree" class="accordion-collapse collapse"
+                                data-bs-parent="#accordionPayment">
+                                <div class="accordion-body">
+                                    <PolicyDetailsInfoForm />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<style></style>
