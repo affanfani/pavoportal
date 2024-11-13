@@ -5,6 +5,13 @@ import UsaStates from "@/assets/json/US-states.json";
 import { usePaymentStore } from "@/stores/paymentStore";
 import { Field, Form, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
+import LOBs from "@/assets/json/lob.json";
+import Carriers from "@/assets/json/carriers.json";
+import {
+    sortLOBs,
+    sortCarriers,
+} from "@/utils/arraySortFind";
+
 
 // Loading Stores
 const paymentStore = usePaymentStore();
@@ -22,8 +29,8 @@ const schema = yup.object().shape({
             state: yup.string().label("State"),
             zipCode: yup.string().label("Zip Code"),
         }),
-        email: yup.string().label("Email"),
-        effectiveDate: yup.string().label("Effective Date"),
+        email: yup.string().required().label("Email"),
+        effectiveDate: yup.string().required().label("Effective Date"),
         description: yup.string().label("Description"),
     })
 });
@@ -35,7 +42,7 @@ const openPaymentDetailsForm = () => {
 
 // Gets form data on submit and post
 const onSubmit = (formData) => {
-    paymentStore.savePolicyHolderData(formData);
+    paymentStore.savePolicyHolderData(formData.payment);
     openPaymentDetailsForm();
 }
 </script>
@@ -63,7 +70,12 @@ const onSubmit = (formData) => {
 
                 <div class="col-lg-6">
                     <div class="form-floating mb-3">
-                        <Field type="text" name="payment.carrierName" class="form-control" />
+                        <Field name="payment.carrierName" as="select" class="form-select">
+                            <option v-for="(option, key) in sortCarriers(Carriers)" :key="key"
+                                :value="option.carrier_uid">
+                                {{ option.carrier_name }}
+                            </option>
+                        </Field>
                         <label>Carrier Name</label>
                         <ErrorMessage class="text-danger" name="payment.carrierName" />
                     </div>
@@ -71,7 +83,11 @@ const onSubmit = (formData) => {
 
                 <div class="col-lg-6">
                     <div class="form-floating mb-3">
-                        <Field type="text" name="payment.coverageType" class="form-control" />
+                        <Field name="payment.coverageType" class="form-select" as="select">
+                            <option v-for="(option, key) in sortLOBs(LOBs)" :key="key" :value="option.lob_uid">
+                                {{ option.lob_name }}
+                            </option>
+                        </Field>
                         <label>Coverage Type</label>
                         <ErrorMessage class="text-danger" name="payment.coverageType" />
                     </div>

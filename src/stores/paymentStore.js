@@ -68,6 +68,26 @@ export const usePaymentStore = defineStore("payment", {
       return response;
     },
 
+    async makePayment() {
+      // Submit payment data to API
+      let response = false;
+      await axios
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/payments/create",
+          this.paymentSchema
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            response = true;
+          }
+        })
+        .catch((e) => {
+          console.log(e);
+          response = false;
+        });
+      return response;
+    },
+
     async savePayeeData(payeeData) {
       this.paymentSchema.payeeData = payeeData
       this.isPayeeSubmitted = true;
