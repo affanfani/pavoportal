@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import axios from "axios";
 
-export const usePaymentStore = defineStore("payment", {
+export const useInsuredStore = defineStore("insured", {
   state: () => ({
     paymentData: null,
     customPaymentData:null,

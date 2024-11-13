@@ -7,12 +7,15 @@ import LoginView from "@/views/Login.vue";
 import PendingView from "@/views/Pending/index.vue";
 import AgencyCreateView from "@/views/Pending/AgencyCreate.vue";
 
-// // Dashboard view
+// Dashboard view
 import DashboardView from "@/views/Portal/Dashboard.vue";
 
-// Payments view
+// Insured Dashboard view
 import InsuredDashboardView from "@/views/Portal/InsuredDashboard.vue";
-import PaymentsView from "@/views/Portal/Payments.vue";
+
+// Payments views
+import PaymentsView from "@/views/Portal/PaymentRequests/Index.vue";
+import PaymentRequestDetailsView from "@/views/Portal/PaymentRequests/Details.vue";
 
 // Applications views
 import ApplicationsView from "@/views/Portal/Applications/index.vue";
@@ -96,12 +99,14 @@ const router = createRouter({
       component: EndorsementCreateView,
     },
 
-    // Payments
+    // Payments views
     {
-      path: "/payments/:uid",
-      name: "payments",
-      component: InsuredDashboardView,
+      path: "/portal/payments/details/:uid",
+      name: "paymentdetails",
+      component: PaymentRequestDetailsView,
     },
+
+    // Insured Dashboard
     {
       path: "/insured/dashboard/:uid",
       name: "insuredDashboard",
