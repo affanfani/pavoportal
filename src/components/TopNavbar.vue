@@ -24,7 +24,10 @@ const handleGoToDashboard = () => {
 const handleGoToApplications = () => {
   router.push({ name: "applicationsall" });
 };
-
+// handle Go to Applications
+const handleGoToPayments = () => {
+  router.push({ name: "paymentsall" });
+};
 // handle Go to Applications
 const handleGoToUsers = () => {
   router.push({ name: "usersall" });
@@ -94,6 +97,11 @@ const handleMakePayment = () => {
                 aria-current="page"
               >
                 Applications
+              </button>
+            </li>
+            <li class="nav-item">
+              <button @click="handleGoToPayments()" class="nav-link active" aria-current="page">
+                Payments
               </button>
             </li>
             <li class="nav-item" v-if="isAdmin">
