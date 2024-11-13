@@ -13,6 +13,7 @@ import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
 import { getAddressByRef } from "@/utils/addressAutocomplete";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
+import { formatCurrency } from "@/utils/format";
 import * as yup from "yup";
 
 // Loading Stores
@@ -51,16 +52,16 @@ const schema = yup.object().shape({
         lobUid: yup.string().required().label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
-        premium: yup.number().required().label("Policy Premium"),
+        premium: yup.mixed().required().label("Policy Premium"),
         carrierUid: yup.string().required().label("Insurance Company"),
         intermediaryUid: yup
           .string()
           .required()
           .label("Wholesaler Or General Agent"),
         fees: yup.object({
-          policyFee: yup.number().required().label("Policy Fees"),
-          taxStampFee: yup.number().required().label("Taxes"),
-          brokerFee: yup.number().required().label("Broker Fees"),
+          policyFee: yup.mixed().required().label("Policy Fees"),
+          taxStampFee: yup.mixed().required().label("Taxes"),
+          brokerFee: yup.mixed().required().label("Broker Fees"),
         }),
         daysToCancel: yup.number().required().label("Days To Cancel"),
         minimumEarnedPercent: yup
@@ -80,6 +81,66 @@ const schema = yup.object().shape({
 const openReviewInfo = () => {
   var confirmReviewBtn = document.getElementById("confirmReviewBtn");
   confirmReviewBtn.click();
+};
+
+
+const feeDisplayValues = ref(currentApplication.value.policies.map((policy) => {
+  return {
+    premium: formatCurrency(policy.premium || 0).slice(1),
+    policyFee: formatCurrency(policy.fees.policyFee || 0).slice(1),
+    taxStampFee: formatCurrency(policy.fees.taxStampFee || 0).slice(1),
+    brokerFee: formatCurrency(policy.fees.brokerFee || 0).slice(1)
+  }
+}))
+const lastUpdated = ref(currentApplication.value.policies.map(() => {
+  return {
+    premium: "",
+    policyFee: "",
+    taxStampFee: "",
+    brokerFee: ""
+  }
+}));
+
+const feeState = ref([
+  {
+    premium: 0,
+    fees: {
+      policyFee: 0,
+      taxStampFee: 0,
+      brokerFee: 0
+    }
+  }
+]);
+const handleAmountInput = (event, idx, feeType) => {
+  const rawValue = event.target.value.replace(/,/g, '');
+
+  // Allow numbers and one decimal point
+  const isValidInput = /^-?\d*\.?\d*$/.test(rawValue);
+  if (!isValidInput) {
+    // Revert to last valid value if invalid input
+    feeDisplayValues.value[idx][feeType] = lastUpdated.value[idx][feeType];
+    return;
+  }
+
+  const [integerPart, decimalPart] = rawValue.split('.');
+  const formattedInteger = new Intl.NumberFormat("en-US").format(parseInt(integerPart, 10) || 0);
+  let formattedValue = decimalPart !== undefined && decimalPart !== "" ? `${formattedInteger}.${decimalPart}` : formattedInteger;
+  // Preserve trailing decimal or zeros if present
+  if (rawValue.endsWith('.')) {
+    formattedValue += '.';
+  } else if (decimalPart && decimalPart.endsWith('0')) {
+    formattedValue = `${formattedInteger}.${decimalPart}`;
+  }
+
+  // Update display and state values
+  lastUpdated.value[idx][feeType] = formattedValue;
+  feeDisplayValues.value[idx][feeType] = formattedValue;
+  const parsedValue = parseFloat(rawValue);
+  if (feeType === "premium") {
+    feeState.value[idx][feeType] = parsedValue;
+  } else {
+    feeState.value[idx].fees[feeType] = parsedValue;
+  }
 };
 
 // Gets form data on submit and post
@@ -217,21 +278,15 @@ const closeWarning = () => {
                   <div class="input-group">
                     <span class="input-group-text">$</span>
                     <div class="form-floating">
-                      <Field
-                        type="number"
-                        :name="`policies[${idx}].premium`"
-                        :id="`premium_${idx}`"
-                        :value="currentApplication.policies[idx].premium"
-                        class="form-control"
-                        placeholder
-                      />
+                      <Field :name="`policies[${idx}].premium`" v-slot="{ field }"> <input v-bind="field" type=" text"
+                          :name="`policies[${idx}].premium`" :id="`premium_${idx}`" class="form-control"
+                          :value="feeDisplayValues[idx].premium" v-model="feeDisplayValues[idx].premium"
+                          @input="(event) => handleAmountInput(event, idx, 'premium')" />
+                      </Field>
                       <label :for="`premium_${idx}`">Policy Premium</label>
                     </div>
                   </div>
-                  <ErrorMessage
-                    class="text-danger"
-                    :name="`policies[${idx}].premium`"
-                  />
+                  <ErrorMessage class="text-danger" :name="`policies[${idx}].premium`" />
                 </div>
 
                 <!--  Taxes Fees -->
