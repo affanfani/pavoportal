@@ -1,9 +1,11 @@
 import { defineStore } from "pinia";
 import axios from "axios";
+import { useAuthStore } from "@/stores/authStore";
 
 export const usePaymentStore = defineStore("payment", {
   state: () => ({
     paymentData: null,
+    allPayments: null,
     customPaymentData:null,
     isPayeeSubmitted: false,
     isPolicyHolderSubmitted: false,
@@ -16,6 +18,19 @@ export const usePaymentStore = defineStore("payment", {
   }),
 
   actions: {
+    async getPayments() {
+      const authStore = useAuthStore();
+      const agencyUid = authStore.getAuthUser.agencyUid;
+      await axios.get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/payments/all/?agency_uid=" + agencyUid).then((res)=>{
+        if (res.status === 200) {
+          this.allPayments = res.data
+          return res.data
+        }
+      }).catch((e)=>{
+        this.allPayments = []
+        return false
+      })
+    },
     async getPaymentdata(applicationUid, customAmount=0) {
       // Fetch payment data from API
       await axios
@@ -70,11 +85,16 @@ export const usePaymentStore = defineStore("payment", {
 
     async makePayment() {
       // Submit payment data to API
+      const authStore = useAuthStore();
+      const agencyUid = authStore.getAuthUser.agencyUid
       let response = false;
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/payments/create",
-          this.paymentSchema
+          {
+            ...this.paymentSchema,
+            agencyUid: agencyUid,
+          }
         )
         .then((res) => {
           if (res.status === 200) {
