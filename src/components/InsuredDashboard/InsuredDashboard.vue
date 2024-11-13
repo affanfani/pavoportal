@@ -9,7 +9,7 @@ import agile from "@/assets/img/agile.png";
 import { ref, onBeforeMount, computed, watch } from "vue";
 import { formatCurrency } from "@/utils/format";
 import { useRoute } from "vue-router";
-import PaymentDetail from "@/components/Payments/PaymentDetails.vue";
+import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
 
 // Loading Stores
 const paymentStore = usePaymentStore();

@@ -2,8 +2,8 @@
 import { usePaymentStore } from "@/stores/paymentStore";
 import MainLoading from "@/components/Loaders/MainLoading.vue";
 import PaymentLoader from "@/components/Loaders/PaymentLoader.vue";
-import PaymentSucceed from "@/components/Payments/PaymentSucceed.vue";
-import PaymentIssue from "@/components/Payments/PaymentIssue.vue";
+import PaymentSucceed from "@/components/InsuredDashboard/PaymentSucceed.vue";
+import PaymentIssue from "@/components/InsuredDashboard/PaymentIssue.vue";
 import capital from "@/assets/img/capital.png";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
