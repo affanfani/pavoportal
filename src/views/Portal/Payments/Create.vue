@@ -1,8 +1,8 @@
 <script setup>
-import PayeeInfoForm from "@/components/Payments/PayeeInfoForm.vue";
-import PolicyHolderInfoForm from "@/components/Payments/PolicyHolderInfoForm.vue";
-import PolicyDetailsInfoForm from "@/components/Payments/PaymentDetailsInfoForm.vue";
-import { usePaymentStore } from "../../../stores/paymentStore";
+import PayeeInfoForm from "@/components/PaymentRequests/PayeeInfoForm.vue";
+import PolicyHolderInfoForm from "@/components/PaymentRequests/PolicyHolderInfoForm.vue";
+import PolicyDetailsInfoForm from "@/components/PaymentRequests/PaymentDetailsInfoForm.vue";
+import { usePaymentRequestStore } from "../../../stores/paymentRequestStore";
 import { onBeforeMount, ref } from "vue";
 import GenericLoader from "@/components/Loaders/GenericLoader.vue";
 
@@ -10,7 +10,7 @@ const isLoading = ref(false)
 const setIsLoading = (val) => {
     isLoading.value = val
 }
-const paymentStore = usePaymentStore();
+const paymentStore = usePaymentRequestStore();
 onBeforeMount(() => {
     paymentStore.resetPaymentSchema();
 });

@@ -2,7 +2,7 @@
 
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
-import { usePaymentStore } from "@/stores/paymentStore";
+import { usePaymentRequestStore } from "@/stores/paymentRequestStore";
 import { Field, Form, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 import LOBs from "@/assets/json/lob.json";
@@ -14,7 +14,7 @@ import {
 
 
 // Loading Stores
-const paymentStore = usePaymentStore();
+const paymentStore = usePaymentRequestStore();
 
 // validation and Form scheme
 const schema = yup.object().shape({

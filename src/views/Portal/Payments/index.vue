@@ -2,7 +2,7 @@
 import { useAuthStore } from "@/stores/authStore";
 import { computed } from "vue";
 import NotYetApproved from "@/components/NotYetApproved.vue";
-import AllPayments from "@/components/Payments/AllPayments.vue";
+import AllPayments from "@/components/PaymentRequests/AllPayments.vue";
 
 const authStore = useAuthStore();
 

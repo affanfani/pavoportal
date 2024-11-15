@@ -1,12 +1,12 @@
 <script setup>
 import { ref, onBeforeMount, computed } from "vue";
-import { usePaymentStore } from "@/stores/paymentStore.js";
+import { usePaymentRequestStore } from "@/stores/paymentRequestStore.js";
 import DataTable from "primevue/datatable";
 import Column from "primevue/column";
 import GenericLoader from "../Loaders/GenericLoader.vue";
 import router from "../../router";
 
-const paymentStore = usePaymentStore();
+const paymentStore = usePaymentRequestStore();
 const loading = ref(true);
 const limit = ref(25);
 const searchPayee = ref("");
@@ -23,6 +23,7 @@ const allPayments = computed(() => {
     if (!data) return [];
 
     return data.map((entry) => ({
+        uid: entry.payment_uid,
         payeeName: entry.contact_name,
         insuredName: entry.insured_name,
         amount: formatCurrency(entry.payment_amount),
@@ -65,6 +66,15 @@ const makePayment = () => {
 const handleIncreaseLimit = () => {
     limit.value += 25;
 };
+
+const handleViewDetails = (paymentRequestUid) => {
+  console.log(paymentRequestUid);
+  router.push({
+    name: "paymentrequestdetails",
+    params: { uid: paymentRequestUid },
+  });
+};
+
 </script>
 
 <template>
@@ -98,9 +108,19 @@ const handleIncreaseLimit = () => {
                     <Column field="payeeName" header="Payee" :sortable="true" style="width: 20%" />
                     <Column field="insuredName" header="Insured" :sortable="true" style="width: 20%" />
                     <Column field="amount" header="Amount" :sortable="true" style="width: 15%" />
-                    <Column field="paymentType" header="Payment Type" :sortable="true" style="width: 15%" />
-                    <Column field="date" header="Date" :sortable="true" style="width: 15%" />
-                    <Column field="status" header="Status" :sortable="true" style="width: 15%" />
+                    <Column field="paymentType" header="Payment Type" :sortable="true" style="width: 20%" />
+                    <Column field="date" header="Date" :sortable="true" style="width: 10%" />
+                    <Column field="status" header="Status" :sortable="true" style="width: 8%" />
+                    <Column field="payment_uid" style="width: 7%">
+                        <template #body="slotProps">
+                        <button
+                            @click="handleViewDetails(slotProps.data.uid)"
+                            class="btn btn-link btn-sm"
+                        >
+                            View&nbsp;Details
+                        </button>
+                        </template>
+                    </Column>
                 </DataTable>
 
                 <div v-if="filteredPayments.length > limit">

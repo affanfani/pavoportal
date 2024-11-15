@@ -1,6 +1,6 @@
 <script setup>
 import router from "@/router";
-import { usePaymentStore } from "@/stores/paymentStore";
+import { usePaymentRequestStore } from "@/stores/paymentRequestStore";
 import { useFileUploadStore } from "../../stores/fileUploadStore";
 import { Field, Form, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
@@ -10,7 +10,7 @@ import { useToastStore } from "@/stores/toastStore";
 
 // Loading Stores
 const toastStore = useToastStore();
-const paymentStore = usePaymentStore();
+const paymentStore = usePaymentRequestStore();
 const fileUpload = useFileUploadStore()
 
 const file = ref(null);

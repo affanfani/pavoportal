@@ -2,12 +2,12 @@
 
 <script setup>
 import { ref, computed } from "vue";
-import { usePaymentStore } from "@/stores/paymentStore";
+import { usePaymentRequestStore } from "@/stores/paymentRequestStore";
 import { Field, Form, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
-const paymentStore = usePaymentStore();
+const paymentStore = usePaymentRequestStore();
 
 
 const paymentTypes = [

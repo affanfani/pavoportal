@@ -1,5 +1,5 @@
 <script setup>
-import { usePaymentStore } from "@/stores/paymentStore";
+import { useInsuredStore } from "@/stores/insuredStore";
 import MainLoading from "@/components/Loaders/MainLoading.vue";
 import PaymentLoader from "@/components/Loaders/PaymentLoader.vue";
 import PaymentSucceed from "@/components/InsuredDashboard/PaymentSucceed.vue";
@@ -20,7 +20,7 @@ import { defineProps } from 'vue';
 import GenericLoader from "@/components/Loaders/GenericLoader.vue";
 
 // Loading Stores
-const paymentStore = usePaymentStore();
+const insuredStore = useInsuredStore();
 const fileUpload = useFileUploadStore();
 const toastStore = useToastStore();
 const props = defineProps({
@@ -42,8 +42,8 @@ const props = defineProps({
 const route = useRoute();
 
 // Get application Payment data
-const paymentData = computed(() => paymentStore.getApplicationPaymentData);
-const customPaymentData = computed(() => paymentStore.getApplicationCustomPaymentData);
+const paymentData = computed(() => insuredStore.getApplicationPaymentData);
+const customPaymentData = computed(() => insuredStore.getApplicationCustomPaymentData);
 
 // Payemnt Proccessed Status
 const paymentProccessed = ref();
@@ -75,7 +75,7 @@ const debounceHandleinput = () => {
     debouncedInput.value = customAmountEntered.value
     if (debouncedInput.value) {
       cardloader.value = true;
-      paymentStore.getPaymentdata(route.params.uid, debouncedInput.value);
+      insuredStore.getPaymentdata(route.params.uid, debouncedInput.value);
       setTimeout(() => {
         cardloader.value = false;
       },15000)
@@ -256,7 +256,7 @@ const onSubmit = async (formData) => {
   showPaymentLoader.value = true;
 
   // Save insured information
-  paymentProccessed.value = await paymentStore.submitPayment(paymentData);
+  paymentProccessed.value = await insuredStore.submitPayment(paymentData);
 
   if ((props.makePayment || props.setupAutoPay) && paymentProccessed.value) {
     window.location.reload();
@@ -271,7 +271,7 @@ const onSubmit = async (formData) => {
 
 onBeforeMount(() => {
   // get uid from param and load application data
-  paymentStore.getPaymentdata(route.params.uid);
+  insuredStore.getPaymentdata(route.params.uid);
 });
 </script>
 
