@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import axios from "axios";
+import { useAuthStore } from "@/stores/authStore";
 
 export const useInsuredStore = defineStore("insured", {
   state: () => ({
@@ -60,6 +61,8 @@ export const useInsuredStore = defineStore("insured", {
         });
       return response;
     },
+
+    
   },
 
   getters: {
@@ -73,5 +76,6 @@ export const useInsuredStore = defineStore("insured", {
     getPaymentStatus(state) {
       return state.paymentProcessed;
     },
+    
   },
 });

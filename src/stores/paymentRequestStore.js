@@ -1,35 +1,83 @@
 import { defineStore } from "pinia";
 import axios from "axios";
 import { effect } from "vue";
+import { useAuthStore } from "@/stores/authStore";
 
 export const usePaymentRequestStore = defineStore("payment", {
   state: () => ({
     paymentRequestData: null,
-    customPaymentData:null,
-    flag:0
+    allPayments: null,
+    isPayeeSubmitted: false,
+    isPolicyHolderSubmitted: false,
+    paymentRequestSchema: {
+      payeeData: {},
+      policyHolderData: {},
+      paymentDetails: {}
+    },
   }),
 
   actions: {
+    async getPayments() {
+      const authStore = useAuthStore();
+      const agencyUid = authStore.getAuthUser.agencyUid;
+      await axios.get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/payments/all/?agency_uid=" + agencyUid).then((res)=>{
+        if (res.status === 200) {
+          this.allPayments = res.data
+          return res.data
+        }
+      }).catch((e)=>{
+        this.allPayments = []
+        return false
+      })
+    },
     async getPaymentRequest(paymentUid) {
+      // Fetch payment data from API
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/payments/payment/" +
+            paymentUid
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            // If no payment data found
+            if (res.data === null) {
+              this.paymentRequestData = false;
+              return;
+            }
+            this.paymentRequestData = res.data;
+          }
+        })
+        .catch((e) => {
+          this.paymentRequestData = false;
+          console.log(e);
+        });
+        
+      console.log("Payment Request Data: ", this.paymentRequestData);
+      
+      return;
+      
+      
       this.paymentRequestData = {
-        payment_uid: "pay_1234",
+        paymentUid: "pay_1234",
+        agencyUid: "ag_1234",
         status: "created",
         payee: {
-          payment_type: "Inbound",
+          paymentType: "Inbound",
           category: "Broker",
           transaction: "Cancellation",
-          transaction_type: "Return Premium",
-          company_name: "Geoff Brokerage",
-          contact_name: "Geoff Agent",
-          contact_email: "geoff+agent@pavoinsure.com",
-          phone_number: "888 555-4258",
+          transactionType: "Return Premium",
+          companyName: "Geoff Brokerage",
+          contactName: "Geoff Agent",
+          contactEmail: "geoff+agent@pavoinsure.com",
+          phoneNumber: "888 555-4258",
         },
-        policy_holder: {
-          insured_name: "Geoff Insured",
-          policy_number: "POL1234",
-          carrier_name: "Everspan",
-          coverage_type: "Auto Liability",
-          effective_date: "11/02/2024",
+        policyHolder: {
+          insuredName: "Geoff Insured",
+          policyNumber: "POL1234",
+          carrierName: "Everspan",
+          coverageType: "Auto Liability",
+          effectiveDate: "11/02/2024",
           address: "Mainstreet Insured 1",
           city: "Houston",
           state: "TX",
@@ -37,49 +85,17 @@ export const usePaymentRequestStore = defineStore("payment", {
           email: "geoff+insured@pavoinsure.com",
         },
         description: "Description of the payment request",
-        account_details: {
-          account_number: "98765",
+        accountDetails: {
+          accountingNumber: "98765",
           memo: "Memo for the payment request",
-          payment_amount: 1500.59,
-          due_date: "12/15/2024",
+          paymentAmount: 1500.59,
+          dueDate: "12/15/2024",
         },
-        statement_path: "",
+        statementPath: "",
       }
 
       console.log("Payment Request Data: ", this.paymentRequestData);
 
-      return;
-    },
-
-    async getPaymentdata(paymentUid, customAmount=0) {
-      // Fetch payment data from API
-      await axios
-        .get(
-          import.meta.env.VITE_PAVO_API_URL +
-            "/api/v1/payments/" +
-            applicationUid +
-            `?custom_amount=${customAmount}`
-        )
-        .then((res) => {
-          if (res.status === 200) {
-            // If no payment data found
-            if (res.data === null) {
-              this.paymentData = false;
-              return;
-            }
-            if(this.flag===0){
-              this.paymentData = res.data;
-              this.customPaymentData=res.data
-              this.flag+=1
-            }else{
-              this.paymentData = res.data;
-            }
-          }
-        })
-        .catch((e) => {
-          this.paymentData = false;
-          console.log(e);
-        });
       return;
     },
 
@@ -88,7 +104,7 @@ export const usePaymentRequestStore = defineStore("payment", {
       let response = false;
       await axios
         .post(
-          import.meta.env.VITE_PAVO_API_URL + "/api/v1/payments",
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/payments/payment",
           paymentData
         )
         .then((res) => {
@@ -101,6 +117,56 @@ export const usePaymentRequestStore = defineStore("payment", {
           response = false;
         });
       return response;
+    },
+
+    async makePayment() {
+      // Submit payment data to API
+      console.log(this.paymentRequestSchema);
+      const authStore = useAuthStore();
+      const agencyUid = authStore.getAuthUser.agencyUid
+      let response = false;
+      await axios
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/payments/create",
+          {
+            ...this.paymentRequestSchema,
+            agencyUid: agencyUid,
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            response = true;
+          }
+        })
+        .catch((e) => {
+          console.log(e);
+          response = false;
+        });
+      return response;
+    },
+
+    async savePayeeData(payeeData) {
+      this.paymentRequestSchema.payeeData = payeeData
+      this.isPayeeSubmitted = true;
+    },
+
+    async savePolicyHolderData(policyHolderData) {
+      this.paymentRequestSchema.policyHolderData = policyHolderData
+      this.isPolicyHolderSubmitted = true;
+    },
+
+    async savePaymentDetails(paymentDetails) {
+      this.paymentRequestSchema.paymentDetails = paymentDetails
+    },
+
+    async resetPaymentSchema() {
+      this.paymentRequestSchema = {
+        payeeData: {},
+        policyHolderData: {},
+        paymentDetails: {}
+      };
+      this.isPayeeSubmitted = false;
+      this.isPolicyHolderSubmitted = false;
     },
 
     async resetPaymentRequestDetailsData() {
@@ -118,6 +184,15 @@ export const usePaymentRequestStore = defineStore("payment", {
     },
     getPaymentStatus(state) {
       return state.paymentProcessed;
+    },
+    getCurrentPaymentData(state) {
+      return state.paymentRequestSchema;
+    },
+    getIsPayeeSubmitted(state) {
+      return state.isPayeeSubmitted;
+    },
+    getIsPolicyHolderSubmitted(state) {
+      return state.isPolicyHolderSubmitted;
     },
     getPaymentRequestDetailsData(state) {
       return state.paymentRequestData;
