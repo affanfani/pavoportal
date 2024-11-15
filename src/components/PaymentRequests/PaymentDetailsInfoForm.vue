@@ -85,7 +85,7 @@ const confirmSubmitAction = async () => {
         const resposne = await paymentStore.makePayment();
         if (resposne) {
             emit('setIsLoading', false);
-            router.push({ name: "dashboard" });
+            router.push({ name: "paymentsall" });
             toastStore.showToastNotification(
                 "Successfully created Payment",
                 "Your payment has been created successfully."
@@ -108,7 +108,7 @@ const confirmSubmitAction = async () => {
 };
 
 const confirmBack = () => {
-    router.push({ name: "dashboard" });
+    router.push({ name: "paymentsall" });
 };
 </script>
 
