@@ -70,12 +70,13 @@ const onSubmit = (formData) => {
 
                 <div class="col-lg-6">
                     <div class="form-floating mb-3">
-                        <Field name="payment.carrierName" as="select" class="form-select">
+                        <Field type="text" name="payment.carrierName" class="form-control" />
+                        <!--<Field name="payment.carrierName" as="select" class="form-select">
                             <option v-for="(option, key) in sortCarriers(Carriers)" :key="key"
                                 :value="option.carrier_uid">
                                 {{ option.carrier_name }}
                             </option>
-                        </Field>
+                        </Field>-->
                         <label>Carrier Name</label>
                         <ErrorMessage class="text-danger" name="payment.carrierName" />
                     </div>
@@ -83,11 +84,12 @@ const onSubmit = (formData) => {
 
                 <div class="col-lg-6">
                     <div class="form-floating mb-3">
-                        <Field name="payment.coverageType" class="form-select" as="select">
+                        <Field type="text" name="payment.coverageType" class="form-control" />
+                        <!--<Field name="payment.coverageType" class="form-select" as="select">
                             <option v-for="(option, key) in sortLOBs(LOBs)" :key="key" :value="option.lob_uid">
                                 {{ option.lob_name }}
                             </option>
-                        </Field>
+                        </Field>-->
                         <label>Coverage Type</label>
                         <ErrorMessage class="text-danger" name="payment.coverageType" />
                     </div>

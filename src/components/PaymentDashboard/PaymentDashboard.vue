@@ -1,9 +1,7 @@
 <script setup>
 import { usePaymentRequestStore } from "@/stores/paymentRequestStore";
 import MainLoading from "@/components/Loaders/MainLoading.vue";
-import LOBs from "@/assets/json/lob.json";
-import Carriers from "@/assets/json/carriers.json";
-import { findLOB, findCarrier } from "@/utils/arraySortFind"
+
 import { ref, onBeforeMount, computed, watch } from "vue";
 import { formatCurrency } from "@/utils/format";
 import { useRoute } from "vue-router";
@@ -146,11 +144,11 @@ onBeforeMount(() => {
                   </li>
                   <li>
                     <strong>Carrier:</strong>
-                    {{ findCarrier(Carriers, paymentRequestData.policyHolder.carrierName) }}
+                    {{ paymentRequestData.policyHolder.carrierName }}
                   </li>
                   <li>
                     <strong>Coverage Type:</strong>
-                    {{ findLOB(LOBs, paymentRequestData.policyHolder.coverageType) }}
+                    {{ paymentRequestData.policyHolder.coverageType }}
                   </li>
                   <li>
                     <strong>Insured Name:</strong>

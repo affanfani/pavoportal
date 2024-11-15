@@ -3,10 +3,6 @@ import { usePaymentRequestStore } from "@/stores/paymentRequestStore";
 import { useEmailStore } from "@/stores/emailStore";
 import { useAuthStore } from "@/stores/authStore";
 
-import LOBs from "@/assets/json/lob.json";
-import Carriers from "@/assets/json/carriers.json";
-import { findLOB, findCarrier } from "@/utils/arraySortFind"
-
 import { formatCurrency } from "@/utils/format";
 
 import { computed, ref, watch } from "vue";
@@ -141,11 +137,11 @@ const openToEdit = ref(false);
                 </li>
                 <li>
                   <strong>Carrier:</strong>
-                  {{ findCarrier(Carriers, paymentRequestData.policyHolder.carrierName) }}
+                  {{ paymentRequestData.policyHolder.carrierName }}
                 </li>
                 <li>
                   <strong>Coverage Type:</strong>
-                  {{ findLOB(LOBs, paymentRequestData.policyHolder.coverageType) }}
+                  {{ paymentRequestData.policyHolder.coverageType }}
                 </li>
                 <li>
                   <strong>Insured Name:</strong>
