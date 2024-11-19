@@ -1,5 +1,5 @@
 <script setup>
-import PaymentDetails from "@/components/Payments/PaymentDetails.vue";
+import PaymentDetails from "@/components/InsuredDashboard/PaymentDetails.vue";
 </script>
 
 <template>
