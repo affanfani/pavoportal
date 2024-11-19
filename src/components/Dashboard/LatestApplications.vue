@@ -10,7 +10,12 @@ const applicationStore = useApplicationStore();
 const loading = ref(true);
 
 // Get Applications
-const allApplications = computed(() => applicationStore.getAllApplicationsData);
+// const allApplications = computed(() => applicationStore.getAllApplicationsData);
+
+// Get Applications excluding "voided" status
+const allApplications = computed(() => {
+  return applicationStore.getAllApplicationsData.filter(application => application.status !== 'voided');
+});
 
 // Limit of applications to be displayed
 const limit = ref(5);
@@ -29,6 +34,7 @@ const statusText = computed(() => ({
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
   canceled: "Canceled",
+  voided: "Voided"
 }));
 
 const handleViewDetails = (applicationUID) => {
@@ -85,6 +91,7 @@ const handleViewDetails = (applicationUID) => {
                   'status-bg-late': slotProps.data.status === 'latePayment',
                   'status-bg-intent': slotProps.data.status === 'intentToCancel',
                   'status-bg-cancelled': slotProps.data.status === 'cancelled',
+                  'status-bg-voided': slotProps.data.status === 'voided',
                 }"
                 >{{ statusText[slotProps.data.status] }}</span
               >

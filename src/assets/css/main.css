@@ -197,6 +197,11 @@ body {
   color: #000;
 }
 
+.status-bg-voided {
+  background-color: #ff5555;
+  color: #000;
+}
+
 .status-bg-activated {
   background-color: #007b86;
   color: #fff;

@@ -12,20 +12,31 @@ import GenericLoader from "../Loaders/GenericLoader.vue";
 // Loading Stores
 const applicationStore = useApplicationStore();
 const loading = ref(true);
+const includeVoided = ref(false);
 
 // Get Applications Search
 const allApplicationsSearch = computed(
   () => applicationStore.getApplicationsSearch
 );
+
+
 // Get Applications
 const allApplications = computed(() => {
-  // If Search Term is not null return search results
-  if (allApplicationsSearch.value !== null) {
-    return allApplicationsSearch.value;
+  let applications = allApplicationsSearch.value !== null
+    ? allApplicationsSearch.value
+    : applicationStore.getAllApplicationsData;
+
+  // Filter out voided applications if checkbox is unchecked
+  if (!includeVoided.value) {
+    applications = applications.filter((app) => app.status !== "voided");
   }
-  // Else return all applications
-  return applicationStore.getAllApplicationsData;
+  return applications;
 });
+
+// Update includeVoided from child component
+const handleUpdateIncludeVoided = (value) => {
+  includeVoided.value = value;
+};
 
 // Limit of applications to be displayed
 const limit = ref(25);
@@ -55,6 +66,7 @@ const statusText = computed(() => ({
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
   canceled: "Canceled",
+  voided: "Voided"
 }));
 
 const handleViewDetails = (applicationUid) => {
@@ -95,85 +107,51 @@ onBeforeMount(async () => {
       </div>
     </h5>
     <div class="card-body">
-      <ApplicationsSearch :status-text="statusText" />
-      
+      <ApplicationsSearch :status-text="statusText" :include-voided="includeVoided"
+        @updateIncludeVoided="handleUpdateIncludeVoided" />
+
       <div v-if="loading">
         <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
       </div>
 
       <div v-else-if="allApplications && allApplications.length > 0">
-        <DataTable
-  :value="allApplications.slice(0, limit)"
-  stripedRows
-  removableSort
-  tableStyle="min-width: 100%"
->
-  <Column
-    field="insuredName"
-    header="Insured"
-    :sortable="true"
-    style="width: 25%"
-  >
-    <template #body="slotProps">
-      {{ slotProps.data.insuredName }}
-    </template>
-  </Column>
-  <Column
-    field="policyLobs"
-    header="Policy Type"
-    :sortable="true"
-    style="width: 25%"
-  >
-    <template #body="slotProps">
-      <ul class="detail-list">
-        <li
-          v-for="(lob, index) in slotProps.data.policyLobs.split(', ')"
-          :key="index"
-        >
-          {{ lobNames[lob] || 'Unknown LOB' }}
-        </li>
-      </ul>
-    </template> 
-  </Column>
-  <Column
-  field="premium"
-  header="Premium"
-  :sortable="true"
-  style="width: 25%"
->
-  <template #body="slotProps">
-    <ul class="detail-list">
-      <li>
-        {{ slotProps.data.premium !== undefined ? `$${slotProps.data.premium}` : 'No Premium Available' }}
-      </li>
-    </ul>
-  </template>
-</Column>
-  
-  <Column
-    field="Agent Email"
-    header="Agent Email"
-    :sortable="true"
-    style="width: 25%"
-  >
-    <template #body="slotProps">
-      <ul class="detail-list">
-        <li>
-          {{ slotProps.data.brokerEmail || 'No Broker Email Available' }}
-        </li>
-      </ul>
-    </template>
-  </Column>
-  <Column
-    field="status"
-    header="Status"
-    :sortable="true"
-    style="width: 25%"
-  >
-    <template #body="slotProps">
-      <span
-        class="badge rounded-pill"
-        :class="{
+        <DataTable :value="allApplications.slice(0, limit)" stripedRows removableSort tableStyle="min-width: 100%">
+          <Column field="insuredName" header="Insured" :sortable="true" style="width: 25%">
+            <template #body="slotProps">
+              {{ slotProps.data.insuredName }}
+            </template>
+          </Column>
+          <Column field="policyLobs" header="Policy Type" :sortable="true" style="width: 25%">
+            <template #body="slotProps">
+              <ul class="detail-list">
+                <li v-for="(lob, index) in slotProps.data.policyLobs.split(', ')" :key="index">
+                  {{ lobNames[lob] || 'Unknown LOB' }}
+                </li>
+              </ul>
+            </template>
+          </Column>
+          <Column field="premium" header="Premium" :sortable="true" style="width: 25%">
+            <template #body="slotProps">
+              <ul class="detail-list">
+                <li>
+                  {{ slotProps.data.premium !== undefined ? `$${slotProps.data.premium}` : 'No Premium Available' }}
+                </li>
+              </ul>
+            </template>
+          </Column>
+
+          <Column field="Agent Email" header="Agent Email" :sortable="true" style="width: 25%">
+            <template #body="slotProps">
+              <ul class="detail-list">
+                <li>
+                  {{ slotProps.data.brokerEmail || 'No Broker Email Available' }}
+                </li>
+              </ul>
+            </template>
+          </Column>
+          <Column field="status" header="Status" :sortable="true" style="width: 25%">
+            <template #body="slotProps">
+              <span class="badge rounded-pill" :class="{
           'status-bg-select': slotProps.data.status === 'created',
           'status-bg-signatures': slotProps.data.status === 'quoteAccepted',
           'status-bg-pending': slotProps.data.status === 'pendingApproval',
@@ -181,21 +159,18 @@ onBeforeMount(async () => {
           'status-bg-late': slotProps.data.status === 'latePayment',
           'status-bg-intent': slotProps.data.status === 'intentToCancel',
           'status-bg-cancelled': slotProps.data.status === 'canceled',
-        }"
-      >{{ statusText[slotProps.data.status] }}</span>
-    </template>
-  </Column>
-  <Column>
-    <template #body="slotProps">
-      <button
-        @click="handleViewDetails(slotProps.data.uid)"
-        class="btn btn-link btn-sm"
-      >
-        View&nbsp;Details
-      </button>
-    </template>
-  </Column>
-</DataTable>
+          'status-bg-voided': slotProps.data.status === 'voided',
+        }">{{ statusText[slotProps.data.status] }}</span>
+            </template>
+          </Column>
+          <Column>
+            <template #body="slotProps">
+              <button @click="handleViewDetails(slotProps.data.uid)" class="btn btn-link btn-sm">
+                View&nbsp;Details
+              </button>
+            </template>
+          </Column>
+        </DataTable>
 
         <!-- Show more applications if limit is less than applications length-->
         <div v-if="allApplications.length > limit">
