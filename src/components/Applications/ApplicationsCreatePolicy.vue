@@ -164,12 +164,14 @@ const handleInput = (value, idx) => {
   );
 }
 
-const feeDisplayValues = ref(initialData.policies.map(() => ({
+const feesDisplayStructure = {
   premium: "",
   policyFee: "",
   taxStampFee: "",
   brokerFee: ""
-})));
+}
+const feeDisplayValues = ref([Object.assign({}, feesDisplayStructure)]);
+const lastUpdated = ref([Object.assign({}, feesDisplayStructure)]);
 
 const feeState = ref([
   {
@@ -183,13 +185,8 @@ const feeState = ref([
 ]);
 
 const handlePush = (pushFn) => {
-  feeDisplayValues.value.push({
-    premium: "",
-    policyFee: "",
-    taxStampFee: "",
-    brokerFee: ""
-  });
-
+  feeDisplayValues.value.push(Object.assign({}, feesDisplayStructure));
+  lastUpdated.value.push(Object.assign({}, feesDisplayStructure))
   feeState.value.push({
     premium: 0,
     fees: {
@@ -210,26 +207,38 @@ const handlePush = (pushFn) => {
 
 const handleRemove = (idx, removeFn) => {
   removeFn(idx);
-  gAddressRefs.value.splice(idx, 1);
-  feeDisplayValues.value.splice(idx, 1);
-  feeState.value.splice(idx, 1);
+  [gAddressRefs, feeDisplayValues, lastUpdated, feeState].forEach((array) => array.value.splice(idx, 1));
 }
 
 const handleAmountInput = (event, idx, feeType) => {
-  let rawValue = event.target.value.replace(/,/g, '');
-  let numericValue = parseFloat(rawValue);
-  let formattedValue = ''
-  if (!isNaN(numericValue)) {
-    formattedValue = new Intl.NumberFormat("en-US").format(numericValue);
-  } else {
-    formattedValue = '';
-    numericValue = '';
+  const rawValue = event.target.value.replace(/,/g, '');
+
+  // Allow numbers and one decimal point
+  const isValidInput = /^-?\d*\.?\d*$/.test(rawValue);
+  if (!isValidInput) {
+    // Revert to last valid value if invalid input
+    feeDisplayValues.value[idx][feeType] = lastUpdated.value[idx][feeType];
+    return;
   }
+
+  const [integerPart, decimalPart] = rawValue.split('.');
+  const formattedInteger = new Intl.NumberFormat("en-US").format(parseInt(integerPart, 10) || 0);
+  let formattedValue = decimalPart !== undefined && decimalPart !== "" ? `${formattedInteger}.${decimalPart}` : formattedInteger;
+  // Preserve trailing decimal or zeros if present
+  if (rawValue.endsWith('.')) {
+    formattedValue += '.';
+  } else if (decimalPart && decimalPart.endsWith('0')) {
+    formattedValue = `${formattedInteger}.${decimalPart}`;
+  }
+
+  // Update display and state values
+  lastUpdated.value[idx][feeType] = formattedValue;
   feeDisplayValues.value[idx][feeType] = formattedValue;
+  const parsedValue = parseFloat(rawValue);
   if (feeType === "premium") {
-    feeState.value[idx][feeType] = numericValue
+    feeState.value[idx][feeType] = parsedValue;
   } else {
-    feeState.value[idx]["fees"][feeType] = numericValue
+    feeState.value[idx].fees[feeType] = parsedValue;
   }
 };
 
@@ -322,7 +331,7 @@ const closeWarning = () => {
                     <div class="form-floating">
                       <input type="text" :name="`policies[${idx}].premium`" :id="`premium_${idx}`" class="form-control"
                         v-model="feeDisplayValues[idx].premium"
-                        @input="(event) => handleAmountInput(event, idx, 'premium')" placeholder="Policy Premium" />
+                        @input="(event) => handleAmountInput(event, idx, 'premium')" />
                       <label :for="`premium_${idx}`">Policy Premium</label>
                     </div>
                   </div>
@@ -336,7 +345,7 @@ const closeWarning = () => {
                     <div class="form-floating">
                       <input type="text" :name="`policies[${idx}].fees.taxStampFee`" :id="`taxStampFee_${idx}`"
                         class="form-control" v-model="feeDisplayValues[idx].taxStampFee"
-                        @input="(event) => handleAmountInput(event, idx, 'taxStampFee')" placeholder="Taxes" />
+                        @input="(event) => handleAmountInput(event, idx, 'taxStampFee')" />
                       <label :for="`taxStampFee_${idx}`">Taxes</label>
                     </div>
                   </div>
@@ -350,7 +359,7 @@ const closeWarning = () => {
                     <div class="form-floating">
                       <input type="text" :name="`policies[${idx}].fees.policyFee`" :id="`policyFee_${idx}`"
                         class="form-control" v-model="feeDisplayValues[idx].policyFee"
-                        @input="(event) => handleAmountInput(event, idx, 'policyFee')" placeholder="Policy Fees" />
+                        @input="(event) => handleAmountInput(event, idx, 'policyFee')" />
                       <label :for="`policyFee_${idx}`">Policy Fees</label>
                     </div>
                   </div>
@@ -393,7 +402,7 @@ const closeWarning = () => {
                     <div class="form-floating">
                       <input type="text" :name="`policies[${idx}].fees.brokerFee`" :id="`brokerFee_${idx}`"
                         class="form-control" v-model="feeDisplayValues[idx].brokerFee"
-                        @input="(event) => handleAmountInput(event, idx, 'brokerFee')" placeholder="Broker Fees" />
+                        @input="(event) => handleAmountInput(event, idx, 'brokerFee')" />
                       <label :for="`brokerFee_${idx}`">Broker Fees</label>
                     </div>
                   </div>
