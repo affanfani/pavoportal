@@ -103,7 +103,8 @@ const handleInput = (value, idx) => {
   );
 }
 
-const handlePush = () => {
+const handlePush = (pushFn) => {
+  pushFn({});
   currentApplication.value.policies.push({
     carrierUid: "",
     lobUid: "",
@@ -130,8 +131,7 @@ const handlePush = () => {
         zip: "",
       }
     },
-  }
-  )
+  });
   gAddressRefs.value.push({
     gAddressAutocomplete: "",
     gAddressCity: "",
@@ -139,8 +139,9 @@ const handlePush = () => {
     gAddressZip: ""
   })
 }
-const handleRemove = (idx) => {
+const handleRemove = (idx, removeFn) => {
   currentApplication.value.policies.splice(idx, 1);
+  removeFn(idx);
   gAddressRefs.value.splice(idx, 1)
 }
 </script>
@@ -148,7 +149,7 @@ const handleRemove = (idx) => {
 <template>
   <div v-if="currentApplication.insured.contact">
     <Form @submit="onSubmit" :validation-schema="schema">
-      <FieldArray name="policies">
+      <FieldArray name="policies" v-slot="{ push, remove }">
         <fieldset
           class="InputGroup"
           v-for="(field, idx) in currentApplication.policies"
@@ -158,7 +159,7 @@ const handleRemove = (idx) => {
             <div class="card-header">
               <div class="float-start">Policy {{ idx + 1 }}</div>
               <div class="float-end">
-                <div class="btn-link clickable" v-if="idx > 0" @click="() => handleRemove(idx)">
+                <div class="btn-link clickable" v-if="idx > 0" @click="() => handleRemove(idx, remove)">
                   <small class="text-white">Remove</small>
                 </div>
               </div>
