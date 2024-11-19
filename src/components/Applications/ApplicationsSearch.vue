@@ -15,10 +15,13 @@ const searchTerm = ref("");
 let debounceTimeout = null;
 
 // getting props
-const props = defineProps(["statusText"]);
+const props = defineProps(["statusText", "includeVoided"]);
 
 // Selected status to filter
 const selectedStatus = ref("");
+
+// Include voided applications
+const includeVoided = ref(props.includeVoided);
 
 // Filter Applications by search term
 const filterApplications = () => {
@@ -29,13 +32,14 @@ const filterApplications = () => {
     return null;
   }
 
-  // else filter applications by search term
+  // Filter applications by search term
   applicationStore.allApplicationsSearch = allApplications.value.filter(
     (application) =>
       application.insuredName
         .toLowerCase()
         .includes(searchTerm.value.toLowerCase()) &&
-      application.status.includes(selectedStatus.value)
+      (includeVoided.value || !application.status.includes('void')) &&
+      (selectedStatus.value ? application.status.includes(selectedStatus.value) : true) 
   );
 
   // If search term is less than 2 and status is empty
@@ -78,6 +82,12 @@ const uniqueStatusText = computed(() => {
   return uniqueStatuses;
 });
 
+// Emit includeVoided change
+const emit = defineEmits(["updateIncludeVoided"]);
+const toggleIncludeVoided = () => {
+  emit("updateIncludeVoided", includeVoided.value);
+};
+
 // Clear search term on mounted
 onMounted(() => {
   // Do nothing if applcationsSearch is not null
@@ -89,30 +99,24 @@ onMounted(() => {
 
 <template>
   <div class="row mt-2">
-    <div class="col-md-8">
-      <input
-        class="form-control mb-4"
-        @input="filterApplications()"
-        type="text"
-        v-model="searchTerm"
-        placeholder="Search Insured..."
-      />
+    <div class="col-md-6">
+      <input class="form-control mb-4" @input="filterApplications()" type="text" v-model="searchTerm"
+        placeholder="Search Insured..." />
     </div>
     <div class="col-md-4">
-      <select
-        class="form-select"
-        @change="filterApplications()"
-        v-model="selectedStatus"
-      >
+      <select class="form-select" @change="filterApplications()" v-model="selectedStatus">
         <option value="">Status</option>
-        <option
-          v-for="(label, status, index) in uniqueStatusText"
-          :key="index"
-          :value="status"
-        >
+        <option v-for="(label, status, index) in uniqueStatusText" :key="index" :value="status">
           {{ label }}
         </option>
       </select>
+    </div>
+    <!-- Checkbox for Voided Status -->
+    <div class="col-md-2 my-2">
+      <label class="form-check-label">
+        <input type="checkbox" class="form-check-input" v-model="includeVoided" @change="toggleIncludeVoided" />
+        Include voided
+      </label>
     </div>
   </div>
 </template>
