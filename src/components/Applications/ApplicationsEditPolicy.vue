@@ -601,7 +601,6 @@ watch(
                         :id="`directAppointment_${idx}`"
                         :value="true"
                         class="form-check-input d-none"
-                        v-model="currentApplication.policies[idx].directAppointment"
                       />
                     </label>
                   </div>
