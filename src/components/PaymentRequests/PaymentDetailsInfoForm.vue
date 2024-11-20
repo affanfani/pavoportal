@@ -1,24 +1,32 @@
 <script setup>
 import router from "@/router";
-import { usePaymentStore } from "@/stores/paymentStore";
+import { usePaymentRequestStore } from "@/stores/paymentRequestStore";
+import { useFileUploadStore } from "../../stores/fileUploadStore";
 import { Field, Form, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
-import { ref, computed } from "vue";
+import { ref, computed, defineEmits } from "vue";
+import { useToastStore } from "@/stores/toastStore";
+
 
 // Loading Stores
-const paymentStore = usePaymentStore();
+const toastStore = useToastStore();
+const paymentStore = usePaymentRequestStore();
+const fileUpload = useFileUploadStore()
+
 const file = ref(null);
 const showFileError = ref(false);
 const showBackModal = ref(false);
 const showSubmitModal = ref(false);
 const submittedData = ref(null);
 
+const emit = defineEmits(['setIsLoading']);
+
 // Validation and form schema
 const schema = yup.object().shape({
     payment: yup.object().shape({
         accountingNumber: yup.string().required().label("Accounting Number"),
         memo: yup.string().required().label("Memo"),
-        paymentAmount: yup.string().required().label("Payment Amount"),
+        paymentAmount: yup.number().required().label("Payment Amount"),
         dueDate: yup.string().required().label("Due Date"),
     })
 });
@@ -34,8 +42,7 @@ const handleFileChange = (event) => {
 
 // Handle file drop event
 const handleFileDrop = (event) => {
-    const droppedFile = event.dataTransfer.files[0];
-    file.value = droppedFile;
+    file = event.dataTransfer.files[0];
     showFileError.value = false;
 };
 
@@ -60,18 +67,48 @@ const onSubmit = (formData) => {
     showSubmitModal.value = true;
 };
 
-const confirmSubmitAction = () => {
-    if (submittedData.value) {
-        submittedData.value.payment.statement = file.value;
-        // we can add the file upload logic when we are wiring with backend
-        paymentStore.savePaymentDetails(submittedData.value);
-        showSubmitModal.value = false;
-        router.push({ name: "dashboard" });
+const confirmSubmitAction = async () => {
+    showSubmitModal.value = false;
+    emit('setIsLoading', true);
+    try {
+
+        if (!submittedData.value) {
+            return
+        }
+        const res = await fileUpload.uploadFile(file.value);
+        if (!res) {
+            toastStore.showToastNotification("Error Occured", "An Error occured while uploading file")
+            return
+        }
+        submittedData.value.payment.statement = res;
+        await paymentStore.savePaymentDetails(submittedData.value.payment);
+        const resposne = await paymentStore.makePayment();
+        if (resposne) {
+            emit('setIsLoading', false);
+            router.push({ name: "paymentsall" });
+            toastStore.showToastNotification(
+                "Successfully created Payment",
+                "Your payment has been created successfully."
+            );
+        } else {
+            toastStore.showToastNotification(
+                "Error while submitting data",
+                "Some unexpected error occured during form submission"
+            );
+        }
+    } catch (error) {
+        console.error("Error during submission:", error);
+        toastStore.showToastNotification(
+            "Error while submitting data",
+            "Some unexpected error occured during form submission"
+        );
+    } finally {
+        emit('setIsLoading', false);
     }
 };
 
 const confirmBack = () => {
-    router.push({ name: "dashboard" });
+    router.push({ name: "paymentsall" });
 };
 </script>
 
@@ -100,7 +137,7 @@ const confirmBack = () => {
                     <div class="input-group">
                         <span class="input-group-text">$</span>
                         <div class="form-floating">
-                            <Field type="text" name="payment.paymentAmount" class="form-control" />
+                            <Field type="number" name="payment.paymentAmount" class="form-control" />
                             <label>Payment Amount</label>
                         </div>
                     </div>

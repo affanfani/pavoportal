@@ -12,6 +12,7 @@ const STATUS_TEXT = {
   activated: "Active",
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
+  voided: "Voided",
 };
 
 // Helper function to get class names based on status
@@ -24,6 +25,7 @@ const getStatusClass = (status) => {
     'status-bg-late': status === 'latePayment',
     'status-bg-intent': status === 'intentToCancel',
     'status-bg-cancelled': status === 'cancelled',
+    'status-bg-voided': status === 'voided',
   };
 };
 
@@ -39,6 +41,7 @@ const totalByStatus = computed(() => {
     { total: stats.activated || 0, status: "activated" },
     { total: stats.latePayment || 0, status: "latePayment" },
     { total: stats.intentToCancel || 0, status: "intentToCancel" },
+    { total: stats.voided || 0, status: "voided" },
   ];
 });
 

@@ -3,7 +3,7 @@ import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useEmailStore } from "@/stores/emailStore";
-import { usePaymentStore } from "@/stores/paymentStore";
+import { useInsuredStore } from "@/stores/insuredStore";
 
 import { useAuthStore } from "@/stores/authStore";
 import { useLedgerStore } from "../../stores/ledgerStore";
@@ -26,7 +26,7 @@ import signed_pfa from "@/assets/img/signed_pfa.png";
 const authStore = useAuthStore();
 const applicationStore = useApplicationStore();
 const emailStore = useEmailStore();
-const paymentStore = usePaymentStore();
+const insuredStore = useInsuredStore();
 
 // load route data
 const route = useRoute();
@@ -177,8 +177,8 @@ watch(
       applicationData?.value?.status !== "quoteAccepted" &&
       applicationData?.value?.status !== "created"
     ) {
-      await paymentStore.getPaymentdata(route.params.uid);
-      paymentData.value = paymentStore.getApplicationPaymentData;
+      await insuredStore.getPaymentdata(route.params.uid);
+      paymentData.value = insuredStore.getApplicationPaymentData;
     }
 
     if (newValue) {
@@ -363,9 +363,9 @@ watch(
                       )
                     "
                     :href="applicationData.pfa_signed"
-                    class="text-end my-3 w-25"
+                    class="my-3 w-25 text-center"
                   >
-                    <img class="img-fluid" style="height: 25px;" :src="signed_pfa" alt="signed PFA" />
+                    <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="signed PFA" />
                     <p class="text-center btn-link">Signed PFA</p>
                   </a>
                 </div>

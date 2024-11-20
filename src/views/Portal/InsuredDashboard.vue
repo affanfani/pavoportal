@@ -1,5 +1,5 @@
 <script setup>
-import InsuredDashboard from "@/components/Payments/InsuredDashboard.vue";
+import InsuredDashboard from "@/components/InsuredDashboard/InsuredDashboard.vue";
 </script>
 
 <template>

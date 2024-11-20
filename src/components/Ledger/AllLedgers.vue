@@ -33,8 +33,8 @@ const allLedgers = computed(() => {
     account: entry.application_id,
     debit: formatCurrency(entry.total),
     paymentType: entry.payment_type,
-    date: entry.payment_date.split("T")[0],  
-    status: "Approved", 
+    date: entry.payment_date ? entry.payment_date.split("T")[0] : "",  
+    status: entry.status, 
   }));
 });
 

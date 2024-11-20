@@ -2,29 +2,36 @@
 
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
-import { usePaymentStore } from "@/stores/paymentStore";
+import { usePaymentRequestStore } from "@/stores/paymentRequestStore";
 import { Field, Form, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
+import LOBs from "@/assets/json/lob.json";
+import Carriers from "@/assets/json/carriers.json";
+import {
+    sortLOBs,
+    sortCarriers,
+} from "@/utils/arraySortFind";
+
 
 // Loading Stores
-const paymentStore = usePaymentStore();
+const paymentStore = usePaymentRequestStore();
 
 // validation and Form scheme
 const schema = yup.object().shape({
     payment: yup.object().shape({
-        nameInsured: yup.string().required().label("Name Insured"),
-        policyNumber: yup.string().required().label("Policy Number"),
-        carrierName: yup.string().required().label("Carrier Name"),
-        coverageType: yup.string().required().label("Coverage Type"),
+        nameInsured: yup.string().label("Name Insured"),
+        policyNumber: yup.string().label("Policy Number"),
+        carrierName: yup.string().label("Carrier Name"),
+        coverageType: yup.string().label("Coverage Type"),
         address: yup.object({
-            address1: yup.string().required().label("Address"),
-            city: yup.string().required().label("City"),
-            state: yup.string().required().label("State"),
-            zipCode: yup.string().required().label("Zip Code"),
+            address1: yup.string().label("Address"),
+            city: yup.string().label("City"),
+            state: yup.string().label("State"),
+            zipCode: yup.string().label("Zip Code"),
         }),
         email: yup.string().required().label("Email"),
         effectiveDate: yup.string().required().label("Effective Date"),
-        description: yup.string().required().label("Description"),
+        description: yup.string().label("Description"),
     })
 });
 
@@ -35,7 +42,7 @@ const openPaymentDetailsForm = () => {
 
 // Gets form data on submit and post
 const onSubmit = (formData) => {
-    paymentStore.savePolicyHolderData(formData);
+    paymentStore.savePolicyHolderData(formData.payment);
     openPaymentDetailsForm();
 }
 </script>
@@ -64,6 +71,12 @@ const onSubmit = (formData) => {
                 <div class="col-lg-6">
                     <div class="form-floating mb-3">
                         <Field type="text" name="payment.carrierName" class="form-control" />
+                        <!--<Field name="payment.carrierName" as="select" class="form-select">
+                            <option v-for="(option, key) in sortCarriers(Carriers)" :key="key"
+                                :value="option.carrier_uid">
+                                {{ option.carrier_name }}
+                            </option>
+                        </Field>-->
                         <label>Carrier Name</label>
                         <ErrorMessage class="text-danger" name="payment.carrierName" />
                     </div>
@@ -72,6 +85,11 @@ const onSubmit = (formData) => {
                 <div class="col-lg-6">
                     <div class="form-floating mb-3">
                         <Field type="text" name="payment.coverageType" class="form-control" />
+                        <!--<Field name="payment.coverageType" class="form-select" as="select">
+                            <option v-for="(option, key) in sortLOBs(LOBs)" :key="key" :value="option.lob_uid">
+                                {{ option.lob_name }}
+                            </option>
+                        </Field>-->
                         <label>Coverage Type</label>
                         <ErrorMessage class="text-danger" name="payment.coverageType" />
                     </div>

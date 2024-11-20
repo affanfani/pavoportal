@@ -1,17 +1,11 @@
 import { defineStore } from "pinia";
 import axios from "axios";
+import { useAuthStore } from "@/stores/authStore";
 
-export const usePaymentStore = defineStore("payment", {
+export const useInsuredStore = defineStore("insured", {
   state: () => ({
     paymentData: null,
     customPaymentData:null,
-    isPayeeSubmitted: false,
-    isPolicyHolderSubmitted: false,
-    paymentSchema: {
-      payeeData: {},
-      policyHolderData: {},
-      paymentDetails: {}
-    },
     flag:0
   }),
 
@@ -68,29 +62,7 @@ export const usePaymentStore = defineStore("payment", {
       return response;
     },
 
-    async savePayeeData(payeeData) {
-      this.paymentSchema.payeeData = payeeData
-      this.isPayeeSubmitted = true;
-    },
-
-    async savePolicyHolderData(policyHolderData) {
-      this.paymentSchema.policyHolderData = policyHolderData
-      this.isPolicyHolderSubmitted = true;
-    },
-
-    async savePaymentDetails(paymentDetails) {
-      this.paymentSchema.paymentDetails = paymentDetails
-    },
-
-    async resetPaymentSchema() {
-      this.paymentSchema = {
-        payeeData: {},
-        policyHolderData: {},
-        paymentDetails: {}
-      };
-      this.isPayeeSubmitted = false;
-      this.isPolicyHolderSubmitted = false;
-    },
+    
   },
 
   getters: {
@@ -104,14 +76,6 @@ export const usePaymentStore = defineStore("payment", {
     getPaymentStatus(state) {
       return state.paymentProcessed;
     },
-    getCurrentPaymentData(state) {
-      return state.paymentSchema;
-    },
-    getIsPayeeSubmitted(state) {
-      return state.isPayeeSubmitted;
-    },
-    getIsPolicyHolderSubmitted(state) {
-      return state.isPolicyHolderSubmitted;
-    }
+    
   },
 });

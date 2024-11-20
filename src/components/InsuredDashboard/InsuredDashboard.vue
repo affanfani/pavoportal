@@ -1,5 +1,5 @@
 <script setup>
-import { usePaymentStore } from "@/stores/paymentStore";
+import { useInsuredStore } from "@/stores/insuredStore";
 import MainLoading from "@/components/Loaders/MainLoading.vue";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind"
@@ -9,18 +9,18 @@ import agile from "@/assets/img/agile.png";
 import { ref, onBeforeMount, computed, watch } from "vue";
 import { formatCurrency } from "@/utils/format";
 import { useRoute } from "vue-router";
-import PaymentDetail from "@/components/Payments/PaymentDetails.vue";
+import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
 
 // Loading Stores
-const paymentStore = usePaymentStore();
+const insuredStore = useInsuredStore();
 
 
 // load route data
 const route = useRoute();
 
 // Get application Payment data
-const paymentData = computed(() => paymentStore.getApplicationPaymentData);
-const customPaymentData = computed(() => paymentStore.getApplicationCustomPaymentData);
+const paymentData = computed(() => insuredStore.getApplicationPaymentData);
+const customPaymentData = computed(() => insuredStore.getApplicationCustomPaymentData);
 
 // policies non endorsements
 const policiesNonEndorsement = computed(() => {
@@ -74,7 +74,7 @@ const getImageUrl = (providerShortName) => {
 
 onBeforeMount(() => {
   // get uid from param and load application data
-  paymentStore.getPaymentdata(route.params.uid);
+  insuredStore.getPaymentdata(route.params.uid);
 });
 </script>
 
@@ -254,7 +254,7 @@ onBeforeMount(() => {
               </p>
             </div>
             <div class="text-center"
-              v-else-if="paymentData.status === 'activated' && !paymentData.payment_details.autopay">
+              v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && !paymentData.payment_details.autopay">
               <div class="mb-3 heading">
                 Amount Due
               </div>
@@ -273,7 +273,7 @@ onBeforeMount(() => {
               </div>
             </div>
             <div class="text-center"
-              v-else-if="paymentData.status === 'activated' && paymentData.payment_details.autopay">
+              v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && paymentData.payment_details.autopay">
               <div class="mb-3 heading">
                 Amount Due
               </div>

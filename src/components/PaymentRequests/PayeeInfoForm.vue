@@ -1,12 +1,13 @@
 <!-- @format -->
 
 <script setup>
-import { usePaymentStore } from "@/stores/paymentStore";
+import { ref, computed } from "vue";
+import { usePaymentRequestStore } from "@/stores/paymentRequestStore";
 import { Field, Form, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
-const paymentStore = usePaymentStore();
+const paymentStore = usePaymentRequestStore();
 
 
 const paymentTypes = [
@@ -54,8 +55,30 @@ const schema = yup.object().shape({
         companyName: yup.string().required().label("Company Name"),
         contactName: yup.string().required().label("Contact Name"),
         contactEmail: yup.string().required().label("Contact Email"),
-        phoneNumber: yup.string().required().label("Phone Number"),
-    })
+        phoneNumber: yup
+            .string()
+            .required("Phone Number is required")
+            .label("Phone Number"),
+    }),
+});
+
+// Phone Number Formatter
+const rawPhoneNumber = ref("");
+const formattedPhoneNumber = computed({
+    get: () => {
+        const digitsOnly = rawPhoneNumber.value.replace(/\D/g, "");
+        if (digitsOnly.length >= 10) {
+            const areaCode = digitsOnly.slice(0, 3);
+            const firstPart = digitsOnly.slice(3, 6);
+            const secondPart = digitsOnly.slice(6, 10);
+            return `(${areaCode}) ${firstPart} ${secondPart}`;
+        } else {
+            return digitsOnly;
+        }
+    },
+    set: (newValue) => {
+        rawPhoneNumber.value = newValue;
+    },
 });
 
 const openPolicyHolderForm = () => {
@@ -65,7 +88,7 @@ const openPolicyHolderForm = () => {
 
 // Gets form data on submit and post
 function onSubmit(formData) {
-    paymentStore.savePayeeData(formData);
+    paymentStore.savePayeeData(formData.payment);
     openPolicyHolderForm();
 }
 </script>
@@ -152,7 +175,10 @@ function onSubmit(formData) {
 
                 <div class="col-lg-6">
                     <div class="form-floating mb-3">
-                        <Field type="text" name="payment.phoneNumber" class="form-control" />
+                        <Field name="payment.phoneNumber" v-slot="{ field }">
+                            <input v-bind="field" maxlength="10" @input="formattedPhoneNumber = $event.target.value"
+                                :value="formattedPhoneNumber" name="payment.phoneNumber" class="form-control" />
+                        </Field>
                         <label>Phone Number</label>
                         <ErrorMessage class="text-danger" name="payment.phoneNumber" />
                     </div>
