@@ -1,5 +1,6 @@
 <script setup>
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
+import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useEmailStore } from "@/stores/emailStore";
@@ -541,6 +542,9 @@ watch(
     :financeDetails="financeDetails"
     @update-finance="handleUpdateFinanceDetails"
   />
+
+  <!-- Files Section -->
+   <ApplicationFiles />
 </template>
 
 <style scoped>
