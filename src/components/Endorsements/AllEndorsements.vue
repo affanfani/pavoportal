@@ -175,6 +175,9 @@ const handleSignQuote = async (endorsementUid) => {
       
     }
   }
+
+  // reload the page
+  window.location.reload();
 };
 </script>
 
