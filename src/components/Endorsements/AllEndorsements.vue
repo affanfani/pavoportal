@@ -1,6 +1,7 @@
 <script setup>
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useToastStore } from "@/stores/toastStore";
+import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
 import { computed, ref, nextTick } from "vue";
 import { Form, Field } from "vee-validate";
@@ -9,6 +10,7 @@ import { findLOB } from "@/utils/arraySortFind";
 import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 
 const applicationStore = useApplicationStore();
+const fileUpload = useFileUploadStore();
 const toastStore = useToastStore();
 
 const quotePending = ref(false);
@@ -72,6 +74,15 @@ const handleSelectQuote = async (quoteUid) => {
 
 const setActiveQuote = (quoteUid) => {
   activeQuote.value = quoteUid;
+};
+
+const onFileUpload = async (event) => {
+  const file = event.target.files[0];
+  if (file) {
+    const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + file.name.slice(file.name.lastIndexOf('.'));
+    const renamedFile = new File([file], newFileName, { type: file.type });
+    selectedFile.value = renamedFile;
+  }
 };
 
 const handleChangeQuote = () => {
