@@ -164,7 +164,6 @@ const handleSignQuote = async (endorsementUid) => {
       
     }
   }
-  emit("update-finance", localFinanceDetails);
 };
 </script>
 
