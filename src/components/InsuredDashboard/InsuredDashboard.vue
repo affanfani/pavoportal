@@ -220,7 +220,22 @@ onBeforeMount(() => {
           </h5>
           <div class="card-body py-4 d-flex justify-content-center align-items-center card-table">
             <div class="text-center"
-            v-if="['quoteAccepted', 'pendingApproval'].includes(paymentData.status) && paymentData.payment_details.number_of_monthly_payments_past_due > 0">
+            v-if="!paymentData.down_payment_completed">
+              <div class="mb-3 heading">
+                Amount Due <br />
+                ( Down Payment )
+              </div>
+              <h2 v-if="customPaymentData">{{
+                formatCurrency(customPaymentData.payment_details.amount) }}</h2>
+              <h2 v-else>{{
+                formatCurrency(paymentData.payment_details.amount) }}</h2>
+              <p><b>Due Date: Now</b></p>
+              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                Make Payment
+              </button>
+            </div>
+            <div class="text-center"
+            v-else-if="['quoteAccepted', 'pendingApproval'].includes(paymentData.status) && paymentData.payment_details.number_of_monthly_payments_past_due > 0">
               <div class="mb-3 heading">
                 Amount Due <br />
                 ( {{ paymentData.status === 'pendingApproval' ? '' : 'Down Payment + ' }}{{ paymentData.payment_details.number_of_monthly_payments_past_due }} Monthly Payment(s) )
@@ -326,7 +341,7 @@ onBeforeMount(() => {
                   <tbody>
                     <tr v-for="payment_history in paymentData.payment_histories" :key="payment_history.uid">
                       <td>{{ payment_history.created_at.split('T')[0] }}</td>
-                      <td v-if="payment_history.payment_type == 'down_payment'">Down Payment</td>
+                      <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
                       <td v-else>Monthly Payment</td>
                       <td>{{
                         formatCurrency(payment_history.payment_amount)
