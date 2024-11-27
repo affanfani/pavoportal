@@ -5,6 +5,12 @@ import { useAuthStore } from "@/stores/authStore";
 // loading store
 const authStore = useAuthStore();
 
+const props = defineProps({
+  small: {
+    type: Boolean,
+  },
+});
+
 // Get env URL
 const envURL = import.meta.env.VITE_AWS_FILE_BUCKET;
 
@@ -274,7 +280,7 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
     >
       <!-- Content for existing signature -->
       <div
-        class="tab-pane fade"
+        class="tab-pane fade mx-3"
         :class="{
           show: selectedSignatureOption === 'signatureExists',
           active: selectedSignatureOption === 'signatureExists',
@@ -283,12 +289,14 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
         role="tabpanel"
         aria-labelledby="signatureExists-tab"
         v-if="userSignature"
+        style="width: 100%; height: 100%;"
       >
         <div class="mt-3">
           <div
             class="sign-container d-flex justify-content-center align-items-center"
+            style="width: 100%; height: 100%;"
           >
-            <img :src="envURL + userSignature" alt="signature" />
+            <img :src="envURL + userSignature" alt="signature" style="width: 90%; height: 90%;" />
           </div>
         </div>
       </div>
@@ -314,8 +322,7 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
             @touchstart.prevent="onMouseDown"
             @touchmove.prevent="onMouseMove"
             @touchend="sign = false"
-            width="500"
-            height="300"
+            style="width: 100%; height: 100%;"
           />
           <button
             class="btn clear-sign-btn text-primary border-0"
@@ -355,7 +362,7 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
             Clear signature
           </button>
           <div class="row">
-            <div class="col-md-6 border d-flex gap-3">
+            <div :class="['border d-flex gap-3', small ? 'col-md-12' : 'col-md-6']">
               <input
                 type="radio"
                 id="canvas0"
@@ -371,7 +378,7 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
                 height="50"
               />
             </div>
-            <div class="col-md-6 border d-flex gap-3">
+            <div :class="['border d-flex gap-3', small ? 'col-md-12' : 'col-md-6']">
               <input
                 type="radio"
                 id="canvas1"
@@ -388,7 +395,7 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
             </div>
           </div>
           <div class="row">
-            <div class="col-md-6 border d-flex gap-3">
+            <div :class="['border d-flex gap-3', small ? 'col-md-12' : 'col-md-6']">
               <input
                 type="radio"
                 id="canvas2"
@@ -403,7 +410,7 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
                 height="50"
               />
             </div>
-            <div class="col-md-6 border d-flex gap-3">
+            <div :class="['border d-flex gap-3', small ? 'col-md-12' : 'col-md-6']">
               <input
                 type="radio"
                 id="canvas3"
@@ -431,15 +438,18 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
         id="uploadSignature"
         role="tabpanel"
         aria-labelledby="uploadSignature-tab"
+        style="width: 100%; height: 100%;"
       >
         <div
-          class="sign-container d-flex justify-content-center align-items-center"
+          class="sign-container d-flex justify-content-center align-items-center p-3 my-2"
+          style="width: 100%; height: 100%;"
         >
           <input
             type="file"
             ref="fileInput"
             @change="onFileUpload"
             class="d-none"
+            style="width: 100%; height: 100%;"
           />
           <button
             @click="() => $refs.fileInput.click()"
