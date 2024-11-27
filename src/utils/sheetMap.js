@@ -42,6 +42,7 @@ export const downloadSheet = (ledgerData) => {
       "",
       "",
       "",
+      "",
       "Payments Transaction",
       "",
       "",
@@ -78,6 +79,7 @@ export const downloadSheet = (ledgerData) => {
       "Down Payment",
       "Installment #",
       "Installment Amount",
+      "Auto Pay Setup",
       "PF Down Payment",
       "PF Installment Payment",
       "Direct Payment",
@@ -214,6 +216,7 @@ export const mapDataToCSV = (dataArray) => {
       "Down Payment": paymentData.down_payment,
       "Installment #": paymentData.number_of_payments,
       "Installment Amount": paymentData.payment_amount,
+      "Auto Pay Setup": paymentData.has_recurring_scheduled ,
       "PF Down Payment": paymentData.pf_down_payment == 1 ? "Yes" : "No",
       "PF Installment Payment":
         paymentData.pf_installment_payment == 1 ? "Yes" : "No",
