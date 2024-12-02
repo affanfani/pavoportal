@@ -37,9 +37,8 @@ onBeforeMount(async () => {
     </div>
     <div class="main-container" v-else>
       <div class="row">
-        <div class=" mt-4 d-flex justify-content-between align-items-center">
-          <h1>Agency Details</h1>
-        <UploadComponent/>
+        <div class=" mt-4 col-lg-12">
+          <UploadComponent class="float-end"/>
         </div>
         <div class="col-lg-6 col-xl-5"><LatestApplications /></div>
         <div class="col-lg-6 col-xl-3"><TotalAccountByStatus /></div>

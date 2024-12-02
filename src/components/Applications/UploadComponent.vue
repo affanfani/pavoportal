@@ -69,7 +69,7 @@ const currentImageUrl = computed(() => applicationStore.logo_url)
       
       <!-- Show "Add" icon if there's no image -->
       <div v-else class="placeholder">
-        <h1>+</h1>
+        <h1>+ upload your company logo</h1>
       </div>
 
       <!-- Hidden file input for selecting the file -->
@@ -106,19 +106,19 @@ const currentImageUrl = computed(() => applicationStore.logo_url)
 .image-wrapper {
   position: relative;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
+  justify-content: right;
+  align-items: right;
+  width: 300px;
+  height: 50px;
+  border-radius: 0%;
   overflow: hidden;
   transition: border 0.3s ease-in-out;
 }
 
 .logo-image {
-  width: 100%;
+  /* width: 100%; */
   height: 100%;
-  object-fit: cover;
+  /* object-fit: cover; */
 }
 
 .placeholder {
