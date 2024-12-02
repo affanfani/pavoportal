@@ -58,8 +58,6 @@ export async function getAddressByRef(
   // The input element needs to be passed to the API
   const input = document.getElementById(id);
 
-  console.log("Tag", input)
-
   // Options to be passed to the API
   const options = {
     componentRestrictions: { country: "us" }, // Limit address to US only
