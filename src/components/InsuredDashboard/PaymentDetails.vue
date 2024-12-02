@@ -90,7 +90,7 @@ watchEffect(() => {
 watch([paymentData, paymentOption], ([newPaymentData, newPaymentOption]) => {
   // Set paymentType based on applicaton status
   status.value = newPaymentData.status;
-  if (status.value === 'activated' || status.value === 'latePayment' || status.value === 'intentToCancel') {
+  if ((status.value === 'activated' || status.value === 'latePayment' || status.value === 'intentToCancel') && newPaymentData.down_payment_completed) {
     paymentType.value = 'recurring_scheduled';
   } else {
     paymentType.value = 'down_payment';
@@ -104,6 +104,7 @@ watch([paymentData, paymentOption], ([newPaymentData, newPaymentOption]) => {
   if (newPaymentOption != 'customAmount') {
     customAmountEntered.value = null;
   }
+
 
 }, { immediate: true });
 
@@ -192,7 +193,13 @@ const setPaymentType = (type) => {
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
-  if (status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed) {
+  if (
+        (status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed) 
+        || 
+        (
+          signaturesFormRef.value
+        )
+      ) {
     // check Required signature
     if (!(await signaturesFormRef.value.signatureCheck())) {
       return;
@@ -598,6 +605,9 @@ onBeforeMount(() => {
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
                 v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
 
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+                v-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && !paymentData.down_payment_completed" />
+
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
                 <p>
@@ -678,6 +688,9 @@ onBeforeMount(() => {
               <!-- Signature -->
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
                 v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
+
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+                v-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && !paymentData.down_payment_completed" />
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
