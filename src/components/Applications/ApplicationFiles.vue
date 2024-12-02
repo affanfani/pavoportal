@@ -133,7 +133,7 @@ const viewFile = (fileUrl) => {
                   <tbody>
                     <tr v-for="(file, index) in files" :key="index">
                       <td style="width: 20%; white-space: nowrap">
-                        {{ file.created_at.split("T")[0] }}
+                        {{ file.createdAt.split("T")[0] }}
                       </td>
                       <td style="width: 20%; white-space: nowrap">
                         <select
@@ -248,8 +248,7 @@ const viewFile = (fileUrl) => {
         </div>
         <div class="modal-body">
           <p>
-            Are you sure you want to change the type of this file to
-            {{ fileTypeSelected.value }}?
+            Are you sure you want to change the type of this file?
           </p>
         </div>
         <div class="modal-footer">
