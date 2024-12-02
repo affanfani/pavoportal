@@ -116,7 +116,7 @@ const viewFile = (fileUrl) => {
                 v-if="isLoading"
                 loading-text="Loading Files ..."
               />
-              <div v-else>
+              <div v-else style="overflow-x: auto; width: 100%">
                 <h5 class="card-title subTitle">Files</h5>
                 <div v-if="files.length === 0" class="text-muted">
                   No files uploaded
@@ -132,32 +132,43 @@ const viewFile = (fileUrl) => {
                   </thead>
                   <tbody>
                     <tr v-for="(file, index) in files" :key="index">
-                      <td style="width: 20%">
+                      <td style="width: 20%; white-space: nowrap">
                         {{ file.created_at.split("T")[0] }}
                       </td>
-                      <td style="width: 20%">
+                      <td style="width: 20%; white-space: nowrap">
                         <select
                           class="form-select form-select-sm"
                           @change="editFile(file.id, $event.target.value)"
+                          style="white-space: nowrap; width: 100%"
                         >
                           <option
                             value="Signed PFA"
                             :selected="file.type === 'Signed PFA'"
+                            style="white-space: nowrap"
                           >
                             Signed PFA
                           </option>
                           <option
                             value="Dec Page / Invoice"
                             :selected="file.type === 'Dec Page / Invoice'"
+                            style="white-space: nowrap"
                           >
                             Dec Page / Invoice
                           </option>
                         </select>
                       </td>
-                      <td style="width: 40%">
+                      <td
+                        style="
+                          max-width: 250px;
+                          white-space: nowrap;
+                          overflow: hidden;
+                          text-overflow: ellipsis;
+                        "
+                        :title="file.name"
+                      >
                         {{ file.name }}
                       </td>
-                      <td style="width: 20%">
+                      <td style="width: 20%; white-space: nowrap">
                         <a
                           href="#"
                           class="me-2"
