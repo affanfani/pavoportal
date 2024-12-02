@@ -138,13 +138,44 @@ function onSubmit(formData) {
   // after validations and submit open the next option
   openReviewInfo();
 }
-const handleInput = (value, idx) => {
+const handleInput = (event, idx) => {
+  wholeSalerUid.value[idx] = event.target.value;
   getAddressByRef(
     gAddressRefs.value[idx],
     `wholesaleraddress_${idx}`
   );
 }
 
+const feesDisplayStructure = {
+  premium: "",
+  policyFee: "",
+  taxStampFee: "",
+  brokerFee: ""
+}
+const handlePush = (pushFn) => {
+  wholeSalerUid.value.push(0);
+  feeDisplayValues.value.push(Object.assign({}, feesDisplayStructure));
+  lastUpdated.value.push(Object.assign({}, feesDisplayStructure))
+  feeState.value.push({
+    premium: 0,
+    fees: {
+      policyFee: 0,
+      taxStampFee: 0,
+      brokerFee: 0
+    }
+  });
+  pushFn({ policyTerm: 12 });
+  gAddressRefs.value.push({
+    gAddressAutocomplete: "",
+    gAddressCity: "",
+    gAddressState: "",
+    gAddressZip: ""
+  })
+}
+const handleRemove = (idx, removeFn) => {
+  removeFn(idx);
+  [gAddressRefs, feeDisplayValues, lastUpdated, feeState].forEach((array) => array.value.splice(idx, 1));
+}
 const showWarning = ref(false);
 const warningText = "<span style='font-weight: 600;'>Effective Date is more than 3 months from now.</span>"
 
@@ -164,12 +195,17 @@ const handleDateInput = (event) => {
 const closeWarning = () => {
   showWarning.value = false;
 };
-
+const initialData = ref({});
+const wholeSalerUid = ref([0])
 // Watch for changes in policies
 watch(
   () => currentApplication.value?.policies,
   (newPolicies) => {
     if (newPolicies && Array.isArray(newPolicies)) {
+      initialData.value = {
+        policies: newPolicies
+      }
+      wholeSalerUid.value = newPolicies.map((policy) => (policy.wholeSalerUid));
       feeDisplayValues.value = newPolicies.map((policy) => ({
         premium: formatCurrency(policy.premium || 0).slice(1),
         policyFee: formatCurrency(policy.fees?.policyFee || 0).slice(1),
@@ -203,16 +239,21 @@ watch(
 
 <template>
   <div v-if="currentApplication.insured.contact">
-    <Form @submit="onSubmit" :validation-schema="schema">
-      <FieldArray name="policies">
+    <Form @submit="onSubmit" :initial-values="initialData" :validation-schema="schema">
+      <FieldArray name="policies" v-slot="{ fields, push, remove }">
         <fieldset
           class="InputGroup"
-          v-for="(field, idx) in currentApplication.policies"
+          v-for="(field, idx) in fields"
           :key="field.key"
         >
           <div class="card mb-4 cardPavo">
             <div class="card-header">
               <div class="float-start">Policy {{ idx + 1 }}</div>
+              <div class="float-end">
+                <div class="btn-link clickable" v-if="idx > 0" @click="() => handleRemove(idx, remove)">
+                  <small class="text-white">Remove</small>
+                </div>
+              </div>
             </div>
             <div class="card-body">
               <div class="row">
@@ -232,14 +273,13 @@ watch(
                       :id="`lob_${idx}`"
                       class="form-select"
                       as="select"
-                      :value="currentApplication.policies[idx].lobUid"
                     >
                       <option
                         v-for="(option, key) in sortLOBs(LOBs)"
                         :key="key"
                         :value="option.lob_uid"
                         :selected="
-                          currentApplication.policies[idx].lobUid ==
+                          currentApplication.policies[idx]?.lobUid ==
                           option.lob_uid
                             ? true
                             : false
@@ -261,8 +301,7 @@ watch(
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field type="date" :name="`policies[${idx}].effectiveDate`" :id="`effectiveDate_${idx}`"
-                      class="form-control" :value="currentApplication.policies[idx].effectiveDate"
-                      @input="(event) => handleDateInput(event)" placeholder />
+                      class="form-control" @input="(event) => handleDateInput(event)" placeholder />
                     <label :for="`effectiveDate_${idx}`">Policy Effective Date</label>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].effectiveDate`" />
                   </div>
@@ -275,7 +314,6 @@ watch(
                       type="number"
                       :name="`policies[${idx}].policyTerm`"
                       :id="`policyTerm_${idx}`"
-                      :value="currentApplication.policies[idx].policyTerm"
                       class="form-control"
                       placeholder
                     />
@@ -339,14 +377,13 @@ watch(
                       :id="`insuranceCompany_${idx}`"
                       class="form-select"
                       as="select"
-                      :value="currentApplication.policies[idx].carrierUid"
                     >
                       <option
                         v-for="(option, key) in sortCarriers(Carriers)"
                         :key="key"
                         :value="option.carrier_uid"
                         :selected="
-                          currentApplication.policies[idx].carrierUid ==
+                          currentApplication.policies[idx]?.carrierUid ==
                           option.carrier_uid
                             ? true
                             : false
@@ -374,9 +411,7 @@ watch(
                       :id="`intermediaryUid_${idx}`" 
                       as="select"
                       class="form-select"
-                      @input="event => handleInput(event, idx)"
-                      :value="currentApplication.policies[idx].intermediaryUid"
-                      v-model="currentApplication.policies[idx].intermediaryUid" 
+                      @input="event => handleInput(event, idx)" 
                     >
                       <option 
                         v-for="intermediary in intermediaries" 
@@ -412,7 +447,7 @@ watch(
                 </div>
 
                 <!-- Additional Wholesaler Fields -->
-                <div v-if = "currentApplication.policies[idx].intermediaryUid === '1'" class="row">
+                <div v-if = "wholeSalerUid[idx] === '1'" class="row">
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].intermediary.name`" :id="`wholesalerName_${idx}`"
@@ -468,7 +503,6 @@ watch(
                     <Field
                       :name="`policies[${idx}].daysToCancel`"
                       :id="`daysToCancel_${idx}`"
-                      :value="currentApplication.policies[idx].daysToCancel"
                       class="form-select"
                       as="select"
                     >
@@ -477,7 +511,7 @@ watch(
                         :key="key"
                         :value="option"
                         :selected="
-                          currentApplication.policies[idx].daysToCancel ==
+                          currentApplication.policies[idx]?.daysToCancel ==
                           option
                             ? true
                             : false
@@ -502,9 +536,6 @@ watch(
                         type="number"
                         :name="`policies[${idx}].minimumEarnedPercent`"
                         :id="`minimumEarnedPercent_${idx}`"
-                        :value="
-                          currentApplication.policies[idx].minimumEarnedPercent
-                        "
                         class="form-control"
                         placeholder
                       />
@@ -533,9 +564,6 @@ watch(
                         :id="`auditablePolicy_${idx}`"
                         :value="true"
                         class="form-check-input"
-                        v-model="
-                          currentApplication.policies[idx].auditablePolicy
-                        "
                       />
                       Auditable Policy
                     </label>
@@ -549,9 +577,6 @@ watch(
                         :id="`shortRateCancellation_${idx}`"
                         :value="true"
                         class="form-check-input"
-                        v-model="
-                          currentApplication.policies[idx].hasShortRateTerms
-                        "
                       />
                       Short Rate Cancellation
                     </label>
@@ -564,8 +589,7 @@ watch(
                         :name="`policies[${idx}].hasFilings`"
                         :id="`pucDotAutoFilling_${idx}`"
                         :value="true"
-                        class="form-check-input"
-                        v-model="currentApplication.policies[idx].hasFilings"
+                        class="form-check-input" 
                       />
                       PUC or DOT Auto Filling
                     </label>
@@ -577,7 +601,6 @@ watch(
                         :id="`directAppointment_${idx}`"
                         :value="true"
                         class="form-check-input d-none"
-                        v-model="currentApplication.policies[idx].directAppointment"
                       />
                     </label>
                   </div>
@@ -586,6 +609,11 @@ watch(
             </div>
           </div>
         </fieldset>
+        <div class="row">
+          <button type="button" class="btn btn-link mb-3" @click="() => handlePush(push)">
+            + Add Another Policy
+          </button>
+        </div>
       </FieldArray>
 
       <!-- Submit button -->
