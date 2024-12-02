@@ -1,11 +1,39 @@
 <script setup>
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useToastStore } from "@/stores/toastStore";
+import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
-import { computed } from "vue";
+import { computed, ref, nextTick } from "vue";
+import { Form, Field } from "vee-validate";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
+import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 
 const applicationStore = useApplicationStore();
+const fileUpload = useFileUploadStore();
+const toastStore = useToastStore();
+
+const quotePending = ref(false);
+const signatureRequest = ref(false);
+const signaturesFormRef = ref(null);
+const quoteSend = ref(false);
+const selectedQuote = ref("");
+const activeQuote = ref(null);
+const selectedDownPaymentType = ref('pavo-provide');
+const fileRequired = ref(false);
+const selectedFile = ref(null);
+
+const signaturesFormRefs = ref({});
+
+const setSignatureFormRef = (uid) => {
+  return (el) => {
+    if (el) {
+      signaturesFormRefs.value[uid] = el;
+    } else {
+      delete signaturesFormRefs.value[uid];
+    }
+  };
+};
 
 // Get application data
 const applicationData = computed(
@@ -25,13 +53,132 @@ const showEndorsements = computed(() =>
 const applicationEndorsements = computed(() => {
   let endorsements_list = [];
   applicationData.value.endorsements.forEach((endorsement) => {
-    endorsement.policies.forEach((policy) => {
-      endorsements_list.push(policy);
-    });
+    endorsements_list.push(endorsement);
   });
   
   return endorsements_list;
 });
+
+const isSending = (quoteUid) => {
+  if (quoteSend.value) {
+    return true;
+  }
+  return false;
+};
+
+const handleSelectQuote = async (quoteUid) => {
+  selectedQuote.value = quoteUid;
+  signatureRequest.value = true;
+  await nextTick();
+};
+
+const setActiveQuote = (quoteUid) => {
+  activeQuote.value = quoteUid;
+};
+
+const onFileUpload = async (event) => {
+  const file = event.target.files[0];
+  if (file) {
+    const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + file.name.slice(file.name.lastIndexOf('.'));
+    const renamedFile = new File([file], newFileName, { type: file.type });
+    selectedFile.value = renamedFile;
+  }
+};
+
+const handleChangeQuote = () => {
+  selectedQuote.value = "";
+  activeQuote.value = null;
+  quoteSend.value = false;
+  signatureRequest.value = false;
+  fileRequired.value = false;
+  selectedDownPaymentType.value = "pavo-provide";
+  selectedFile.value = null;
+};
+
+const handleDownloadQuote = (url) => {
+  window.open(url, "_blank");
+};
+
+const handleSignQuote = async (endorsementUid) => {
+  const signaturesFormComponent = signaturesFormRefs.value[endorsementUid];
+  
+  // check Required signature
+  if (!activeQuote.value) {
+    if (!signaturesFormComponent) {
+      return;
+    }
+    
+    if (!(await signaturesFormComponent.signatureCheck())) {
+      return;
+    }
+
+    quoteSend.value = true;
+
+    // Go back to prev view
+    signatureRequest.value = false;
+
+    if (signaturesFormComponent.selectedSignatureOption !== "signatureExists") {
+      // Check and Get Signature File
+      const signatureFile = await signaturesFormComponent.getSignatureFile();
+
+      // upload Signature File
+      const signFileName = await fileUpload.uploadFile(signatureFile);
+
+      // attach signature to UserEmail
+      const signUploaded = await fileUpload.uploadSignAgent(signFileName);
+
+      // If Signature File is null, show error
+      if (signFileName === null || signUploaded === null) {
+        toastStore.showToastNotification(
+          "Signature Error",
+          "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+        );
+        return;
+      }
+    }
+    await applicationStore.acceptQuote(applicationData.value.uid, selectedQuote.value, "quoteAccepted");
+    quotePending.value = true;
+  }
+  else {
+    if (!selectedFile.value) {
+      fileRequired.value = true;
+      return
+    }
+    const signedPfaName = await fileUpload.uploadFile(selectedFile.value);
+    
+    if (signedPfaName === null) {
+        toastStore.showToastNotification(
+          "File Upload Error",
+          "We are having issues with uploading your Financing Agreement.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+        );
+        return;
+    }
+    
+    if (selectedDownPaymentType.value === 'agency-comfirm') {
+      await applicationStore.acceptQuote(applicationData.value.uid, activeQuote.value, "pendingApproval", true);
+    }
+    else {
+      await applicationStore.acceptQuote(applicationData.value.uid, activeQuote.value, "quoteAccepted", true);
+    }
+  }
+
+  for (let quote of applicationData.value.quotes) {
+    if (quote.uid === selectedQuote.value || quote.uid === activeQuote.value) {
+      localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
+      localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
+      localFinanceDetails.numberOfPayments = quote.quoteTerms.numberOfPayments;
+      localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
+      if (selectedDownPaymentType.value === 'agency-comfirm'){
+        localFinanceDetails.pendingApproval = true;
+      }
+      else{localFinanceDetails.quoteAccepted = true; }
+      
+    }
+  }
+
+  // reload the page
+  window.location.reload();
+};
 </script>
 
 <template>
@@ -55,28 +202,182 @@ const applicationEndorsements = computed(() => {
         No endorsements has been created yet.
       </div>
 
-      <!-- Table of endorsemnts -->
-      <table v-else class="table table-striped">
-        <thead>
-          <tr>
-            <th scope="col">Effective Date</th>
-            <th scope="col">Coverage Type</th>
-            <th scope="col">Total Amount</th>
-            <th scope="col">Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="(endorsement, index) in applicationEndorsements"
-            :key="index"
-          >
-            <td>{{ endorsement.effectiveDate }}</td>
-            <td>{{ findLOB(LOBs, endorsement.lobUid) }}</td>
-            <td>{{ formatCurrency(endorsement.premium) }}</td>
-            <td>{{ endorsement.description }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div 
+        class="row" 
+        v-for="endorsement in applicationEndorsements" 
+        :key="endorsement.uid"
+      >
+        <!-- Policy Info -->
+        <div class="col-lg-8 d-flex">
+          <div class="card my-2 flex-fill">
+            <div class="card-body">
+              <h5 class="card-title subTitle">Endorsement Policies</h5>
+
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Effective Date</th>
+                    <th scope="col">Coverage</th>
+                    <th scope="col">Premium</th>
+                    <th scope="col">Taxes/Fees</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr
+                    v-for="policy in endorsement.policies"
+                  >
+                    <td>{{ policy.effectiveDate }}</td>
+                    <td>{{ findLOB( LOBs, policy.lobUid) }}</td>
+                    <td>{{ formatCurrency(policy.premium) }}</td>
+                    <td>{{ formatCurrency(policy.fees.brokerFee.amount + policy.fees.policyFee.amount + policy.fees.taxStampFee.amount) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quote -->
+        <!-- Display Signatures -->
+        <div v-if="endorsement.quotes[0] && endorsement.quotes[0].status === 'accepted'" class="col-lg-4 col-sm-12">
+          <div :class="'card my-2 text-center position-relative card-height'">
+            <h5 class="mb-3 mt-4">You are all set!</h5>
+            <p class="mb-3">
+              Waiting on the insured now to make the Down Payment. 
+            </p>
+          </div>
+        </div>
+
+        <div v-else-if="endorsement.quotes[0] && endorsement.quotes[0].status === 'pendingApproval'" class="col-lg-4 col-sm-12">
+          <div :class="'card my-2 text-center position-relative card-height'">
+            <h5 class="mb-3 mt-4">You are all set!</h5>
+            <p class="mb-3">
+              Down payment was made and we are waiting for activation. 
+            </p>
+          </div>
+        </div>
+        
+        <div v-else-if="endorsement.quotes[0] && signatureRequest" class="col-lg-4 col-sm-12">
+          <div :class="'card my-2 text-center position-relative card-height'">
+            <SignaturesForm
+              :ref="setSignatureFormRef(endorsement.quotes[0].uid)"
+              :small="true"
+            />
+            <p>
+              By clicking " Sign Now " you are submiting this Finance Agreement to
+              us for processing and acceptance.
+            </p>
+            <ul class="list-inline p-0 my-0 mb-2">
+              <li class="list-inline-item">
+                <button @click="handleChangeQuote()" type="button" class="btn btn-secondary me-5">
+                  Cancel
+                </button>
+                <button @click="handleSignQuote(endorsement.quotes[0].uid)" type="button" class="btn btn-primary ms-5">
+                  Sign Now
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Quote Info Card -->
+        <div v-else-if="endorsement.quotes[0]" class="col-lg-4">
+          <div :class="'card my-2 text-center position-relative card-height'">
+            <div v-if="isSending(endorsement.quotes[0].uid)"
+              class="card disabled-overlay d-grid align-items-center justify-content-center">
+              <div class="text-center">
+                <div class="spinner-grow text-success mt-3" role="status">
+                  <span class="visually-hidden"></span>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <h5 class="card-title subTitle">Endorsement Quote</h5>
+              <!-- The main information about quotes is here -->
+              <div v-if="activeQuote !== endorsement.quotes[0].uid">
+                <ul class="list-unstyled mt-3">
+                  <li>
+                    Down Payment :
+                    {{ formatCurrency(endorsement.quotes[0].quoteTerms.dueAtSigning) }}
+                  </li>
+                  <li>
+                    Number of Payments :
+                    {{ endorsement.quotes[0].quoteTerms.numberOfPayments }}
+                  </li>
+                  <li>
+                    Monthly installments :
+                    {{ formatCurrency(endorsement.quotes[0].quoteTerms.paymentAmount) }}
+                  </li>
+                  <li>
+                    APR :
+                    {{ endorsement.quotes[0].quoteTerms.effectiveApr.toFixed(2) }} %
+                  </li>
+                </ul>
+                <ul class="list-inline p-0 my-0 mb-2">
+                  <li class="list-inline-item">
+                    <button @click="handleSelectQuote(endorsement.quotes[0].uid)" type="button" class="btn btn-primary"
+                      :id="'selectQuoteButton_' + endorsement.quotes[0].uid">
+                      Sign in PAVO
+                    </button>
+                  </li>
+                  <!-- <li class="list-inline-item mt-2">
+                    <button type="button" class="btn btn-primary" @click="setActiveQuote(endorsement.quotes[0].uid)">Upload
+                      Signed</button>
+                  </li> -->
+                </ul>
+                <button @click="handleDownloadQuote(endorsement.quotes[0].pfa)" type="button" class="btn btn-link"
+                  :id="'DownloadQuoteButton_' + endorsement.quotes[0].uid">
+                  View PFA Quote
+                </button>
+              </div>
+
+              <!-- To upload signed pfa document -->
+              <div v-if="activeQuote === endorsement.quotes[0].uid">
+                <ul class="list-unstyled mt-3">
+                  <li :class="fileRequired? 'mb-2' : 'mb-4'">
+                    <div class="upload-signed-pfa d-flex justify-content-center align-items-center py-3 px-2">
+                      <input type="file" ref="fileInput" @change="onFileUpload" class="d-none" />
+                      <button @click="() => $refs.fileInput[0].click()" class="btn btn-sm btn-secondary">
+                        Drag Signed PFA or Select file from device
+                      </button>
+                    </div>
+                    <h6 class="text-danger text-start" v-if="fileRequired">*File is required</h6>
+                  </li>
+                  <li>
+                    <div class="text-start">
+                      Select Down Payment Option:
+                      <label>
+                        <Field type="radio" name="down-payment-option" value="agency-comfirm"
+                          v-model="selectedDownPaymentType" class="form-check-input" />
+                        Agency confirms down payment was collected
+                      </label>
+                      <label>
+                        <Field type="radio" name="down-payment-option" value="pavo-provide"
+                          v-model="selectedDownPaymentType" class="form-check-input" />
+                        PAVO to provide payment link
+                      </label>
+                    </div>
+                  </li>
+                </ul>
+                <ul class="list-inline p-0 my-0 mb-2">
+                  <li class="list-inline-item">
+                    <button type="button" class="btn btn-secondary" @click="handleChangeQuote">
+                      Cancel
+                    </button>
+                  </li>
+                  <li class="list-inline-item mt-2">
+                    <button type="button" class="btn btn-primary" @click="handleSignQuote()">
+                      Upload
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>

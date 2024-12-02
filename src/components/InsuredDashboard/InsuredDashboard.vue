@@ -1,5 +1,5 @@
 <script setup>
-import { usePaymentStore } from "@/stores/paymentStore";
+import { useInsuredStore } from "@/stores/insuredStore";
 import MainLoading from "@/components/Loaders/MainLoading.vue";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind"
@@ -9,18 +9,18 @@ import agile from "@/assets/img/agile.png";
 import { ref, onBeforeMount, computed, watch } from "vue";
 import { formatCurrency } from "@/utils/format";
 import { useRoute } from "vue-router";
-import PaymentDetail from "@/components/Payments/PaymentDetails.vue";
+import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
 
 // Loading Stores
-const paymentStore = usePaymentStore();
+const insuredStore = useInsuredStore();
 
 
 // load route data
 const route = useRoute();
 
 // Get application Payment data
-const paymentData = computed(() => paymentStore.getApplicationPaymentData);
-const customPaymentData = computed(() => paymentStore.getApplicationCustomPaymentData);
+const paymentData = computed(() => insuredStore.getApplicationPaymentData);
+const customPaymentData = computed(() => insuredStore.getApplicationCustomPaymentData);
 
 // policies non endorsements
 const policiesNonEndorsement = computed(() => {
@@ -74,7 +74,7 @@ const getImageUrl = (providerShortName) => {
 
 onBeforeMount(() => {
   // get uid from param and load application data
-  paymentStore.getPaymentdata(route.params.uid);
+  insuredStore.getPaymentdata(route.params.uid);
 });
 </script>
 
@@ -220,7 +220,22 @@ onBeforeMount(() => {
           </h5>
           <div class="card-body py-4 d-flex justify-content-center align-items-center card-table">
             <div class="text-center"
-            v-if="['quoteAccepted', 'pendingApproval'].includes(paymentData.status) && paymentData.payment_details.number_of_monthly_payments_past_due > 0">
+            v-if="!paymentData.down_payment_completed">
+              <div class="mb-3 heading">
+                Amount Due <br />
+                ( Down Payment )
+              </div>
+              <h2 v-if="customPaymentData">{{
+                formatCurrency(customPaymentData.payment_details.amount) }}</h2>
+              <h2 v-else>{{
+                formatCurrency(paymentData.payment_details.amount) }}</h2>
+              <p><b>Due Date: Now</b></p>
+              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                Make Payment
+              </button>
+            </div>
+            <div class="text-center"
+            v-else-if="['quoteAccepted', 'pendingApproval'].includes(paymentData.status) && paymentData.payment_details.number_of_monthly_payments_past_due > 0">
               <div class="mb-3 heading">
                 Amount Due <br />
                 ( {{ paymentData.status === 'pendingApproval' ? '' : 'Down Payment + ' }}{{ paymentData.payment_details.number_of_monthly_payments_past_due }} Monthly Payment(s) )
@@ -254,7 +269,7 @@ onBeforeMount(() => {
               </p>
             </div>
             <div class="text-center"
-              v-else-if="paymentData.status === 'activated' && !paymentData.payment_details.autopay">
+              v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && !paymentData.payment_details.autopay">
               <div class="mb-3 heading">
                 Amount Due
               </div>
@@ -273,7 +288,7 @@ onBeforeMount(() => {
               </div>
             </div>
             <div class="text-center"
-              v-else-if="paymentData.status === 'activated' && paymentData.payment_details.autopay">
+              v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && paymentData.payment_details.autopay">
               <div class="mb-3 heading">
                 Amount Due
               </div>
@@ -326,7 +341,7 @@ onBeforeMount(() => {
                   <tbody>
                     <tr v-for="payment_history in paymentData.payment_histories" :key="payment_history.uid">
                       <td>{{ payment_history.created_at.split('T')[0] }}</td>
-                      <td v-if="payment_history.payment_type == 'down_payment'">Down Payment</td>
+                      <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
                       <td v-else>Monthly Payment</td>
                       <td>{{
                         formatCurrency(payment_history.payment_amount)

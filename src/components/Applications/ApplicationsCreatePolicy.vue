@@ -1,7 +1,7 @@
 <!-- @format -->
 
 <script setup>
-import {computed, onMounted, ref} from "vue";
+import { computed, onMounted, ref } from "vue";
 import UsaStates from "@/assets/json/US-states.json";
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
@@ -104,7 +104,7 @@ const schema = yup.object().shape({
         lobUid: yup.string().required().label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
-        premium: yup.number().required().label("Policy Premium"),
+        premium: yup.mixed().required().label("Policy Premium"),
         carrierUid: yup.string().required().label("Insurance Company"),
         intermediaryUid: yup.string().required().label("Intermediary"),
         // Whole Saler details if the option is not-listed
@@ -114,9 +114,9 @@ const schema = yup.object().shape({
           otherwise: () => defaultWholesalerDetailsSchema,
         }),
         fees: yup.object({
-          policyFee: yup.number().required().label("Policy Fees"),
-          taxStampFee: yup.number().required().label("Taxes"),
-          brokerFee: yup.number().required().label("Broker Fees"),
+          policyFee: yup.mixed().required().label("Policy Fees"),
+          taxStampFee: yup.mixed().required().label("Taxes"),
+          brokerFee: yup.mixed().required().label("Broker Fees"),
         }),
         daysToCancel: yup.number().required().label("Days To Cancel"),
         minimumEarnedPercent: yup
@@ -139,13 +139,17 @@ const openReviewInfo = () => {
 
 // Gets form data on submit and post
 function onSubmit(formData) {
-  formData.policies.forEach((formDataValues) => {
-    formDataValues["policyNumber"] = "TBD";
-    formDataValues["expirationDate"] = "";
-    formDataValues["customGuid"] = "";
-    formDataValues["directAppointment"] = false;
+  formData.policies = formData.policies.map((policy, idx) => {
+    return {
+      ...policy,
+      premium: feeState.value[idx].premium,
+      fees: feeState.value[idx].fees,
+      policyNumber: "TBD",
+      expirationDate: "",
+      customGuid: "",
+      directAppointment: false,
+    };
   });
-
   // Save insured information
   applicationStore.savePolicyData(formData.policies);
 
@@ -160,8 +164,39 @@ const handleInput = (value, idx) => {
   );
 }
 
+const feesDisplayStructure = {
+  premium: "",
+  policyFee: "",
+  taxStampFee: "",
+  brokerFee: ""
+}
+const feeDisplayValues = ref([Object.assign({}, feesDisplayStructure)]);
+const lastUpdated = ref([Object.assign({}, feesDisplayStructure)]);
+
+const feeState = ref([
+  {
+    premium: 0,
+    fees: {
+      policyFee: 0,
+      taxStampFee: 0,
+      brokerFee: 0
+    }
+  }
+]);
+
 const handlePush = (pushFn) => {
-  pushFn({})
+  feeDisplayValues.value.push(Object.assign({}, feesDisplayStructure));
+  lastUpdated.value.push(Object.assign({}, feesDisplayStructure))
+  feeState.value.push({
+    premium: 0,
+    fees: {
+      policyFee: 0,
+      taxStampFee: 0,
+      brokerFee: 0
+    }
+  });
+
+  pushFn({ premium: "" })
   gAddressRefs.value.push({
     gAddressAutocomplete: "",
     gAddressCity: "",
@@ -172,10 +207,60 @@ const handlePush = (pushFn) => {
 
 const handleRemove = (idx, removeFn) => {
   removeFn(idx);
-  gAddressRefs.value.splice(idx, 1)
+  [gAddressRefs, feeDisplayValues, lastUpdated, feeState].forEach((array) => array.value.splice(idx, 1));
 }
 
+const handleAmountInput = (event, idx, feeType) => {
+  const rawValue = event.target.value.replace(/,/g, '');
 
+  // Allow numbers and one decimal point
+  const isValidInput = /^-?\d*\.?\d*$/.test(rawValue);
+  if (!isValidInput) {
+    // Revert to last valid value if invalid input
+    feeDisplayValues.value[idx][feeType] = lastUpdated.value[idx][feeType];
+    return;
+  }
+
+  const [integerPart, decimalPart] = rawValue.split('.');
+  const formattedInteger = new Intl.NumberFormat("en-US").format(parseInt(integerPart, 10) || 0);
+  let formattedValue = decimalPart !== undefined && decimalPart !== "" ? `${formattedInteger}.${decimalPart}` : formattedInteger;
+  // Preserve trailing decimal or zeros if present
+  if (rawValue.endsWith('.')) {
+    formattedValue += '.';
+  } else if (decimalPart && decimalPart.endsWith('0')) {
+    formattedValue = `${formattedInteger}.${decimalPart}`;
+  }
+
+  // Update display and state values
+  lastUpdated.value[idx][feeType] = formattedValue;
+  feeDisplayValues.value[idx][feeType] = formattedValue;
+  const parsedValue = parseFloat(rawValue);
+  if (feeType === "premium") {
+    feeState.value[idx][feeType] = parsedValue;
+  } else {
+    feeState.value[idx].fees[feeType] = parsedValue;
+  }
+};
+
+const showWarning = ref(false);
+const warningText = "<span style='font-weight: 600;'>Effective Date is more than 3 months from now.</span>"
+
+// Method to handle Effective date input
+const handleDateInput = (event) => {
+  const inputDate = new Date(event.target.value);
+  const currentDate = new Date();
+  currentDate.setMonth(currentDate.getMonth() + 3);
+  if (inputDate > currentDate) {
+    showWarning.value = true;
+  } else {
+    showWarning.value = false;
+  }
+};
+
+// Method to close the warning alert
+const closeWarning = () => {
+  showWarning.value = false;
+};
 
 // Watch for the intermediaryUid and call getAddress when it changes to '1'
 
@@ -198,6 +283,15 @@ const handleRemove = (idx, removeFn) => {
             </div>
             <div class="card-body">
               <div class="row">
+
+                <!-- Warning Alert -->
+                <div v-if="showWarning" class="col-12 text-center">
+                  <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <div v-html="warningText"></div>
+                    <button type="button" class="btn-close" aria-label="Close" @click="closeWarning"></button>
+                  </div>
+                </div>
+
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field :name="`policies[${idx}].lobUid`" :id="`lob_${idx}`" class="form-select" as="select">
@@ -214,7 +308,7 @@ const handleRemove = (idx, removeFn) => {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field type="date" :name="`policies[${idx}].effectiveDate`" :id="`effectiveDate_${idx}`"
-                      class="form-control" placeholder />
+                      class="form-control" @input="(event) => handleDateInput(event)" placeholder />
                     <label :for="`effectiveDate_${idx}`">Policy Effective Date</label>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].effectiveDate`" />
                   </div>
@@ -235,21 +329,23 @@ const handleRemove = (idx, removeFn) => {
                   <div class="input-group">
                     <span class="input-group-text">$</span>
                     <div class="form-floating">
-                      <Field type="number" :name="`policies[${idx}].premium`" :id="`premium_${idx}`"
-                        class="form-control" placeholder />
+                      <input type="text" :name="`policies[${idx}].premium`" :id="`premium_${idx}`" class="form-control"
+                        v-model="feeDisplayValues[idx].premium"
+                        @input="(event) => handleAmountInput(event, idx, 'premium')" />
                       <label :for="`premium_${idx}`">Policy Premium</label>
                     </div>
                   </div>
                   <ErrorMessage class="text-danger" :name="`policies[${idx}].premium`" />
                 </div>
 
-                <!--  Taxes Fees -->
+                <!-- Taxes Fees -->
                 <div class="col-lg-4 mb-3">
                   <div class="input-group">
                     <span class="input-group-text">$</span>
                     <div class="form-floating">
-                      <Field type="number" :name="`policies[${idx}].fees.taxStampFee`" :id="`taxStampFee_${idx}`"
-                        class="form-control" placeholder />
+                      <input type="text" :name="`policies[${idx}].fees.taxStampFee`" :id="`taxStampFee_${idx}`"
+                        class="form-control" v-model="feeDisplayValues[idx].taxStampFee"
+                        @input="(event) => handleAmountInput(event, idx, 'taxStampFee')" />
                       <label :for="`taxStampFee_${idx}`">Taxes</label>
                     </div>
                   </div>
@@ -261,8 +357,9 @@ const handleRemove = (idx, removeFn) => {
                   <div class="input-group">
                     <span class="input-group-text">$</span>
                     <div class="form-floating">
-                      <Field type="number" :name="`policies[${idx}].fees.policyFee`" :id="`policyFee_${idx}`"
-                        class="form-control" placeholder />
+                      <input type="text" :name="`policies[${idx}].fees.policyFee`" :id="`policyFee_${idx}`"
+                        class="form-control" v-model="feeDisplayValues[idx].policyFee"
+                        @input="(event) => handleAmountInput(event, idx, 'policyFee')" />
                       <label :for="`policyFee_${idx}`">Policy Fees</label>
                     </div>
                   </div>
@@ -303,8 +400,9 @@ const handleRemove = (idx, removeFn) => {
                   <div class="input-group">
                     <span class="input-group-text">$</span>
                     <div class="form-floating">
-                      <Field type="number" :name="`policies[${idx}].fees.brokerFee`" :id="`brokerFee_${idx}`"
-                        class="form-control" placeholder />
+                      <input type="text" :name="`policies[${idx}].fees.brokerFee`" :id="`brokerFee_${idx}`"
+                        class="form-control" v-model="feeDisplayValues[idx].brokerFee"
+                        @input="(event) => handleAmountInput(event, idx, 'brokerFee')" />
                       <label :for="`brokerFee_${idx}`">Broker Fees</label>
                     </div>
                   </div>
@@ -317,7 +415,8 @@ const handleRemove = (idx, removeFn) => {
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].intermediary.name`" :id="`wholesalerName_${idx}`"
                         class="form-control" placeholder="Wholesaler Or General Agent" />
-                      <label :for="`wholesalerName_${idx}`" class="custom-floating-label">Wholesaler Or General Agent</label>
+                      <label :for="`wholesalerName_${idx}`" class="custom-floating-label">Wholesaler Or General
+                        Agent</label>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.name`" />
                   </div>
@@ -434,7 +533,7 @@ const handleRemove = (idx, removeFn) => {
 </template>
 <style scoped>
 .custom-floating-label {
-  color: rgba(var(--bs-body-color-rgb), .65); 
-  transform: scale(.85) translateY(-.5rem) translateX(.15rem); 
+  color: rgba(var(--bs-body-color-rgb), .65);
+  transform: scale(.85) translateY(-.5rem) translateX(.15rem);
 }
 </style>

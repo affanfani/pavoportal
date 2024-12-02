@@ -15,6 +15,7 @@ const isAdmin = computed(() => authStore.getIsAdmin);
 
 // get Username
 const userName = computed(() => authStore.getAuthUser.name);
+const userEmail = computed(() => authStore.getAuthUser.email);
 
 // handle Go to Dashboard
 const handleGoToDashboard = () => {
@@ -24,7 +25,10 @@ const handleGoToDashboard = () => {
 const handleGoToApplications = () => {
   router.push({ name: "applicationsall" });
 };
-
+// handle Go to Applications
+const handleGoToPayments = () => {
+  router.push({ name: "paymentsall" });
+};
 // handle Go to Applications
 const handleGoToUsers = () => {
   router.push({ name: "usersall" });
@@ -43,6 +47,10 @@ const handleSignOut = () => {
 const handleNewQuote = () => {
   router.push({ name: "applicationcreate" });
 };
+
+const handleMakePayment = () => {
+  router.push({ name: "makePayment" });
+}
 </script>
 
 <template>
@@ -92,6 +100,11 @@ const handleNewQuote = () => {
                 Applications
               </button>
             </li>
+            <li v-if="userEmail && userEmail.includes('@pavoinsure.com')" class="nav-item">
+              <button @click="handleGoToPayments()" class="nav-link active" aria-current="page">
+                Payments
+              </button>
+            </li>
             <li class="nav-item" v-if="isAdmin">
               <button
                 @click="handleGoToUsers()"
@@ -127,6 +140,11 @@ const handleNewQuote = () => {
           <!-- Profile  -->
           <div class="d-flex">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <li v-if="userEmail && userEmail.includes('@pavoinsure.com')" class="nav-item">
+                <button @click="handleMakePayment" class="btn btn-outline-dark me-4 mb-2 mb-lg-0">
+                  Make Payment
+                </button>
+              </li>
               <li class="nav-item">
                 <button @click="handleNewQuote" class="btn btn-info me-4">
                   Start New Quote
