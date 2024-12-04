@@ -71,57 +71,6 @@ export const useApplicationStore = defineStore("application", {
         });
       return;
     },
-    ////////////////////////////////////////
-    //logo url
-    ////////////////////////////////////////
-  async getLogoFile() {
-      const authStore = useAuthStore();
-      const authToken = authStore.getAuthToken;
-      const authAgencyUid = authStore.getAuthUser.agencyUid;
-      const toastStore = useToastStore();
-
-      try {
-        const response = await axios.get(
-          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/applications/${authAgencyUid}/logo`,
-          {
-            headers: { Authorization: `Bearer ${authToken}` },
-          }
-        );
-        if (response.status === 200) {
-          this.logo_url = response.data.logo_url;
-        }
-      } catch (error) {
-        toastStore.addToast({
-          message: 'Failed to fetch logo URL',
-          type: 'error',
-        });
-      }
-    },
-
-    async uploadLogo(fileName) {
-      const authStore = useAuthStore();
-      const authToken = authStore.getAuthToken;
-      const authAgencyUid = authStore.getAuthUser.agencyUid;
-      const toastStore = useToastStore();
-
-      this.isLoadingApplication = true;
-      try {
-        const response = await axios.get(
-          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/applications/${authAgencyUid}/file`,
-          {
-            params: { file_name: fileName },
-            headers: { Authorization: `Bearer ${authToken}` },
-          }
-        );
-        if (response.status === 200) {
-          this.logo_url = response.data.logo_url;
-        }
-      } catch (error) {
-        toastStore.addToast({ message: 'Logo upload failed!', type: 'error' });
-      } finally {
-        this.isLoadingApplication = false;
-      }
-    },
 
     ////////////////////////////////////////
     // Get Filtered Applications
