@@ -7,6 +7,7 @@ export const useAgencyStore = defineStore("agency", {
   state: () => ({
     agencyExist: false,
     isLoadingCreate: false,
+    logo_url: null,
   }),
 
   actions: {
@@ -53,6 +54,52 @@ export const useAgencyStore = defineStore("agency", {
         });
       return;
     },
+
+    async getLogoFile() {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const authAgencyUid = authStore.getAuthUser.agencyUid;
+      const toastStore = useToastStore();
+
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/agencies/${authAgencyUid}/logo`,
+          {
+            headers: { Authorization: `Bearer ${authToken}` },
+          }
+        );
+        if (response.status === 200) {
+          this.logo_url = response.data.logo_url;
+        }
+      } catch (error) {
+        toastStore.showToastNotification(
+          "Failed to fetch logo URL",
+          "Some unexpected error occured while fetching logo url",
+        );
+      }
+    },
+
+    async uploadLogo(fileName) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const authAgencyUid = authStore.getAuthUser.agencyUid;
+      const toastStore = useToastStore();
+
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/agencies/${authAgencyUid}/file`,
+          {
+            params: { file_name: fileName },
+            headers: { Authorization: `Bearer ${authToken}` },
+          }
+        );
+        if (response.status === 200) {
+          this.logo_url = response.data.logo_url;
+        }
+      } catch (error) {
+        toastStore.showToastNotification("Logo upload failed!", "Failed to uplaod logo for this agency");
+      }
+    },
   },
 
   getters: {
@@ -61,6 +108,9 @@ export const useAgencyStore = defineStore("agency", {
     },
     getIsLoadingCreate(state) {
       return state.isLoadingCreate;
+    },
+    getLogoURL(state){
+      return state.logo_url;
     },
   },
 });

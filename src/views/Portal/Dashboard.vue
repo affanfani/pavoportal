@@ -9,7 +9,7 @@ import MonthlyActivityByStatus from "@/components/Dashboard/MonthlyActivityBySta
 import OverallPerformanceStats from "@/components/Dashboard/OverallPerformanceStats.vue";
 import GenericLoader from "@/components/Loaders/GenericLoader.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
-import UploadComponent from "../../components/Applications/UploadComponent.vue";
+import UploadComponent from "@/components/Agencies/UploadComponent.vue";
 
 // Loading Stores
 const authStore = useAuthStore();

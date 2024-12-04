@@ -1,24 +1,20 @@
 <script setup>
-import { ref, computed, watch, onBeforeMount } from 'vue';
+import { ref, computed, onBeforeMount } from 'vue';
 import { useFileUploadStore } from '@/stores/fileUploadStore';
 import { useToastStore } from '@/stores/toastStore';
-import { useApplicationStore } from "@/stores/applicationStore";
+import { useAgencyStore } from '@/stores/agencyStore';
 
-// const props = defineProps({
-//   imageUrl: String,
-// });
 
 const fileUploadStore = useFileUploadStore();
-const applicationStore = useApplicationStore();
+const agencyStore = useAgencyStore();
 const toastStore = useToastStore();
-const loading = ref(true)
 
 const isLoading = ref(false);
 const isHovered = ref(false);
 const fileInput = ref(null);
 
 onBeforeMount(async () => {
-  await applicationStore.getLogoFile();
+  await agencyStore.getLogoFile();
 });
 
 // Trigger file input click
@@ -35,20 +31,20 @@ const handleFileChange = async (event) => {
   try {
     const uploadedFileName = await fileUploadStore.uploadFile(file);
     if (uploadedFileName) {
-      await applicationStore.uploadLogo(uploadedFileName);
+      await agencyStore.uploadLogo(uploadedFileName);
     }
   } catch (error) {
-    toastStore.addToast({
-      message: 'File upload failed! Please try again.',
-      type: 'error',
-    });
+    toastStore.showToastNotification(
+      "Error While Uploading File",
+      "Some Error occured while uploading file"
+    );
   } finally {
     isLoading.value = false;
   }
 };
 
 // Computed property to get the current logo URL
-const currentImageUrl = computed(() => applicationStore.logo_url)
+const currentImageUrl = computed(() => agencyStore.logo_url)
 </script>
 
 <template>
@@ -62,14 +58,15 @@ const currentImageUrl = computed(() => applicationStore.logo_url)
       <!-- Display the logo image or default boundary -->
       <img
         v-if="currentImageUrl"
-        :src="currentImageUrl"
-        alt="Agency Logo"
-        class="logo-image"
-      />
+          :src="currentImageUrl"
+          alt="Agency Logo"
+          class="logo-image"
+        />
       
       <!-- Show "Add" icon if there's no image -->
-      <div v-else class="placeholder">
-        <h1>+ upload your company logo</h1>
+      <div v-else class="placeholder">   
+          <h5 class="pt-4 text-center"><i class="bi bi-cloud-upload" style="color: green; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);font-weight: bold;"></i></h5> 
+          <h6 class="text-center">Upload Logo</h6>
       </div>
 
       <!-- Hidden file input for selecting the file -->
@@ -106,23 +103,23 @@ const currentImageUrl = computed(() => applicationStore.logo_url)
 .image-wrapper {
   position: relative;
   display: flex;
-  justify-content: right;
-  align-items: right;
-  width: 300px;
-  height: 50px;
-  border-radius: 0%;
+  justify-content: center;
+  align-items: center;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
   overflow: hidden;
   transition: border 0.3s ease-in-out;
 }
 
 .logo-image {
-  /* width: 100%; */
+  width: 100%;
   height: 100%;
-  /* object-fit: cover; */
+  object-fit: cover;
 }
 
 .placeholder {
-  display: flex;
+  /* display: flex; */
   justify-content: center;
   align-items: center;
   width: 100%;
