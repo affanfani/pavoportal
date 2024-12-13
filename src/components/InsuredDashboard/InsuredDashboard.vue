@@ -76,6 +76,7 @@ onBeforeMount(() => {
   // get uid from param and load application data
   insuredStore.getPaymentdata(route.params.uid);
 });
+
 </script>
 
 <template>
@@ -216,20 +217,37 @@ onBeforeMount(() => {
       <div class="col-lg-4 flex">
         <div class="card mt-4 mb-2 boxShadow cardPavo">
           <h5 class="card-header">
-            <div class="float-start mt-1">Payment Details</div>
+            <div class="float-start mt-1">Amount Due</div>
           </h5>
           <div class="card-body py-4 d-flex justify-content-center align-items-center card-table">
             <div class="text-center"
-            v-if="!paymentData.down_payment_completed">
-              <div class="mb-3 heading">
-                Amount Due <br />
-                ( Down Payment )
-              </div>
+            v-if="paymentData.totalAmount.amount > 0">
+              
               <h2 v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.payment_details.amount) }}</h2>
+                formatCurrency(customPaymentData.totalAmount.amount) }}</h2>
               <h2 v-else>{{
-                formatCurrency(paymentData.payment_details.amount) }}</h2>
-              <p><b>Due Date: Now</b></p>
+                formatCurrency(paymentData.totalAmount.amount) }}
+              </h2>
+              <div class="mb-2">
+                <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
+                <span v-if="paymentData.monthlyLateAmount.amount > 0">
+                  <span v-if="paymentData.downAmount.amount > 0"> + </span>
+                  Late Payment
+                </span>
+                <span>
+                  <span v-if="paymentData.downAmount.amount > 0 || paymentData.monthlyLateAmount.amount > 0"> + </span>
+                  Monthly Payment
+                </span>
+              </div>
+              <p>
+                <b>Due Date: 
+                  <span v-if="paymentData.downAmount.amount > 0 || paymentData.monthlyLateAmount.amount > 0">Now</span>
+                  <span v-else>{{ paymentData.monthlyDueDate }}</span>
+                </b>
+                <br>
+                <span v-if="paymentData.downAmount.amount > 0 || paymentData.monthlyLateAmount.amount > 0"> of which {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{ paymentData.monthlyDueDate }}</span>
+              </p>
+              <p></p>
               <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                 Make Payment
               </button>
