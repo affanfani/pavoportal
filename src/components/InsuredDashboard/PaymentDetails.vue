@@ -57,7 +57,7 @@ const paymentOptionMap = {
   totalAmount: 'totalAmount',
   downAmount: 'downAmount',
   monthlyDownAmount: 'monthlyDownAmount',
-  monthlyLateAmount: 'monthlyLateAmount',
+  lateAmount: 'lateAmount',
   monthlyAmount: 'monthlyAmount',
 };
 
@@ -170,8 +170,8 @@ watch([paymentData, paymentOption], ([newPaymentData, newPaymentOption]) => {
       case 'monthlyDownAmount':
         paymentType.value = 'monthly_down_payment';
         break;
-      case 'monthlyLateAmount':
-        paymentType.value = 'monthly_late_payment';
+      case 'lateAmount':
+        paymentType.value = 'late_payment';
         break;
       case 'monthlyAmount':
         paymentType.value = 'monthly_payment';
@@ -332,7 +332,7 @@ const onSubmit = async (formData) => {
     paymentData.customAmount = paymentData.downAmount;
   } else if (paymentOption.value === 'monthlyDownAmount') {
     paymentData.customAmount = paymentData.downAmount;
-  } else if (paymentOption.value === 'monthlyLateAmount') {
+  } else if (paymentOption.value === 'lateAmount') {
     paymentData.customAmount = paymentData.downAmount;
   } else if (paymentOption.value === 'monthlyAmount') {
     paymentData.customAmount = paymentData.downAmount;
@@ -514,11 +514,11 @@ onBeforeMount(() => {
                 </label>
                 <br />
               </div>
-              <div v-if="paymentData.monthlyLateAmount.amount > 0" class="form-check d-flex align-items-center">
-                <label class="form-check-label" for="monthlyLateAmount">
-                  <input class="form-check-input" type="radio" value="monthlyLateAmount" v-model="paymentOption"
-                    id="monthlyLateAmount" />
-                  Monthly Installment + Late Payment: ({{ formatCurrency(paymentData.monthlyLateAmount.amount) }})
+              <div v-if="paymentData.lateAmount.amount > 0" class="form-check d-flex align-items-center">
+                <label class="form-check-label" for="lateAmount">
+                  <input class="form-check-input" type="radio" value="lateAmount" v-model="paymentOption"
+                    id="lateAmount" />
+                  Late Payment: ({{ formatCurrency(paymentData.lateAmount.amount) }})
                 </label>
                 <br />
               </div>

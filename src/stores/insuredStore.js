@@ -79,7 +79,7 @@ export const useInsuredStore = defineStore("insured", {
             ccFee: 0,
             achFee: 0,
           },
-          monthlyLateAmount: {
+          lateAmount: {
             amount: 0,
             ccFee: 0,
             achFee: 0,
@@ -100,9 +100,9 @@ export const useInsuredStore = defineStore("insured", {
         // Iterate through the amount dues
         for (let i = 0; i < data.length; i++) {
           if (data[i].type === "late_payment") {
-            amountsData.monthlyLateAmount.amount = data[i].amount;
-            amountsData.monthlyLateAmount.ccFee = data[i].fees.creditCardPayerFee;
-            amountsData.monthlyLateAmount.achFee = data[i].fees.achPayerFee;
+            amountsData.lateAmount.amount = data[i].amount;
+            amountsData.lateAmount.ccFee = data[i].fees.creditCardPayerFee;
+            amountsData.lateAmount.achFee = data[i].fees.achPayerFee;
           }
           if (data[i].type === "down_payment") {
             amountsData.downAmount.amount = data[i].amount;
@@ -126,13 +126,7 @@ export const useInsuredStore = defineStore("insured", {
           amountsData.monthlyDownAmount.achFee = amountsData.downAmount.achFee + amountsData.monthlyAmount.achFee;
         }
 
-        if (amountsData.monthlyAmount.amount > 0 && amountsData.monthlyLateAmount.amount > 0) {
-          amountsData.monthlyLateAmount.amount += amountsData.monthlyAmount.amount;
-          amountsData.monthlyLateAmount.ccFee += amountsData.monthlyAmount.ccFee;
-          amountsData.monthlyLateAmount.achFee += amountsData.monthlyAmount.achFee;
-        }
-
-
+        
         console.log(amountsData);
 
         return amountsData;
