@@ -26,7 +26,7 @@ export const useInsuredStore = defineStore("insured", {
               this.paymentData = false;
               return;
             }
-            const calculatedAmountsData = this.calculateAmountsData(res.data.payment_details.amounts_due);
+            const calculatedAmountsData = this.calculateAmountsData(res.data.payment_details.amounts_due, res.data.status);
             if(this.flag===0){
               this.paymentData = res.data;
               this.customPaymentData=res.data
@@ -66,7 +66,7 @@ export const useInsuredStore = defineStore("insured", {
       return response;
     },
 
-    calculateAmountsData(data) {
+    calculateAmountsData(data, status) {
         // Calculate amounts data
         let amountsData = {
           totalAmount: {
@@ -115,9 +115,16 @@ export const useInsuredStore = defineStore("insured", {
             amountsData.monthlyAmount.achFee += data[i].fees.achPayerFee;
             amountsData.monthlyDueDate = data[i].due_date;
           }
-          amountsData.totalAmount.amount += data[i].amount;
-          amountsData.totalAmount.ccFee += data[i].fees.creditCardPayerFee;
-          amountsData.totalAmount.achFee += data[i].fees.achPayerFee;
+          if (status === "quoteAccepted") {
+            amountsData.totalAmount.amount = amountsData.downAmount.amount;
+            amountsData.totalAmount.ccFee = amountsData.downAmount.ccFee;
+            amountsData.totalAmount.achFee = amountsData.downAmount.achFee;
+          } else {
+            amountsData.totalAmount.amount += data[i].amount;
+            amountsData.totalAmount.ccFee += data[i].fees.creditCardPayerFee;
+            amountsData.totalAmount.achFee += data[i].fees.achPayerFee;
+          }
+          
         }
 
         if (amountsData.downAmount.amount > 0 && amountsData.monthlyAmount.amount > 0) {

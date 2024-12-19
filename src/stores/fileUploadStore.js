@@ -71,7 +71,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
     },
 
     // Upload Signature Agent
-    async uploadSignInsured(signFileName, applicationUid) {
+    async uploadSignInsured(signFileName, applicationUid, quoteUid) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -83,6 +83,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/signatures",
           {
             application_uid: applicationUid,
+            quote_uid: quoteUid,
             signatureFileName: signFileName,
           },
           {
