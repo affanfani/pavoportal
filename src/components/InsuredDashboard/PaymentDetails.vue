@@ -49,6 +49,7 @@ const route = useRoute();
 const paymentData = computed(() => insuredStore.getApplicationPaymentData);
 const customPaymentData = computed(() => insuredStore.getApplicationCustomPaymentData);
 
+const renderWidget = ref(paymentData.value.provider === "first");
 // Payemnt Proccessed Status
 const paymentProccessed = ref();
 const paymentError = ref(false);
@@ -131,7 +132,7 @@ const debounceHandleinput = () => {
       insuredStore.getPaymentdata(route.params.uid, debouncedInput.value);
       setTimeout(() => {
         cardloader.value = false;
-      },15000)
+      }, 15000)
     }
   }, 3000)
 }
@@ -302,12 +303,12 @@ const setPaymentType = (type) => {
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
   if (
-        (status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed) 
-        || 
-        (
-          signaturesFormRef.value
-        )
-    ) {
+    (status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed)
+    ||
+    (
+      signaturesFormRef.value
+    )
+  ) {
     // check Required signature
     if (!(await signaturesFormRef.value.signatureCheck())) {
       return;
@@ -318,10 +319,10 @@ const onSubmit = async (formData) => {
     showSignatureLoader.value = true;
     // Get Signature File
     const signatureFile = await signaturesFormRef.value.getSignatureFile();
-  
+
     // upload Signature File
     const signFileName = await fileUpload.uploadFile(signatureFile);
-  
+
     // attach signature to Insure
     const signUploaded = await fileUpload.uploadSignInsured(
       signFileName,
@@ -364,6 +365,10 @@ const onSubmit = async (formData) => {
   } else if (paymentOption.value === 'customAmount') {
     paymentData.customAmount = customAmountEntered.value;
   }
+  const isValid = ref(true);
+  // Set processing to true
+  procesingPayment.value = true;
+  showPaymentLoader.value = true;
 
   // Check if payment method is Credit Card
   if (payMethod.value == "CC") {
@@ -375,6 +380,62 @@ const onSubmit = async (formData) => {
       expirationYear: formData.paymentData.card.year,
       zipCode: formData.paymentData.card.zip,
     };
+
+    // Open the widget for Credit Card payments
+    if (paymentData.provider === "first") {
+      if (window.accordEmbed) {
+        window.acordEmbed.open(
+          {
+            amount: (paymentData.customAmount || (props.setupAutoPay ? ccAutopay.amount : ccPayment.amount)).toFixed(2),
+            policyId: paymentData.applicationUid,
+            clientInformation: {
+              email: "",
+            },
+            custom: {
+              programcode: "", // place program code provided by FIRST
+              pif: customAmountEntered.value || 0,
+              dp: paymentData.paymentType === "down_payment" ? paymentData.customAmount : 0,
+              pmt:
+                paymentData.paymentType === "monthly_payment" ? paymentData.customAmount : 0,
+              balancedue: (paymentData.customAmount || (props.setupAutoPay ? ccAutopay.amount : ccPayment.amount)).toFixed(2),
+            },
+          },
+          async (result) => {
+            if (result.status === "SUCCESS") {
+              console.log("Payment successful!", result);
+              // Send result to backend for logging
+              if (props.setupAutoPay) {
+                paymentData["firstCcRecurring"] = true
+              } else {
+                paymentData["firstCc"] = true
+                paymentData["transactionId"] = result.transactionId;
+              }
+            } else if (result.status === "ERROR") {
+              console.error("Payment failed:", result.message);
+              toastStore.showToastNotification(
+                "Payment Error",
+                `Payment failed: ${result.message}`
+              );
+              isValid.value = false;
+            } else if (result.status === "CANCEL") {
+              console.log("Payment was cancelled.");
+              toastStore.showToastNotification(
+                "Payment Error",
+                `Payment Canceled: ${result.message}`
+              );
+              isValid.value = false;
+            }
+          }
+        );
+      } else {
+        console.error("AcordPay widget is not initialized.");
+        toastStore.showToastNotification(
+          "Widget Error",
+          "Payment widget is not available. Please try again later."
+        );
+        isValid.value = false;
+      }
+    }
     // Else save ACH information
   } else {
     paymentData["bankAccount"] = {
@@ -613,7 +674,7 @@ onBeforeMount(() => {
                 </label>
                 <br />
               </div>
-              
+
               <div v-if="paymentData.custom_amount" class="form-check d-flex align-items-center">
                 <label class="form-check-label" for="customAmount">
                   <input class="form-check-input" type="radio" value="customAmount" v-model="paymentOption"
@@ -646,10 +707,10 @@ onBeforeMount(() => {
                       {{ formatCurrency(paymentData.payment_details.amount) }}
                     </span>
                     <span class="float-end" v-else>
-                      {{ 
+                      {{
                         props.setupAutoPay ?
-                        formatCurrency(ccAutopay.amount): 
-                        formatCurrency(ccPayment.amount)
+                          formatCurrency(ccAutopay.amount) :
+                          formatCurrency(ccPayment.amount)
                       }}
                     </span>
                   </li>
@@ -663,10 +724,10 @@ onBeforeMount(() => {
                       }}
                     </span>
                     <span class="float-end" v-else>
-                      {{ 
+                      {{
                         props.setupAutoPay ?
-                        formatCurrency(ccAutopay.fee): 
-                        formatCurrency(ccPayment.fee) 
+                          formatCurrency(ccAutopay.fee) :
+                          formatCurrency(ccPayment.fee)
                       }}
                     </span>
                   </li>
@@ -676,10 +737,10 @@ onBeforeMount(() => {
                       {{ formatCurrency(paymentData.payment_details.total.cc) }}
                     </span>
                     <span class="float-end" v-else>
-                      {{ 
+                      {{
                         props.setupAutoPay ?
-                        formatCurrency(ccAutopay.total): 
-                        formatCurrency(ccPayment.total)
+                          formatCurrency(ccAutopay.total) :
+                          formatCurrency(ccPayment.total)
                       }}
                     </span>
                   </li>
@@ -702,10 +763,10 @@ onBeforeMount(() => {
                       {{ formatCurrency(paymentData.payment_details.amount) }}
                     </span>
                     <span class="float-end" v-else>
-                      {{ 
+                      {{
                         props.setupAutoPay ?
-                        formatCurrency(achAutopay.amount): 
-                        formatCurrency(achPayment.amount) 
+                          formatCurrency(achAutopay.amount) :
+                          formatCurrency(achPayment.amount)
                       }}
                     </span>
                   </li>
@@ -719,10 +780,10 @@ onBeforeMount(() => {
                       }}
                     </span>
                     <span class="float-end" v-else>
-                      {{ 
+                      {{
                         props.setupAutoPay ?
-                        formatCurrency(achAutopay.fee): 
-                        formatCurrency(achPayment.fee) 
+                          formatCurrency(achAutopay.fee) :
+                          formatCurrency(achPayment.fee)
                       }}
                     </span>
                   </li>
@@ -734,10 +795,10 @@ onBeforeMount(() => {
                       }}
                     </span>
                     <span class="float-end" v-else>
-                      {{ 
+                      {{
                         props.setupAutoPay ?
-                        formatCurrency(achAutopay.total): 
-                        formatCurrency(achPayment.total) 
+                          formatCurrency(achAutopay.total) :
+                          formatCurrency(achPayment.total)
                       }}
                     </span>
                   </li>
@@ -828,7 +889,8 @@ onBeforeMount(() => {
                 v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
 
               <!-- Submit button -->
-              <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
+              <div class="form-floating col-lg-6 offset-lg-3 mt-4"
+                v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
                 <p>
                   By clicking " Sign and Submit Payment ", I authorize
                   {{ paymentData.provider }} to debit my account.
@@ -912,7 +974,8 @@ onBeforeMount(() => {
                 v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
 
               <!-- Submit button -->
-              <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
+              <div class="form-floating col-lg-6 offset-lg-3 mt-4"
+                v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
                 <p>
                   By clicking " Sign and Submit Payment ", I authorize
                   {{ paymentData.provider }} to debit my account.
@@ -935,6 +998,11 @@ onBeforeMount(() => {
         </div>
       </div>
     </div>
+  </div>
+  <!-- place the actual embed-id -->
+  <div v-if="renderWidget">
+    <accord-payment v-if="props.setupAutoPay" embed-id=""></accord-payment>
+    <accord-tokenization v-else embed-id=""></accord-tokenization>
   </div>
 </template>
 
