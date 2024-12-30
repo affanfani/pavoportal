@@ -917,8 +917,8 @@ onBeforeMount(() => {
   </div>
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
-    <accord-payment v-if="props.setupAutoPay" embed-id=""></accord-payment>
-    <accord-tokenization v-else embed-id=""></accord-tokenization>
+    <accord-tokenization v-if="props.setupAutoPay" embed-id=""></accord-tokenization>
+    <accord-payment v-else embed-id=""></accord-payment>
   </div>
 </template>
 
