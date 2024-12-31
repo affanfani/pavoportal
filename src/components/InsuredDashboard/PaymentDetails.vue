@@ -300,8 +300,95 @@ const setPaymentType = (type) => {
   paymentType.value = type;
 };
 
-// Gets form data on submit and post
-const onSubmit = async (formData) => {
+// Method to open FIRST widget
+const openPaymentWidget = async () => {
+
+  if (!(await validateSubmission())) {
+    return    
+  }
+  const policyId = route.params.uid;
+  const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
+
+  const options = {
+    amount: amount,
+    policyId: policyId,
+    clientInformation: {
+      email: "",
+    },
+    custom: {
+      programcode: "", // Add program code from FIRST
+      pif: customAmountEntered.value || 0,
+      dp: paymentData.value?.downAmount?.amount || 0,
+      pmt: paymentData.value?.monthlyAmount?.amount || 0,
+      balancedue: amount,
+    },
+  };
+
+  // Check if widget is ready
+  if (window.acordEmbed) {
+    window.acordEmbed.open(options, handleWidgetCallback);
+  } else {
+    console.error("AcordPay widget is not initialized.");
+    toastStore.showToastNotification(
+      "Widget Error",
+      "Payment widget is not available. Please try again later."
+    );
+  }
+};
+
+// Callback function to handle widget result
+const handleWidgetCallback = async (result) => {
+  if (result.status === "SUCCESS") {
+    console.log("Payment Successful!", result);
+    const paymentData = {
+      applicationUid: route.params.uid,
+      paymentType: paymentType.value,
+      paymentMethod: payMethod.value,
+      autopay: props.setupAutoPay
+    };
+    if (customAmountEntered.value !== null) {
+      paymentData.customAmount = customAmountEntered.value;
+    }
+    if (props.setupAutoPay) {
+      paymentData["firstCcRecurring"] = true
+    } else {
+      paymentData["firstCc"] = true
+      paymentData["transactionId"] = result.transactionId;
+    }
+    await submitPaymentData(paymentData);
+
+  } else if (result.status === "ERROR") {
+    console.error("Payment failed:", result.message);
+    toastStore.showToastNotification(
+      "Payment Error",
+      `Payment failed: ${result.message}`
+    );
+
+  } else if (result.status === "CANCEL") {
+    console.log("Payment was cancelled.");
+    toastStore.showToastNotification(
+      "Payment Error",
+      `Payment Canceled: ${result.message}`
+    );
+  }
+};
+
+const submitPaymentData = async (paymentData) => {
+  // Save insured information
+  paymentProccessed.value = await insuredStore.submitPayment(paymentData);
+
+  if ((props.makePayment || props.setupAutoPay) && paymentProccessed.value) {
+    window.location.reload();
+  }
+  if (!paymentProccessed.value || !props.usePaymentLoader) {
+    showPaymentLoader.value = false;
+  }
+
+  // Set processing to false
+  procesingPayment.value = false;
+}
+
+const validateSubmission = async () => {
   if (
     (status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed)
     ||
@@ -311,7 +398,7 @@ const onSubmit = async (formData) => {
   ) {
     // check Required signature
     if (!(await signaturesFormRef.value.signatureCheck())) {
-      return;
+      return false;
     }
 
     // Set processing to true
@@ -336,8 +423,18 @@ const onSubmit = async (formData) => {
         "Signature Error",
         "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
       );
-      return;
+      return false;
     }
+  }
+  return true
+}
+
+
+// Gets form data on submit and post
+const onSubmit = async (formData) => {
+  
+  if (!(await validateSubmission())){
+    return 
   }
 
   const paymentData = {
@@ -365,7 +462,6 @@ const onSubmit = async (formData) => {
   } else if (paymentOption.value === 'customAmount') {
     paymentData.customAmount = customAmountEntered.value;
   }
-  const isValid = ref(true);
   // Set processing to true
   procesingPayment.value = true;
   showPaymentLoader.value = true;
@@ -380,62 +476,6 @@ const onSubmit = async (formData) => {
       expirationYear: formData.paymentData.card.year,
       zipCode: formData.paymentData.card.zip,
     };
-
-    // Open the widget for Credit Card payments
-    if (paymentData.provider === "first") {
-      if (window.accordEmbed) {
-        window.acordEmbed.open(
-          {
-            amount: (paymentData.customAmount || (props.setupAutoPay ? ccAutopay.amount : ccPayment.amount)).toFixed(2),
-            policyId: paymentData.applicationUid,
-            clientInformation: {
-              email: "",
-            },
-            custom: {
-              programcode: "", // place program code provided by FIRST
-              pif: customAmountEntered.value || 0,
-              dp: paymentData.paymentType === "down_payment" ? paymentData.customAmount : 0,
-              pmt:
-                paymentData.paymentType === "monthly_payment" ? paymentData.customAmount : 0,
-              balancedue: (paymentData.customAmount || (props.setupAutoPay ? ccAutopay.amount : ccPayment.amount)).toFixed(2),
-            },
-          },
-          async (result) => {
-            if (result.status === "SUCCESS") {
-              console.log("Payment successful!", result);
-              // Send result to backend for logging
-              if (props.setupAutoPay) {
-                paymentData["firstCcRecurring"] = true
-              } else {
-                paymentData["firstCc"] = true
-                paymentData["transactionId"] = result.transactionId;
-              }
-            } else if (result.status === "ERROR") {
-              console.error("Payment failed:", result.message);
-              toastStore.showToastNotification(
-                "Payment Error",
-                `Payment failed: ${result.message}`
-              );
-              isValid.value = false;
-            } else if (result.status === "CANCEL") {
-              console.log("Payment was cancelled.");
-              toastStore.showToastNotification(
-                "Payment Error",
-                `Payment Canceled: ${result.message}`
-              );
-              isValid.value = false;
-            }
-          }
-        );
-      } else {
-        console.error("AcordPay widget is not initialized.");
-        toastStore.showToastNotification(
-          "Widget Error",
-          "Payment widget is not available. Please try again later."
-        );
-        isValid.value = false;
-      }
-    }
     // Else save ACH information
   } else {
     paymentData["bankAccount"] = {
@@ -809,7 +849,12 @@ onBeforeMount(() => {
         </div>
         
         <div class="mt-4" v-if="payMethod == 'CC'">
-          <Form @submit="onSubmit" :validation-schema="validationSchemaCard">
+          <div v-if="renderWidget" class="offset-lg-3 col-lg-6">
+            <button class="btn btn-primary" @click="openPaymentWidget">
+              Open Payment Widget
+            </button>
+          </div>
+          <Form v-else @submit="onSubmit" :validation-schema="validationSchemaCard">
             <div class="row">
               <h6 class="offset-lg-3 col-lg-6 subTitle">Credit/ Debit Card</h6>
               <!-- Name on Card -->
