@@ -1,5 +1,6 @@
 <script setup>
 import { useInsuredStore } from "@/stores/insuredStore";
+import { useApplicationStore } from "@/stores/applicationStore";
 import MainLoading from "@/components/Loaders/MainLoading.vue";
 import PaymentLoader from "@/components/Loaders/PaymentLoader.vue";
 import SignatureLoader from "@/components/Loaders/SignatureLoader.vue";
@@ -25,6 +26,7 @@ import GenericLoader from "@/components/Loaders/GenericLoader.vue";
 
 // Loading Stores
 const insuredStore = useInsuredStore();
+const applicationStore = useApplicationStore();
 const fileUpload = useFileUploadStore();
 const toastStore = useToastStore();
 const props = defineProps({
@@ -47,6 +49,9 @@ const route = useRoute();
 
 // Get application Payment data
 const paymentData = computed(() => insuredStore.getApplicationPaymentData);
+const applicationData = computed(
+  () => applicationStore.getApplicationDetailsData
+);
 const customPaymentData = computed(() => insuredStore.getApplicationCustomPaymentData);
 
 const renderWidget = ref(paymentData.value.provider === "first");
@@ -306,7 +311,7 @@ const openPaymentWidget = async () => {
   if (!(await validateSubmission())) {
     return    
   }
-  const policyId = route.params.uid;
+  const policyId = applicationData.value.quotes[0].quoteNumber;
   const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
 
   const options = {
@@ -519,6 +524,7 @@ const onSubmit = async (formData) => {
 onBeforeMount(() => {
   // get uid from param and load application data
   insuredStore.getPaymentdata(route.params.uid);
+  applicationStore.getApplication(route.params.uid);
 });
 </script>
 
