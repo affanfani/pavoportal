@@ -540,6 +540,7 @@ const onSubmit = async (formData) => {
 onBeforeMount(() => {
   // get uid from param and load application data
   insuredStore.getPaymentdata(route.params.uid);
+  applicationStore.getApplication(route.params.uid);
 });
 </script>
 
