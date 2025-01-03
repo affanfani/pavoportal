@@ -12,21 +12,26 @@ import {
 } from "@/utils/arraySortFind";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
+import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
-
+const lobStore = useLineOfBusinessStore();
 // Fetch intermediaries on component mount
 onMounted(() => {
   intermediariesStore.fetchIntermediaries();
+  lobStore.fetchLobs();
 });
 
 // Get intermediaries data
 const intermediaries = computed(
   () => intermediariesStore.getIntermediaries
+);
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
 );
 
 
@@ -139,7 +144,20 @@ const openReviewInfo = () => {
 
 // Gets form data on submit and post
 function onSubmit(formData) {
+  let isValid = true;
   formData.policies = formData.policies.map((policy, idx) => {
+    const lob = lineOfBusiness.value.find(
+      (lob) => lob.uid === policy.lobUid
+    );
+    if (lob && lob.minimumEarnedPercent !== null) {
+      if (policy.minimumEarnedPercent < parseFloat(lob.minimumEarnedPercent)) {
+        isValid = false
+        showErrorList.value[idx] = true;
+        errorMessages.value[idx] = `Minimum Earned Percentage for ${lob.name} should be at least ${lob.minimumEarnedPercent}%`;
+      } else {
+        showErrorList.value[idx] = false;
+      }
+    }
     return {
       ...policy,
       premium: feeState.value[idx].premium,
@@ -150,11 +168,14 @@ function onSubmit(formData) {
       directAppointment: false,
     };
   });
-  // Save insured information
-  applicationStore.savePolicyData(formData.policies);
+
+  if (isValid) {
+    // Save insured information
+    applicationStore.savePolicyData(formData.policies);
 
   // after validations and submit open the next option
-  openReviewInfo();
+    openReviewInfo();
+  }
 }
 
 const handleInput = (value, idx) => {
@@ -185,6 +206,10 @@ const feeState = ref([
 ]);
 
 const handlePush = (pushFn) => {
+  showErrorList.value.push(false);
+  errorMessages.value.push("");
+  showWarningList.value.push(false);
+  warningMessages.value.push("");
   feeDisplayValues.value.push(Object.assign({}, feesDisplayStructure));
   lastUpdated.value.push(Object.assign({}, feesDisplayStructure))
   feeState.value.push({
@@ -207,7 +232,7 @@ const handlePush = (pushFn) => {
 
 const handleRemove = (idx, removeFn) => {
   removeFn(idx);
-  [gAddressRefs, feeDisplayValues, lastUpdated, feeState].forEach((array) => array.value.splice(idx, 1));
+  [gAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages].forEach((array) => array.value.splice(idx, 1));
 }
 
 const handleAmountInput = (event, idx, feeType) => {
@@ -242,28 +267,22 @@ const handleAmountInput = (event, idx, feeType) => {
   }
 };
 
-const showWarning = ref(false);
-const warningText = "<span style='font-weight: 600;'>Effective Date is more than 3 months from now.</span>"
+const showWarningList = ref([false]);
+const warningMessages = ref([""]);
+const showErrorList = ref([false]);
+const errorMessages = ref([""]);
 
-// Method to handle Effective date input
-const handleDateInput = (event) => {
+const handleDateInput = (event, idx) => {
   const inputDate = new Date(event.target.value);
   const currentDate = new Date();
   currentDate.setMonth(currentDate.getMonth() + 3);
   if (inputDate > currentDate) {
-    showWarning.value = true;
+    showWarningList.value[idx] = true;
+    warningMessages.value[idx] = "Effective Date is more than 3 months from now."
   } else {
-    showWarning.value = false;
+    showWarningList.value[idx] = false;
   }
 };
-
-// Method to close the warning alert
-const closeWarning = () => {
-  showWarning.value = false;
-};
-
-// Watch for the intermediaryUid and call getAddress when it changes to '1'
-
 </script>
 
 
@@ -285,10 +304,18 @@ const closeWarning = () => {
               <div class="row">
 
                 <!-- Warning Alert -->
-                <div v-if="showWarning" class="col-12 text-center">
+                <div v-if="showWarningList[idx]" class="col-12 text-center">
                   <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                    <div v-html="warningText"></div>
-                    <button type="button" class="btn-close" aria-label="Close" @click="closeWarning"></button>
+                    <div><span style='font-weight: 600;'>{{ warningMessages[idx] }}</span></div>
+                    <button type="button" class="btn-close" aria-label="Close" @click="showWarningList[idx]=false"></button>
+                  </div>
+                </div>
+
+                <!-- Error Alert -->
+                <div v-if="showErrorList[idx]" class="col-12 text-center">
+                  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <div><span style='font-weight: 600;'>{{ errorMessages[idx] }}</span></div>
+                    <button type="button" class="btn-close" aria-label="Close" @click="showErrorList[idx]=false"></button>
                   </div>
                 </div>
 
@@ -308,7 +335,7 @@ const closeWarning = () => {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field type="date" :name="`policies[${idx}].effectiveDate`" :id="`effectiveDate_${idx}`"
-                      class="form-control" @input="(event) => handleDateInput(event)" placeholder />
+                      class="form-control" @input="(event) => handleDateInput(event, idx)" placeholder />
                     <label :for="`effectiveDate_${idx}`">Policy Effective Date</label>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].effectiveDate`" />
                   </div>
