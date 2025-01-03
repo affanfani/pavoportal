@@ -6,10 +6,11 @@ import { findLOB } from "@/utils/arraySortFind"
 import capital from "@/assets/img/capital.png";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
-import { ref, onBeforeMount, computed, watch } from "vue";
+import { ref, onBeforeMount, onMounted, computed, watch } from "vue";
 import { formatCurrency } from "@/utils/format";
 import { useRoute } from "vue-router";
 import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
+import PaymentSign from "@/components/InsuredDashboard/PaymentSign.vue";
 
 // Loading Stores
 const insuredStore = useInsuredStore();
@@ -30,6 +31,7 @@ const policiesNonEndorsement = computed(() => {
 });
 
 const showPaymentDetail = ref(false);
+const showPaymentSign = ref(false);
 const makePayment = ref(false);
 const setupAutoPay = ref(false);
 
@@ -72,9 +74,18 @@ const getImageUrl = (providerShortName) => {
   }
 };
 
-onBeforeMount(() => {
-  // get uid from param and load application data
-  insuredStore.getPaymentdata(route.params.uid);
+onMounted(async () => {
+  await insuredStore.getPaymentdata(route.params.uid);
+  
+  if (
+    paymentData.value &&
+    paymentData.value.pfa_signed === false &&
+    paymentData.value.status !== "quoteAccepted" &&
+    paymentData.value.status !== "pendingApproval" &&
+    paymentData.value.downAmount.amount === 0
+  ) {   
+    showPaymentSign.value = true;
+  }
 });
 
 </script>
@@ -113,7 +124,7 @@ onBeforeMount(() => {
       <h5 class="card-header">
         <div class="float-start mt-1">Loan Details</div>
         <div class="float-end">
-          <button @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button"
+          <button @click="handleDownloadQuote(paymentData.pfa_original_url)" type="button"
             class="btn btn-info me-2">
             View Finance Agreement
           </button>
@@ -221,7 +232,73 @@ onBeforeMount(() => {
           </h5>
           <div class="card-body py-4 d-flex justify-content-center align-items-center card-table">
             <div class="text-center"
-            v-if="paymentData.totalAmount.amount > 0">
+            v-if="paymentData.downAmount.amount > 0 && paymentData.status === 'quoteAccepted'">
+              
+              <h2 v-if="customPaymentData">{{
+                formatCurrency(customPaymentData.downAmount.amount) }}</h2>
+              <h2 v-else>{{
+                formatCurrency(paymentData.downAmount.amount) }}
+              </h2>
+              <div class="mb-2">
+                  Down Payment
+              </div>
+              <p>
+                <b>Due Date: 
+                  <span>Now</span>
+                </b>
+                <br>
+              </p>
+              <p></p>
+              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                Make Payment
+              </button>
+            </div>
+            <div class="text-center"
+            v-else-if="paymentData.lateAmount.amount > 0">
+              
+              <h2 v-if="customPaymentData" class="text-danger">{{
+                formatCurrency(customPaymentData.lateAmount.amount) }}</h2>
+              <h2 v-else class="text-danger">{{
+                formatCurrency(paymentData.lateAmount.amount) }}
+              </h2>
+              <div class="mb-2">
+                  Late Payment
+              </div>
+              <p>
+                <b>Due Date: 
+                  <span>Now</span>
+                </b>
+                <br>
+              </p>
+              <p></p>
+              <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
+              <button v-else @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                Make Payment
+              </button>
+            </div>
+            <div class="text-center"
+            v-else-if="paymentData.monthlyDownAmount.amount > 0">
+              
+              <h2 class="mb-1" v-if="customPaymentData">{{
+                formatCurrency(customPaymentData.downAmount.amount) }}</h2>
+              <h2 class="mb-1" v-else>{{
+                formatCurrency(paymentData.downAmount.amount) }}
+              </h2>
+              <div class="mb-2">
+                <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
+              </div>
+              <p>
+                <div class="mb-2"><b>Due Date: Now</b></div>
+                <span>Monthly payment of {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{ paymentData.monthlyDueDate }}</span>
+              </p>
+              <p></p>
+              <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
+              <button v-else @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                Make Payment
+              </button>
+            </div>
+            <div class="text-center"
+            v-else-if="paymentData.totalAmount.amount > 0">
               
               <h2 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.totalAmount.amount) }}</h2>
@@ -230,25 +307,26 @@ onBeforeMount(() => {
               </h2>
               <div class="mb-2">
                 <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
-                <span v-if="paymentData.monthlyLateAmount.amount > 0">
+                <span v-if="paymentData.lateAmount.amount > 0">
                   <span v-if="paymentData.downAmount.amount > 0"> + </span>
                   Late Payment
                 </span>
                 <span>
-                  <span v-if="paymentData.downAmount.amount > 0 || paymentData.monthlyLateAmount.amount > 0"> + </span>
+                  <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0"> + </span>
                   Monthly Payment
                 </span>
               </div>
               <p>
                 <b>Due Date: 
-                  <span v-if="paymentData.downAmount.amount > 0 || paymentData.monthlyLateAmount.amount > 0">Now</span>
+                  <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0">Now</span>
                   <span v-else>{{ paymentData.monthlyDueDate }}</span>
                 </b>
                 <br>
-                <span v-if="paymentData.downAmount.amount > 0 || paymentData.monthlyLateAmount.amount > 0"> of which {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{ paymentData.monthlyDueDate }}</span>
+                <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0"> of which {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{ paymentData.monthlyDueDate }}</span>
               </p>
               <p></p>
-              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+              <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
+              <button v-else @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                 Make Payment
               </button>
             </div>
@@ -377,6 +455,7 @@ onBeforeMount(() => {
     </div>
 
     <PaymentDetail v-if="showPaymentDetail"  :makePayment="makePayment" :setupAutoPay="setupAutoPay" :usePaymentLoader="true"/>
+    <PaymentSign v-if="showPaymentSign" />
 
   </div>
 </template>
