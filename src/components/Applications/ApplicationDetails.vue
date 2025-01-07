@@ -358,7 +358,7 @@ watch(
                   </ul>
                   <a
                     v-if="
-                      ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel', 'canceled'].includes(
+                      ['pendingApproval', 'activated', 'latePayment', 'intentToCancel', 'canceled'].includes(
                         applicationData.status
                       )
                     "
@@ -367,6 +367,18 @@ watch(
                   >
                     <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="signed PFA" />
                     <p class="text-center btn-link">Signed PFA</p>
+                  </a>
+                  <a
+                    v-if="
+                      ['quoteAccepted'].includes(
+                        applicationData.status
+                      )
+                    "
+                    :href="applicationData.quotes[0].pfa_signed"
+                    class="my-3 w-25 text-center"
+                  >
+                    <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="PFA" />
+                    <p class="text-center btn-link">PFA</p>
                   </a>
                 </div>
 
