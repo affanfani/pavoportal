@@ -375,6 +375,7 @@ watch(
                       )
                     "
                     :href="applicationData.quotes[0].pfa"
+                    target="_blank"
                     class="my-3 w-25 text-center"
                   >
                     <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="PFA" />
