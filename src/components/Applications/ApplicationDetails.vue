@@ -374,7 +374,7 @@ watch(
                         applicationData.status
                       )
                     "
-                    :href="applicationData.quotes[0].pfa_signed"
+                    :href="applicationData.quotes[0].pfa"
                     class="my-3 w-25 text-center"
                   >
                     <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="PFA" />
