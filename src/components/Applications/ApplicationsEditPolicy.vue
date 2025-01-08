@@ -15,6 +15,7 @@ import { getAddressByRef } from "@/utils/addressAutocomplete";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import { formatCurrency } from "@/utils/format";
 import * as yup from "yup";
+import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -42,6 +43,8 @@ const gAddressRefs = ref([{
   gAddressZip: ""
 }])
 
+const lobUids = Object.values(LOBs).map((value) => value.lob_uid);
+const intermediarieUids = Object.values(intermediaries.value || {}).map((value) => value.intermediary_uid);
 
 // validation and Form scheme
 const schema = yup.object().shape({
@@ -49,7 +52,7 @@ const schema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        lobUid: yup.string().required().label("Coverage Type"),
+        lobUid: yup.string().required().oneOf(lobUids, "Invalid Coverage Type").label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.mixed().label("Policy Premium"),
@@ -57,6 +60,7 @@ const schema = yup.object().shape({
         intermediaryUid: yup
           .string()
           .required()
+          .oneOf(intermediarieUids, "Invalid Wholesaler Or General Agent")
           .label("Wholesaler Or General Agent"),
         fees: yup.object({
           policyFee: yup.mixed().label("Policy Fees"),
@@ -267,34 +271,17 @@ watch(
                 </div>
 
                 <div class="col-lg-4">
-                  <div class="form-floating mb-3">
-                    <Field
-                      :name="`policies[${idx}].lobUid`"
-                      :id="`lob_${idx}`"
-                      class="form-select"
-                      as="select"
-                    >
-                      <option
-                        v-for="(option, key) in sortLOBs(LOBs)"
-                        :key="key"
-                        :value="option.lob_uid"
-                        :selected="
-                          currentApplication.policies[idx]?.lobUid ==
-                          option.lob_uid
-                            ? true
-                            : false
-                        "
-                      >
-                        {{ option.lob_name }}
-                      </option>
-                    </Field>
-
-                    <label :for="`lob_${idx}`">Coverage Type</label>
-                    <ErrorMessage
-                      class="text-danger"
-                      :name="`policies[${idx}].lobUid`"
-                    />
-                  </div>
+                  <ApplicationsSearchSelector
+                    :value="currentApplication.policies[idx]?.lobUid"
+                    :idx="idx"
+                    :array="sortLOBs(LOBs)"
+                    :label="`Coverage Type`"
+                    :name="`policies[${idx}].lobUid`"
+                    :filterKey="'lob_name'"
+                    :displayKey="'lob_name'"
+                    :emitKey="'lob_uid'"
+                    :placeholder="'Search LOBs'"
+                  />
                 </div>
 
                 <!-- Policy Effective Date -->
@@ -405,31 +392,18 @@ watch(
 
                 <!-- Wholesaler Or General Agent -->
                 <div class="col-lg-4">
-                  <div class="form-floating mb-3">
-                    <Field 
-                      :name="`policies[${idx}].intermediaryUid`" 
-                      :id="`intermediaryUid_${idx}`" 
-                      as="select"
-                      class="form-select"
-                      @input="event => handleInput(event, idx)" 
-                    >
-                      <option 
-                        v-for="intermediary in intermediaries" 
-                        :key="intermediary.intermediary_uid" 
-                        :value="intermediary.intermediary_uid"
-                      >
-                        {{ intermediary.name }}
-                      </option>
-                    </Field>
-
-                    <label :for="`intermediaryUid_${idx}`">
-                      Wholesaler Or General Agent
-                    </label>
-                    <ErrorMessage
-                      class="text-danger"
-                      :name="`policies[${idx}].intermediaryUid`"
-                    />
-                  </div>
+                  <ApplicationsSearchSelector
+                    :value="currentApplication.policies[idx]?.intermediaryUid"
+                    :idx="idx"
+                    :array=intermediaries
+                    :name="`policies[${idx}].intermediaryUid`"
+                    :filterKey="'name'"
+                    :displayKey="'name'"
+                    :emitKey="'intermediary_uid'"
+                    :label="'Wholesaler Or General Agent'"
+                    :placeholder="'Search Wholesaler or agent'"
+                    :onChange="() => handleInput(idx)"
+                  />
                 </div>
 
                 <!-- Broker Fees -->
