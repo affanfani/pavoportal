@@ -232,7 +232,18 @@ onMounted(async () => {
           </h5>
           <div class="card-body py-4 d-flex justify-content-center align-items-center card-table">
             <div class="text-center"
-            v-if="paymentData.downAmount.amount > 0 && paymentData.status === 'quoteAccepted'">
+              v-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && paymentData.payment_details.autopay">
+              <h3 v-if="customPaymentData">{{
+                formatCurrency(customPaymentData.payment_details.amount) }}</h3>
+              <h3 v-else>{{
+                formatCurrency(paymentData.payment_details.amount) }}</h3>
+              <p>
+                No action required!<br />
+                Your payment has been scheduled.
+              </p>
+            </div>
+            <div class="text-center"
+              v-else-if="paymentData.downAmount.amount > 0 && paymentData.status === 'quoteAccepted'">
               
               <h2 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.downAmount.amount) }}</h2>
