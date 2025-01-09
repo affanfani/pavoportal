@@ -234,9 +234,9 @@ onMounted(async () => {
             <div class="text-center"
               v-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && paymentData.payment_details.autopay">
               <h3 v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.payment_details.amount) }}</h3>
+                formatCurrency(customPaymentData.monthlyAmount.amount) }}</h3>
               <h3 v-else>{{
-                formatCurrency(paymentData.payment_details.amount) }}</h3>
+                formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
               <p>
                 No action required!<br />
                 Your payment has been scheduled.
