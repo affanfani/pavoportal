@@ -446,6 +446,15 @@ onMounted(async () => {
                   </thead>
 
                   <tbody>
+                    <tr v-if="paymentData.application_uid == 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8'">
+                      <td>2024-11-04</td>
+                      <td><span>Down Payment</span></td>
+                      <td>{{
+                        formatCurrency(11750.59)
+                        }}</td>
+                      <td>Declined</td>
+                    </tr>
+                    
                     <tr v-for="payment_history in paymentData.payment_histories" :key="payment_history.uid">
                       <td>{{ payment_history.created_at.split('T')[0] }}</td>
                       <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
