@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
 import { useToastStore } from "@/stores/toastStore";
+import { useFileUploadStore } from '@/stores/fileUploadStore';
 import axios from "axios";
 
 export const useAgencyStore = defineStore("agency", {
@@ -79,17 +80,23 @@ export const useAgencyStore = defineStore("agency", {
       }
     },
 
-    async uploadLogo(fileName) {
+    async uploadLogo(file) {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       const authAgencyUid = authStore.getAuthUser.agencyUid;
       const toastStore = useToastStore();
-
+      const fileUploadStore = useFileUploadStore();
+      const extension = file.name.split('.').pop();
+      const renamedFile = new File([file], `${authAgencyUid}_logo.${extension}`, {
+        type: file.type,
+        lastModified: file.lastModified,
+      });
       try {
+        const uploadedFileName = await fileUploadStore.uploadFile(renamedFile);
         const response = await axios.get(
           `${import.meta.env.VITE_PAVO_API_URL}/api/v1/agencies/${authAgencyUid}/file`,
           {
-            params: { file_name: fileName },
+            params: { file_name: uploadedFileName },
             headers: { Authorization: `Bearer ${authToken}` },
           }
         );

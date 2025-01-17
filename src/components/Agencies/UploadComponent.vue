@@ -1,9 +1,8 @@
 <script setup>
-import { ref, computed, onBeforeMount } from 'vue';
-import { useFileUploadStore } from '@/stores/fileUploadStore';
-import { useToastStore } from '@/stores/toastStore';
-import { useAgencyStore } from '@/stores/agencyStore';
-
+import { ref, computed, onBeforeMount } from "vue";
+import { useFileUploadStore } from "@/stores/fileUploadStore";
+import { useToastStore } from "@/stores/toastStore";
+import { useAgencyStore } from "@/stores/agencyStore";
 
 const fileUploadStore = useFileUploadStore();
 const agencyStore = useAgencyStore();
@@ -29,10 +28,7 @@ const handleFileChange = async (event) => {
 
   isLoading.value = true;
   try {
-    const uploadedFileName = await fileUploadStore.uploadFile(file);
-    if (uploadedFileName) {
-      await agencyStore.uploadLogo(uploadedFileName);
-    }
+    await agencyStore.uploadLogo(file);
   } catch (error) {
     toastStore.showToastNotification(
       "Error While Uploading File",
@@ -44,29 +40,46 @@ const handleFileChange = async (event) => {
 };
 
 // Computed property to get the current logo URL
-const currentImageUrl = computed(() => agencyStore.logo_url)
+const currentImageUrl = computed(() => agencyStore.logo_url);
 </script>
 
 <template>
   <div class="upload-container">
+    <div 
+    class="image-wrapper" v-if="isLoading">
+    <div  class="spinner-border text-success" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
     <div
+      v-else
       class="image-wrapper"
       @mouseover="isHovered = true"
       @mouseleave="isHovered = false"
       :class="{ 'no-image': !currentImageUrl }"
+      @click="triggerFileInput"
     >
       <!-- Display the logo image or default boundary -->
       <img
         v-if="currentImageUrl"
-          :src="currentImageUrl"
-          alt="Agency Logo"
-          class="logo-image"
-        />
-      
+        :src="currentImageUrl"
+        alt="Agency Logo"
+        class="logo-image"
+      />
+
       <!-- Show "Add" icon if there's no image -->
-      <div v-else class="placeholder">   
-          <h5 class="pt-4 text-center"><i class="bi bi-cloud-upload" style="color: green; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);font-weight: bold;"></i></h5> 
-          <h6 class="text-center">Upload Logo</h6>
+      <div v-else class="placeholder">
+        <h5 class="pt-4 text-center">
+          <i
+            class="bi bi-cloud-upload"
+            style="
+              color: green;
+              text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+              font-weight: bold;
+            "
+          ></i>
+        </h5>
+        <h6 class="text-center">Upload Logo</h6>
       </div>
 
       <!-- Hidden file input for selecting the file -->
@@ -81,12 +94,11 @@ const currentImageUrl = computed(() => agencyStore.logo_url)
       <!-- Button to trigger the file input -->
       <button
         class="upload-button"
-        @click="triggerFileInput"
         :disabled="isLoading"
-        v-if="isHovered || !currentImageUrl"
+        v-if="isHovered && currentImageUrl"
       >
         <i class="fas fa-pencil-alt"></i>
-        {{ isLoading ? 'Uploading...' : currentImageUrl ? 'Change Logo' : 'Upload Logo' }}
+        {{ isLoading ? "Uploading..." : "Change Logo" }}
       </button>
     </div>
   </div>
@@ -110,6 +122,7 @@ const currentImageUrl = computed(() => agencyStore.logo_url)
   border-radius: 50%;
   overflow: hidden;
   transition: border 0.3s ease-in-out;
+  background-color: rgb(0, 0, 0, 0.1);
 }
 
 .logo-image {
@@ -128,6 +141,7 @@ const currentImageUrl = computed(() => agencyStore.logo_url)
   border-radius: 50%;
   color: #030202;
   background-color: #e0e0e0;
+  cursor: pointer;
 }
 
 .file-input {
@@ -135,20 +149,23 @@ const currentImageUrl = computed(() => agencyStore.logo_url)
 }
 
 .upload-button {
+  width: 100%;
+  height: 100%;
   position: absolute;
-  bottom: 10px;
+  top: 0px;
   left: 50%;
+  text-align: center;
   transform: translateX(-50%);
   background-color: rgba(0, 0, 0, 0.7);
   color: white;
   border: none;
-  padding: 6px 12px;
-  cursor: pointer;
-  border-radius: 5px;
+  padding: 12px;
+  padding-left: 20px;
+  border-radius: 50%;
   font-size: 12px;
   display: flex;
   align-items: center;
-  opacity: 0;
+  opacity: 0.7;
   transition: opacity 0.3s ease-in-out;
 }
 
@@ -158,7 +175,6 @@ const currentImageUrl = computed(() => agencyStore.logo_url)
 
 .upload-button:disabled {
   background-color: rgba(0, 0, 0, 0.4);
-  cursor: not-allowed;
 }
 
 .upload-button i {
