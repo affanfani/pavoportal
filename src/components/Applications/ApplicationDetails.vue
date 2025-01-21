@@ -118,7 +118,7 @@ const handleEmailFinanceAgreement = async () => {
 const handleCopyToClipboard = () => {
   //const data = envURL + "/insured/dashboard/" + route.params.uid; // Replace this with the actual data you want to copy
   
-  const data = applicationData.value.payment_url
+  const data = applicationData.value.paymentUrl
   navigator.clipboard.writeText(data).then(
     () => {
       copyLinktext.value = "Link Copied Successfully!";
