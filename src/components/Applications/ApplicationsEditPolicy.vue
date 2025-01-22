@@ -3,6 +3,7 @@
 <script setup>
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
+import INTERMEDIARIES from "@/assets/json/intermediaries.json";
 import UsaStates from "@/assets/json/US-states.json";
 import {
   sortLOBs,
@@ -44,7 +45,8 @@ const gAddressRefs = ref([{
 }])
 
 const lobUids = Object.values(LOBs).map((value) => value.lob_uid);
-const intermediarieUids = Object.values(intermediaries.value || {}).map((value) => value.intermediary_uid);
+const intermediarieUids = Object.values(INTERMEDIARIES).map((value) => value.intermediary_uid);
+const carrierUids = Object.values(Carriers).map((value) => value.carrier_uid);
 
 // validation and Form scheme
 const schema = yup.object().shape({
@@ -56,7 +58,11 @@ const schema = yup.object().shape({
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.mixed().label("Policy Premium"),
-        carrierUid: yup.string().required().label("Insurance Company"),
+        carrierUid: yup
+          .string()
+          .required()
+          .oneOf(carrierUids, "Invalid Insurance Company")
+          .label("Insurance Company"),
         intermediaryUid: yup
           .string()
           .required()
@@ -358,36 +364,17 @@ watch(
 
                 <!-- Insurance Company -->
                 <div class="col-lg-4">
-                  <div class="form-floating mb-3">
-                    <Field
-                      :name="`policies[${idx}].carrierUid`"
-                      :id="`insuranceCompany_${idx}`"
-                      class="form-select"
-                      as="select"
-                    >
-                      <option
-                        v-for="(option, key) in sortCarriers(Carriers)"
-                        :key="key"
-                        :value="option.carrier_uid"
-                        :selected="
-                          currentApplication.policies[idx]?.carrierUid ==
-                          option.carrier_uid
-                            ? true
-                            : false
-                        "
-                      >
-                        {{ option.carrier_name }}
-                      </option>
-                    </Field>
-
-                    <label :for="`insuranceCompany_${idx}`"
-                      >Insurance Company</label
-                    >
-                    <ErrorMessage
-                      class="text-danger"
-                      :name="`policies[${idx}].carrierUid`"
-                    />
-                  </div>
+                  <ApplicationsSearchSelector
+                    :value="currentApplication.policies[idx]?.carrierUid"
+                    :idx="idx"
+                    :array="sortCarriers(Carriers)"
+                    :name="`policies[${idx}].carrierUid`"
+                    :filterKey="'carrier_name'"
+                    :displayKey="'carrier_name'"
+                    :emitKey="'carrier_uid'"
+                    :label="'Insurance Company'"
+                    :placeholder="'Insurance Company'"
+                  />
                 </div>
 
                 <!-- Wholesaler Or General Agent -->

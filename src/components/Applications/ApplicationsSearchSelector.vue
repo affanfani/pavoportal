@@ -12,6 +12,7 @@ const props = defineProps({
   array: {
     type: Array,
     required: true,
+    default: () => [],
   },
   name: {
     type: String,
