@@ -54,7 +54,7 @@ const applicationData = computed(
 );
 const customPaymentData = computed(() => insuredStore.getApplicationCustomPaymentData);
 
-const renderWidget = ref(paymentData.value.provider === "first");
+const renderWidget = ref(paymentData.value.provider === "FIRSTLink");
 // Payemnt Proccessed Status
 const paymentProccessed = ref();
 const paymentError = ref(false);
