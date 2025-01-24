@@ -1007,9 +1007,13 @@ onBeforeMount(() => {
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
     <accord-tokenization v-if="props.setupAutoPay" embed-id=""></accord-tokenization>
-    <accord-payment v-else embed-id=""></accord-payment>
+    <acord-payment embed-id="67507372e8f142ac18e882f6"></acord-payment>
   </div>
 </template>
+
+<script v-if="renderWidget" src="https://embed-staging.insurepay.com/runtime.b4724aaa13d35ded6f11.js" defer></script>
+<script v-if="renderWidget" src="https://embed-staging.insurepay.com/polyfills.06ef99bf54b777bceeaa.js" defer></script>
+<script v-if="renderWidget" src="https://embed-staging.insurepay.com/main.6d2e48a27b2f82792952.js" defer></script>
 
 <style scoped>
 .activePayment {
