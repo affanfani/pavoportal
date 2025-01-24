@@ -469,62 +469,6 @@ const onSubmit = async (formData) => {
       expirationYear: formData.paymentData.card.year,
       zipCode: formData.paymentData.card.zip,
     };
-
-    // Open the widget for Credit Card payments
-    if (paymentData.provider === "first") {
-      if (window.accordEmbed) {
-        window.acordEmbed.open(
-          {
-            amount: (paymentData.customAmount || (props.setupAutoPay ? ccAutopay.amount : ccPayment.amount)).toFixed(2),
-            policyId: paymentData.applicationUid,
-            clientInformation: {
-              email: "",
-            },
-            custom: {
-              programcode: "", // place program code provided by FIRST
-              pif: customAmountEntered.value || 0,
-              dp: paymentData.paymentType === "down_payment" ? paymentData.customAmount : 0,
-              pmt:
-                paymentData.paymentType === "monthly_payment" ? paymentData.customAmount : 0,
-              balancedue: (paymentData.customAmount || (props.setupAutoPay ? ccAutopay.amount : ccPayment.amount)).toFixed(2),
-            },
-          },
-          async (result) => {
-            if (result.status === "SUCCESS") {
-              console.log("Payment successful!", result);
-              // Send result to backend for logging
-              if (props.setupAutoPay) {
-                paymentData["firstCcRecurring"] = true
-              } else {
-                paymentData["firstCc"] = true
-                paymentData["transactionId"] = result.transactionId;
-              }
-            } else if (result.status === "ERROR") {
-              console.error("Payment failed:", result.message);
-              toastStore.showToastNotification(
-                "Payment Error",
-                `Payment failed: ${result.message}`
-              );
-              isValid.value = false;
-            } else if (result.status === "CANCEL") {
-              console.log("Payment was cancelled.");
-              toastStore.showToastNotification(
-                "Payment Error",
-                `Payment Canceled: ${result.message}`
-              );
-              isValid.value = false;
-            }
-          }
-        );
-      } else {
-        console.error("AcordPay widget is not initialized.");
-        toastStore.showToastNotification(
-          "Widget Error",
-          "Payment widget is not available. Please try again later."
-        );
-        isValid.value = false;
-      }
-    }
     // Else save ACH information
   } else {
     paymentData["bankAccount"] = {
