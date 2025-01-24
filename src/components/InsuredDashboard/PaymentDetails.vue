@@ -1057,10 +1057,6 @@ onBeforeMount(() => {
   </div>
 </template>
 
-<script v-if="renderWidget" src="https://embed-staging.insurepay.com/runtime.b4724aaa13d35ded6f11.js" defer></script>
-<script v-if="renderWidget" src="https://embed-staging.insurepay.com/polyfills.06ef99bf54b777bceeaa.js" defer></script>
-<script v-if="renderWidget" src="https://embed-staging.insurepay.com/main.6d2e48a27b2f82792952.js" defer></script>
-
 <style scoped>
 .activePayment {
   border-color: #006269;
