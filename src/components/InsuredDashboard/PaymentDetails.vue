@@ -143,7 +143,7 @@ watchEffect(() => {
 watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
   // Set paymentType based on applicaton status
   status.value = newPaymentData.status;
-  
+
   if (paymentOption.value === '') {
     if (newPaymentData.downAmount.amount > 0) {
       paymentOption.value = 'downAmount';
@@ -153,7 +153,7 @@ watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
       paymentOption.value = 'monthlyAmount';
     }
   }
-  
+
   if ((status.value === 'activated' || status.value === 'latePayment' || status.value === 'intentToCancel') && newPaymentData.downAmount.amount == 0) {
     paymentType.value = 'recurring_scheduled';
   } else {
@@ -297,7 +297,7 @@ const setPaymentType = (type) => {
 const openPaymentWidget = async () => {
 
   if (!(await validateSubmission())) {
-    return    
+    return
   }
   const policyId = applicationData.value.quotes[0].quoteNumber;
   const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
@@ -425,9 +425,9 @@ const validateSubmission = async () => {
 
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
-  
-  if (!(await validateSubmission())){
-    return 
+
+  if (!(await validateSubmission())) {
+    return
   }
 
   const paymentData = {
@@ -469,6 +469,62 @@ const onSubmit = async (formData) => {
       expirationYear: formData.paymentData.card.year,
       zipCode: formData.paymentData.card.zip,
     };
+
+    // Open the widget for Credit Card payments
+    if (paymentData.provider === "first") {
+      if (window.accordEmbed) {
+        window.acordEmbed.open(
+          {
+            amount: (paymentData.customAmount || (props.setupAutoPay ? ccAutopay.amount : ccPayment.amount)).toFixed(2),
+            policyId: paymentData.applicationUid,
+            clientInformation: {
+              email: "",
+            },
+            custom: {
+              programcode: "", // place program code provided by FIRST
+              pif: customAmountEntered.value || 0,
+              dp: paymentData.paymentType === "down_payment" ? paymentData.customAmount : 0,
+              pmt:
+                paymentData.paymentType === "monthly_payment" ? paymentData.customAmount : 0,
+              balancedue: (paymentData.customAmount || (props.setupAutoPay ? ccAutopay.amount : ccPayment.amount)).toFixed(2),
+            },
+          },
+          async (result) => {
+            if (result.status === "SUCCESS") {
+              console.log("Payment successful!", result);
+              // Send result to backend for logging
+              if (props.setupAutoPay) {
+                paymentData["firstCcRecurring"] = true
+              } else {
+                paymentData["firstCc"] = true
+                paymentData["transactionId"] = result.transactionId;
+              }
+            } else if (result.status === "ERROR") {
+              console.error("Payment failed:", result.message);
+              toastStore.showToastNotification(
+                "Payment Error",
+                `Payment failed: ${result.message}`
+              );
+              isValid.value = false;
+            } else if (result.status === "CANCEL") {
+              console.log("Payment was cancelled.");
+              toastStore.showToastNotification(
+                "Payment Error",
+                `Payment Canceled: ${result.message}`
+              );
+              isValid.value = false;
+            }
+          }
+        );
+      } else {
+        console.error("AcordPay widget is not initialized.");
+        toastStore.showToastNotification(
+          "Widget Error",
+          "Payment widget is not available. Please try again later."
+        );
+        isValid.value = false;
+      }
+    }
     // Else save ACH information
   } else {
     paymentData["bankAccount"] = {
@@ -514,7 +570,7 @@ onBeforeMount(() => {
       <PaymentIssue v-else-if="paymentProccessed == false || paymentData == false" />
 
       <!-- When getting data show -->
-      <div class="card-body py-4"  style="text-align:center;" v-else>
+      <div class="card-body py-4" style="text-align:center;" v-else>
         <!-- Selection between Credit Card Payment and ACH -->
         <div class="row" v-if="!props.makePayment && !props.setupAutoPay">
           <div class="offset-lg-3 col-sm-6 col-lg-3">
@@ -589,15 +645,12 @@ onBeforeMount(() => {
           </div>
         </div>
 
-        <button 
-          v-if="
-            paymentData.downAmount.amount > 0 &&
-            !paymentData.pfa_signed && (
-              paymentOption === 'totalAmount' || paymentOption === 'downAmount' || paymentOption === 'monthlyDownAmount'
-            )
-          " 
-          @click="handleDownloadQuote(paymentData.pfa_url)" type="button"
-          class="btn btn-info me-2">
+        <button v-if="
+          paymentData.downAmount.amount > 0 &&
+          !paymentData.pfa_signed && (
+            paymentOption === 'totalAmount' || paymentOption === 'downAmount' || paymentOption === 'monthlyDownAmount'
+          )
+        " @click="handleDownloadQuote(paymentData.pfa_url)" type="button" class="btn btn-info me-2">
           View Finance Agreement for Signature
         </button>
 
@@ -626,7 +679,7 @@ onBeforeMount(() => {
                 </label>
                 <br />
               </div>
-              
+
               <div v-if="paymentData.custom_amount" class="form-check d-flex align-items-center">
                 <label class="form-check-label" for="customAmount">
                   <input class="form-check-input" type="radio" value="customAmount" v-model="paymentOption"
@@ -807,7 +860,7 @@ onBeforeMount(() => {
             </div>
           </div>
         </div>
-        
+
         <div class="mt-4" v-if="payMethod == 'CC'">
           <div v-if="renderWidget" class="offset-lg-3 col-lg-6">
             <button class="btn btn-primary" @click="openPaymentWidget">
