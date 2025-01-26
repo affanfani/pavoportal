@@ -257,6 +257,15 @@ const handleSignQuote = async (endorsementUid) => {
             </p>
           </div>
         </div>
+
+        <div v-else-if="endorsement.quotes[0] && endorsement.quotes[0].status === 'activated'" class="col-lg-4 col-sm-12">
+          <div :class="'card my-2 text-center position-relative card-height'">
+            <h5 class="mb-3 mt-4">You are all set!</h5>
+            <p class="mb-3">
+              This endorsement has been activated. 
+            </p>
+          </div>
+        </div>
         
         <div v-else-if="endorsement.quotes[0] && signatureRequest" class="col-lg-4 col-sm-12">
           <div :class="'card my-2 text-center position-relative card-height'">
