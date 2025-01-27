@@ -21,6 +21,9 @@ import { useRoute } from "vue-router";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
 import capital from "@/assets/img/capital.png";
+import input1 from "@/assets/img/input1.png";
+import siuprem from "@/assets/img/siuprem.png";
+import firstlink from "@/assets/img/firstlink.png";
 import signed_pfa from "@/assets/img/signed_pfa.png";
 
 // Loading Stores
@@ -162,6 +165,12 @@ const getImageUrl = (providerShortName) => {
       return stetson;
     case "agile":
       return agile;
+    case "input1":
+      return input1;
+    case "siuprem":
+      return siuprem;
+    case "FIRSTLink":
+      return firstlink;
     default:
       return "";
   }

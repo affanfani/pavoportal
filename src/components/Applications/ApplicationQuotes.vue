@@ -11,6 +11,8 @@ import capital from "@/assets/img/capital.png";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
 import input1 from "@/assets/img/input1.png";
+import siuprem from "@/assets/img/siuprem.png";
+import firstlink from "@/assets/img/firstlink.png";
 import * as yup from "yup";
 
 // Loading Stores
@@ -93,6 +95,10 @@ const getImageUrl = (providerShortName) => {
       return agile;
     case "input1":
       return input1;
+    case "siuprem":
+      return siuprem;
+    case "FIRSTLink":
+      return firstlink;
     default:
       return "";
   }
