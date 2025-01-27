@@ -17,6 +17,8 @@ onBeforeMount(async () => {
 
   // get uid from param and load application data
   applicationStore.getApplication(route.params.uid);
+
+  applicationStore.getFiles(route.params.uid);
 });
 </script>
 
