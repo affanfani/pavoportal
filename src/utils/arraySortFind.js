@@ -1,6 +1,6 @@
 // Sort Alphabetically Line of Business
 export function sortLOBs(LOBs) {
-  return [...LOBs].sort((a, b) => a.lobName.localeCompare(b.lobName));
+  return [...LOBs].sort((a, b) => a.lob_name.localeCompare(b.lob_name));
 }
 
 // Sort Alphabetically Carriers
