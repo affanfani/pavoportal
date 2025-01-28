@@ -1,5 +1,6 @@
 <script setup>
 import { useInsuredStore } from "@/stores/insuredStore";
+import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import MainLoading from "@/components/Loaders/MainLoading.vue";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind"
@@ -24,6 +25,10 @@ const route = useRoute();
 // Get application Payment data
 const paymentData = computed(() => insuredStore.getApplicationPaymentData);
 const customPaymentData = computed(() => insuredStore.getApplicationCustomPaymentData);
+
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
+);
 
 // policies non endorsements
 const policiesNonEndorsement = computed(() => {
@@ -179,7 +184,7 @@ onMounted(async () => {
                   <tbody>
                     <tr v-for="policy in policiesNonEndorsement" :key="policy.uid">
                       <td>{{ policy.effectiveDate }}</td>
-                      <td>{{ findLOB(LOBs, policy.lobUid) }}</td>
+                      <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
                     </tr>
                   </tbody>
                 </table>
