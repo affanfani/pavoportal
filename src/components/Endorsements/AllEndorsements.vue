@@ -4,7 +4,7 @@ import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { useToastStore } from "@/stores/toastStore";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
-import { computed, ref, nextTick } from "vue";
+import { computed, onMounted, ref, nextTick } from "vue";
 import { Form, Field } from "vee-validate";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
@@ -63,6 +63,10 @@ const applicationEndorsements = computed(() => {
   });
   
   return endorsements_list;
+});
+
+onMounted(() => {
+  lobStore.fetchLobs();
 });
 
 const isSending = (quoteUid) => {
