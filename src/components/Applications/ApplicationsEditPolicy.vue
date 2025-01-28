@@ -2,6 +2,7 @@
 
 <script setup>
 import Carriers from "@/assets/json/carriers.json";
+import INTERMEDIARIES from "@/assets/json/intermediaries.json";
 import UsaStates from "@/assets/json/US-states.json";
 import {
   sortLOBs,
