@@ -26,8 +26,6 @@ const lobStore = useLineOfBusinessStore();
 // Fetch intermediariesm and LOBs on component mount
 onBeforeMount(() => {
   intermediariesStore.fetchIntermediaries();
-  carriersStore.fetchCarriers();
-  lobStore.fetchLobs();
 });
 
 // Get intermediaries data
