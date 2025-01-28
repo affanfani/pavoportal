@@ -1,5 +1,6 @@
 <script setup>
 import { useInsuredStore } from "@/stores/insuredStore";
+import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import MainLoading from "@/components/Loaders/MainLoading.vue";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind"
@@ -17,7 +18,7 @@ import PaymentSign from "@/components/InsuredDashboard/PaymentSign.vue";
 
 // Loading Stores
 const insuredStore = useInsuredStore();
-
+const lobStore = useLineOfBusinessStore();
 
 // load route data
 const route = useRoute();
@@ -25,6 +26,10 @@ const route = useRoute();
 // Get application Payment data
 const paymentData = computed(() => insuredStore.getApplicationPaymentData);
 const customPaymentData = computed(() => insuredStore.getApplicationCustomPaymentData);
+
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
+);
 
 // policies non endorsements
 const policiesNonEndorsement = computed(() => {
