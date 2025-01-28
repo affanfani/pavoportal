@@ -36,6 +36,9 @@ onBeforeMount(() => {
 const intermediaries = computed(
   () => intermediariesStore.getIntermediaries
 );
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
+);
 
 // Get line of Business data
 const lineOfBusiness = computed(
