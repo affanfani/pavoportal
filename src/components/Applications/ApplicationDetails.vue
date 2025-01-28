@@ -89,6 +89,10 @@ const warningText = computed(() => ({
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Cancelled due to Non-Payment!</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
 }));
 
+onMounted(() => {
+  lobStore.fetchLobs();
+});
+
 // Handle Edit Application
 const handleEditApplication = (applicationUid) => {
   router.push({
