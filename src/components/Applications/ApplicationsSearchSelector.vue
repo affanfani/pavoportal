@@ -48,7 +48,7 @@ const props = defineProps({
   },
 });
 const searchText = ref("");
-const filteredOptions = ref([]);
+const filteredOptions = ref(props.array);
 const showDropdown = ref(false);
 let isProgrammaticChange = false;
 const { setValue } = useField(props.name);
@@ -56,7 +56,7 @@ const selectOption = (option) => {
   searchText.value = option[props.displayKey];
   showDropdown.value = false;
   setValue(option[props.emitKey]);
-  props.onChange();
+  props.onChange(option[props.emitKey]);
 };
 const filterOptions = () => {
   filteredOptions.value = props.array.filter((option) =>

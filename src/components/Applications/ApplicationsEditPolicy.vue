@@ -2,6 +2,7 @@
 
 <script setup>
 import Carriers from "@/assets/json/carriers.json";
+import INTERMEDIARIES from "@/assets/json/intermediaries.json";
 import UsaStates from "@/assets/json/US-states.json";
 import {
   sortLOBs,
@@ -49,6 +50,9 @@ const gAddressRefs = ref([{
   gAddressZip: ""
 }])
 
+const lobUids = Object.values(LOBs).map((value) => value.lob_uid);
+const intermediarieUids = Object.values(INTERMEDIARIES).map((value) => value.intermediary_uid);
+const carrierUids = Object.values(Carriers).map((value) => value.carrier_uid);
 
 // validation and Form scheme
 const schema = yup.object().shape({
