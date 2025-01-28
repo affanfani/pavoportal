@@ -130,13 +130,13 @@ function onSubmit(formData) {
   let isValid = true;
   formData.policies = formData.policies.map((policy, idx) => {
     const lob = lineOfBusiness.value.find(
-      (lob) => lob.uid === policy.lobUid
+      (lob) => lob.lobUid === policy.lobUid
     );
     if (lob && lob.minimumEarnedPercent !== null) {
       if (policy.minimumEarnedPercent < parseFloat(lob.minimumEarnedPercent)) {
         isValid = false
         showErrorList.value[idx] = true;
-        errorMessages.value[idx] = `Minimum Earned Percentage for ${lob.name} should be at least ${lob.minimumEarnedPercent}%`;
+        errorMessages.value[idx] = `Minimum Earned Percentage for ${lob.lobName} should be at least ${lob.minimumEarnedPercent}%`;
       } else {
         showErrorList.value[idx] = false;
       }
@@ -315,17 +315,17 @@ watch(
                       as="select"
                     >
                       <option
-                        v-for="(option, key) in sortLOBs(LOBs)"
+                        v-for="(option, key) in sortLOBs(lineOfBusiness)"
                         :key="key"
-                        :value="option.lob_uid"
+                        :value="option.lobUid"
                         :selected="
                           currentApplication.policies[idx]?.lobUid ==
-                          option.lob_uid
+                          option.lobUid
                             ? true
                             : false
                         "
                       >
-                        {{ option.lob_name }}
+                        {{ option.lobName }}
                       </option>
                     </Field>
 
