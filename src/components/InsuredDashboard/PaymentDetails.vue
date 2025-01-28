@@ -701,7 +701,7 @@ onBeforeMount(() => {
         <!-- Payment Methods -->
         <div class="row mt-4">
           <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Method</h6>
-          <div class="offset-lg-3 col-sm-6 col-lg-3">
+          <div class="offset-lg-3 col-sm-6 col-lg-3" v-if="paymentData.max_cc_payment_amount < 5000">
             <div class="card clickable" :class="{ activePayment: payMethod == 'CC' }" @click="payMethod = 'CC'">
               <div v-if="cardloader">
                 <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
@@ -710,8 +710,8 @@ onBeforeMount(() => {
                 <h5 class="card-title">Credit Card</h5>
                 <hr />
                 <ul class="list-unstyled">
-                  <li>
-                    Amount
+                  <li class="d-flex justify-content-between">
+                    <span>Amount</span>
                     <span class="float-end" v-if="customAmountEntered !== null">
                       {{ formatCurrency(paymentData.payment_details.amount) }}
                     </span>
@@ -723,8 +723,8 @@ onBeforeMount(() => {
                       }}
                     </span>
                   </li>
-                  <li>
-                    Fee
+                  <li class="d-flex justify-content-between">
+                    <span>Fee</span>
                     <span class="float-end" v-if="customAmountEntered !== null">
                       {{
                         formatCurrency(
@@ -740,8 +740,8 @@ onBeforeMount(() => {
                       }}
                     </span>
                   </li>
-                  <li>
-                    Total
+                  <li class="d-flex justify-content-between">
+                    <span>Total</span>
                     <span class="float-end" v-if="customAmountEntered !== null">
                       {{ formatCurrency(paymentData.payment_details.total.cc) }}
                     </span>
@@ -757,7 +757,7 @@ onBeforeMount(() => {
               </div>
             </div>
           </div>
-          <div class="col-lg-3 col-sm-6">
+          <div :class="[paymentData.max_cc_payment_amount < 5000 ? 'col-lg-3 col-sm-6' : 'offset-lg-3 col-6']">
             <div class="card clickable" :class="{ activePayment: payMethod == 'ACH' }" @click="payMethod = 'ACH'">
               <div v-if="cardloader">
                 <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
@@ -766,8 +766,8 @@ onBeforeMount(() => {
                 <h5 class="card-title">ACH</h5>
                 <hr />
                 <ul class="list-unstyled">
-                  <li>
-                    Amount
+                  <li class="d-flex justify-content-between">
+                    <span>Amount</span>
                     <span class="float-end" v-if="customAmountEntered !== null">
                       {{ formatCurrency(paymentData.payment_details.amount) }}
                     </span>
@@ -779,8 +779,8 @@ onBeforeMount(() => {
                       }}
                     </span>
                   </li>
-                  <li>
-                    Fee
+                  <li class="d-flex justify-content-between">
+                    <span>Fee</span>
                     <span class="float-end" v-if="customAmountEntered !== null">
                       {{
                         formatCurrency(
@@ -796,8 +796,8 @@ onBeforeMount(() => {
                       }}
                     </span>
                   </li>
-                  <li>
-                    Total
+                  <li class="d-flex justify-content-between">
+                    <span>Total</span>
                     <span class="float-end" v-if="customAmountEntered !== null">
                       {{
                         formatCurrency(paymentData.payment_details.total.ach)
@@ -823,7 +823,7 @@ onBeforeMount(() => {
               Open Payment Widget
             </button>
           </div>
-          <Form v-else @submit="onSubmit" :validation-schema="validationSchemaCard">
+          <Form v-else-if="paymentData.max_cc_payment_amount < 5000" @submit="onSubmit" :validation-schema="validationSchemaCard">
             <div class="row">
               <h6 class="offset-lg-3 col-lg-6 subTitle">Credit/ Debit Card</h6>
               <!-- Name on Card -->
