@@ -3,16 +3,22 @@ import { computed, ref } from "vue";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 import router from "@/router";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
+const lobStore = useLineOfBusinessStore();
 
 // Get application data
 const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
+);
+
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
 );
 
 // Get only the LOBs available in the list of policies
@@ -161,7 +167,7 @@ const onSubmit = async (formData) => {
                           :value="lobUid"
                           v-if="!lobIsSelected(lobUid, idx).length"
                         >
-                          {{ findLOB(LOBs, lobUid) }}
+                          {{ findLOB(lineOfBusiness, lobUid) }}
                         </option>
                       </template>
                     </Field>
