@@ -3,6 +3,7 @@ import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { useEmailStore } from "@/stores/emailStore";
 import { useInsuredStore } from "@/stores/insuredStore";
 
@@ -31,6 +32,7 @@ const authStore = useAuthStore();
 const applicationStore = useApplicationStore();
 const emailStore = useEmailStore();
 const insuredStore = useInsuredStore();
+const lobStore = useLineOfBusinessStore();
 
 // load route data
 const route = useRoute();
@@ -51,6 +53,10 @@ const paymentData = ref(null);
 // Get application data
 const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
+);
+
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
 );
 
 // policies non endorsements
@@ -315,7 +321,7 @@ watch(
                     :key="policy.uid"
                   >
                     <td>{{ policy.effectiveDate }}</td>
-                    <td>{{ findLOB(LOBs, policy.lobUid) }}</td>
+                    <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
                   </tr>
                 </tbody>
               </table>
