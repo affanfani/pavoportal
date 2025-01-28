@@ -90,6 +90,7 @@ const getImageUrl = (providerShortName) => {
 
 onMounted(async () => {
   await insuredStore.getPaymentdata(route.params.uid);
+  lobStore.fetchLobs();
   
   if (
     paymentData.value &&

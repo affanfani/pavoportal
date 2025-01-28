@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
 import { useApplicationStore } from "@/stores/applicationStore";
@@ -28,6 +28,10 @@ const applicationLOBs = applicationData.value.policies
 
 // Array to check for selected LOBs
 const selectedLOBs = ref([]);
+
+onMounted(() => {
+  lobStore.fetchLobs();
+});
 
 // Initial Structure data
 const initialData = {
