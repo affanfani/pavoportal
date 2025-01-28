@@ -148,13 +148,13 @@ function onSubmit(formData) {
   let isValid = true;
   formData.policies = formData.policies.map((policy, idx) => {
     const lob = lineOfBusiness.value.find(
-      (lob) => lob.uid === policy.lobUid
+      (lob) => lob.lobUid === policy.lobUid
     );
     if (lob && lob.minimumEarnedPercent !== null) {
       if (policy.minimumEarnedPercent < parseFloat(lob.minimumEarnedPercent)) {
         isValid = false
         showErrorList.value[idx] = true;
-        errorMessages.value[idx] = `Minimum Earned Percentage for ${lob.name} should be at least ${lob.minimumEarnedPercent}%`;
+        errorMessages.value[idx] = `Minimum Earned Percentage for ${lob.lobName} should be at least ${lob.minimumEarnedPercent}%`;
       } else {
         showErrorList.value[idx] = false;
       }
@@ -322,8 +322,8 @@ const handleDateInput = (event, idx) => {
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field :name="`policies[${idx}].lobUid`" :id="`lob_${idx}`" class="form-select" as="select">
-                      <option v-for="(option, key) in sortLOBs(LOBs)" :key="key" :value="option.lob_uid">
-                        {{ option.lob_name }}
+                      <option v-for="(option, key) in sortLOBs(lineOfBusiness)" :key="key" :value="option.lobUid">
+                        {{ option.lobName }}
                       </option>
                     </Field>
                     <label :for="`lob_${idx}`">Coverage Type</label>
