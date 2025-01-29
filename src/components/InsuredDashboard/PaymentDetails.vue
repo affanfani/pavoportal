@@ -737,7 +737,7 @@ onBeforeMount(() => {
         <!-- Payment Methods -->
         <div class="row mt-4">
           <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Method</h6>
-          <div class="offset-lg-3 col-sm-6 col-lg-3" v-if="paymentData.max_cc_payment_amount < 5000">
+          <div class="offset-lg-3 col-sm-6 col-lg-3" v-if="paymentData.max_cc_payment_amount != null && paymentData.payment_details.amount < paymentData.max_cc_payment_amount">
             <div class="card clickable" :class="{ activePayment: payMethod == 'CC' }" @click="payMethod = 'CC'">
               <div v-if="cardloader">
                 <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
@@ -793,7 +793,7 @@ onBeforeMount(() => {
               </div>
             </div>
           </div>
-          <div :class="[paymentData.max_cc_payment_amount < 5000 ? 'col-lg-3 col-sm-6' : 'offset-lg-3 col-6']">
+          <div :class="[paymentData.max_cc_payment_amount != null && paymentData.payment_details.amount < paymentData.max_cc_payment_amount ? 'col-lg-3 col-sm-6' : 'offset-lg-3 col-6']">
             <div class="card clickable" :class="{ activePayment: payMethod == 'ACH' }" @click="payMethod = 'ACH'">
               <div v-if="cardloader">
                 <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
