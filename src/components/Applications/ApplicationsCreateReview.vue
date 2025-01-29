@@ -34,11 +34,6 @@ const applicationResponseUid = computed(
   () => applicationStore.getApplicationResponseUid
 );
 
-const lineOfBusiness = computed(
-  () => lobStore.getLobs
-);
-
-
 // Gets form data on submit and post
 const onSubmit = async () => {
 
