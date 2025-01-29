@@ -2,6 +2,7 @@
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { useEmailStore } from "@/stores/emailStore";
 import { useInsuredStore } from "@/stores/insuredStore";
 
@@ -13,7 +14,7 @@ import { findLOB } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { downloadSheet } from "@/utils/sheetMap";
 
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
 
@@ -30,6 +31,7 @@ const authStore = useAuthStore();
 const applicationStore = useApplicationStore();
 const emailStore = useEmailStore();
 const insuredStore = useInsuredStore();
+const lobStore = useLineOfBusinessStore();
 
 // load route data
 const route = useRoute();
@@ -50,6 +52,10 @@ const paymentData = ref(null);
 // Get application data
 const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
+);
+
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
 );
 
 // policies non endorsements
@@ -81,6 +87,10 @@ const warningText = computed(() => ({
   canceled:
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Cancelled due to Non-Payment!</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
 }));
+
+onMounted(() => {
+  lobStore.fetchLobs();
+});
 
 // Handle Edit Application
 const handleEditApplication = (applicationUid) => {
@@ -310,7 +320,7 @@ watch(
                     :key="policy.uid"
                   >
                     <td>{{ policy.effectiveDate }}</td>
-                    <td>{{ findLOB(LOBs, policy.lobUid) }}</td>
+                    <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
                   </tr>
                 </tbody>
               </table>

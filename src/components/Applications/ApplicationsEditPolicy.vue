@@ -11,6 +11,7 @@ import {
 import { computed, onMounted, ref, watch } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
+import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { getAddressByRef } from "@/utils/addressAutocomplete";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import { formatCurrency } from "@/utils/format";
@@ -19,10 +20,12 @@ import * as yup from "yup";
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
+const lobStore = useLineOfBusinessStore();
 
-// Fetch intermediaries on component mount
+// Fetch intermediaries and LOBs on component mount
 onMounted(() => {
   intermediariesStore.fetchIntermediaries();
+  lobStore.fetchLobs();
 });
 
 // Get application & intermediaries data
@@ -31,6 +34,10 @@ const currentApplication = computed(
 );
 const intermediaries = computed(
   () => intermediariesStore.getIntermediaries
+);
+
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
 );
 
 // Main Const
@@ -121,7 +128,20 @@ const handleAmountInput = (event, idx, feeType) => {
 
 // Gets form data on submit and post
 function onSubmit(formData) {
+  let isValid = true;
   formData.policies = formData.policies.map((policy, idx) => {
+    const lob = lineOfBusiness.value.find(
+      (lob) => lob.lobUid === policy.lobUid
+    );
+    if (lob && lob.minimumEarnedPercent !== null) {
+      if (policy.minimumEarnedPercent < parseFloat(lob.minimumEarnedPercent)) {
+        isValid = false
+        showErrorList.value[idx] = true;
+        errorMessages.value[idx] = `Minimum Earned Percentage for ${lob.lobName} should be at least ${lob.minimumEarnedPercent}%`;
+      } else {
+        showErrorList.value[idx] = false;
+      }
+    }
     return {
       ...policy,
       premium: feeState.value[idx].premium,
@@ -132,11 +152,13 @@ function onSubmit(formData) {
     };
   });
 
+  if (isValid) {
     // Save insured information
-  applicationStore.savePolicyData(formData.policies);
+    applicationStore.savePolicyData(formData.policies);
 
-  // after validations and submit open the next option
-  openReviewInfo();
+    // after validations and submit open the next option
+    openReviewInfo();
+  }
 }
 const handleInput = (event, idx) => {
   wholeSalerUid.value[idx] = event.target.value;
@@ -153,6 +175,10 @@ const feesDisplayStructure = {
   brokerFee: ""
 }
 const handlePush = (pushFn) => {
+  showErrorList.value.push(false);
+  errorMessages.value.push("");
+  showWarningList.value.push(false);
+  warningMessages.value.push("");
   wholeSalerUid.value.push(0);
   feeDisplayValues.value.push(Object.assign({}, feesDisplayStructure));
   lastUpdated.value.push(Object.assign({}, feesDisplayStructure))
@@ -174,27 +200,27 @@ const handlePush = (pushFn) => {
 }
 const handleRemove = (idx, removeFn) => {
   removeFn(idx);
-  [gAddressRefs, feeDisplayValues, lastUpdated, feeState].forEach((array) => array.value.splice(idx, 1));
+  [gAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages].forEach((array) => array.value.splice(idx, 1));
 }
-const showWarning = ref(false);
-const warningText = "<span style='font-weight: 600;'>Effective Date is more than 3 months from now.</span>"
+
+const showWarningList = ref([false]);
+const warningMessages = ref([""]);
+const showErrorList = ref([false]);
+const errorMessages = ref([""]);
 
 // Method to handle Effective date input
-const handleDateInput = (event) => {
+const handleDateInput = (event, idx) => {
   const inputDate = new Date(event.target.value);
   const currentDate = new Date();
   currentDate.setMonth(currentDate.getMonth() + 3);
   if (inputDate > currentDate) {
-    showWarning.value = true;
+    showWarningList.value[idx] = true;
+    warningMessages.value[idx] = "Effective Date is more than 3 months from now."
   } else {
-    showWarning.value = false;
+    showWarningList.value[idx] = false;
   }
 };
 
-// Method to close the warning alert
-const closeWarning = () => {
-  showWarning.value = false;
-};
 const initialData = ref({});
 const wholeSalerUid = ref([0])
 // Watch for changes in policies
@@ -205,27 +231,36 @@ watch(
       initialData.value = {
         policies: newPolicies
       }
-      wholeSalerUid.value = newPolicies.map((policy) => (policy.wholeSalerUid));
-      feeDisplayValues.value = newPolicies.map((policy) => ({
-        premium: formatCurrency(policy.premium || 0).slice(1),
-        policyFee: formatCurrency(policy.fees?.policyFee || 0).slice(1),
-        taxStampFee: formatCurrency(policy.fees?.taxStampFee || 0).slice(1),
-        brokerFee: formatCurrency(policy.fees?.brokerFee || 0).slice(1),
-      }));
-      lastUpdated.value = currentApplication.value.policies.map((policy) => ({
-        premium: formatCurrency(policy.premium || 0).slice(1),
-        policyFee: formatCurrency(policy.fees?.policyFee || 0).slice(1),
-        taxStampFee: formatCurrency(policy.fees?.taxStampFee || 0).slice(1),
-        brokerFee: formatCurrency(policy.fees?.brokerFee || 0).slice(1),
-      }));
-      feeState.value = currentApplication.value.policies.map((policy) => ({
-        premium: policy.premium || 0,
-        fees: {
-          policyFee: policy.fees?.policyFee || 0,
-          taxStampFee: policy.fees?.taxStampFee || 0,
-          brokerFee: policy.fees?.brokerFee || 0
-        }
-      }));
+      feeDisplayValues.value = []
+      wholeSalerUid.value = []
+      lastUpdated.value = []
+      feeState.value = []
+      newPolicies.forEach((policy) => {
+        showErrorList.value.push(false);
+        errorMessages.value.push("");
+        showWarningList.value.push(false);
+        warningMessages.value.push("");
+        feeDisplayValues.value.push({
+          premium: formatCurrency(policy.premium || 0).slice(1),
+          policyFee: formatCurrency(policy.fees?.policyFee || 0).slice(1),
+          taxStampFee: formatCurrency(policy.fees?.taxStampFee || 0).slice(1),
+          brokerFee: formatCurrency(policy.fees?.brokerFee || 0).slice(1),
+        });
+        lastUpdated.value.push({
+          premium: formatCurrency(policy.premium || 0).slice(1),
+          policyFee: formatCurrency(policy.fees?.policyFee || 0).slice(1),
+          taxStampFee: formatCurrency(policy.fees?.taxStampFee || 0).slice(1),
+          brokerFee: formatCurrency(policy.fees?.brokerFee || 0).slice(1),
+        });
+        feeState.value.push({
+          premium: policy.premium || 0,
+          fees: {
+            policyFee: policy.fees?.policyFee || 0,
+            taxStampFee: policy.fees?.taxStampFee || 0,
+            brokerFee: policy.fees?.brokerFee || 0
+          }
+        });
+      });
     } else {
       feeDisplayValues.value = [];
       lastUpdated.value = [];
@@ -259,10 +294,18 @@ watch(
               <div class="row">
 
                 <!-- Warning Alert -->
-                <div v-if="showWarning" class="col-12 text-center">
+                <div v-if="showWarningList[idx]" class="col-12 text-center">
                   <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                    <div v-html="warningText"></div>
-                    <button type="button" class="btn-close" aria-label="Close" @click="closeWarning"></button>
+                    <div><span style='font-weight: 600;'>{{ warningMessages[idx] }}</span></div>
+                    <button type="button" class="btn-close" aria-label="Close" @click="showWarningList[idx]=false"></button>
+                  </div>
+                </div>
+
+                <!-- Error Alert -->
+                <div v-if="showErrorList[idx]" class="col-12 text-center">
+                  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <div><span style='font-weight: 600;'>{{ errorMessages[idx] }}</span></div>
+                    <button type="button" class="btn-close" aria-label="Close" @click="showErrorList[idx]=false"></button>
                   </div>
                 </div>
 
@@ -275,17 +318,17 @@ watch(
                       as="select"
                     >
                       <option
-                        v-for="(option, key) in sortLOBs(LOBs)"
+                        v-for="(option, key) in sortLOBs(lineOfBusiness)"
                         :key="key"
-                        :value="option.lob_uid"
+                        :value="option.lobUid"
                         :selected="
                           currentApplication.policies[idx]?.lobUid ==
-                          option.lob_uid
+                          option.lobUid
                             ? true
                             : false
                         "
                       >
-                        {{ option.lob_name }}
+                        {{ option.lobName }}
                       </option>
                     </Field>
 
@@ -301,7 +344,7 @@ watch(
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
                     <Field type="date" :name="`policies[${idx}].effectiveDate`" :id="`effectiveDate_${idx}`"
-                      class="form-control" @input="(event) => handleDateInput(event)" placeholder />
+                      class="form-control" @input="(event) => handleDateInput(event, idx)" placeholder />
                     <label :for="`effectiveDate_${idx}`">Policy Effective Date</label>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].effectiveDate`" />
                   </div>
