@@ -21,7 +21,7 @@ const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
 const lobStore = useLineOfBusinessStore();
 
-// Fetch intermediaries and LOBS on component mount
+// Fetch intermediariesm and LOBs on component mount
 onMounted(() => {
   intermediariesStore.fetchIntermediaries();
   lobStore.fetchLobs();
@@ -35,6 +35,9 @@ const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
 
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
+);
 
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
@@ -283,6 +286,7 @@ const handleDateInput = (event, idx) => {
     showWarningList.value[idx] = false;
   }
 };
+
 </script>
 
 
