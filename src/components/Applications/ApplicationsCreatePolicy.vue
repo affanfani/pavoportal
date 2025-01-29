@@ -37,10 +37,6 @@ const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
 
-const lineOfBusiness = computed(
-  () => lobStore.getLobs
-);
-
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 
