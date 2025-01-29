@@ -1,15 +1,17 @@
 <script setup>
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { useToastStore } from "@/stores/toastStore";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
-import { computed, ref, nextTick } from "vue";
+import { computed, onMounted, ref, nextTick } from "vue";
 import { Form, Field } from "vee-validate";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
 import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 
 const applicationStore = useApplicationStore();
+const lobStore = useLineOfBusinessStore();
 const fileUpload = useFileUploadStore();
 const toastStore = useToastStore();
 
@@ -40,6 +42,10 @@ const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
 );
 
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
+);
+
 // show endorsements component
 const showEndorsements = computed(() =>
   ["latePayment", "intentToCancel", "activated"].includes(
@@ -57,6 +63,10 @@ const applicationEndorsements = computed(() => {
   });
   
   return endorsements_list;
+});
+
+onMounted(() => {
+  lobStore.fetchLobs();
 });
 
 const isSending = (quoteUid) => {
@@ -228,7 +238,7 @@ const handleSignQuote = async (endorsementUid) => {
                     v-for="policy in endorsement.policies"
                   >
                     <td>{{ policy.effectiveDate }}</td>
-                    <td>{{ findLOB( LOBs, policy.lobUid) }}</td>
+                    <td>{{ findLOB( lineOfBusiness, policy.lobUid) }}</td>
                     <td>{{ formatCurrency(policy.premium) }}</td>
                     <td>{{ formatCurrency(policy.fees.brokerFee.amount + policy.fees.policyFee.amount + policy.fees.taxStampFee.amount) }}</td>
                   </tr>
