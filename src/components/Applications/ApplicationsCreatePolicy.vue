@@ -37,6 +37,9 @@ const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
 
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
+);
 
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
@@ -324,7 +327,7 @@ const handleDateInput = (event, idx) => {
                 <div class="col-lg-4">
                   <ApplicationsSearchSelector
                     :idx="idx"
-                    :array="sortLOBs(LOBs)"
+                    :array="sortLOBs(lineOfBusiness)"
                     :label="`Coverage Type`"
                     :name="`policies[${idx}].lobUid`"
                     :filterKey="'lob_name'"

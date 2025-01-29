@@ -15,7 +15,7 @@ import { findLOB } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { downloadSheet } from "@/utils/sheetMap";
 
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
 
@@ -88,6 +88,10 @@ const warningText = computed(() => ({
   canceled:
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Cancelled due to Non-Payment!</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
 }));
+
+onMounted(() => {
+  lobStore.fetchLobs();
+});
 
 // Handle Edit Application
 const handleEditApplication = (applicationUid) => {

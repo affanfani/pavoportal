@@ -24,7 +24,7 @@ const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
 const lobStore = useLineOfBusinessStore();
 
-// Fetch intermediaries and LOBS on component mount
+// Fetch intermediaries and LOBs on component mount
 onMounted(() => {
   intermediariesStore.fetchIntermediaries();
   lobStore.fetchLobs();
@@ -37,6 +37,7 @@ const currentApplication = computed(
 const intermediaries = computed(
   () => intermediariesStore.getIntermediaries
 );
+
 const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
@@ -164,6 +165,7 @@ function onSubmit(formData) {
   if (isValid) {
     // Save insured information
     applicationStore.savePolicyData(formData.policies);
+
     // after validations and submit open the next option
     openReviewInfo();
   }
@@ -210,6 +212,7 @@ const handleRemove = (idx, removeFn) => {
   removeFn(idx);
   [gAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages].forEach((array) => array.value.splice(idx, 1));
 }
+
 const showWarningList = ref([false]);
 const warningMessages = ref([""]);
 const showErrorList = ref([false]);
