@@ -1,6 +1,5 @@
 <script setup>
 import { useInsuredStore } from "@/stores/insuredStore";
-import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import MainLoading from "@/components/Loaders/MainLoading.vue";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind"
@@ -18,7 +17,6 @@ import PaymentSign from "@/components/InsuredDashboard/PaymentSign.vue";
 
 // Loading Stores
 const insuredStore = useInsuredStore();
-const lobStore = useLineOfBusinessStore();
 
 // load route data
 const route = useRoute();
@@ -26,10 +24,6 @@ const route = useRoute();
 // Get application Payment data
 const paymentData = computed(() => insuredStore.getApplicationPaymentData);
 const customPaymentData = computed(() => insuredStore.getApplicationCustomPaymentData);
-
-const lineOfBusiness = computed(
-  () => lobStore.getLobs
-);
 
 // policies non endorsements
 const policiesNonEndorsement = computed(() => {
@@ -90,7 +84,6 @@ const getImageUrl = (providerShortName) => {
 
 onMounted(async () => {
   await insuredStore.getPaymentdata(route.params.uid);
-  lobStore.fetchLobs();
   
   if (
     paymentData.value &&
@@ -186,7 +179,7 @@ onMounted(async () => {
                   <tbody>
                     <tr v-for="policy in policiesNonEndorsement" :key="policy.uid">
                       <td>{{ policy.effectiveDate }}</td>
-                      <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
+                      <td>{{ findLOB(LOBs, policy.lobUid) }}</td>
                     </tr>
                   </tbody>
                 </table>
