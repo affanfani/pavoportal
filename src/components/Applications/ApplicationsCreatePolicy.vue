@@ -108,12 +108,12 @@ const schema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        lobUid: yup.string().required().label("Invalid Coverage Type"),
+        lobUid: yup.string().required("Invalid Coverage Type").label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.mixed().required().label("Policy Premium"),
-        carrierUid: yup.string().required().label("Invalid Insurance Company"),
-        intermediaryUid: yup.string().required().label("Invalid Intermediary"),
+        carrierUid: yup.string().required("Invalid Insurance Company").label("Insurance Company"),
+        intermediaryUid: yup.string().required("Invalid Wholesaler Or General Agent").label("Wholesaler Or General Agent"),
         // Whole Saler details if the option is not-listed
         intermediary: yup.object().when("intermediaryUid", {
           is: "1",
