@@ -50,7 +50,7 @@ const gAddressRefs = ref([{
   gAddressZip: ""
 }])
 
-const lobUids = Object.values(LOBs).map((value) => value.lob_uid);
+const lobUids = Object.values(LOBs).map((value) => value.lobUid);
 const intermediarieUids = Object.values(INTERMEDIARIES).map((value) => value.intermediary_uid);
 const carrierUids = Object.values(Carriers).map((value) => value.carrier_uid);
 
