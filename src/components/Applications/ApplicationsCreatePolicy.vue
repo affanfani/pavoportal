@@ -3,8 +3,6 @@
 <script setup>
 import { computed, onBeforeMount, ref, watch } from "vue";
 import UsaStates from "@/assets/json/US-states.json";
-import LOBs from "@/assets/json/lob.json";
-import INTERMEDIARIES from "@/assets/json/intermediaries.json";
 import Carriers from "@/assets/json/carriers.json";
 import { getAddressByRef } from "@/utils/addressAutocomplete";
 import {
