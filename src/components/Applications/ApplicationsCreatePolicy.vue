@@ -3,8 +3,6 @@
 <script setup>
 import { computed, onBeforeMount, ref } from "vue";
 import UsaStates from "@/assets/json/US-states.json";
-import LOBs from "@/assets/json/lob.json";
-import INTERMEDIARIES from "@/assets/json/intermediaries.json";
 import Carriers from "@/assets/json/carriers.json";
 import { getAddressByRef } from "@/utils/addressAutocomplete";
 import {
@@ -101,9 +99,6 @@ const defaultWholesalerDetailsSchema = yup.object().shape({
   }),
 });
 
-const lobUids = Object.values(LOBs).map((value) => value.lobUid);
-const intermediarieUids = Object.values(INTERMEDIARIES).map((value) => value.intermediary_uid);
-const carrierUids = Object.values(Carriers).map((value) => value.carrier_uid);
 
 // validation and Form scheme
 const schema = yup.object().shape({
@@ -111,12 +106,12 @@ const schema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        lobUid: yup.string().required("Coverage Type is required").oneOf(lobUids, "Invalid Coverage Type").label("Coverage Type"),
+        lobUid: yup.string().required("Invalid Coverage Type").label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.mixed().required().label("Policy Premium"),
-        carrierUid: yup.string().required().oneOf(carrierUids, "Invalid Insurance Company").label("Insurance Company"),
-        intermediaryUid: yup.string().required().oneOf(intermediarieUids, "Invalid Intermediary").label("Intermediary"),
+        carrierUid: yup.string().required("Invalid Insurance Company").label("Insurance Company"),
+        intermediaryUid: yup.string().required("Invalid Intermediary").label("Intermediary"),
         // Whole Saler details if the option is not-listed
         intermediary: yup.object().when("intermediaryUid", {
           is: "1",
