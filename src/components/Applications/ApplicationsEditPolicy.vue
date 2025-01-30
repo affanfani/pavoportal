@@ -1,9 +1,7 @@
 <!-- @format -->
 
 <script setup>
-import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
-import INTERMEDIARIES from "@/assets/json/intermediaries.json";
 import UsaStates from "@/assets/json/US-states.json";
 import {
   sortLOBs,
@@ -51,29 +49,23 @@ const gAddressRefs = ref([{
   gAddressZip: ""
 }])
 
-const lobUids = Object.values(LOBs).map((value) => value.lobUid);
-const intermediarieUids = Object.values(INTERMEDIARIES).map((value) => value.intermediary_uid);
-const carrierUids = Object.values(Carriers).map((value) => value.carrier_uid);
-
 // validation and Form scheme
 const schema = yup.object().shape({
   policies: yup
     .array()
     .of(
       yup.object().shape({
-        lobUid: yup.string().required().oneOf(lobUids, "Invalid Coverage Type").label("Coverage Type"),
+        lobUid: yup.string().required("Invalid Coverage Type").label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.mixed().label("Policy Premium"),
         carrierUid: yup
           .string()
-          .required()
-          .oneOf(carrierUids, "Invalid Insurance Company")
+          .required("Invalid Insurance Company")
           .label("Insurance Company"),
         intermediaryUid: yup
           .string()
-          .required()
-          .oneOf(intermediarieUids, "Invalid Wholesaler Or General Agent")
+          .required("Invalid Wholesaler Or General Agent")
           .label("Wholesaler Or General Agent"),
         fees: yup.object({
           policyFee: yup.mixed().label("Policy Fees"),
