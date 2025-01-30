@@ -23,11 +23,11 @@ const currentApplication = computed(
 const intermediaries = computed(
   () => intermediariesStore.getIntermediaries
 );
+
 const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
 const checkDirectAppointment = ref(false);
-
 
 // Get Response application data and Uid
 const applicationResponseUid = computed(
