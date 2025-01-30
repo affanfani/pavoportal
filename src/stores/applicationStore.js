@@ -13,6 +13,8 @@ export const useApplicationStore = defineStore("application", {
     applicationDetailsData: null,
     activeApplications: null,
     performanceStats: null,
+    applicationFiles: null,
+    isFilesLoading: null,
 
     applicationSchema: {
       agencyUid: "",
@@ -402,6 +404,141 @@ export const useApplicationStore = defineStore("application", {
       return;
     },
 
+    async getFiles(appUid) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      
+      this.isFilesLoading = true;
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/" + appUid + "/files",
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            this.applicationFiles = res.data;
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      // Stop the loader
+      this.isFilesLoading = false;
+      return;
+    },
+
+    async saveFile(appUid, fileType, file) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+
+      // Start the loader
+      this.isFilesLoading = true;
+      const formData = new FormData();
+      formData.append("application_uid", appUid)
+      formData.append("file_type", fileType);
+      formData.append("file", file); 
+
+      await axios
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/files",
+          formData,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "File Submitted",
+              "Your file has been saved successfully!"
+            );
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      // Stop the loader
+      this.isFilesLoading = false;
+      return;
+    },
+
+    async deleteFile(fileID) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+
+      // Start the loader
+      this.isFilesLoading = true;
+      
+      await axios
+        .delete(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/files/" + fileID,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "File Deleted",
+              "Your file has been deleted successfully!"
+            );
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      // Stop the loader
+      this.isFilesLoading = false;
+      return;
+    },
+
+    async updateFileType(fileID, fileType) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+
+      // Start the loader
+      this.isFilesLoading = true;
+      
+      await axios
+        .patch(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/files/" + fileID,
+          {
+            fileType: fileType
+          },
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "File type Changed",
+              "Your file has been updated successfully!"
+            );
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      // Stop the loader
+      this.isFilesLoading = false;
+      return;
+    },
+
     // Saves insured data
     async saveInsuredData(insuredData) {
       this.applicationSchema.insured = insuredData;
@@ -485,9 +622,17 @@ export const useApplicationStore = defineStore("application", {
       return state.applicationDetailsData.uid;
     },
 
+    getApplicationFiles(state) {
+      return state.applicationFiles;
+    },
+
     getIsLoadingApplication(state) {
       return state.isLoadingApplication;
     },
+
+    getIsLoadingFiles(state) {
+      return state.isFilesLoading;
+    }
   },
 
   // persist: {
