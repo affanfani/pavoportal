@@ -46,8 +46,8 @@ const currentImageUrl = computed(() => agencyStore.logo_url);
 <template>
   <div class="upload-container">
     <div 
-    class="image-wrapper" v-if="isLoading">
-    <div  class="spinner-border text-success" role="status">
+    class="image-wrapper customized-sizing" v-if="isLoading">
+    <div  class="spinner-border text-success spinner-division" role="status">
       <span class="visually-hidden">Loading...</span>
     </div>
   </div>
@@ -108,8 +108,13 @@ const currentImageUrl = computed(() => agencyStore.logo_url);
 <style scoped>
 .upload-container {
   display: flex;
+  flex-direction: row;
   justify-content: center;
   align-items: center;
+}
+
+.spinner-div{
+  background: transparent;
 }
 
 .image-wrapper {
@@ -124,11 +129,16 @@ const currentImageUrl = computed(() => agencyStore.logo_url);
   transition: border 0.3s ease-in-out;
   background-color: rgb(0, 0, 0, 0.1);
 }
+.customized-sizing{
+  height: 91px;
+  width:97px;
+
+}
 
 .logo-image {
-  width: 100%;
-  height: 100%;
-  object-fit: scale-down;
+  width: 350px;
+  height: 80px;
+  object-fit: contain;
 }
 
 .placeholder {
@@ -167,6 +177,7 @@ const currentImageUrl = computed(() => agencyStore.logo_url);
   align-items: center;
   opacity: 0.7;
   transition: opacity 0.3s ease-in-out;
+  justify-content: center;
 }
 
 .image-wrapper:hover .upload-button {
