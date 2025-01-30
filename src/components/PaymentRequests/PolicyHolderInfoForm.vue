@@ -86,8 +86,8 @@ const onSubmit = (formData) => {
                     <div class="form-floating mb-3">
                         <Field type="text" name="payment.coverageType" class="form-control" />
                         <!--<Field name="payment.coverageType" class="form-select" as="select">
-                            <option v-for="(option, key) in sortLOBs(LOBs)" :key="key" :value="option.lob_uid">
-                                {{ option.lob_name }}
+                            <option v-for="(option, key) in sortLOBs(LOBs)" :key="key" :value="option.lobUid">
+                                {{ option.lobName }}
                             </option>
                         </Field>-->
                         <label>Coverage Type</label>
