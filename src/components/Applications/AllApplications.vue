@@ -7,6 +7,7 @@ import DataTable from "primevue/datatable";
 import Column from "primevue/column";
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
+import { formatCurrency } from '../../utils/format';
 import GenericLoader from "../Loaders/GenericLoader.vue";
 
 // Loading Stores
@@ -89,7 +90,7 @@ const carrierNames = Carriers.reduce((acc, carrier) => {
 // When loading methods to Run :
 onBeforeMount(async () => {
   try {
-      await applicationStore.getApplications();
+    await applicationStore.getApplications();
   } finally {
     loading.value = false;
   }
@@ -134,7 +135,10 @@ onBeforeMount(async () => {
             <template #body="slotProps">
               <ul class="detail-list">
                 <li>
-                  {{ slotProps.data.premium !== undefined ? `$${slotProps.data.premium}` : 'No Premium Available' }}
+                  {{
+                    slotProps.data.premium !== undefined ? `${formatCurrency(slotProps.data.premium)}`
+                      : 'No Premium Available'
+                  }}
                 </li>
               </ul>
             </template>
@@ -152,15 +156,15 @@ onBeforeMount(async () => {
           <Column field="status" header="Status" :sortable="true" style="width: 25%">
             <template #body="slotProps">
               <span class="badge rounded-pill" :class="{
-          'status-bg-select': slotProps.data.status === 'created',
-          'status-bg-signatures': slotProps.data.status === 'quoteAccepted',
-          'status-bg-pending': slotProps.data.status === 'pendingApproval',
-          'status-bg-activated': slotProps.data.status === 'activated',
-          'status-bg-late': slotProps.data.status === 'latePayment',
-          'status-bg-intent': slotProps.data.status === 'intentToCancel',
-          'status-bg-cancelled': slotProps.data.status === 'canceled',
-          'status-bg-voided': slotProps.data.status === 'voided',
-        }">{{ statusText[slotProps.data.status] }}</span>
+                'status-bg-select': slotProps.data.status === 'created',
+                'status-bg-signatures': slotProps.data.status === 'quoteAccepted',
+                'status-bg-pending': slotProps.data.status === 'pendingApproval',
+                'status-bg-activated': slotProps.data.status === 'activated',
+                'status-bg-late': slotProps.data.status === 'latePayment',
+                'status-bg-intent': slotProps.data.status === 'intentToCancel',
+                'status-bg-cancelled': slotProps.data.status === 'canceled',
+                'status-bg-voided': slotProps.data.status === 'voided',
+              }">{{ statusText[slotProps.data.status] }}</span>
             </template>
           </Column>
           <Column>
