@@ -77,7 +77,7 @@ const handleViewDetails = (applicationUid) => {
 };
 
 const lobNames = LOBs.reduce((acc, lob) => {
-  acc[lob.lob_uid] = lob.lob_name;
+  acc[lob.lobUid] = lob.lobName;
   return acc;
 }, {});
 

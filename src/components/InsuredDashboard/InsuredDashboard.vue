@@ -6,6 +6,9 @@ import { findLOB } from "@/utils/arraySortFind"
 import capital from "@/assets/img/capital.png";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
+import input1 from "@/assets/img/input1.png";
+import siuprem from "@/assets/img/siuprem.png";
+import firstlink from "@/assets/img/firstlink.png";
 import { ref, onBeforeMount, onMounted, computed, watch } from "vue";
 import { formatCurrency } from "@/utils/format";
 import { useRoute } from "vue-router";
@@ -69,6 +72,12 @@ const getImageUrl = (providerShortName) => {
       return stetson;
     case "agile":
       return agile;
+    case "input1":
+      return input1;
+    case "siuprem":
+      return siuprem;
+    case "FIRSTLink":
+      return firstlink;
     default:
       return "";
   }
@@ -310,6 +319,35 @@ onMounted(async () => {
               </button>
             </div>
             <div class="text-center"
+              v-else-if="paymentData.status === 'pendingApproval'">
+              <h5 class="mb-3 mt-4">Please check back in a couple of days!</h5>
+              <p class="mb-3">
+                Your Down Payment has been received and your loan is pending approval. 
+              </p>
+              <p > 
+                Once approved, you will be able to set up Autopay or make individual payments towards your monthly amount due.
+              </p>
+            </div>
+            <div class="text-center"
+              v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && !paymentData.payment_details.autopay">
+              <div class="mb-3 heading">
+                Amount Due
+              </div>
+              <h3 v-if="customPaymentData">{{
+                formatCurrency(customPaymentData.monthlyAmount.amount) }}</h3>
+              <h3 v-else>{{
+                formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
+              <p><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
+              <div class="d-flex gap-4">
+                <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                  Make Payment
+                </button>
+                <button @click="handleSetupAutoPay()" type="button" class="btn btn-info me-2">
+                  Setup Autopay
+                </button>
+              </div>
+            </div>
+            <div class="text-center"
             v-else-if="paymentData.totalAmount.amount > 0">
               
               <h2 v-if="customPaymentData">{{
@@ -375,25 +413,6 @@ onMounted(async () => {
               <p>
                 No more payments due.
               </p>
-            </div>
-            <div class="text-center"
-              v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && !paymentData.payment_details.autopay">
-              <div class="mb-3 heading">
-                Amount Due
-              </div>
-              <h3 v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.payment_details.amount) }}</h3>
-              <h3 v-else>{{
-                formatCurrency(paymentData.payment_details.amount) }}</h3>
-              <p><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
-              <div class="d-flex gap-4">
-                <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                  Make Payment
-                </button>
-                <button @click="handleSetupAutoPay()" type="button" class="btn btn-info me-2">
-                  Setup Autopay
-                </button>
-              </div>
             </div>
             <div class="text-center"
               v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && paymentData.payment_details.autopay">
