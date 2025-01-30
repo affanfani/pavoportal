@@ -101,7 +101,7 @@ const defaultWholesalerDetailsSchema = yup.object().shape({
   }),
 });
 
-const lobUids = Object.values(LOBs).map((value) => value.lob_uid);
+const lobUids = Object.values(LOBs).map((value) => value.lobUid);
 const intermediarieUids = Object.values(INTERMEDIARIES).map((value) => value.intermediary_uid);
 const carrierUids = Object.values(Carriers).map((value) => value.carrier_uid);
 
@@ -327,9 +327,9 @@ const handleDateInput = (event, idx) => {
                     :array="sortLOBs(lineOfBusiness)"
                     :label="`Coverage Type`"
                     :name="`policies[${idx}].lobUid`"
-                    :filterKey="'lob_name'"
-                    :displayKey="'lob_name'"
-                    :emitKey="'lob_uid'"
+                    :filterKey="'lobName'"
+                    :displayKey="'lobName'"
+                    :emitKey="'lobUid'"
                     :placeholder="'Search LOBs'"
                   />
                 </div>
