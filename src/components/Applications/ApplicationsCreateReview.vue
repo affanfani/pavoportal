@@ -23,18 +23,16 @@ const currentApplication = computed(
 const intermediaries = computed(
   () => intermediariesStore.getIntermediaries
 );
-const checkDirectAppointment = ref(false);
 
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
+);
+const checkDirectAppointment = ref(false);
 
 // Get Response application data and Uid
 const applicationResponseUid = computed(
   () => applicationStore.getApplicationResponseUid
 );
-
-const lineOfBusiness = computed(
-  () => lobStore.getLobs
-);
-
 
 // Gets form data on submit and post
 const onSubmit = async () => {

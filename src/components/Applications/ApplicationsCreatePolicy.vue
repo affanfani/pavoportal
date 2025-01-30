@@ -1,7 +1,7 @@
 <!-- @format -->
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onBeforeMount, ref } from "vue";
 import UsaStates from "@/assets/json/US-states.json";
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
@@ -15,6 +15,7 @@ import { useIntermediaryStore } from "@/stores/intermediariesStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
+import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -22,7 +23,7 @@ const intermediariesStore = useIntermediaryStore();
 const lobStore = useLineOfBusinessStore();
 
 // Fetch intermediariesm and LOBs on component mount
-onMounted(() => {
+onBeforeMount(() => {
   intermediariesStore.fetchIntermediaries();
   lobStore.fetchLobs();
 });
@@ -107,12 +108,12 @@ const schema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        lobUid: yup.string().required().label("Coverage Type"),
+        lobUid: yup.string().required("Invalid Coverage Type").label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.mixed().required().label("Policy Premium"),
-        carrierUid: yup.string().required().label("Insurance Company"),
-        intermediaryUid: yup.string().required().label("Intermediary"),
+        carrierUid: yup.string().required("Invalid Insurance Company").label("Insurance Company"),
+        intermediaryUid: yup.string().required("Invalid Wholesaler Or General Agent").label("Wholesaler Or General Agent"),
         // Whole Saler details if the option is not-listed
         intermediary: yup.object().when("intermediaryUid", {
           is: "1",
@@ -177,12 +178,9 @@ function onSubmit(formData) {
   }
 }
 
-const handleInput = (value, idx) => {
-  getAddressByRef(
-    gAddressRefs.value[idx],
-    `wholesaleraddress_${idx}`
-  );
-}
+const handleInput = (idx) => {
+  getAddressByRef(gAddressRefs.value[idx], `wholesaleraddress_${idx}`);
+};
 
 const feesDisplayStructure = {
   premium: "",
@@ -321,15 +319,16 @@ const handleDateInput = (event, idx) => {
                 </div>
 
                 <div class="col-lg-4">
-                  <div class="form-floating mb-3">
-                    <Field :name="`policies[${idx}].lobUid`" :id="`lob_${idx}`" class="form-select" as="select">
-                      <option v-for="(option, key) in sortLOBs(lineOfBusiness)" :key="key" :value="option.lobUid">
-                        {{ option.lobName }}
-                      </option>
-                    </Field>
-                    <label :for="`lob_${idx}`">Coverage Type</label>
-                    <ErrorMessage class="text-danger" :name="`policies[${idx}].lobUid`" />
-                  </div>
+                  <ApplicationsSearchSelector
+                    :idx="idx"
+                    :array="sortLOBs(lineOfBusiness)"
+                    :label="`Coverage Type`"
+                    :name="`policies[${idx}].lobUid`"
+                    :filterKey="'lobName'"
+                    :displayKey="'lobName'"
+                    :emitKey="'lobUid'"
+                    :placeholder="'Search LOBs'"
+                  />
                 </div>
 
                 <!-- Policy Effective Date -->
@@ -396,31 +395,31 @@ const handleDateInput = (event, idx) => {
 
                 <!-- Insurance Company -->
                 <div class="col-lg-4">
-                  <div class="form-floating mb-3">
-                    <Field :name="`policies[${idx}].carrierUid`" :id="`insuranceCompany_${idx}`" as="select"
-                      class="form-select">
-                      <option v-for="(option, key) in sortCarriers(Carriers)" :key="key" :value="option.carrier_uid">
-                        {{ option.carrier_name }}
-                      </option>
-                    </Field>
-                    <label :for="`insuranceCompany_${idx}`">Insurance Company</label>
-                    <ErrorMessage class="text-danger" :name="`policies[${idx}].carrierUid`" />
-                  </div>
+                  <ApplicationsSearchSelector
+                    :idx="idx"
+                    :array="sortCarriers(Carriers)"
+                    :name="`policies[${idx}].carrierUid`"
+                    :filterKey="'carrier_name'"
+                    :displayKey="'carrier_name'"
+                    :emitKey="'carrier_uid'"
+                    :label="'Insurance Company'"
+                    :placeholder="'Insurance Company'"
+                  />
                 </div>
 
                 <!-- Wholesaler Or General Agent -->
                 <div class="col-lg-4">
-                  <div class="form-floating mb-3">
-                    <Field :name="`policies[${idx}].intermediaryUid`" :id="`intermediaryUid_${idx}`" as="select"
-                      class="form-select" @input="event => handleInput(event, idx)">
-                      <option v-for="intermediary in intermediaries" :key="intermediary.intermediary_uid"
-                        :value="intermediary.intermediary_uid">
-                        {{ intermediary.name }}
-                      </option>
-                    </Field>
-                    <label :for="`intermediaryUid_${idx}`">Wholesaler Or General Agent</label>
-                    <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediaryUid`" />
-                  </div>
+                  <ApplicationsSearchSelector
+                    :idx="idx"
+                    :array="intermediaries"
+                    :name="`policies[${idx}].intermediaryUid`"
+                    :filterKey="'name'"
+                    :displayKey="'name'"
+                    :emitKey="'intermediary_uid'"
+                    :label="'Wholesaler Or General Agent'"
+                    :placeholder="'Search Wholesaler or agent'"
+                    :onChange="() => handleInput(idx)"
+                  />
                 </div>
 
                 <!-- Broker Fees -->
