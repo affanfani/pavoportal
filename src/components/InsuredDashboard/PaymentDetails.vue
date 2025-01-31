@@ -322,7 +322,7 @@ const openPaymentWidget = async () => {
     }
   }
   
-  const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
+  //const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
   const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
 
   const options = {
