@@ -818,11 +818,23 @@ onBeforeMount(() => {
         </div>
         
         <div class="mt-4" v-if="payMethod == 'CC'">
-          <div v-if="renderWidget" class="offset-lg-3 col-lg-6">
-            <button class="btn btn-primary" @click="openPaymentWidget">
-              Open Payment Widget
-            </button>
-          </div>
+          <Form v-if="renderWidget" @submit="openPaymentWidget">
+            <div class="offset-lg-3 col-lg-6">
+              <!-- Signature -->
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+                v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
+
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+                v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
+              
+              <button v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" class="btn btn-primary">
+                Sign and Open Payment Widget
+              </button>
+              <button v-else class="btn btn-primary">
+                Open Payment Widget
+              </button>
+            </div>
+          </Form>
           <Form v-else-if="paymentData.max_cc_payment_amount == null || ccPayment.total <= paymentData.max_cc_payment_amount" @submit="onSubmit" :validation-schema="validationSchemaCard">
             <div class="row">
               <h6 class="offset-lg-3 col-lg-6 subTitle">Credit/ Debit Card</h6>
