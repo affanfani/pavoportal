@@ -310,9 +310,8 @@ const openPaymentWidget = async () => {
   }
   
   console.log("Opening Payment Widget...");
-  console.log("Application Data:", applicationData.value);
   console.log("Payment Data:", paymentData.value);
-  const policyId = applicationData.value.quotes[0].quoteNumber;
+  const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
   const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
 
   const options = {
@@ -497,7 +496,6 @@ const onSubmit = async (formData) => {
 onBeforeMount(() => {
   // get uid from param and load application data
   insuredStore.getPaymentdata(route.params.uid);
-  applicationStore.getApplication(route.params.uid);
 });
 </script>
 
