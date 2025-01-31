@@ -324,13 +324,15 @@ const openPaymentWidget = async () => {
       email: "",
     },
     custom: {
-      programcode: "", // Add program code from FIRST
+      programcode: "G03306", // Add program code from FIRST
       pif: customAmountEntered.value || 0,
       dp: paymentData.value?.downAmount?.amount || 0,
       pmt: paymentData.value?.monthlyAmount?.amount || 0,
       balancedue: amount,
     },
   };
+
+  console.log("Opening Payment Widget with options:", options);
 
   // Check if widget is ready
   if (window.acordEmbed) {
