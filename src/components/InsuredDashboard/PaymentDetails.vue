@@ -314,6 +314,17 @@ const openPaymentWidget = async () => {
   
   console.log("Opening Payment Widget...");
   console.log("Payment Data:", paymentData.value);
+  
+  let policyId = "";
+  for (const quote of paymentData.value.payment_details.quotes_info.quotes) {
+    if (paymentOption.value === 'downAmount') {
+      if (quote.downPaymentOpen > 0) {
+        policyId = quote.quoteNumber;
+        break;
+      }
+    }
+  }
+  
   const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
   const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
 
