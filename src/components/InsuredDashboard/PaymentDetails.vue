@@ -308,6 +308,10 @@ const openPaymentWidget = async () => {
   if (!(await validateSubmission())) {
     return    
   }
+  
+  console.log("Opening Payment Widget...");
+  console.log("Application Data:", applicationData.value);
+  console.log("Payment Data:", paymentData.value);
   const policyId = applicationData.value.quotes[0].quoteNumber;
   const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
 
@@ -823,7 +827,6 @@ onBeforeMount(() => {
               <!-- Signature -->
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
                 v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
-
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
                 v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
               
@@ -835,7 +838,7 @@ onBeforeMount(() => {
               </button>
             </div>
           </Form>
-          <Form v-else-if="paymentData.max_cc_payment_amount == null || ccPayment.total <= paymentData.max_cc_payment_amount" @submit="onSubmit" :validation-schema="validationSchemaCard">
+          <Form v-else @submit="onSubmit" :validation-schema="validationSchemaCard">
             <div class="row">
               <h6 class="offset-lg-3 col-lg-6 subTitle">Credit/ Debit Card</h6>
               <!-- Name on Card -->
