@@ -308,6 +308,10 @@ const openPaymentWidget = async () => {
   if (!(await validateSubmission())) {
     return    
   }
+  
+  console.log("Opening Payment Widget...");
+  console.log("Application Data:", applicationData.value);
+  console.log("Payment Data:", paymentData.value);
   const policyId = applicationData.value.quotes[0].quoteNumber;
   const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
 
