@@ -1,7 +1,9 @@
 <script setup>
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
+import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { useEmailStore } from "@/stores/emailStore";
 import { useInsuredStore } from "@/stores/insuredStore";
 
@@ -13,13 +15,16 @@ import { findLOB } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { downloadSheet } from "@/utils/sheetMap";
 
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
 
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
 import capital from "@/assets/img/capital.png";
+import input1 from "@/assets/img/input1.png";
+import siuprem from "@/assets/img/siuprem.png";
+import firstlink from "@/assets/img/firstlink.png";
 import signed_pfa from "@/assets/img/signed_pfa.png";
 
 // Loading Stores
@@ -27,6 +32,7 @@ const authStore = useAuthStore();
 const applicationStore = useApplicationStore();
 const emailStore = useEmailStore();
 const insuredStore = useInsuredStore();
+const lobStore = useLineOfBusinessStore();
 
 // load route data
 const route = useRoute();
@@ -47,6 +53,10 @@ const paymentData = ref(null);
 // Get application data
 const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
+);
+
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
 );
 
 // policies non endorsements
@@ -78,6 +88,10 @@ const warningText = computed(() => ({
   canceled:
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Cancelled due to Non-Payment!</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
 }));
+
+onMounted(() => {
+  lobStore.fetchLobs();
+});
 
 // Handle Edit Application
 const handleEditApplication = (applicationUid) => {
@@ -151,6 +165,7 @@ const showQuotes = ref(false);
 const showStepper = ref(false);
 const showWarning = ref(false);
 const openToEdit = ref(false);
+const showFiles = ref(false);
 
 const getImageUrl = (providerShortName) => {
   switch (providerShortName) {
@@ -160,6 +175,12 @@ const getImageUrl = (providerShortName) => {
       return stetson;
     case "agile":
       return agile;
+    case "input1":
+      return input1;
+    case "siuprem":
+      return siuprem;
+    case "FIRSTLink":
+      return firstlink;
     default:
       return "";
   }
@@ -190,6 +211,9 @@ watch(
         )
       ) {
         showStepper.value = true;
+      }
+      if (applicationData.value.status !== "created") {
+        showFiles.value = true
       }
       if (
         ["latePayment", "intentToCancel", "canceled"].includes(
@@ -301,7 +325,7 @@ watch(
                     :key="policy.uid"
                   >
                     <td>{{ policy.effectiveDate }}</td>
-                    <td>{{ findLOB(LOBs, policy.lobUid) }}</td>
+                    <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -573,6 +597,9 @@ watch(
     :financeDetails="financeDetails"
     @update-finance="handleUpdateFinanceDetails"
   />
+
+  <!-- Files Section -->
+   <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
 </template>
 
 <style scoped>

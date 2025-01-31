@@ -7,12 +7,14 @@ import { findLOB, findCarrier, findIntermediary } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
+import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
+const lobStore = useLineOfBusinessStore();
 
 // Get Current application & intermediaries data
 const currentApplication = computed(
@@ -21,14 +23,16 @@ const currentApplication = computed(
 const intermediaries = computed(
   () => intermediariesStore.getIntermediaries
 );
-const checkDirectAppointment = ref(false);
 
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
+);
+const checkDirectAppointment = ref(false);
 
 // Get Response application data and Uid
 const applicationResponseUid = computed(
   () => applicationStore.getApplicationResponseUid
 );
-
 
 // Gets form data on submit and post
 const onSubmit = async () => {
@@ -158,7 +162,7 @@ const onSubmit = async () => {
               </div>
 
               <div class="striped-row" v-if="policy">
-                {{ findLOB(LOBs, policy.lobUid) }}
+                {{ findLOB(lineOfBusiness, policy.lobUid) }}
               </div>
             </div>
 
