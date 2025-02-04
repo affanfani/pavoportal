@@ -144,27 +144,6 @@ const defaultCarrierDetailsSchema = yup.object().shape({
   }),
 });
 
-// carries 
-const carrierDetailsSchema = yup.object().shape({
-  name: yup.string().required().label("Carrier Name"),
-  address: yup.object({
-    address1: yup.string().required("Required"),
-    city: yup.string().required("Required"),
-    state: yup.string().required("Required"),
-    zip: yup.string().required("Required"),
-  }),
-});
-
-const defaultCarrierDetailsSchema = yup.object().shape({
-  name: yup.string().notRequired(),
-  address: yup.object({
-    address1: yup.string().notRequired(),
-    city: yup.string().notRequired(),
-    state: yup.string().notRequired(),
-    zip: yup.string().notRequired(),
-  }),
-});
-
 
 // validation and Form scheme
 const schema = yup.object().shape({
@@ -176,15 +155,13 @@ const schema = yup.object().shape({
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.mixed().required().label("Policy Premium"),
-        carrierUid: yup.string().required().oneOf(carrierUids, "Invalid Insurance Company").label("Insurance Company"),
-        // Carrier details if "Not Listed"
+        carrierUid: yup.string().required("Invalid Insurance Company").label("Insurance Company"),
         carrier: yup.object().when("carrierUid", {
           is: "1",
           then: () => carrierDetailsSchema,
           otherwise: () => defaultCarrierDetailsSchema,
         }),
-        intermediaryUid: yup.string().required().oneOf(intermediarieUids, "Invalid Intermediary").label("Intermediary"),
-        // Whole Saler details if the option is not-listed
+        intermediaryUid: yup.string().required("Invalid Wholesaler Or General Agent").label("Wholesaler Or General Agent"),
         intermediary: yup.object().when("intermediaryUid", {
           is: "1",
           then: () => wholesalerDetailsSchema,
@@ -394,7 +371,8 @@ const handleDateInput = (event, idx) => {
                 <div v-if="showWarningList[idx]" class="col-12 text-center">
                   <div class="alert alert-warning alert-dismissible fade show" role="alert">
                     <div><span style='font-weight: 600;'>{{ warningMessages[idx] }}</span></div>
-                    <button type="button" class="btn-close" aria-label="Close" @click="showWarningList[idx]=false"></button>
+                    <button type="button" class="btn-close" aria-label="Close"
+                      @click="showWarningList[idx] = false"></button>
                   </div>
                 </div>
 
@@ -402,21 +380,15 @@ const handleDateInput = (event, idx) => {
                 <div v-if="showErrorList[idx]" class="col-12 text-center">
                   <div class="alert alert-danger alert-dismissible fade show" role="alert">
                     <div><span style='font-weight: 600;'>{{ errorMessages[idx] }}</span></div>
-                    <button type="button" class="btn-close" aria-label="Close" @click="showErrorList[idx]=false"></button>
+                    <button type="button" class="btn-close" aria-label="Close"
+                      @click="showErrorList[idx] = false"></button>
                   </div>
                 </div>
 
                 <div class="col-lg-4">
-                  <ApplicationsSearchSelector
-                    :idx="idx"
-                    :array="sortLOBs(lineOfBusiness)"
-                    :label="`Coverage Type`"
-                    :name="`policies[${idx}].lobUid`"
-                    :filterKey="'lobName'"
-                    :displayKey="'lobName'"
-                    :emitKey="'lobUid'"
-                    :placeholder="'Search LOBs'"
-                  />
+                  <ApplicationsSearchSelector :idx="idx" :array="sortLOBs(lineOfBusiness)" :label="`Coverage Type`"
+                    :name="`policies[${idx}].lobUid`" :filterKey="'lobName'" :displayKey="'lobName'" :emitKey="'lobUid'"
+                    :placeholder="'Search LOBs'" />
                 </div>
 
                 <!-- Policy Effective Date -->
