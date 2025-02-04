@@ -62,9 +62,9 @@ const cAddressRefs = ref([{
   cAddressZip: ""
 }])
 
-const lobUids = Object.values(LOBs).map((value) => value.lobUid);
-const intermediarieUids = Object.values(INTERMEDIARIES).map((value) => value.intermediary_uid);
-const carrierUids = Object.values(Carriers).map((value) => value.carrier_uid);
+// const lobUids = Object.values(LOBs).map((value) => value.lobUid);
+// const intermediarieUids = Object.values(INTERMEDIARIES).map((value) => value.intermediary_uid);
+// const carrierUids = Object.values(Carriers).map((value) => value.carrier_uid);
 
 // validation and Form scheme
 const schema = yup.object().shape({
@@ -558,9 +558,9 @@ watch(
                     <Field :name="`policies[${idx}].daysToCancel`" :id="`daysToCancel_${idx}`" class="form-select"
                       as="select">
                       <option v-for="(option, key) in daysToCancel" :key="key" :value="option" :selected="currentApplication.policies[idx]?.daysToCancel ==
-                        option
-                        ? true
-                        : false
+                          option
+                          ? true
+                          : false
                         ">
                         {{ option }}
                       </option>
