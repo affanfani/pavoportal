@@ -40,7 +40,7 @@ const props = defineProps({
   },
   onChange: {
     type: Function,
-    default: () => {},
+    default: () => { },
   },
   value: {
     type: String,
@@ -110,29 +110,10 @@ watch(
 
 <template>
   <div class="form-floating mb-3">
-    <input
-      :id="`input_${idx}`"
-      class="form-control"
-      as="input"
-      type="text"
-      :value="searchText"
-      autocomplete="off"
-      :placeholder="placeholder"
-      @focus="handleFocus"
-      @blur="hideDropdown"
-      @input="handleInputChange"
-    />
-    <ul
-      v-show="showDropdown"
-      v-if="filteredOptions.length"
-      class="dropdown-menu"
-    >
-      <li
-        v-for="(option, key) in filteredOptions"
-        :key="key"
-        @click="selectOption(option)"
-        class="dropdown-item"
-      >
+    <input :id="`input_${idx}`" class="form-control" as="input" type="text" :value="searchText" autocomplete="off"
+      :placeholder="placeholder" @focus="handleFocus" @blur="hideDropdown" @input="handleInputChange" />
+    <ul v-show="showDropdown" v-if="filteredOptions.length" class="dropdown-menu">
+      <li v-for="(option, key) in filteredOptions" :key="key" @click="selectOption(option)" class="dropdown-item">
         {{ option[props.displayKey] }}
       </li>
     </ul>

@@ -77,6 +77,12 @@ export async function getAddressByRef(
     ref.gAddressCity = parsedAddress.city;
     ref.gAddressState = parsedAddress.state;
     ref.gAddressZip = parsedAddress.zip;
+
+    ref.cAddressAutocomplete =
+      parsedAddress.street_number + " " + parsedAddress.address;
+    ref.cAddressCity = parsedAddress.city;
+    ref.cAddressState = parsedAddress.state;
+    ref.cAddressZip = parsedAddress.zip;
   });
 }
 

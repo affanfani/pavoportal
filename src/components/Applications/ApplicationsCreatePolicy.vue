@@ -11,6 +11,7 @@ import {
 } from "@/utils/arraySortFind";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
+import { useCarriersStore } from "../../stores/carriersStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
@@ -19,11 +20,13 @@ import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
+const carriersStore = useCarriersStore()
 const lobStore = useLineOfBusinessStore();
 
 // Fetch intermediariesm and LOBs on component mount
 onBeforeMount(() => {
   intermediariesStore.fetchIntermediaries();
+  carriersStore.fetchCarriers();
   lobStore.fetchLobs();
 });
 
@@ -31,9 +34,14 @@ onBeforeMount(() => {
 const intermediaries = computed(
   () => intermediariesStore.getIntermediaries
 );
+// Get line of Business data
 const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
+// Get carriers data
+const carriers = computed(
+  () => carriersStore.getCarriers
+)
 
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
@@ -43,11 +51,19 @@ const initialData = {
   policies: [
     {
       carrierUid: "",
+      carrier: {
+        name: "",
+        address: {
+          address1: "",
+          city: "",
+          state: "",
+          zip: "",
+        }
+      },
       lobUid: "",
       effectiveDate: "",
       policyTerm: "",
       premium: "",
-      intermediaryUid: "",
       fees: {
         policyFee: 0,
         taxStampFee: 0,
@@ -58,6 +74,7 @@ const initialData = {
       auditablePolicy: false,
       hasShortRateTerms: false,
       hasFilings: false,
+      intermediaryUid: "",
       intermediary: {
         name: "",
         address: {
@@ -77,6 +94,13 @@ const gAddressRefs = ref([{
   gAddressCity: "",
   gAddressState: "",
   gAddressZip: ""
+}])
+
+const cAddressRefs = ref([{
+  cAddressAutocomplete: "",
+  cAddressCity: "",
+  cAddressState: "",
+  cAddressZip: ""
 }])
 
 const wholesalerDetailsSchema = yup.object().shape({
@@ -99,6 +123,48 @@ const defaultWholesalerDetailsSchema = yup.object().shape({
   }),
 });
 
+// carries 
+const carrierDetailsSchema = yup.object().shape({
+  name: yup.string().required().label("Carrier Name"),
+  address: yup.object({
+    address1: yup.string().required("Required"),
+    city: yup.string().required("Required"),
+    state: yup.string().required("Required"),
+    zip: yup.string().required("Required"),
+  }),
+});
+
+const defaultCarrierDetailsSchema = yup.object().shape({
+  name: yup.string().notRequired(),
+  address: yup.object({
+    address1: yup.string().notRequired(),
+    city: yup.string().notRequired(),
+    state: yup.string().notRequired(),
+    zip: yup.string().notRequired(),
+  }),
+});
+
+// carries 
+const carrierDetailsSchema = yup.object().shape({
+  name: yup.string().required().label("Carrier Name"),
+  address: yup.object({
+    address1: yup.string().required("Required"),
+    city: yup.string().required("Required"),
+    state: yup.string().required("Required"),
+    zip: yup.string().required("Required"),
+  }),
+});
+
+const defaultCarrierDetailsSchema = yup.object().shape({
+  name: yup.string().notRequired(),
+  address: yup.object({
+    address1: yup.string().notRequired(),
+    city: yup.string().notRequired(),
+    state: yup.string().notRequired(),
+    zip: yup.string().notRequired(),
+  }),
+});
+
 
 // validation and Form scheme
 const schema = yup.object().shape({
@@ -106,12 +172,18 @@ const schema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        lobUid: yup.string().required("Invalid Coverage Type").label("Coverage Type"),
+        lobUid: yup.string().required("Coverage Type is required").label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.mixed().required().label("Policy Premium"),
-        carrierUid: yup.string().required("Invalid Insurance Company").label("Insurance Company"),
-        intermediaryUid: yup.string().required("Invalid Wholesaler Or General Agent").label("Wholesaler Or General Agent"),
+        carrierUid: yup.string().required().oneOf(carrierUids, "Invalid Insurance Company").label("Insurance Company"),
+        // Carrier details if "Not Listed"
+        carrier: yup.object().when("carrierUid", {
+          is: "1",
+          then: () => carrierDetailsSchema,
+          otherwise: () => defaultCarrierDetailsSchema,
+        }),
+        intermediaryUid: yup.string().required().oneOf(intermediarieUids, "Invalid Intermediary").label("Intermediary"),
         // Whole Saler details if the option is not-listed
         intermediary: yup.object().when("intermediaryUid", {
           is: "1",
@@ -176,8 +248,12 @@ function onSubmit(formData) {
   }
 }
 
-const handleInput = (idx) => {
-  getAddressByRef(gAddressRefs.value[idx], `wholesaleraddress_${idx}`);
+const handleInput = (idx, type) => {
+  if (type === "wholesaler") {
+    getAddressByRef(gAddressRefs.value[idx], `wholesaleraddress_${idx}`);
+  } else if (type === "carrier") {
+    getAddressByRef(cAddressRefs.value[idx], `carrieraddress_${idx}`);
+  }
 };
 
 const feesDisplayStructure = {
@@ -231,11 +307,17 @@ const handlePush = (pushFn) => {
     gAddressState: "",
     gAddressZip: ""
   })
+  cAddressRefs.value.push({
+    cAddressAutocomplete: "",
+    cAddressCity: "",
+    cAddressState: "",
+    cAddressZip: ""
+  })
 }
 
 const handleRemove = (idx, removeFn) => {
   removeFn(idx);
-  [gAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages, mepValues].forEach((array) => array.value.splice(idx, 1));
+  [gAddressRefs, cAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages].forEach((array) => array.value.splice(idx, 1));
 }
 
 const handleAmountInput = (event, idx, feeType) => {
@@ -399,33 +481,71 @@ const handleDateInput = (event, idx) => {
                   <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.policyFee`" />
                 </div>
 
+                <!-- Additional Insurance Company -->
+                <div v-if="fields[idx].value.carrierUid === '1'" class="row">
+                  <div class="col-lg-3 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].carrier.name`" :id="`carrierName_${idx}`"
+                        class="form-control" placeholder="Insurance Company" />
+                      <label :for="`carrierName_${idx}`" class="custom-floating-label">Insurance Company</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.name`" />
+                  </div>
+
+                  <div class="col-lg-3 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].carrier.address.address1`"
+                        :id="`carrierAddress_${idx}`" class="form-control" placeholder="Address" />
+                      <label :for="`cAddressAutocomplete`" class="custom-floating-label">Address</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.address.address1`" />
+                  </div>
+
+                  <div class="col-lg-2 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].carrier.address.city`" :id="`carrierCity_${idx}`"
+                        class="form-control" placeholder="City" v-model='cAddressRefs[idx].cAddressCity' />
+                      <label :for="`carrierCity_${idx}`" class="custom-floating-label">City</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.address.city`" />
+                  </div>
+
+                  <div class="col-lg-2 mb-3">
+                    <div class="form-floating">
+                      <Field as="select" :name="`policies[${idx}].carrier.address.state`" :id="`carrierState_${idx}`"
+                        class="form-select" v-model="cAddressRefs[idx].cAddressState">
+                        <option v-for="(state, key) in UsaStates" :key="key" :value="state.value">
+                          {{ state.text }}
+                        </option>
+                      </Field>
+                      <label :for="`carrierState_${idx}`">State</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.address.state`" />
+                  </div>
+
+                  <div class="col-lg-2 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].carrier.address.zip`" :id="`carrierZip_${idx}`"
+                        class="form-control" placeholder="Zip Code" v-model="cAddressRefs[idx].cAddressZip" />
+                      <label :for="`carrierZip_${idx}`" class="custom-floating-label">Zip Code</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.address.zip`" />
+                  </div>
+                </div>
+
                 <!-- Insurance Company -->
                 <div class="col-lg-4">
-                  <ApplicationsSearchSelector
-                    :idx="idx"
-                    :array="sortCarriers(Carriers)"
-                    :name="`policies[${idx}].carrierUid`"
-                    :filterKey="'carrier_name'"
-                    :displayKey="'carrier_name'"
-                    :emitKey="'carrier_uid'"
-                    :label="'Insurance Company'"
-                    :placeholder="'Insurance Company'"
-                  />
+                  <ApplicationsSearchSelector :idx="idx" :array="carriers" :name="`policies[${idx}].carrierUid`"
+                    :filterKey="'name'" :displayKey="'name'" :emitKey="'carrier_uid'" :label="'Insurance Company'"
+                    :placeholder="'Insurance Company'" :onChange="() => handleInput(idx, 'carrier')" />
                 </div>
 
                 <!-- Wholesaler Or General Agent -->
                 <div class="col-lg-4">
-                  <ApplicationsSearchSelector
-                    :idx="idx"
-                    :array="intermediaries"
-                    :name="`policies[${idx}].intermediaryUid`"
-                    :filterKey="'name'"
-                    :displayKey="'name'"
-                    :emitKey="'intermediary_uid'"
-                    :label="'Wholesaler Or General Agent'"
-                    :placeholder="'Search Wholesaler or agent'"
-                    :onChange="() => handleInput(idx)"
-                  />
+                  <ApplicationsSearchSelector :idx="idx" :array="intermediaries"
+                    :name="`policies[${idx}].intermediaryUid`" :filterKey="'name'" :displayKey="'name'"
+                    :emitKey="'intermediary_uid'" :label="'Wholesaler Or General Agent'"
+                    :placeholder="'Search Wholesaler or agent'" :onChange="() => handleInput(idx, 'wholesaler')" />
                 </div>
 
                 <!-- Broker Fees -->
