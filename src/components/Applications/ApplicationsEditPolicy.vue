@@ -781,9 +781,9 @@ watch(
                     <Field :name="`policies[${idx}].daysToCancel`" :id="`daysToCancel_${idx}`" class="form-select"
                       as="select">
                       <option v-for="(option, key) in daysToCancel" :key="key" :value="option" :selected="currentApplication.policies[idx]?.daysToCancel ==
-                        option
-                        ? true
-                        : false
+                          option
+                          ? true
+                          : false
                         ">
                         {{ option }}
                       </option>
