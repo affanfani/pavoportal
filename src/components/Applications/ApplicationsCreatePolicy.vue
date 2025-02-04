@@ -34,6 +34,7 @@ onBeforeMount(() => {
 const intermediaries = computed(
   () => intermediariesStore.getIntermediaries
 );
+// Get line of Business data
 const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
@@ -135,6 +136,28 @@ const wholesalerDetailsSchema = yup.object().shape({
 });
 
 const defaultWholesalerDetailsSchema = yup.object().shape({
+  name: yup.string().notRequired(),
+  address: yup.object({
+    address1: yup.string().notRequired(),
+    city: yup.string().notRequired(),
+    state: yup.string().notRequired(),
+    zip: yup.string().notRequired(),
+  }),
+});
+
+
+// carries 
+const carrierDetailsSchema = yup.object().shape({
+  name: yup.string().required().label("Carrier Name"),
+  address: yup.object({
+    address1: yup.string().required("Required"),
+    city: yup.string().required("Required"),
+    state: yup.string().required("Required"),
+    zip: yup.string().required("Required"),
+  }),
+});
+
+const defaultCarrierDetailsSchema = yup.object().shape({
   name: yup.string().notRequired(),
   address: yup.object({
     address1: yup.string().notRequired(),

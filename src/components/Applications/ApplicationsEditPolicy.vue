@@ -527,7 +527,7 @@ watch(
         <fieldset class="InputGroup" v-for="(field, idx) in fields" :key="field.key">
           <div class="card mb-4 cardPavo">
             <div class="card-header">
-              <div class="float-start">Policy {{ idx + 1 }}</div>
+              <div class="float-start">Policy {{ idx + 1 }} </div>
               <div class="float-end">
                 <div class="btn-link clickable" v-if="idx > 0" @click="() => handleRemove(idx, remove)">
                   <small class="text-white">Remove</small>
@@ -714,7 +714,7 @@ watch(
                 </div>
 
                 <!-- Additional Wholesaler Fields -->
-                <div v-if = "wholeSalerUid[idx] === '1'" class="row">
+                <div v-if="wholeSalerUid[idx] === '1'" class="row">
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].intermediary.name`" :id="`wholesalerName_${idx}`"
@@ -772,9 +772,9 @@ watch(
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.zip`" />
                   </div>
-                  
+
                 </div>
-            
+
                 <!-- Days to Cancel -->
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
