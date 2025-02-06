@@ -832,7 +832,7 @@ onBeforeMount(() => {
           </div>
         </div>
         
-        <div class="mt-4" v-if="payMethod == 'CC'">
+        <div class="mt-4" v-if="payMethod == 'CC' && (paymentData.max_cc_payment_amount == null || ccPayment.total <= paymentData.max_cc_payment_amount)">
           <Form v-if="renderWidget" @submit="openPaymentWidget">
             <div class="offset-lg-3 col-lg-6">
               <!-- Signature -->
