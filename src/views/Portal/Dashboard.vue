@@ -9,6 +9,7 @@ import MonthlyActivityByStatus from "@/components/Dashboard/MonthlyActivityBySta
 import OverallPerformanceStats from "@/components/Dashboard/OverallPerformanceStats.vue";
 import GenericLoader from "@/components/Loaders/GenericLoader.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
+import UploadComponent from "@/components/Agencies/UploadComponent.vue";
 
 // Loading Stores
 const authStore = useAuthStore();
@@ -36,6 +37,9 @@ onBeforeMount(async () => {
     </div>
     <div class="main-container" v-else>
       <div class="row">
+        <div class=" mt-4 col-lg-12">
+          <UploadComponent class="float-end"/>
+        </div>
         <div class="col-lg-6 col-xl-5"><LatestApplications /></div>
         <div class="col-lg-6 col-xl-3"><TotalAccountByStatus /></div>
         <div class="col-lg-6 col-xl-4"><FinancePartnersOverview /></div>
