@@ -272,6 +272,9 @@ onMounted(async () => {
                 No action required!<br />
                 Your payment has been scheduled.
               </p>
+              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                Make Payment
+              </button>
             </div>
             
             <div class="text-center"
