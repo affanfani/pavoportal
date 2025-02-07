@@ -189,6 +189,7 @@ export const useApplicationStore = defineStore("application", {
 
       // Start the loader
       this.isLoadingApplication = true;
+      console.log(this.applicationSchema)
 
       // Call endpoint applications and create new application
       await axios
@@ -256,6 +257,7 @@ export const useApplicationStore = defineStore("application", {
 
       // Start the loader
       this.isLoadingApplication = true;
+      console.log("-->", this.applicationSchema);
 
       await axios
         .put(
