@@ -213,6 +213,7 @@ const handleAmountInput = (event, idx, feeType) => {
 
 // Gets form data on submit and post
 function onSubmit(formData) {
+  console.log("1");
   let isValid = true;
   formData.policies = formData.policies.map((policy, idx) => {
     const lob = lineOfBusiness.value.find(
@@ -479,7 +480,7 @@ watch(
       }
       feeDisplayValues.value = []
       wholeSalerUid.value = []
-      carrierUid.value = []
+      carrierUid.value = {}
       lastUpdated.value = []
       feeState.value = []
       newPolicies.forEach((policy) => {
@@ -781,9 +782,9 @@ watch(
                     <Field :name="`policies[${idx}].daysToCancel`" :id="`daysToCancel_${idx}`" class="form-select"
                       as="select">
                       <option v-for="(option, key) in daysToCancel" :key="key" :value="option" :selected="currentApplication.policies[idx]?.daysToCancel ==
-                          option
-                          ? true
-                          : false
+                        option
+                        ? true
+                        : false
                         ">
                         {{ option }}
                       </option>
