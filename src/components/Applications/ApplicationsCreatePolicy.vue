@@ -466,7 +466,7 @@ const handleDateInput = (event, idx) => {
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].carrier.address.address1`"
-                        :id="`carrierAddress_${idx}`" class="form-control" placeholder="Address" />
+                        :id="`carrieraddress_${idx}`" class="form-control" placeholder="Address" />
                       <label :for="`cAddressAutocomplete`" class="custom-floating-label">Address</label>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.address.address1`" />
