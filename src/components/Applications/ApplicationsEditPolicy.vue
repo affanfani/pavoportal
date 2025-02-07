@@ -213,7 +213,6 @@ const handleAmountInput = (event, idx, feeType) => {
 
 // Gets form data on submit and post
 function onSubmit(formData) {
-  console.log("1");
   let isValid = true;
   formData.policies = formData.policies.map((policy, idx) => {
     const lob = lineOfBusiness.value.find(
