@@ -435,10 +435,15 @@ onMounted(async () => {
               <button v-if="paymentData.payment_details.number_of_monthly_payments_past_due > 1" @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
               </button>
-              <p v-else>
-                No action required!<br />
-                Your payment has been scheduled.
-              </p>
+              <div v-else>
+                <p>
+                  No action required!<br />
+                  Your payment has been scheduled.
+                </p>
+                <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                  Make Payment
+                </button>
+              </div>
             </div>
             <div class="text-center"
               v-else-if="paymentData.status === 'pendingApproval'">
