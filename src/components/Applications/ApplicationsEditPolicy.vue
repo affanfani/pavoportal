@@ -90,6 +90,12 @@ const openReviewInfo = () => {
   confirmReviewBtn.click();
 };
 
+const mepValues = ref([])
+const handleEmptyInput = (idx) => {
+  if (!mepValues.value[idx]) {
+    mepValues.value[idx] = 0;
+  }
+}
 const feeDisplayValues = ref([]);
 const lastUpdated = ref([]);
 const feeState = ref([]);
@@ -175,6 +181,7 @@ const feesDisplayStructure = {
   brokerFee: ""
 }
 const handlePush = (pushFn) => {
+  mepValues.value.push(0);
   showErrorList.value.push(false);
   errorMessages.value.push("");
   showWarningList.value.push(false);
@@ -200,7 +207,7 @@ const handlePush = (pushFn) => {
 }
 const handleRemove = (idx, removeFn) => {
   removeFn(idx);
-  [gAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages].forEach((array) => array.value.splice(idx, 1));
+  [gAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages, mepValues].forEach((array) => array.value.splice(idx, 1));
 }
 
 const showWarningList = ref([false]);
@@ -260,6 +267,7 @@ watch(
             brokerFee: policy.fees?.brokerFee || 0
           }
         });
+        mepValues.value.push(policy.minimumEarnedPercent);
       });
     } else {
       feeDisplayValues.value = [];
@@ -526,23 +534,17 @@ watch(
                 <div class="col-lg-4 mb-3">
                   <div class="input-group">
                     <div class="form-floating">
-                      <Field
-                        type="number"
-                        :name="`policies[${idx}].minimumEarnedPercent`"
+                      <Field type="number" :name="`policies[${idx}].minimumEarnedPercent`"
                         :id="`minimumEarnedPercent_${idx}`"
-                        class="form-control"
-                        placeholder
-                      />
-                      <label :for="`minimumEarnedPercent_${idx}`"
-                        >Minimum Earned Premium</label
-                      >
+                        class="form-control" 
+                        v-model="mepValues[idx]"
+                        @blur="handleEmptyInput(idx)"
+                        placeholder />
+                      <label :for="`minimumEarnedPercent_${idx}`">Minimum Earned Premium</label>
                     </div>
                     <span class="input-group-text">%</span>
                   </div>
-                  <ErrorMessage
-                    class="text-danger"
-                    :name="`policies[${idx}].minimumEarnedPercent`"
-                  />
+                  <ErrorMessage class="text-danger" :name="`policies[${idx}].minimumEarnedPercent`" />
                 </div>
 
                 <!-- Checkbox Options -->
