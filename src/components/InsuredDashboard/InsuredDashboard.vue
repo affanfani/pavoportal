@@ -37,6 +37,7 @@ const showPaymentDetail = ref(false);
 const showPaymentSign = ref(false);
 const makePayment = ref(false);
 const setupAutoPay = ref(false);
+const paidBy = ref(null); 
 
 const handleDownloadQuote = (url) => {
   window.open(url, "_blank");
@@ -96,6 +97,12 @@ onMounted(async () => {
     showPaymentSign.value = true;
   }
 });
+watch(
+  paymentData,
+  async (newValue) => {
+    paidBy.value = newValue.insured.contact.email;
+  }
+);
 
 </script>
 
@@ -506,7 +513,7 @@ onMounted(async () => {
 
     </div>
 
-    <PaymentDetail v-if="showPaymentDetail"  :makePayment="makePayment" :setupAutoPay="setupAutoPay" :usePaymentLoader="true"/>
+    <PaymentDetail v-if="showPaymentDetail"  :makePayment="makePayment" :setupAutoPay="setupAutoPay" :usePaymentLoader="true" :paidBy="paidBy"/>
     <PaymentSign v-if="showPaymentSign" />
 
   </div>

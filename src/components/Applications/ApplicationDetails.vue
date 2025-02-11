@@ -2,6 +2,8 @@
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
+import PaymentAmountDue from "@/components/InsuredDashboard/PaymentAmountDue.vue"
+import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { useEmailStore } from "@/stores/emailStore";
@@ -49,6 +51,7 @@ const sendEmailText = ref("Send Email to Insured");
 const isSendingEmail = ref(false);
 
 const paymentData = ref(null);
+const paidBy = ref(null); 
 
 // Get application data
 const applicationData = computed(
@@ -193,14 +196,41 @@ const downloadExcelSheet = async () => {
   downloadSheet(data);
 };
 
+const showPaymentDetail = ref(false);
+const showPaymentSign = ref(false);
+const makePayment = ref(false);
+const setupAutoPay = ref(false);
+const showPaymentAmount = ref(false);
+
+
+const handleMakePayment = () => {
+  showPaymentDetail.value = !showPaymentDetail.value;
+  if (setupAutoPay.value){
+    setupAutoPay.value = false;
+  }
+  else{
+    makePayment.value = !makePayment.value; 
+  }
+};
 watch(
   applicationData,
   async (newValue) => {
+    paidBy.value = applicationData.value.brokerEmail;
+    await insuredStore.getPaymentdata(route.params.uid);
+    showPaymentAmount.value = true;
     if (
       applicationData?.value?.status !== "quoteAccepted" &&
       applicationData?.value?.status !== "created"
     ) {
-      await insuredStore.getPaymentdata(route.params.uid);
+      if (
+        paymentData.value &&
+        paymentData.value.pfa_signed === false &&
+        paymentData.value.status !== "quoteAccepted" &&
+        paymentData.value.status !== "pendingApproval" &&
+        paymentData.value.downAmount.amount === 0
+      ) {   
+        showPaymentSign.value = true;
+      }
       paymentData.value = insuredStore.getApplicationPaymentData;
     }
 
@@ -423,14 +453,20 @@ watch(
         <!-- Public URL link to Payment Application -->
 
         <div class="row">
-          <div class="col-lg-6">
+
+          <div class="col-lg-3 d-flex" v-if="showPaymentAmount">
+              <PaymentAmountDue :handleMakePayment="handleMakePayment"/>
+          </div>
+          
+          <div 
+            class="col-lg-6 d-flex"
+            v-if="
+              applicationData &&
+              !excludedStatuses.includes(applicationData.status)
+            "
+          >
             <div
-              class="card my-2 mt-4 mb-2 cardPavo"
-              v-if="
-                applicationData &&
-                !excludedStatuses.includes(applicationData.status)
-              "
-            >
+              class="card my-2   mb-2 cardPavo flex-fill">
               <div class="cardbody">
                 <div class="row align-items-center">
                   <div class="d-flex justify-content-between w-100">
@@ -523,59 +559,61 @@ watch(
             </div>
           </div>
 
-          <div
-            :class="
-              applicationData && applicationData.status !== 'quoteAccepted'
-                ? 'col-lg-6'
-                : 'col-lg-12'
-            "
-            v-if="
-              applicationData &&
-              ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel'].includes(
-                applicationData.status
-              )
-            "
-          >
-            <div class="card my-2 mt-4 mb-2">
-              <div class="card-body">
-                <h6 class="subTitle">
-                  {{
-                    applicationData &&
-                    !excludedStatuses.includes(applicationData.status)
-                      ? "Payment Link"
-                      : "Next Steps"
-                  }}
-                </h6>
-                <p>
-                  Click one of the links below so the insured may complete the
-                  {{
-                    applicationData &&
-                    !excludedStatuses.includes(applicationData.status)
-                      ? "payments or set up Autopay."
-                      : "finance agreement and down payment."
-                  }}
-                </p>
-                <div class="d-flex justify-content-start">
-                  <button
-                    type="button"
-                    class="btn btn-primary me-2"
-                    @click="handleEmailFinanceAgreement"
-                  >
-                    <i class="bi bi-send-check-fill"></i> {{ sendEmailText }}
-                  </button>
+            <div
+              :class="
+                applicationData && applicationData.status !== 'quoteAccepted'
+                  ? 'col-lg-3 d-flex'
+                  : 'col-lg-9 d-flex'
+              "
+              v-if="
+                applicationData &&
+                ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel'].includes(
+                  applicationData.status
+                )
+              "
+            >
+              <div class="card my-2 flex-fill">
+                <div class="card-body">
+                  <h6 class="subTitle">
+                    {{
+                      applicationData &&
+                      !excludedStatuses.includes(applicationData.status)
+                        ? "Payment Link"
+                        : "Next Steps"
+                    }}
+                  </h6>
+                  <p>
+                    Click one of the links below so the insured may complete the
+                    {{
+                      applicationData &&
+                      !excludedStatuses.includes(applicationData.status)
+                        ? "payments or set up Autopay."
+                        : "finance agreement and down payment."
+                    }}
+                  </p>
+                  <div class="d-flex justify-content-start">
+                    <button
+                      type="button"
+                      class="btn btn-primary me-2"
+                      @click="handleEmailFinanceAgreement"
+                    >
+                      <i class="bi bi-send-check-fill"></i> {{ sendEmailText }}
+                    </button>
 
-                  <button
-                    type="button"
-                    class="btn btn-light"
-                    @click="handleCopyToClipboard"
-                  >
-                    <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      class="btn btn-light"
+                      @click="handleCopyToClipboard"
+                    >
+                      <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
+                    </button>
+                  </div>
               </div>
             </div>
           </div>
         </div>
+
+        <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay" :paidBy="paidBy" />
 
         <h5
           class="bg-pavogreen p-5 my-4"

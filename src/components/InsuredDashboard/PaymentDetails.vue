@@ -39,6 +39,10 @@ const props = defineProps({
   usePaymentLoader: {
     type: Boolean,
     default: false
+  },
+  paidBy: {
+    type: String,
+    default: ""
   }
 });
 
@@ -341,7 +345,8 @@ const onSubmit = async (formData) => {
     paymentType: paymentType.value,
     paymentMethod: payMethod.value,
     notes: formData.paymentData.notes,
-    autopay: props.setupAutoPay
+    autopay: props.setupAutoPay,
+    paidBy: props.paidBy,
   };
 
   // Check if there is custom amount
