@@ -210,6 +210,8 @@ const handleSignQuote = async () => {
     }
   }
   emit("update-finance", localFinanceDetails);
+  // Force reload of page
+  location.reload();
 };
 
 const handleChangeQuote = () => {
