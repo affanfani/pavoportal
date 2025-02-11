@@ -209,7 +209,7 @@ const handleSignQuote = async () => {
       
     }
   }
-  emit("update-finance", localFinanceDetails);
+  //emit("update-finance", localFinanceDetails);
   // Force reload of page
   location.reload();
 };
