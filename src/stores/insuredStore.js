@@ -48,7 +48,9 @@ export const useInsuredStore = defineStore("insured", {
 
     async submitPayment(paymentData) {
       // Submit payment data to API
-      let response = false;
+      let error = false;
+      let paymentSuccess = false;
+      let message = "";
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/payments",
@@ -56,14 +58,18 @@ export const useInsuredStore = defineStore("insured", {
         )
         .then((res) => {
           if (res.status === 200) {
-            response = true;
+            paymentSuccess = res.data.success;
+            message = res.data.message
           }
         })
         .catch((e) => {
-          console.log(e);
-          response = false;
+          error = true;
         });
-      return response;
+      return {
+        "error": error,
+        "success": paymentSuccess,
+        "message": message,
+      };
     },
 
     calculateAmountsData(data, status) {
