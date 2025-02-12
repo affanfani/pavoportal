@@ -19,7 +19,7 @@ export const useInsuredStore = defineStore("insured", {
             applicationUid +
             `?custom_amount=${customAmount}`
         )
-        .then((res) => {
+        .then(async (res) => {
           if (res.status === 200) {
             // If no payment data found
             if (res.data === null) {
@@ -38,9 +38,36 @@ export const useInsuredStore = defineStore("insured", {
               this.updatePaymentData(calculatedAmountsData);
             }
           }
+          await this.getPaymentHistory(applicationUid);
+        })
+        .catch(async (e) => {
+          this.paymentData = false;
+          await this.getPaymentHistory(applicationUid);
+          console.log(e);
+        });
+      return;
+    },
+
+    async getPaymentHistory(applicationUid) {
+      // Fetch payment history from API
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/payments/payment_history/" +
+            applicationUid
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            // If no payment data found
+            if (res.data === null) {
+              this.paymentData.payment_history = false;
+              return;
+            }
+            this.paymentData.payment_history = res.data;
+          }
         })
         .catch((e) => {
-          this.paymentData = false;
+          this.paymentData.payment_history = false;
           console.log(e);
         });
       return;
