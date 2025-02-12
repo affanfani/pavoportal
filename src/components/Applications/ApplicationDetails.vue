@@ -49,6 +49,7 @@ const sendEmailText = ref("Send Email to Insured");
 const isSendingEmail = ref(false);
 
 const paymentData = ref(null);
+const paymentHistory = ref(null);
 
 // Get application data
 const applicationData = computed(
@@ -202,6 +203,8 @@ watch(
     ) {
       await insuredStore.getPaymentdata(route.params.uid);
       paymentData.value = insuredStore.getApplicationPaymentData;
+      await insuredStore.getPaymentHistory(route.params.uid);
+      paymentHistory.value = insuredStore.getPaymentHistoryData;
     }
 
     if (newValue) {
@@ -461,7 +464,7 @@ watch(
                 </div>
 
                 <div class="card-body card-table">
-                  <div v-if="paymentData?.payment_histories?.length === 0">
+                  <div v-if="paymentHistory?.length === 0">
                     No payments have been made yet
                   </div>
                   <div v-else>
@@ -494,7 +497,7 @@ watch(
                             <td>Refunded</td>
                           </tr>
                           <tr
-                            v-for="payment_history in paymentData?.payment_histories"
+                            v-for="payment_history in paymentHistory"
                             :key="payment_history?.uid"
                           >
                             <td>

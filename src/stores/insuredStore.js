@@ -5,6 +5,7 @@ import { useAuthStore } from "@/stores/authStore";
 export const useInsuredStore = defineStore("insured", {
   state: () => ({
     paymentData: null,
+    paymentHistory: null,
     customPaymentData:null,
     flag:0
   }),
@@ -60,14 +61,14 @@ export const useInsuredStore = defineStore("insured", {
           if (res.status === 200) {
             // If no payment data found
             if (res.data === null) {
-              this.paymentData.payment_history = false;
+              this.paymentHistory = false;
               return;
             }
-            this.paymentData.payment_history = res.data;
+            this.paymentHistory = res.data;
           }
         })
         .catch((e) => {
-          this.paymentData.payment_history = false;
+          this.paymentHistory = false;
           console.log(e);
         });
       return;
@@ -187,6 +188,10 @@ export const useInsuredStore = defineStore("insured", {
     getApplicationPaymentData(state) {
       // console.log(state)
       return state.paymentData;
+    },
+    getPaymentHistory(state) {
+      // console.log(state)
+      return state.paymentHistory;
     },
     getApplicationCustomPaymentData(state){
       return state.customPaymentData
