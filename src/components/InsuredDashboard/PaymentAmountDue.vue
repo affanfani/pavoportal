@@ -2,12 +2,17 @@
 import { defineProps, onBeforeMount, ref } from 'vue';
 import { formatCurrency } from "@/utils/format";
 import { useInsuredStore } from "@/stores/insuredStore";
+import { boolean } from 'yup';
 
 
 const props = defineProps({
     handleMakePayment: {
         type: Function,
         default: () => {},
+    },
+    showPaymentSign:{
+        type: boolean,
+        default: false
     }
 });
 
@@ -80,7 +85,7 @@ onBeforeMount(async () => {
                     <br>
                 </p>
                 <p></p>
-                <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
+                <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
                 <button v-else @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                     Make Payment 
                 </button>
@@ -101,7 +106,7 @@ onBeforeMount(async () => {
                     paymentData.monthlyDueDate }}</span>
                 </p>
                 <p></p>
-                <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
+                <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
                 <button v-else @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                     Make Payment 
                 </button>
@@ -169,7 +174,7 @@ onBeforeMount(async () => {
                         }}</span>
                 </p>
                 <p></p>
-                <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
+                <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
                 <button v-else @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                     Make Payment
                 </button>

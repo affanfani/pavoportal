@@ -4,6 +4,7 @@ import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import PaymentAmountDue from "@/components/InsuredDashboard/PaymentAmountDue.vue"
 import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
+import PaymentSign from "@/components/InsuredDashboard/PaymentSign.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { useEmailStore } from "@/stores/emailStore";
@@ -455,7 +456,7 @@ watch(
         <div class="row">
 
           <div class="col-lg-3 d-flex" v-if="showPaymentAmount">
-              <PaymentAmountDue :handleMakePayment="handleMakePayment"/>
+              <PaymentAmountDue :handleMakePayment="handleMakePayment" :showPaymentSign="showPaymentSign"/>
           </div>
           
           <div 
@@ -614,6 +615,7 @@ watch(
         </div>
 
         <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay" :paidBy="paidBy" />
+        <PaymentSign v-if="showPaymentSign" />
 
         <h5
           class="bg-pavogreen p-5 my-4"
