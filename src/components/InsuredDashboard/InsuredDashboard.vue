@@ -1,5 +1,6 @@
 <script setup>
 import { useInsuredStore } from "@/stores/insuredStore";
+import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import MainLoading from "@/components/Loaders/MainLoading.vue";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind"
@@ -24,6 +25,10 @@ const route = useRoute();
 // Get application Payment data
 const paymentData = computed(() => insuredStore.getApplicationPaymentData);
 const customPaymentData = computed(() => insuredStore.getApplicationCustomPaymentData);
+
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
+);
 
 // policies non endorsements
 const policiesNonEndorsement = computed(() => {
@@ -84,6 +89,7 @@ const getImageUrl = (providerShortName) => {
 
 onMounted(async () => {
   await insuredStore.getPaymentdata(route.params.uid);
+  lobStore.fetchLobs();
   
   if (
     paymentData.value &&
@@ -179,7 +185,7 @@ onMounted(async () => {
                   <tbody>
                     <tr v-for="policy in policiesNonEndorsement" :key="policy.uid">
                       <td>{{ policy.effectiveDate }}</td>
-                      <td>{{ findLOB(LOBs, policy.lobUid) }}</td>
+                      <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -429,10 +435,15 @@ onMounted(async () => {
               <button v-if="paymentData.payment_details.number_of_monthly_payments_past_due > 1" @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
               </button>
-              <p v-else>
-                No action required!<br />
-                Your payment has been scheduled.
-              </p>
+              <div v-else>
+                <p>
+                  No action required!<br />
+                  Your payment has been scheduled.
+                </p>
+                <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                  Make Payment
+                </button>
+              </div>
             </div>
             <div class="text-center"
               v-else-if="paymentData.status === 'pendingApproval'">
