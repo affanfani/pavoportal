@@ -187,7 +187,7 @@ export const useInsuredStore = defineStore("insured", {
       // console.log(state)
       return state.paymentData;
     },
-    getPaymentHistory(state) {
+    getPaymentHistoryData(state) {
       // console.log(state)
       return state.paymentHistory;
     },

@@ -93,7 +93,7 @@ const warningText = computed(() => ({
 onMounted(async () => {
   lobStore.fetchLobs();
   await insuredStore.getPaymentHistory(route.params.uid);
-  paymentHistory.value = insuredStore.getPaymentHistory;
+  paymentHistory.value = insuredStore.getPaymentHistoryData;
 });
 
 // Handle Edit Application
