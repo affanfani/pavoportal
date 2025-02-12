@@ -533,7 +533,8 @@ watch(
               applicationData &&
               ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel'].includes(
                 applicationData.status
-              )
+              ) &&
+              applicationData.value.paymentUrl
             "
           >
             <div class="card my-2 mt-4 mb-2">
