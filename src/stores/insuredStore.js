@@ -39,11 +39,9 @@ export const useInsuredStore = defineStore("insured", {
               this.updatePaymentData(calculatedAmountsData);
             }
           }
-          await this.getPaymentHistory(applicationUid);
         })
         .catch(async (e) => {
           this.paymentData = false;
-          await this.getPaymentHistory(applicationUid);
           console.log(e);
         });
       return;
