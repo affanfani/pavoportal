@@ -90,8 +90,10 @@ const warningText = computed(() => ({
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Cancelled due to Non-Payment!</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
 }));
 
-onMounted(() => {
+onMounted(async () => {
   lobStore.fetchLobs();
+  await insuredStore.getPaymentHistory(route.params.uid);
+  paymentHistory.value = insuredStore.getPaymentHistory;
 });
 
 // Handle Edit Application
@@ -203,8 +205,6 @@ watch(
     ) {
       await insuredStore.getPaymentdata(route.params.uid);
       paymentData.value = insuredStore.getApplicationPaymentData;
-      await insuredStore.getPaymentHistory(route.params.uid);
-      paymentHistory.value = insuredStore.getPaymentHistoryData;
     }
 
     if (newValue) {
