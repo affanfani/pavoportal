@@ -134,7 +134,7 @@ const handleEmailFinanceAgreement = async () => {
 
 const handleCopyToClipboard = () => {
   //const data = envURL + "/insured/dashboard/" + route.params.uid; // Replace this with the actual data you want to copy
-  
+
   const data = applicationData.value.paymentUrl
   navigator.clipboard.writeText(data).then(
     () => {
@@ -254,15 +254,12 @@ watch(
       <div v-if="!showStepper">
         <span class="badge rounded-pill status-bg-activated">{{
           statusText["activated"]
-        }}</span>
+          }}</span>
       </div>
       <div v-if="openToEdit" class="float-end xs-text">
         <ul class="list-inline p-0 my-0">
           <li class="list-inline-item">
-            <button
-              @click="handleEditApplication(applicationData.uid)"
-              class="btn btn-link text-white btn-sm"
-            >
+            <button @click="handleEditApplication(applicationData.uid)" class="btn btn-link text-white btn-sm">
               <i class="bi bi-pen"></i>
               Edit Application
             </button>
@@ -278,11 +275,8 @@ watch(
 
       <!-- warning -->
       <div v-if="showWarning" class="row px-3">
-        <div
-          class="alert alert-danger col-lg-12 text-center"
-          role="alert"
-          v-html="warningText[applicationData.status]"
-        ></div>
+        <div class="alert alert-danger col-lg-12 text-center" role="alert" v-html="warningText[applicationData.status]">
+        </div>
       </div>
 
       <div class="row">
@@ -323,10 +317,7 @@ watch(
                 </thead>
 
                 <tbody>
-                  <tr
-                    v-for="policy in policiesNonEndorsement"
-                    :key="policy.uid"
-                  >
+                  <tr v-for="policy in policiesNonEndorsement" :key="policy.uid">
                     <td>{{ policy.effectiveDate }}</td>
                     <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
                   </tr>
@@ -343,12 +334,8 @@ watch(
               <div class="row">
                 <div class="d-flex">
                   <h5 class="card-title subTitle mb-0">Financing Info</h5>
-                  <img
-                    v-if="financeDetails.quoteAccepted"
-                    class="responsive-image ms-auto"
-                    :src="getImageUrl(financeDetails.providerShortName)"
-                    alt="Provider Image"
-                  />
+                  <img v-if="financeDetails.quoteAccepted" class="responsive-image ms-auto"
+                    :src="getImageUrl(financeDetails.providerShortName)" alt="Provider Image" />
                 </div>
 
                 <div v-if="!financeDetails.quoteAccepted">
@@ -363,10 +350,7 @@ watch(
                     {{ applicationData.brokerSignatureEmail }}
                   </p>
                 </div>
-                <div
-                  class="d-flex justify-content-between"
-                  v-if="financeDetails.quoteAccepted"
-                >
+                <div class="d-flex justify-content-between" v-if="financeDetails.quoteAccepted">
                   <ul class="list-unstyled">
                     <li>
                       Amount financed :
@@ -385,37 +369,25 @@ watch(
                       {{ formatCurrency(financeDetails.paymentAmount) }}
                     </li>
                   </ul>
-                  <a
-                    v-if="
-                      ['pendingApproval', 'activated', 'latePayment', 'intentToCancel', 'canceled'].includes(
-                        applicationData.status
-                      )
-                    "
-                    :href="applicationData.pfa_signed"
-                    class="my-3 w-25 text-center"
-                  >
+                  <a v-if="
+                    ['pendingApproval', 'activated', 'latePayment', 'intentToCancel', 'canceled'].includes(
+                      applicationData.status
+                    )
+                  " :href="applicationData.pfa_signed" class="my-3 w-25 text-center">
                     <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="signed PFA" />
                     <p class="text-center btn-link">Signed PFA</p>
                   </a>
-                  <a
-                    v-if="
-                      ['quoteAccepted'].includes(
-                        applicationData.status
-                      )
-                    "
-                    :href="applicationData.quotes[0].pfa"
-                    target="_blank"
-                    class="my-3 w-25 text-center"
-                  >
+                  <a v-if="
+                    ['quoteAccepted'].includes(
+                      applicationData.status
+                    )
+                  " :href="applicationData.quotes[0].pfa" target="_blank" class="my-3 w-25 text-center">
                     <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="PFA" />
                     <p class="text-center btn-link">PFA</p>
                   </a>
                 </div>
 
-                <h6
-                  v-if="financeDetails.quoteAccepted"
-                  class="card-subtitle mb-2 text-body-secondary"
-                >
+                <h6 v-if="financeDetails.quoteAccepted" class="card-subtitle mb-2 text-body-secondary">
                   <small><i>* Does not include endorsements</i></small>
                 </h6>
               </div>
@@ -427,37 +399,25 @@ watch(
 
         <div class="row">
           <div class="col-lg-6">
-            <div
-              class="card my-2 mt-4 mb-2 cardPavo"
-              v-if="
-                applicationData &&
-                !excludedStatuses.includes(applicationData.status)
-              "
-            >
+            <div class="card my-2 mt-4 mb-2 cardPavo" v-if="
+              applicationData &&
+              !excludedStatuses.includes(applicationData.status)
+            ">
               <div class="cardbody">
                 <div class="row align-items-center">
                   <div class="d-flex justify-content-between w-100">
                     <h6 class="subTitle mt-3 ms-3 mb-0">Payment History</h6>
-                    <h6
-                      class="mt-3 me-3 mb-0"
-                      v-if="authStore.isAdmin"
-                      @click="downloadExcelSheet()"
-                      style="
+                    <h6 class="mt-3 me-3 mb-0" v-if="authStore.isAdmin" @click="downloadExcelSheet()" style="
                         cursor: pointer;
                         font-size: 14px;
                         text-decoration: underline;
-                      "
-                    >
-                      <img
-                        src="/download-icon.png"
-                        alt="Download Icon"
-                        style="
+                      ">
+                      <img src="/download-icon.png" alt="Download Icon" style="
                           width: 20px;
                           height: 20px;
                           margin-right: 5px;
                           margin-top: -4px;
-                        "
-                      />
+                        " />
                       Export Ledger
                     </h6>
                   </div>
@@ -501,7 +461,7 @@ watch(
                             :key="payment_history?.uid"
                           >
                             <td>
-                              {{ payment_history?.created_at.split("T")[0] }}
+                              {{ payment_history?.payment_status_date.split("T")[0] }}
                             </td>
                             <td>
                               {{
@@ -515,7 +475,7 @@ watch(
                                 formatCurrency(payment_history?.payment_amount)
                               }}
                             </td>
-                            <td>Processed</td>
+                            <td>{{ payment_history.payment_status }}</td>
                           </tr>
                         </tbody>
                       </table>
@@ -526,13 +486,10 @@ watch(
             </div>
           </div>
 
-          <div
-            :class="
-              applicationData && applicationData.status !== 'quoteAccepted'
-                ? 'col-lg-6'
-                : 'col-lg-12'
-            "
-            v-if="
+          <div :class="applicationData && applicationData.status !== 'quoteAccepted'
+            ? 'col-lg-6'
+            : 'col-lg-12'
+            " v-if="
               applicationData &&
               ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel'].includes(
                 applicationData.status
@@ -545,7 +502,7 @@ watch(
                 <h6 class="subTitle">
                   {{
                     applicationData &&
-                    !excludedStatuses.includes(applicationData.status)
+                      !excludedStatuses.includes(applicationData.status)
                       ? "Payment Link"
                       : "Next Steps"
                   }}
@@ -554,25 +511,17 @@ watch(
                   Click one of the links below so the insured may complete the
                   {{
                     applicationData &&
-                    !excludedStatuses.includes(applicationData.status)
+                      !excludedStatuses.includes(applicationData.status)
                       ? "payments or set up Autopay."
                       : "finance agreement and down payment."
                   }}
                 </p>
                 <div class="d-flex justify-content-start">
-                  <button
-                    type="button"
-                    class="btn btn-primary me-2"
-                    @click="handleEmailFinanceAgreement"
-                  >
+                  <button type="button" class="btn btn-primary me-2" @click="handleEmailFinanceAgreement">
                     <i class="bi bi-send-check-fill"></i> {{ sendEmailText }}
                   </button>
 
-                  <button
-                    type="button"
-                    class="btn btn-light"
-                    @click="handleCopyToClipboard"
-                  >
+                  <button type="button" class="btn btn-light" @click="handleCopyToClipboard">
                     <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
                   </button>
                 </div>
@@ -581,10 +530,7 @@ watch(
           </div>
         </div>
 
-        <h5
-          class="bg-pavogreen p-5 my-4"
-          v-if="applicationData && applicationData?.status === 'quoteAccepted'"
-        >
+        <h5 class="bg-pavogreen p-5 my-4" v-if="applicationData && applicationData?.status === 'quoteAccepted'">
           Your electronic signature has been received. Once the borrower has
           accepted and the down payment has been processed, the finance company
           will fund the loan and the status will be changed to active. If you

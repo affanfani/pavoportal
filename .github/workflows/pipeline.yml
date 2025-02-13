@@ -49,7 +49,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout code
@@ -142,7 +142,11 @@ jobs:
             ${{ runner.os }}-npm-
 
       - name: Install dependencies and build
-        run: npm install npm@latest -g && npm install axios && npm install && npm run build
+        run: |
+          npm install npm@11.0.0 -g
+          npm install axios
+          npm install
+          npm run build
 
       - name: Check and Install AWS CLI
         run: |
