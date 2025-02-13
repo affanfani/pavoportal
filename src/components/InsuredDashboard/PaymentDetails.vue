@@ -9,6 +9,9 @@ import PaymentIssue from "@/components/InsuredDashboard/PaymentIssue.vue";
 import capital from "@/assets/img/capital.png";
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
+import input1 from "@/assets/img/input1.png";
+import siuprem from "@/assets/img/siuprem.png";
+import firstlink from "@/assets/img/firstlink.png";
 import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import { useToastStore } from "@/stores/toastStore";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
@@ -283,6 +286,12 @@ const getImageUrl = (providerShortName) => {
       return stetson;
     case "agile":
       return agile;
+    case "input1":
+      return input1;
+    case "siuprem":
+      return siuprem;
+    case "FIRSTLink":
+      return firstlink;
     default:
       return "";
   }

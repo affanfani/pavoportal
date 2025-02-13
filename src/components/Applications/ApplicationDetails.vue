@@ -1,7 +1,9 @@
 <script setup>
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
+import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { useEmailStore } from "@/stores/emailStore";
 import { useInsuredStore } from "@/stores/insuredStore";
 
@@ -13,13 +15,16 @@ import { findLOB } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { downloadSheet } from "@/utils/sheetMap";
 
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
 
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
 import capital from "@/assets/img/capital.png";
+import input1 from "@/assets/img/input1.png";
+import siuprem from "@/assets/img/siuprem.png";
+import firstlink from "@/assets/img/firstlink.png";
 import signed_pfa from "@/assets/img/signed_pfa.png";
 
 // Loading Stores
@@ -27,6 +32,7 @@ const authStore = useAuthStore();
 const applicationStore = useApplicationStore();
 const emailStore = useEmailStore();
 const insuredStore = useInsuredStore();
+const lobStore = useLineOfBusinessStore();
 
 // load route data
 const route = useRoute();
@@ -43,10 +49,15 @@ const sendEmailText = ref("Send Email to Insured");
 const isSendingEmail = ref(false);
 
 const paymentData = ref(null);
+const paymentHistory = ref(null);
 
 // Get application data
 const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
+);
+
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
 );
 
 // policies non endorsements
@@ -78,6 +89,12 @@ const warningText = computed(() => ({
   canceled:
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Cancelled due to Non-Payment!</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
 }));
+
+onMounted(async () => {
+  lobStore.fetchLobs();
+  await insuredStore.getPaymentHistory(route.params.uid);
+  paymentHistory.value = insuredStore.getPaymentHistoryData;
+});
 
 // Handle Edit Application
 const handleEditApplication = (applicationUid) => {
@@ -151,6 +168,7 @@ const showQuotes = ref(false);
 const showStepper = ref(false);
 const showWarning = ref(false);
 const openToEdit = ref(false);
+const showFiles = ref(false);
 
 const getImageUrl = (providerShortName) => {
   switch (providerShortName) {
@@ -160,6 +178,12 @@ const getImageUrl = (providerShortName) => {
       return stetson;
     case "agile":
       return agile;
+    case "input1":
+      return input1;
+    case "siuprem":
+      return siuprem;
+    case "FIRSTLink":
+      return firstlink;
     default:
       return "";
   }
@@ -190,6 +214,9 @@ watch(
         )
       ) {
         showStepper.value = true;
+      }
+      if (applicationData.value.status !== "created") {
+        showFiles.value = true
       }
       if (
         ["latePayment", "intentToCancel", "canceled"].includes(
@@ -292,7 +319,7 @@ watch(
                 <tbody>
                   <tr v-for="policy in policiesNonEndorsement" :key="policy.uid">
                     <td>{{ policy.effectiveDate }}</td>
-                    <td>{{ findLOB(LOBs, policy.lobUid) }}</td>
+                    <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -397,7 +424,7 @@ watch(
                 </div>
 
                 <div class="card-body card-table">
-                  <div v-if="paymentData?.payment_histories?.length === 0">
+                  <div v-if="paymentHistory?.length === 0">
                     No payments have been made yet
                   </div>
                   <div v-else>
@@ -429,7 +456,10 @@ watch(
                               }}</td>
                             <td>Refunded</td>
                           </tr>
-                          <tr v-for="payment_history in paymentData?.payment_histories" :key="payment_history?.uid">
+                          <tr
+                            v-for="payment_history in paymentHistory"
+                            :key="payment_history?.uid"
+                          >
                             <td>
                               {{ payment_history?.payment_status_date.split("T")[0] }}
                             </td>
@@ -463,8 +493,10 @@ watch(
               applicationData &&
               ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel'].includes(
                 applicationData.status
-              )
-            ">
+              ) &&
+              applicationData.paymentUrl
+            "
+          >
             <div class="card my-2 mt-4 mb-2">
               <div class="card-body">
                 <h6 class="subTitle">
@@ -509,8 +541,15 @@ watch(
   </div>
 
   <!-- Quotes component -->
-  <ApplicationQuotes v-if="showQuotes && applicationData.quotes" :applicationData="applicationData"
-    :financeDetails="financeDetails" @update-finance="handleUpdateFinanceDetails" />
+  <ApplicationQuotes
+    v-if="showQuotes && applicationData.quotes"
+    :applicationData="applicationData"
+    :financeDetails="financeDetails"
+    @update-finance="handleUpdateFinanceDetails"
+  />
+
+  <!-- Files Section -->
+   <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
 </template>
 
 <style scoped>

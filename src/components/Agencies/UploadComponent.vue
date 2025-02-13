@@ -3,29 +3,23 @@ import { ref, computed, onBeforeMount } from "vue";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { useToastStore } from "@/stores/toastStore";
 import { useAgencyStore } from "@/stores/agencyStore";
-
 const fileUploadStore = useFileUploadStore();
 const agencyStore = useAgencyStore();
 const toastStore = useToastStore();
-
 const isLoading = ref(false);
 const isHovered = ref(false);
 const fileInput = ref(null);
-
 onBeforeMount(async () => {
   await agencyStore.getLogoFile();
 });
-
 // Trigger file input click
 const triggerFileInput = () => {
   fileInput.value.click();
 };
-
 // Handle file input change
 const handleFileChange = async (event) => {
   const file = event.target.files[0];
   if (!file) return;
-
   isLoading.value = true;
   try {
     await agencyStore.uploadLogo(file);
@@ -38,7 +32,6 @@ const handleFileChange = async (event) => {
     isLoading.value = false;
   }
 };
-
 // Computed property to get the current logo URL
 const currentImageUrl = computed(() => agencyStore.logo_url);
 </script>
@@ -46,8 +39,8 @@ const currentImageUrl = computed(() => agencyStore.logo_url);
 <template>
   <div class="upload-container">
     <div 
-    class="image-wrapper" v-if="isLoading">
-    <div  class="spinner-border text-success" role="status">
+    class="image-wrapper customized-sizing" v-if="isLoading">
+    <div  class="spinner-border text-success spinner-division" role="status">
       <span class="visually-hidden">Loading...</span>
     </div>
   </div>
@@ -108,10 +101,13 @@ const currentImageUrl = computed(() => agencyStore.logo_url);
 <style scoped>
 .upload-container {
   display: flex;
+  flex-direction: row;
   justify-content: center;
   align-items: center;
 }
-
+.spinner-div{
+  background: transparent;
+}
 .image-wrapper {
   position: relative;
   display: flex;
@@ -124,13 +120,15 @@ const currentImageUrl = computed(() => agencyStore.logo_url);
   transition: border 0.3s ease-in-out;
   background-color: rgb(0, 0, 0, 0.1);
 }
-
-.logo-image {
-  width: 100%;
-  height: 100%;
-  object-fit: scale-down;
+.customized-sizing{
+  height: 91px;
+  width:97px;
 }
-
+.logo-image {
+  width: 350px;
+  height: 80px;
+  object-fit: contain;
+}
 .placeholder {
   /* display: flex; */
   justify-content: center;
@@ -143,11 +141,9 @@ const currentImageUrl = computed(() => agencyStore.logo_url);
   background-color: #e0e0e0;
   cursor: pointer;
 }
-
 .file-input {
   display: none;
 }
-
 .upload-button {
   width: 100%;
   height: 100%;
@@ -167,16 +163,14 @@ const currentImageUrl = computed(() => agencyStore.logo_url);
   align-items: center;
   opacity: 0.7;
   transition: opacity 0.3s ease-in-out;
+  justify-content: center;
 }
-
 .image-wrapper:hover .upload-button {
   opacity: 1;
 }
-
 .upload-button:disabled {
   background-color: rgba(0, 0, 0, 0.4);
 }
-
 .upload-button i {
   margin-right: 5px;
 }

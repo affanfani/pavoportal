@@ -7,6 +7,7 @@ import DataTable from "primevue/datatable";
 import Column from "primevue/column";
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
+import { formatCurrency } from '../../utils/format';
 import GenericLoader from "../Loaders/GenericLoader.vue";
 
 // Loading Stores
@@ -77,7 +78,7 @@ const handleViewDetails = (applicationUid) => {
 };
 
 const lobNames = LOBs.reduce((acc, lob) => {
-  acc[lob.lob_uid] = lob.lob_name;
+  acc[lob.lobUid] = lob.lobName;
   return acc;
 }, {});
 
@@ -134,7 +135,10 @@ onBeforeMount(async () => {
             <template #body="slotProps">
               <ul class="detail-list">
                 <li>
-                  {{ slotProps.data.premium !== undefined ? `$${slotProps.data.premium}` : 'No Premium Available' }}
+                  {{
+                    slotProps.data.premium !== undefined ? `${formatCurrency(slotProps.data.premium)}`
+                      : 'No Premium Available'
+                  }}
                 </li>
               </ul>
             </template>

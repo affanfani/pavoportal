@@ -107,6 +107,7 @@ export const useAgencyStore = defineStore("agency", {
         toastStore.showToastNotification("Logo upload failed!", "Failed to uplaod logo for this agency");
       }
     },
+
   },
 
   getters: {

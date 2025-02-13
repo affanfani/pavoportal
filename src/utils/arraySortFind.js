@@ -1,6 +1,6 @@
 // Sort Alphabetically Line of Business
 export function sortLOBs(LOBs) {
-  return [...LOBs].sort((a, b) => a.lob_name.localeCompare(b.lob_name));
+  return [...LOBs].sort((a, b) => a.lobName.localeCompare(b.lobName));
 }
 
 // Sort Alphabetically Carriers
@@ -62,6 +62,6 @@ export function findCarrier(Carriers, uid) {
 
 // Find LOBs Uid and display Name
 export function findLOB(LOBs, uid) {
-  const found = LOBs.find((item) => item.lob_uid === uid);
-  return found.lob_name;
+  const found = LOBs.find((item) => item.lobUid === uid);
+  return found.lobName;
 }
