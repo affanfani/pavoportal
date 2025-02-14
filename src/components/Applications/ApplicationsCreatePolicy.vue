@@ -281,7 +281,6 @@ watch(() => intermediaryName, (newName) => {
     intermediariesStore.localIntermediaryName = newName;
   }
 });
-
 // handle input
 const handleInput = async (idx, type) => {
   if (type === "wholesaler") {
