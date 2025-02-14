@@ -178,8 +178,126 @@ function onSubmit(formData) {
   }
 }
 
-const handleInput = (idx) => {
-  getAddressByRef(gAddressRefs.value[idx], `wholesaleraddress_${idx}`);
+const carrierName = ref([]);
+watch(() => carrierName, (newName) => {
+  if (newName) {
+    carrierStore.localCarrierName = newName;
+  }
+});
+
+const intermediaryName = ref([]);
+watch(() => intermediaryName, (newName) => {
+  if (newName) {
+    intermediariesStore.localIntermediaryName = newName;
+  }
+});
+// handle input
+const handleInput = async (idx, type) => {
+  if (type === "wholesaler") {
+    await getAddressByRef(gAddressRefs.value[idx], `wholesaleraddress_${idx}`, intermediariesStore, idx);
+    intermediariesStore.addIntermediary(null, idx);
+  } else if (type === "carrier") {
+    await getAddressByRef(cAddressRefs.value[idx], `carrieraddress_${idx}`, carrierStore, idx);
+    carrierStore.addCarrier(null, idx);
+  }
+};
+
+// Reactive array to store filtered carriers
+const filteredCarriers = ref([]);
+
+// Get carriers data
+const localCarriers = computed(
+  () => carrierStore.getLocalCarrier
+)
+
+// Get carriers data
+const localCarrierName = computed(
+  () => carrierStore.getLocalCarrierName
+)
+
+// Method to filter carriers based on user input
+const filterCarriers = (idx) => {
+  const input = carrierStore.localCarrierName[idx];
+  if (input) {
+    filteredCarriers.value = carrierStore.getLocalCarrier.filter(carrier => {
+      return carrier?.name?.toLowerCase().includes(input.toLowerCase()) || false;
+    });
+  } else {
+    filteredCarriers.value = [];
+  }
+};
+
+// Method to handle selecting a carrier from the suggestions list
+const selectCarrier = (e, carrier, idx) => {
+  e.preventDefault();
+  // Check if cAddressRefs[idx] exists, otherwise create an entry for it
+  if (!cAddressRefs.value[idx]) {
+    cAddressRefs.value[idx] = {
+      cAddressAutocomplete: "",
+      cAddress: "",
+      cAddressCity: "",
+      cAddressState: "",
+      cAddressZip: ""
+    };
+  }
+
+  // Update the selected carrier details
+  carrierStore.localCarrierName[idx] = carrier.name;
+  cAddressRefs.value[idx].cAddressAutocomplete = carrier.address.address1;
+  cAddressRefs.value[idx].cAddress = carrier.address.rawAddress;
+  cAddressRefs.value[idx].cAddressCity = carrier.address.city;
+  cAddressRefs.value[idx].cAddressState = carrier.address.state;
+  cAddressRefs.value[idx].cAddressZip = carrier.address.zip;
+  filteredCarriers.value = [];
+};
+
+//filter for intermedries
+const filteredIntermediaries = ref([]);
+
+// Get intermediary data
+const localIntermediaries = computed(
+  () => intermediariesStore.getLocalIntermediaries
+)
+
+// Get intermediary data
+const localIntermediaryName = computed(
+  () => intermediariesStore.getLocalIntermediaryName
+)
+
+// Method to filter intermediary based on user input
+const filterIntermediaries = (idx) => {
+  const input = intermediariesStore.localIntermediaryName[idx];
+  if (input) {
+    filteredIntermediaries.value = intermediariesStore.getLocalIntermediaries.filter(intermediary => {
+      return intermediary?.name?.toLowerCase().includes(input.toLowerCase()) || false;
+    });
+  } else {
+    filteredIntermediaries.value = [];
+  }
+};
+
+// Method to handle selecting a intermediary from the suggestions list
+const selectIntermediary = (e, intermediary, idx) => {
+  e.preventDefault();
+  // Check if cAddressRefs[idx] exists, otherwise create an entry for it
+  if (!gAddressRefs.value[idx]) {
+  gAddressRefs.value[idx] = {
+      gAddressAutocomplete: "",
+      gAddress: "",
+      gAddressCity: "",
+      gAddressState: "",
+      gAddressZip: ""
+    };
+  }
+
+  // Update the selected Intermediary details
+  intermediariesStore.localIntermediaryName[idx] = intermediary.name;
+  gAddressRefs.value[idx].gAddressAutocomplete = intermediary.address.address1;
+  gAddressRefs.value[idx].gAddress = intermediary.address.rawAddress;
+  gAddressRefs.value[idx].gAddressCity = intermediary.address.city;
+  gAddressRefs.value[idx].gAddressState = intermediary.address.state;
+  gAddressRefs.value[idx].gAddressZip = intermediary.address.zip;
+  filteredIntermediaries.value = [];
 };
 
 const feesDisplayStructure = {
