@@ -46,6 +46,20 @@ const lineOfBusiness = computed(
 const carriers = computed(
   () => carriersStore.getCarriers
 )
+
+const isFocused = ref({});
+
+const onFocus = (idx) => {
+  isFocused.value[idx] = true;
+};
+
+const onBlur = (idx) => {
+  setTimeout(() => {
+    // Delay blur event to avoid closing the dropdown immediately after click
+    isFocused.value[idx] = false;
+  }, 100);
+};
+
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 const gAddressRefs = ref([{
@@ -57,6 +71,7 @@ const gAddressRefs = ref([{
 
 const cAddressRefs = ref([{
   cAddressAutocomplete: "",
+  cAddress: "",
   cAddressCity: "",
   cAddressState: "",
   cAddressZip: ""
@@ -114,10 +129,20 @@ const schema = yup.object().shape({
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.mixed().label("Policy Premium"),
         carrierUid: yup.string().required("Invalid Insurance Company").label("Insurance Company"),
+        carrier: yup.object().when("carrierUid", {
+          is: "1",
+          then: () => carrierDetailsSchema,
+          otherwise: () => defaultCarrierDetailsSchema,
+        }),
         intermediaryUid: yup
           .string()
           .required("Invalid Wholesaler Or General Agent")
           .label("Wholesaler Or General Agent"),
+        intermediary: yup.object().when("intermediaryUid", {
+          is: "1",
+          then: () => wholesalerDetailsSchema,
+          otherwise: () => defaultWholesalerDetailsSchema,
+        }),
         fees: yup.object({
           policyFee: yup.mixed().label("Policy Fees"),
           taxStampFee: yup.mixed().label("Taxes"),
@@ -239,6 +264,13 @@ const handleInput = (idx, value) => {
   );
 }
 
+const carrierName = ref([]);
+watch(() => carrierName, (newName) => {
+  if (newName) {
+    carriersStore.localCarrierName = newName;
+  }
+});
+
 const carrierHandleInput = (idx, value) => {
   carrierUid.value[idx] = value
 
@@ -253,9 +285,61 @@ const carrierHandleInput = (idx, value) => {
 
   getAddressByRef(
     cAddressRefs.value[idx],
-    `carrieraddress_${idx}`
+    `carrieraddress_${idx}`,
+    carriersStore,
+    idx
   );
+  carriersStore.addCarrier(null, idx);
 }
+// Reactive array to store filtered carriers
+const filteredCarriers = ref([]);
+
+// Get carriers data
+const localCarriers = computed(
+  () => carriersStore.getLocalCarrier
+)
+
+// Get carriers data
+const localCarrierName = computed(
+  () => carriersStore.getLocalCarrierName
+)
+
+// Method to filter carriers based on user input
+const filterCarriers = (idx) => {
+  const input = carriersStore.localCarrierName[idx];
+  if (input) {
+    filteredCarriers.value = carriersStore.getLocalCarrier.filter(carrier => {
+      return carrier?.name?.toLowerCase().includes(input.toLowerCase()) || false;
+    });
+  } else {
+    filteredCarriers.value = [];
+  }
+};
+
+// Method to handle selecting a carrier from the suggestions list
+const selectCarrier = (e, carrier, idx) => {
+  e.preventDefault();
+  console.log("Setting carrier");
+  // Check if cAddressRefs[idx] exists, otherwise create an entry for it
+  if (!cAddressRefs.value[idx]) {
+    cAddressRefs.value[idx] = {
+      cAddressAutocomplete: "",
+      cAddress: "",
+      cAddressCity: "",
+      cAddressState: "",
+      cAddressZip: ""
+    };
+  }
+
+  // Update the selected carrier details
+  carriersStore.localCarrierName[idx] = carrier.name;
+  cAddressRefs.value[idx].cAddressAutocomplete = carrier.address.address1;
+  cAddressRefs.value[idx].cAddress = carrier.address.rawAddress;
+  cAddressRefs.value[idx].cAddressCity = carrier.address.city;
+  cAddressRefs.value[idx].cAddressState = carrier.address.state;
+  cAddressRefs.value[idx].cAddressZip = carrier.address.zip;
+  filteredCarriers.value = [];
+};
 
 const feesDisplayStructure = {
   premium: "",
@@ -300,6 +384,7 @@ const handlePush = (pushFn) => {
 const handleRemove = (idx, removeFn) => {
   removeFn(idx);
   [gAddressRefs, cAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages].forEach((array) => array.value.splice(idx, 1));
+  carriersStore.removeCarrier(idx);
 }
 
 const showWarningList = ref([false]);
@@ -322,7 +407,7 @@ const handleDateInput = (event, idx) => {
 
 const initialData = ref({});
 const wholeSalerUid = ref([])
-const carrierUid = ref({})
+const carrierUid = ref([])
 // Watch for changes in policies
 watch(
   () => currentApplication.value?.policies,
@@ -333,7 +418,7 @@ watch(
       }
       feeDisplayValues.value = []
       wholeSalerUid.value = []
-      carrierUid.value = {}
+      carrierUid.value = []
       lastUpdated.value = []
       feeState.value = []
       newPolicies.forEach((policy) => {
@@ -482,15 +567,25 @@ watch(
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].carrier.name`" :id="`carrierName_${idx}`"
-                        class="form-control" placeholder="Insurance Company" />
+                        class="form-control" placeholder="Insurance Company"
+                        v-model="carriersStore.localCarrierName[idx]" @input="filterCarriers(idx)" @focus="onFocus(idx)"
+                        @blur="onBlur(idx)" autocomplete="off" />
                       <label :for="`carrierName_${idx}`" class="custom-floating-label">Insurance Company</label>
+                    </div>
+                    <!-- Display filtered carriers in dropdown -->
+                    <div v-show="isFocused[idx] && filteredCarriers?.length" class="dropdown-menu show mt-2 ">
+                      <div v-for="carrier in filteredCarriers" :key="carrier.uid" class="dropdown-item"
+                        @click="(e) => selectCarrier(e, carrier, idx)">
+                        {{ carrier.name }}
+                      </div>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.name`" />
                   </div>
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].carrier.address.address1`"
-                        :id="`carrieraddress_${idx}`" class="form-control" placeholder="Address" />
+                        :id="`carrieraddress_${idx}`" class="form-control" placeholder="Address"
+                        v-model="cAddressRefs[idx].cAddress" />
                       <label :for="`cAddressAutocomplete`" class="custom-floating-label">Address</label>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.address.address1`" />
@@ -632,11 +727,8 @@ watch(
                   <div class="input-group">
                     <div class="form-floating">
                       <Field type="number" :name="`policies[${idx}].minimumEarnedPercent`"
-                        :id="`minimumEarnedPercent_${idx}`"
-                        class="form-control" 
-                        v-model="mepValues[idx]"
-                        @blur="handleEmptyInput(idx)"
-                        placeholder />
+                        :id="`minimumEarnedPercent_${idx}`" class="form-control" v-model="mepValues[idx]"
+                        @blur="handleEmptyInput(idx)" placeholder />
                       <label :for="`minimumEarnedPercent_${idx}`">Minimum Earned Premium</label>
                     </div>
                     <span class="input-group-text">%</span>
@@ -702,5 +794,31 @@ watch(
 .custom-floating-label {
   color: rgba(var(--bs-body-color-rgb), .65);
   transform: scale(.85) translateY(-.5rem) translateX(.15rem);
+}
+
+.dropdown-menu{
+  position: absolute;
+  z-index: 1000;
+  background: #fff;
+  border: 1px solid #ccc;
+  padding: 0;
+  margin: 0;
+  max-height: 200px;
+  overflow-y: auto;
+  width: 22%;
+}
+.dropdown-item {
+  padding: 0.5rem;
+  cursor: pointer;
+  font-size: 12px;
+}
+.dropdown-item:hover {
+  background: #f0f0f0;
+  color: black;
+}
+.dropdown-menu[style*="display: block"] {
+  display: block;
+  opacity: 1;
+  transition: opacity 0.3s ease;
 }
 </style>

@@ -1,7 +1,7 @@
 <!-- @format -->
 
 <script setup>
-import { computed, onBeforeMount, ref } from "vue";
+import { computed, onBeforeMount, ref, watch } from "vue";
 import UsaStates from "@/assets/json/US-states.json";
 import Carriers from "@/assets/json/carriers.json";
 import { getAddressByRef } from "@/utils/addressAutocomplete";
@@ -26,6 +26,7 @@ const lobStore = useLineOfBusinessStore();
 // Fetch intermediariesm and LOBs on component mount
 onBeforeMount(() => {
   intermediariesStore.fetchIntermediaries();
+  carriersStore.fetchCarriers()
   lobStore.fetchLobs();
 });
 
@@ -41,6 +42,19 @@ const lineOfBusiness = computed(
 const carriers = computed(
   () => carriersStore.getCarriers
 )
+
+const isFocused = ref({});
+
+const onFocus = (idx) => {
+  isFocused.value[idx] = true;
+};
+
+const onBlur = (idx) => {
+  setTimeout(() => {
+    // Delay blur event to avoid closing the dropdown immediately after click
+    isFocused.value[idx] = false;
+  }, 100);
+};
 
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
@@ -97,6 +111,7 @@ const gAddressRefs = ref([{
 
 const cAddressRefs = ref([{
   cAddressAutocomplete: "",
+  cAddress: "",
   cAddressCity: "",
   cAddressState: "",
   cAddressZip: ""
@@ -224,12 +239,70 @@ function onSubmit(formData) {
   }
 }
 
-const handleInput = (idx, type) => {
-  if (type === "wholesaler") {
-    getAddressByRef(gAddressRefs.value[idx], `wholesaleraddress_${idx}`);
-  } else if (type === "carrier") {
-    getAddressByRef(cAddressRefs.value[idx], `carrieraddress_${idx}`);
+const carrierName = ref([]);
+watch(() => carrierName, (newName) => {
+  if (newName) {
+    carriersStore.localCarrierName = newName;
   }
+});
+
+// handle input
+const handleInput = async (idx, type) => {
+  if (type === "wholesaler") {
+    await getAddressByRef(gAddressRefs.value[idx], `wholesaleraddress_${idx}`);
+  } else if (type === "carrier") {
+    await getAddressByRef(cAddressRefs.value[idx], `carrieraddress_${idx}`, carriersStore, idx);
+    carriersStore.addCarrier(null, idx);
+  }
+};
+
+// Reactive array to store filtered carriers
+const filteredCarriers = ref([]);
+
+// Get carriers data
+const localCarriers = computed(
+  () => carriersStore.getLocalCarrier
+)
+
+// Get carriers data
+const localCarrierName = computed(
+  () => carriersStore.getLocalCarrierName
+)
+
+// Method to filter carriers based on user input
+const filterCarriers = (idx) => {
+  const input = carriersStore.localCarrierName[idx];
+  if (input) {
+    filteredCarriers.value = carriersStore.getLocalCarrier.filter(carrier => {
+      return carrier?.name?.toLowerCase().includes(input.toLowerCase()) || false;
+    });
+  } else {
+    filteredCarriers.value = [];
+  }
+};
+
+// Method to handle selecting a carrier from the suggestions list
+const selectCarrier = (e, carrier, idx) => {
+  e.preventDefault();
+  // Check if cAddressRefs[idx] exists, otherwise create an entry for it
+  if (!cAddressRefs.value[idx]) {
+    cAddressRefs.value[idx] = {
+      cAddressAutocomplete: "",
+      cAddress: "",
+      cAddressCity: "",
+      cAddressState: "",
+      cAddressZip: ""
+    };
+  }
+
+  // Update the selected carrier details
+  carriersStore.localCarrierName[idx] = carrier.name;
+  cAddressRefs.value[idx].cAddressAutocomplete = carrier.address.address1;
+  cAddressRefs.value[idx].cAddress = carrier.address.rawAddress;
+  cAddressRefs.value[idx].cAddressCity = carrier.address.city;
+  cAddressRefs.value[idx].cAddressState = carrier.address.state;
+  cAddressRefs.value[idx].cAddressZip = carrier.address.zip;
+  filteredCarriers.value = [];
 };
 
 const feesDisplayStructure = {
@@ -294,6 +367,7 @@ const handlePush = (pushFn) => {
 const handleRemove = (idx, removeFn) => {
   removeFn(idx);
   [gAddressRefs, cAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages].forEach((array) => array.value.splice(idx, 1));
+  carriersStore.removeCarrier(idx);
 }
 
 const handleAmountInput = (event, idx, feeType) => {
@@ -353,7 +427,7 @@ const handleDateInput = (event, idx) => {
   <div>
     <Form @submit="onSubmit" :initial-values="initialData" :validation-schema="schema">
       <FieldArray name="policies" v-slot="{ fields, push, remove }">
-        <fieldset class="InputGroup" v-for="(field, idx) in fields" :key="field.key">
+        <fieldset class="InputGroup" v-for="(field, idx) in fields" :key="idx">
           <div class="card mb-4 cardPavo boxShadow">
             <div class="card-header">
               <div class="float-start">Policy {{ idx + 1 }}</div>
@@ -457,8 +531,17 @@ const handleDateInput = (event, idx) => {
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].carrier.name`" :id="`carrierName_${idx}`"
-                        class="form-control" placeholder="Insurance Company" />
-                      <label :for="`carrierName_${idx}`" class="custom-floating-label">Insurance Company</label>
+                        class="form-control" placeholder="Insurance Company"
+                        v-model="carriersStore.localCarrierName[idx]" @input="filterCarriers(idx)" @focus="onFocus(idx)"
+                        @blur="onBlur(idx)" autocomplete="off" />
+                      <label :for=" `carrierName_${idx}`" class="custom-floating-label">Insurance Company</label>
+                    </div>
+                    <!-- Display filtered carriers in dropdown -->
+                    <div v-show="isFocused[idx] && filteredCarriers?.length" class="dropdown-menu show mt-2 ">
+                      <div v-for="carrier in filteredCarriers" :key="carrier.uid" class="dropdown-item"
+                        @click="(e) => selectCarrier(e, carrier, idx)">
+                        {{ carrier.name }}
+                      </div>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.name`" />
                   </div>
@@ -466,7 +549,8 @@ const handleDateInput = (event, idx) => {
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].carrier.address.address1`"
-                        :id="`carrieraddress_${idx}`" class="form-control" placeholder="Address" />
+                        :id="`carrieraddress_${idx}`" class="form-control" placeholder="Address"
+                        v-model="cAddressRefs[idx].cAddress" />
                       <label :for="`cAddressAutocomplete`" class="custom-floating-label">Address</label>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.address.address1`" />
@@ -607,11 +691,8 @@ const handleDateInput = (event, idx) => {
                   <div class="input-group">
                     <div class="form-floating">
                       <Field type="number" :name="`policies[${idx}].minimumEarnedPercent`"
-                        :id="`minimumEarnedPercent_${idx}`"
-                        class="form-control" 
-                        v-model="mepValues[idx]"
-                        @blur="handleEmptyInput(idx)"
-                        placeholder />
+                        :id="`minimumEarnedPercent_${idx}`" class="form-control" v-model="mepValues[idx]"
+                        @blur="handleEmptyInput(idx)" placeholder />
                       <label :for="`minimumEarnedPercent_${idx}`">Minimum Earned Premium</label>
                     </div>
                     <span class="input-group-text">%</span>
@@ -663,5 +744,34 @@ const handleDateInput = (event, idx) => {
 .custom-floating-label {
   color: rgba(var(--bs-body-color-rgb), .65);
   transform: scale(.85) translateY(-.5rem) translateX(.15rem);
+}
+
+.dropdown-menu {
+  position: absolute;
+  z-index: 1000;
+  background: #fff;
+  border: 1px solid #ccc;
+  padding: 0;
+  margin: 0;
+  max-height: 200px;
+  overflow-y: auto;
+  width: 22%;
+}
+
+.dropdown-item {
+  padding: 0.5rem;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.dropdown-item:hover {
+  background: #f0f0f0;
+  color: black;
+}
+
+.dropdown-menu[style*="display: block"] {
+  display: block;
+  opacity: 1;
+  transition: opacity 0.3s ease;
 }
 </style>
