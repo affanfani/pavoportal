@@ -69,6 +69,8 @@ export async function getAddressByRef(ref, id, carriersStore, index) {
     console.log("called")
     const place = autocomplete.getPlace();
     const parsedAddress = parseAddress(place.address_components);
+
+    ref.gAddress = place.formatted_address;
     ref.gAddressAutocomplete =
       parsedAddress.street_number + " " + parsedAddress.address;
     ref.gAddressCity = parsedAddress.city;
@@ -84,15 +86,26 @@ export async function getAddressByRef(ref, id, carriersStore, index) {
 
 
     if (carriersStore && index >= 0) {
-      const newAddress = {
-        address1: parsedAddress.street_number + " " + parsedAddress.address,
-        rawAddress: ref.cAddress,
-        city: parsedAddress.city,
-        state: parsedAddress.state,
-        zip: parsedAddress.zip,
-      };
-
-      carriersStore.setCarrierAddress(newAddress, index);
+      
+      if (carriersStore.$id === "carrier") {
+        const newAddress = {
+          address1: parsedAddress.street_number + " " + parsedAddress.address,
+          rawAddress: ref.cAddress,
+          city: parsedAddress.city,
+          state: parsedAddress.state,
+          zip: parsedAddress.zip,
+        };
+        carriersStore.setCarrierAddress(newAddress, index);
+      } else if (carriersStore.$id === "intermediary") {
+        const newAddress = {
+          address1: parsedAddress.street_number + " " + parsedAddress.address,
+          rawAddress: ref.gAddress,
+          city: parsedAddress.city,
+          state: parsedAddress.state,
+          zip: parsedAddress.zip,
+        };
+        carriersStore.setIntermediaryAddress(newAddress, index);
+      }
     }
   });
 }
