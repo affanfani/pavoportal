@@ -479,7 +479,7 @@ watch(
       }
       feeDisplayValues.value = []
       wholeSalerUid.value = []
-      carrierUid.value = {}
+      carrierUid.value = []
       lastUpdated.value = []
       feeState.value = []
       newPolicies.forEach((policy) => {
