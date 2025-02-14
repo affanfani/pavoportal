@@ -480,7 +480,7 @@ watch(
                         </thead>
                         <tbody>
                           <tr v-if="paymentData?.application_uid == 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8'">
-                            <td>2024-11-04</td>
+                            <td>04-11-2024</td>
                             <td><span>Down Payment</span></td>
                             <td>{{
                               formatCurrency(11750.59)
@@ -489,7 +489,7 @@ watch(
                           </tr>
 
                           <tr v-if="paymentData?.application_uid == 'app_2oFtM95NCkadsS1U70XoPeHMOKm'">
-                            <td>2024-11-07</td>
+                            <td>07-11-2024</td>
                             <td><span>Down Payment</span></td>
                             <td>{{
                               formatCurrency(2777.18)
@@ -501,7 +501,7 @@ watch(
                             :key="payment_history?.uid"
                           >
                             <td>
-                              {{ payment_history?.created_at.split("T")[0] }}
+                              {{new Date(payment_history?.created_at).toLocaleDateString("en-US")}}
                             </td>
                             <td>
                               {{

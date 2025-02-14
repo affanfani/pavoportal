@@ -340,7 +340,7 @@ onMounted(async () => {
                 formatCurrency(customPaymentData.monthlyAmount.amount) }}</h3>
               <h3 v-else>{{
                 formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
-              <p><b>Due Date: {{ paymentData.monthlyDueDate }}</b></p>
+              <p><b>Due Date:{{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</b></p>
               <div class="d-flex gap-4">
                 <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
@@ -372,7 +372,7 @@ onMounted(async () => {
               <p>
                 <b>Due Date: 
                   <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0">Now</span>
-                  <span v-else>{{ paymentData.monthlyDueDate }}</span>
+                  <span v-else>{{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</span>
                 </b>
                 <br>
                 <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0"> of which {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{ paymentData.monthlyDueDate }}</span>
@@ -426,7 +426,7 @@ onMounted(async () => {
                 formatCurrency(customPaymentData.payment_details.amount) }}</h3>
               <h3 v-else>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h3>
-              <p><b>Due Date: {{ paymentData.monthlyDueDate }}</b></p>
+              <p><b>Due Date:  {{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</b></p>
               <button v-if="paymentData.payment_details.number_of_monthly_payments_past_due > 1" @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
               </button>
@@ -470,7 +470,7 @@ onMounted(async () => {
 
                   <tbody>
                     <tr v-if="paymentData.application_uid == 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8'">
-                  <td>04-11-2024    </td>
+                      <td>11-04-2024</td>
                       <td><span>Down Payment</span></td>
                       <td>{{
                         formatCurrency(11750.59)
@@ -479,7 +479,7 @@ onMounted(async () => {
                     </tr>
 
                     <tr v-if="paymentData.application_uid == 'app_2oFtM95NCkadsS1U70XoPeHMOKm'">
-                      <td>07-11-2024</td>
+                      <td>11-07-2024</td>
                       <td><span>Down Payment</span></td>
                       <td>{{
                         formatCurrency(2777.18)
@@ -488,7 +488,7 @@ onMounted(async () => {
                     </tr>
                     
                     <tr v-for="payment_history in paymentData.payment_histories" :key="payment_history.uid">
-                      <td>{{ payment_history.created_at.split('T')[0] }}</td>
+                      <td>{{ new Date(payment_history.created_at).toLocaleDateString("en-US") }}</td>
                       <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
                       <td v-else>Monthly Payment</td>
                       <td>{{
