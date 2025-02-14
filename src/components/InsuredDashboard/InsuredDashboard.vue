@@ -179,7 +179,7 @@ onMounted(async () => {
 
                   <tbody>
                     <tr v-for="policy in policiesNonEndorsement" :key="policy.uid">
-                      <td>{{ policy.effectiveDate }}</td>
+                      <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US")}} </td>
                       <td>{{ findLOB(LOBs, policy.lobUid) }}</td>
                     </tr>
                   </tbody>
@@ -313,7 +313,7 @@ onMounted(async () => {
               </div>
               <p>
                 <div class="mb-2"><b>Due Date: Now</b></div>
-                <span>Monthly payment of {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{ paymentData.monthlyDueDate }}</span>
+                <span>Monthly payment of {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US")}}</span>
               </p>
               <p></p>
               <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
@@ -470,7 +470,7 @@ onMounted(async () => {
 
                   <tbody>
                     <tr v-if="paymentData.application_uid == 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8'">
-                      <td>2024-11-04</td>
+                  <td>04-11-2024    </td>
                       <td><span>Down Payment</span></td>
                       <td>{{
                         formatCurrency(11750.59)
@@ -479,7 +479,7 @@ onMounted(async () => {
                     </tr>
 
                     <tr v-if="paymentData.application_uid == 'app_2oFtM95NCkadsS1U70XoPeHMOKm'">
-                      <td>2024-11-07</td>
+                      <td>07-11-2024</td>
                       <td><span>Down Payment</span></td>
                       <td>{{
                         formatCurrency(2777.18)

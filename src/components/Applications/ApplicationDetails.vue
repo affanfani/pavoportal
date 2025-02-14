@@ -327,7 +327,7 @@ watch(
                     v-for="policy in policiesNonEndorsement"
                     :key="policy.uid"
                   >
-                    <td>{{ policy.effectiveDate }}</td>
+                    <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US")}}</td>
                     <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
                   </tr>
                 </tbody>
