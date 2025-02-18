@@ -53,6 +53,7 @@ const isSendingEmail = ref(false);
 
 const paymentData = ref(null);
 const paidBy = ref(null); 
+const paymentHistory = ref(null);
 
 // Get application data
 const applicationData = computed(
@@ -93,8 +94,10 @@ const warningText = computed(() => ({
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Cancelled due to Non-Payment!</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
 }));
 
-onMounted(() => {
+onMounted(async () => {
   lobStore.fetchLobs();
+  await insuredStore.getPaymentHistory(route.params.uid);
+  paymentHistory.value = insuredStore.getPaymentHistoryData;
 });
 
 // Handle Edit Application
@@ -498,7 +501,7 @@ watch(
                 </div>
 
                 <div class="card-body card-table">
-                  <div v-if="paymentData?.payment_histories?.length === 0">
+                  <div v-if="paymentHistory?.length === 0">
                     No payments have been made yet
                   </div>
                   <div v-else>
@@ -531,7 +534,7 @@ watch(
                             <td>Refunded</td>
                           </tr>
                           <tr
-                            v-for="payment_history in paymentData?.payment_histories"
+                            v-for="payment_history in paymentHistory"
                             :key="payment_history?.uid"
                           >
                             <td>
@@ -570,7 +573,8 @@ watch(
                 applicationData &&
                 ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel'].includes(
                   applicationData.status
-                )
+                ) &&
+              applicationData.paymentUrl
               "
             >
               <div class="card my-2 flex-fill">
