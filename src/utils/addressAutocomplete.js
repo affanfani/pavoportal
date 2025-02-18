@@ -41,7 +41,7 @@ export async function getAddress(
   });
 }
 
-export async function getAddressByRef(ref, id, carriersStore, index) {
+export async function getAddressByRef(ref, id, carrierStore, index) {
   // Set API key and API version
   const loader = new Loader({
     apiKey: "AIzaSyCm3qJQgPhsoX55IT55CTgjJQ_7h-W6Buk",
@@ -84,9 +84,9 @@ export async function getAddressByRef(ref, id, carriersStore, index) {
     ref.cAddressZip = parsedAddress.zip;
 
 
-    if (carriersStore && index >= 0) {
+    if (carrierStore && index >= 0) {
 
-      if (carriersStore.$id === "carrier") {
+      if (carrierStore.$id === "carrier") {
         const newAddress = {
           address1: parsedAddress.street_number + " " + parsedAddress.address,
           rawAddress: ref.cAddress,
@@ -94,8 +94,8 @@ export async function getAddressByRef(ref, id, carriersStore, index) {
           state: parsedAddress.state,
           zip: parsedAddress.zip,
         };
-        carriersStore.setCarrierAddress(newAddress, index);
-      } else if (carriersStore.$id === "intermediary") {
+        carrierStore.setCarrierAddress(newAddress, index);
+      } else if (carrierStore.$id === "intermediary") {
         const newAddress = {
           address1: parsedAddress.street_number + " " + parsedAddress.address,
           rawAddress: ref.gAddress,
@@ -103,7 +103,7 @@ export async function getAddressByRef(ref, id, carriersStore, index) {
           state: parsedAddress.state,
           zip: parsedAddress.zip,
         };
-        carriersStore.setIntermediaryAddress(newAddress, index);
+        carrierStore.setIntermediaryAddress(newAddress, index);
       }
     }
   });
