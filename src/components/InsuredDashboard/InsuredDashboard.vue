@@ -185,7 +185,7 @@ watch(
 
                   <tbody>
                     <tr v-for="policy in policiesNonEndorsement" :key="policy.uid">
-                      <td>{{ policy.effectiveDate }}</td>
+                      <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US")}} </td>
                       <td>{{ findLOB(LOBs, policy.lobUid) }}</td>
                     </tr>
                   </tbody>
@@ -315,9 +315,8 @@ watch(
                 <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
               </div>
               <p>
-              <div class="mb-2"><b>Due Date: Now</b></div>
-              <span>Monthly payment of {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{
-                paymentData.monthlyDueDate }}</span>
+                <div class="mb-2"><b>Due Date: Now</b></div>
+                <span>Monthly payment of {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US")}}</span>
               </p>
               <p></p>
               <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
@@ -344,7 +343,7 @@ watch(
                 formatCurrency(customPaymentData.monthlyAmount.amount) }}</h3>
               <h3 v-else>{{
                 formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
-              <p><b>Due Date: {{ paymentData.monthlyDueDate }}</b></p>
+              <p><b>Due Date:{{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</b></p>
               <div class="d-flex gap-4">
                 <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
@@ -376,7 +375,7 @@ watch(
               <p>
                 <b>Due Date:
                   <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0">Now</span>
-                  <span v-else>{{ paymentData.monthlyDueDate }}</span>
+                  <span v-else>{{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</span>
                 </b>
                 <br>
                 <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0"> of which {{
@@ -431,7 +430,7 @@ watch(
                 formatCurrency(customPaymentData.payment_details.amount) }}</h3>
               <h3 v-else>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h3>
-              <p><b>Due Date: {{ paymentData.monthlyDueDate }}</b></p>
+              <p><b>Due Date:  {{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</b></p>
               <button v-if="paymentData.payment_details.number_of_monthly_payments_past_due > 1" @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
               </button>
@@ -476,7 +475,7 @@ watch(
 
                   <tbody>
                     <tr v-if="paymentData.application_uid == 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8'">
-                      <td>2024-11-04</td>
+                      <td>11-04-2024</td>
                       <td><span>Down Payment</span></td>
                       <td>{{
                         formatCurrency(11750.59)
@@ -485,7 +484,7 @@ watch(
                     </tr>
 
                     <tr v-if="paymentData.application_uid == 'app_2oFtM95NCkadsS1U70XoPeHMOKm'">
-                      <td>2024-11-07</td>
+                      <td>11-07-2024</td>
                       <td><span>Down Payment</span></td>
                       <td>{{
                         formatCurrency(2777.18)
@@ -494,7 +493,7 @@ watch(
                     </tr>
 
                     <tr v-for="payment_history in paymentData.payment_histories" :key="payment_history.uid">
-                      <td>{{ payment_history.payment_status_date.split('T')[0] }}</td>
+                      <td>{{ new Date(payment_history.payment_status_date).toLocaleDateString("en-US") }}</td>
                       <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
                           v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
                       <td v-else>Monthly Payment</td>
