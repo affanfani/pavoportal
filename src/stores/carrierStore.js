@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import axios from "axios";
 import { useAuthStore } from "@/stores/authStore";
 
-export const useCarriersStore = defineStore("carrier", {
+export const useCarrierStore = defineStore("carrier", {
   state: () => ({
     localCarrier: [],
     carriers: [],
