@@ -7,6 +7,7 @@ import { findLOB, findCarrier, findIntermediary } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
+import { useCarriersStore } from "../../stores/carriersStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
@@ -14,6 +15,7 @@ import * as yup from "yup";
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
+const carriersStore = useCarriersStore();
 const lobStore = useLineOfBusinessStore();
 
 // Get Current application & intermediaries data
@@ -23,7 +25,9 @@ const currentApplication = computed(
 const intermediaries = computed(
   () => intermediariesStore.getIntermediaries
 );
-
+const carriers = computed(
+  () => carriersStore.getCarriers
+);
 const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
@@ -242,7 +246,7 @@ const onSubmit = async () => {
                 <h6 class="card-subtitle">Insurance Company</h6>
               </div>
               <div class="striped-row" v-if="policy">
-                {{ findCarrier(Carriers, policy.carrierUid) }}
+                {{ findCarrier(carriers, policy.carrierUid) }}
               </div>
             </div>
 

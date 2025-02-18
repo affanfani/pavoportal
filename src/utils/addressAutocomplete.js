@@ -5,7 +5,7 @@ export async function getAddress(
   gAddressCity,
   gAddressState,
   gAddressZip,
-  id,
+  id
 ) {
   // Set API key and API version
   const loader = new Loader({
@@ -41,10 +41,7 @@ export async function getAddress(
   });
 }
 
-export async function getAddressByRef(
-  ref,
-  id,
-) {
+export async function getAddressByRef(ref, id, carriersStore, index) {
   // Set API key and API version
   const loader = new Loader({
     apiKey: "AIzaSyCm3qJQgPhsoX55IT55CTgjJQ_7h-W6Buk",
@@ -61,7 +58,7 @@ export async function getAddressByRef(
   // Options to be passed to the API
   const options = {
     componentRestrictions: { country: "us" }, // Limit address to US only
-    fields: ["address_components"], // Fields to be returned by the API
+    fields: ["formatted_address", "address_components"],
   };
 
   // Create a new instance of the import
@@ -72,11 +69,43 @@ export async function getAddressByRef(
     console.log("called")
     const place = autocomplete.getPlace();
     const parsedAddress = parseAddress(place.address_components);
+    ref.gAddress = place.formatted_address;
     ref.gAddressAutocomplete =
       parsedAddress.street_number + " " + parsedAddress.address;
     ref.gAddressCity = parsedAddress.city;
     ref.gAddressState = parsedAddress.state;
     ref.gAddressZip = parsedAddress.zip;
+
+    ref.cAddress = place.formatted_address;
+    ref.cAddressAutocomplete =
+      parsedAddress.street_number + " " + parsedAddress.address;
+    ref.cAddressCity = parsedAddress.city;
+    ref.cAddressState = parsedAddress.state;
+    ref.cAddressZip = parsedAddress.zip;
+
+
+    if (carriersStore && index >= 0) {
+
+      if (carriersStore.$id === "carrier") {
+        const newAddress = {
+          address1: parsedAddress.street_number + " " + parsedAddress.address,
+          rawAddress: ref.cAddress,
+          city: parsedAddress.city,
+          state: parsedAddress.state,
+          zip: parsedAddress.zip,
+        };
+        carriersStore.setCarrierAddress(newAddress, index);
+      } else if (carriersStore.$id === "intermediary") {
+        const newAddress = {
+          address1: parsedAddress.street_number + " " + parsedAddress.address,
+          rawAddress: ref.gAddress,
+          city: parsedAddress.city,
+          state: parsedAddress.state,
+          zip: parsedAddress.zip,
+        };
+        carriersStore.setIntermediaryAddress(newAddress, index);
+      }
+    }
   });
 }
 
