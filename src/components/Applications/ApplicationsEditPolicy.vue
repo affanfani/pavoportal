@@ -11,7 +11,7 @@ import {
 import { computed, onMounted, ref, watch } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
-import { useCarriersStore } from "../../stores/carriersStore";
+import { useCarrierStore } from "../../stores/carrierStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { getAddressByRef } from "@/utils/addressAutocomplete";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
@@ -22,13 +22,13 @@ import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
-const carriersStore = useCarriersStore();
+const carrierStore = useCarrierStore();
 const lobStore = useLineOfBusinessStore();
 
 // Fetch intermediaries, carrieres and LOBs on component mount
 onMounted(() => {
   intermediariesStore.fetchIntermediaries();
-  carriersStore.fetchCarriers();
+  carrierStore.fetchCarriers();
   lobStore.fetchLobs();
 });
 
@@ -45,7 +45,7 @@ const lineOfBusiness = computed(
 );
 
 const carriers = computed(
-  () => carriersStore.getCarriers
+  () => carrierStore.getCarriers
 )
 
 const isFocused = ref({});
@@ -276,7 +276,7 @@ const handleInput = (idx, value) => {
 const carrierName = ref([]);
 watch(() => carrierName, (newName) => {
   if (newName) {
-    carriersStore.localCarrierName = newName;
+    carrierStore.localCarrierName = newName;
   }
 });
 
@@ -295,10 +295,10 @@ const carrierHandleInput = (idx, value) => {
   getAddressByRef(
     cAddressRefs.value[idx],
     `carrieraddress_${idx}`,
-    carriersStore,
+    carrierStore,
     idx
   );
-  carriersStore.addCarrier(null, idx);
+  carrierStore.addCarrier(null, idx);
 }
 
 // Reactive array to store filtered carriers
@@ -306,19 +306,19 @@ const filteredCarriers = ref([]);
 
 // Get carriers data
 const localCarriers = computed(
-  () => carriersStore.getLocalCarrier
+  () => carrierStore.getLocalCarrier
 )
 
 // Get carriers data
 const localCarrierName = computed(
-  () => carriersStore.getLocalCarrierName
+  () => carrierStore.getLocalCarrierName
 )
 
 // Method to filter carriers based on user input
 const filterCarriers = (idx) => {
-  const input = carriersStore.localCarrierName[idx];
+  const input = carrierStore.localCarrierName[idx];
   if (input) {
-    filteredCarriers.value = carriersStore.getLocalCarrier.filter(carrier => {
+    filteredCarriers.value = carrierStore.getLocalCarrier.filter(carrier => {
       return carrier?.name?.toLowerCase().includes(input.toLowerCase()) || false;
     });
   } else {
@@ -342,7 +342,7 @@ const selectCarrier = (e, carrier, idx) => {
   }
 
   // Update the selected carrier details
-  carriersStore.localCarrierName[idx] = carrier.name;
+  carrierStore.localCarrierName[idx] = carrier.name;
   cAddressRefs.value[idx].cAddressAutocomplete = carrier.address.address1;
   cAddressRefs.value[idx].cAddress = carrier.address.rawAddress;
   cAddressRefs.value[idx].cAddressCity = carrier.address.city;
@@ -445,7 +445,7 @@ const handlePush = (pushFn) => {
 const handleRemove = (idx, removeFn) => {
   removeFn(idx);
   [gAddressRefs, cAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages].forEach((array) => array.value.splice(idx, 1));
-  carriersStore.removeCarrier(idx);
+  carrierStore.removeCarrier(idx);
   intermediariesStore.removeIntermediary(idx);
 }
 
@@ -630,7 +630,7 @@ watch(
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].carrier.name`" :id="`carrierName_${idx}`"
                         class="form-control" placeholder="Insurance Company"
-                        v-model="carriersStore.localCarrierName[idx]" @input="filterCarriers(idx)" @focus="onFocus(idx)"
+                        v-model="carrierStore.localCarrierName[idx]" @input="filterCarriers(idx)" @focus="onFocus(idx)"
                         @blur="onBlur(idx)" autocomplete="off" />
                       <label :for="`carrierName_${idx}`" class="custom-floating-label">Insurance Company</label>
                     </div>
