@@ -406,33 +406,19 @@ watch(
 
                 <!-- Insurance Company -->
                 <div class="col-lg-4">
-                  <ApplicationsSearchSelector
-                    :value="currentApplication.policies[idx]?.carrierUid"
-                    :idx="idx"
-                    :array="sortCarriers(Carriers)"
-                    :name="`policies[${idx}].carrierUid`"
-                    :filterKey="'carrier_name'"
-                    :displayKey="'carrier_name'"
-                    :emitKey="'carrier_uid'"
-                    :label="'Insurance Company'"
-                    :placeholder="'Insurance Company'"
-                  />
+                  <ApplicationsSearchSelector :value="currentApplication.policies[idx]?.carrierUid" :idx="idx"
+                    :array="carriers" :name="`policies[${idx}].carrierUid`" :filterKey="'name'" :displayKey="'name'"
+                    :emitKey="'carrier_uid'" :label="'Insurance Company'" :placeholder="'Insurance Company'"
+                    :onChange="(selectedValue) => carrierHandleInput(idx, selectedValue)" />
                 </div>
 
                 <!-- Wholesaler Or General Agent -->
                 <div class="col-lg-4">
-                  <ApplicationsSearchSelector
-                    :value="currentApplication.policies[idx]?.intermediaryUid"
-                    :idx="idx"
-                    :array=intermediaries
-                    :name="`policies[${idx}].intermediaryUid`"
-                    :filterKey="'name'"
-                    :displayKey="'name'"
-                    :emitKey="'intermediary_uid'"
-                    :label="'Wholesaler Or General Agent'"
+                  <ApplicationsSearchSelector :value="currentApplication.policies[idx]?.intermediaryUid" :idx="idx"
+                    :array="intermediaries" :name="`policies[${idx}].intermediaryUid`" :filterKey="'name'"
+                    :displayKey="'name'" :emitKey="'intermediary_uid'" :label="'Wholesaler Or General Agent'"
                     :placeholder="'Search Wholesaler or agent'"
-                    :onChange="() => handleInput(idx)"
-                  />
+                    :onChange="(selectedValue) => handleInput(idx, selectedValue)" />
                 </div>
 
                 <!-- Broker Fees -->
@@ -440,8 +426,8 @@ watch(
                   <div class="input-group">
                     <span class="input-group-text">$</span>
                     <div class="form-floating">
-                      <input type="text" :name="`policies[${idx}].fees.brokerFee`" :id="`brokerFee_${idx}`" class="form-control"
-                        v-model="feeDisplayValues[idx].brokerFee"
+                      <input type="text" :name="`policies[${idx}].fees.brokerFee`" :id="`brokerFee_${idx}`"
+                        class="form-control" v-model="feeDisplayValues[idx].brokerFee"
                         @input="(event) => handleAmountInput(event, idx, 'brokerFee')" />
                       <label :for="`brokerFee_${idx}`">broker Fees</label>
                     </div>
@@ -449,13 +435,82 @@ watch(
                   <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.brokerFee`" />
                 </div>
 
+                <!-- Additional carreirs Fields -->
+                <div v-if="carrierUid[idx] === '1'" class="row">
+                  <div class="col-lg-3 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].carrier.name`" :id="`carrierName_${idx}`"
+                        class="form-control" placeholder="Insurance Company"
+                        v-model="carrierStore.localCarrierName[idx]" @input="filterCarriers(idx)" @focus="onFocus(idx)"
+                        @blur="onBlur(idx)" autocomplete="off" />
+                      <label :for="`carrierName_${idx}`" class="custom-floating-label">Insurance Company</label>
+                    </div>
+                    <!-- Display filtered carriers in dropdown -->
+                    <div v-show="isFocused[idx] && filteredCarriers?.length" class="dropdown-menu show mt-2 ">
+                      <div v-for="carrier in filteredCarriers" :key="carrier.uid" class="dropdown-item"
+                        @click="(e) => selectCarrier(e, carrier, idx)">
+                        {{ carrier.name }}
+                      </div>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.name`" />
+                  </div>
+                  <div class="col-lg-3 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].carrier.address.address1`"
+                        :id="`carrieraddress_${idx}`" class="form-control" placeholder="Address"
+                        v-model="cAddressRefs[idx].cAddress" />
+                      <label :for="`cAddressAutocomplete`" class="custom-floating-label">Address</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.address.address1`" />
+                  </div>
+                  <div class="col-lg-2 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].carrier.address.city`" :id="`carrierCity_${idx}`"
+                        class="form-control" placeholder="City" v-model='cAddressRefs[idx].cAddressCity' />
+                      <label :for="`carrierCity_${idx}`" class="custom-floating-label">City</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.address.city`" />
+                  </div>
+                  <div class="col-lg-2 mb-3">
+                    <div class="form-floating">
+                      <Field as="select" :name="`policies[${idx}].carrier.address.state`" :id="`carrierState_${idx}`"
+                        class="form-select" v-model="cAddressRefs[idx].cAddressState">
+                        <option v-for="(state, key) in UsaStates" :key="key" :value="state.value">
+                          {{ state.text }}
+                        </option>
+                      </Field>
+                      <label :for="`carrierState_${idx}`">State</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.address.state`" />
+                  </div>
+                  <div class="col-lg-2 mb-3">
+                    <div class="form-floating">
+                      <Field type="text" :name="`policies[${idx}].carrier.address.zip`" :id="`carrierZip_${idx}`"
+                        class="form-control" placeholder="Zip Code" v-model="cAddressRefs[idx].cAddressZip" />
+                      <label :for="`carrierZip_${idx}`" class="custom-floating-label">Zip Code</label>
+                    </div>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].carrier.address.zip`" />
+                  </div>
+
+                </div>
+
                 <!-- Additional Wholesaler Fields -->
                 <div v-if = "wholeSalerUid[idx] === '1'" class="row">
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].intermediary.name`" :id="`wholesalerName_${idx}`"
-                        class="form-control" placeholder="Wholesaler Or General Agent" />
-                      <label :for="`wholesalerName_${idx}`" class="custom-floating-label">Wholesaler Or General Agent</label>
+                        class="form-control" placeholder="Wholesaler Or General Agent"
+                        v-model="intermediariesStore.localIntermediaryName[idx]" @input="filterIntermediaries(idx)"
+                        @focus="onFocus(idx)" @blur="onBlur(idx)" autocomplete="off" />
+                      <label :for="`wholesalerName_${idx}`" class="custom-floating-label">Wholesaler Or General
+                        Agent</label>
+                    </div>
+                    <!-- Display filtered intermediaries in dropdown -->
+                    <div v-show="isFocused[idx] && filteredIntermediaries.length" class="dropdown-menu show mt-2">
+                      <div v-for="intermediary in filteredIntermediaries" :key="intermediary.uid" class="dropdown-item"
+                        @click="(e) => selectIntermediary(e, intermediary, idx)">
+                        {{ intermediary.name }}
+                      </div>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.name`" />
                   </div>
