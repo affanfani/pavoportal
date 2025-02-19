@@ -365,7 +365,7 @@ const openAutopayWidget = async () => {
   for (const quote of paymentData.value.payment_details.quotes_info) {
     //if (paymentOption.value === 'downAmount') {
     //  if (quote.downPaymentOpen > 0) {
-        policyId = quote.quoteNumber;
+        policyId = quote.accountNumber;
         break;
     //  }
     //}
