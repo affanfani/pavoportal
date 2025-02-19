@@ -503,13 +503,9 @@ watch(
                             <td>
                               {{ payment_history?.created_at.split("T")[0] }}
                             </td>
-                            <td>
-                              {{
-                                payment_history?.payment_type === "down_payment"
-                                  ? "Down Payment"
-                                  : "Monthly Payment"
-                              }}
-                            </td>
+                            <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
+                                v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
+                            <td v-else>Monthly Payment</td>
                             <td>
                               {{
                                 formatCurrency(payment_history?.payment_amount)
