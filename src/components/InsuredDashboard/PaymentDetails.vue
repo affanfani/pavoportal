@@ -906,17 +906,17 @@ onBeforeMount(() => {
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
                 v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
               
-              <button v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" class="btn btn-primary">
+              <button v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" class="btn btn-primary" id="payment_button">
                 Sign and Open Payment Widget
               </button>
-              <button v-else class="btn btn-primary">
+              <button v-else class="btn btn-primary" id="payment_button">
                 Open Payment Widget
               </button>
             </div>
           </Form>
           <Form v-else-if="renderWidget && props.setupAutoPay" @submit="openAutopayWidget">
             <div class="offset-lg-3 col-lg-6">
-              <button class="btn btn-primary">
+              <button class="btn btn-primary" id="autopay_button">
                 Open Autopay Widget
               </button>
             </div>
@@ -1113,8 +1113,8 @@ onBeforeMount(() => {
   </div>
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
-    <accord-tokenization v-if="props.setupAutoPay" embed-id="6798fecfe8f142ac18eca223"></accord-tokenization>
-    <acord-payment v-else embed-id="6798fecfe8f142ac18eca223"></acord-payment>
+    <accord-tokenization v-if="props.setupAutoPay" embed-id="6798fecfe8f142ac18eca223" render-target="autopay_button"></accord-tokenization>
+    <acord-payment v-else embed-id="6798fecfe8f142ac18eca223" render-target="payment_button"></acord-payment>
   </div>
 </template>
 
