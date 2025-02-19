@@ -39,11 +39,6 @@ const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
 
-// Get line of Business data
-const lineOfBusiness = computed(
-  () => lobStore.getLobs
-);
-
 // Get carriers data
 const carriers = computed(
   () => carrierStore.getCarriers
@@ -147,27 +142,6 @@ const defaultWholesalerDetailsSchema = yup.object().shape({
 
 
 // carries 
-const carrierDetailsSchema = yup.object().shape({
-  name: yup.string().required().label("Carrier Name"),
-  address: yup.object({
-    address1: yup.string().required("Required"),
-    city: yup.string().required("Required"),
-    state: yup.string().required("Required"),
-    zip: yup.string().required("Required"),
-  }),
-});
-
-const defaultCarrierDetailsSchema = yup.object().shape({
-  name: yup.string().notRequired(),
-  address: yup.object({
-    address1: yup.string().notRequired(),
-    city: yup.string().notRequired(),
-    state: yup.string().notRequired(),
-    zip: yup.string().notRequired(),
-  }),
-});
-
-// Carrier
 const carrierDetailsSchema = yup.object().shape({
   name: yup.string().required().label("Carrier Name"),
   address: yup.object({
@@ -612,6 +586,35 @@ const handleDateInput = (event, idx) => {
                   <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.policyFee`" />
                 </div>
 
+                <!-- Insurance Company -->
+                <div class="col-lg-4">
+                  <ApplicationsSearchSelector :idx="idx" :array="carriers" :name="`policies[${idx}].carrierUid`"
+                    :filterKey="'name'" :displayKey="'name'" :emitKey="'carrier_uid'" :label="'Insurance Company'"
+                    :placeholder="'Insurance Company'" :onChange="() => handleInput(idx, 'carrier')" />
+                </div>
+
+                <!-- Wholesaler Or General Agent -->
+                <div class="col-lg-4">
+                  <ApplicationsSearchSelector :idx="idx" :array="intermediaries"
+                    :name="`policies[${idx}].intermediaryUid`" :filterKey="'name'" :displayKey="'name'"
+                    :emitKey="'intermediary_uid'" :label="'Wholesaler Or General Agent'"
+                    :placeholder="'Search Wholesaler or agent'" :onChange="() => handleInput(idx, 'wholesaler')" />
+                </div>
+
+                <!-- Broker Fees -->
+                <div class="col-lg-4 mb-3">
+                  <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <div class="form-floating">
+                      <input type="text" :name="`policies[${idx}].fees.brokerFee`" :id="`brokerFee_${idx}`"
+                        class="form-control" v-model="feeDisplayValues[idx].brokerFee"
+                        @input="(event) => handleAmountInput(event, idx, 'brokerFee')" />
+                      <label :for="`brokerFee_${idx}`">Broker Fees</label>
+                    </div>
+                  </div>
+                  <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.brokerFee`" />
+                </div>
+
                 <!-- Additional Insurance Company -->
                 <div v-if="fields[idx].value.carrierUid === '1'" class="row">
                   <div class="col-lg-3 mb-3">
@@ -620,7 +623,7 @@ const handleDateInput = (event, idx) => {
                         class="form-control" placeholder="Insurance Company"
                         v-model="carrierStore.localCarrierName[idx]" @input="filterCarriers(idx)" @focus="onFocus(idx)"
                         @blur="onBlur(idx)" autocomplete="off" />
-                      <label :for=" `carrierName_${idx}`" class="custom-floating-label">Insurance Company</label>
+                      <label :for="`carrierName_${idx}`" class="custom-floating-label">Insurance Company</label>
                     </div>
                     <!-- Display filtered carriers in dropdown -->
                     <div v-show="isFocused[idx] && filteredCarriers?.length" class="dropdown-menu show mt-2 ">
@@ -674,35 +677,6 @@ const handleDateInput = (event, idx) => {
                   </div>
                 </div>
 
-                <!-- Insurance Company -->
-                <div class="col-lg-4">
-                  <ApplicationsSearchSelector :idx="idx" :array="carriers" :name="`policies[${idx}].carrierUid`"
-                    :filterKey="'name'" :displayKey="'name'" :emitKey="'carrier_uid'" :label="'Insurance Company'"
-                    :placeholder="'Insurance Company'" :onChange="() => handleInput(idx, 'carrier')" />
-                </div>
-
-                <!-- Wholesaler Or General Agent -->
-                <div class="col-lg-4">
-                  <ApplicationsSearchSelector :idx="idx" :array="intermediaries"
-                    :name="`policies[${idx}].intermediaryUid`" :filterKey="'name'" :displayKey="'name'"
-                    :emitKey="'intermediary_uid'" :label="'Wholesaler Or General Agent'"
-                    :placeholder="'Search Wholesaler or agent'" :onChange="() => handleInput(idx, 'wholesaler')" />
-                </div>
-
-                <!-- Broker Fees -->
-                <div class="col-lg-4 mb-3">
-                  <div class="input-group">
-                    <span class="input-group-text">$</span>
-                    <div class="form-floating">
-                      <input type="text" :name="`policies[${idx}].fees.brokerFee`" :id="`brokerFee_${idx}`"
-                        class="form-control" v-model="feeDisplayValues[idx].brokerFee"
-                        @input="(event) => handleAmountInput(event, idx, 'brokerFee')" />
-                      <label :for="`brokerFee_${idx}`">Broker Fees</label>
-                    </div>
-                  </div>
-                  <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.brokerFee`" />
-                </div>
-
                 <!-- Additional Wholesaler Fields -->
                 <div v-if="fields[idx].value.intermediaryUid === '1'" class="row">
                   <div class="col-lg-3 mb-3">
@@ -727,8 +701,8 @@ const handleDateInput = (event, idx) => {
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].intermediary.address.address1`"
-                      :id="`wholesaleraddress_${idx}`" class="form-control" placeholder="Address"
-                      v-model="gAddressRefs[idx].gAddress" />
+                        :id="`wholesaleraddress_${idx}`" class="form-control" placeholder="Address"
+                        v-model="gAddressRefs[idx].gAddress" />
                       <label :for="`gAddressAutocomplete`" class="custom-floating-label">Address</label>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.address1`" />
@@ -787,8 +761,8 @@ const handleDateInput = (event, idx) => {
                   <div class="input-group">
                     <div class="form-floating">
                       <Field type="number" :name="`policies[${idx}].minimumEarnedPercent`"
-                      :id="`minimumEarnedPercent_${idx}`" class="form-control" v-model="mepValues[idx]"
-                      @blur="handleEmptyInput(idx)" placeholder />
+                        :id="`minimumEarnedPercent_${idx}`" class="form-control" v-model="mepValues[idx]"
+                        @blur="handleEmptyInput(idx)" placeholder />
                       <label :for="`minimumEarnedPercent_${idx}`">Minimum Earned Premium</label>
                     </div>
                     <span class="input-group-text">%</span>
