@@ -623,6 +623,37 @@ watch(
                   <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.policyFee`" />
                 </div>
 
+                <!-- Insurance Company -->
+                <div class="col-lg-4">
+                  <ApplicationsSearchSelector :value="currentApplication.policies[idx]?.carrierUid" :idx="idx"
+                    :array="carriers" :name="`policies[${idx}].carrierUid`" :filterKey="'name'" :displayKey="'name'"
+                    :emitKey="'carrier_uid'" :label="'Insurance Company'" :placeholder="'Insurance Company'"
+                    :onChange="(selectedValue) => carrierHandleInput(idx, selectedValue)" />
+                </div>
+
+                <!-- Wholesaler Or General Agent -->
+                <div class="col-lg-4">
+                  <ApplicationsSearchSelector :value="currentApplication.policies[idx]?.intermediaryUid" :idx="idx"
+                    :array="intermediaries" :name="`policies[${idx}].intermediaryUid`" :filterKey="'name'"
+                    :displayKey="'name'" :emitKey="'intermediary_uid'" :label="'Wholesaler Or General Agent'"
+                    :placeholder="'Search Wholesaler or agent'"
+                    :onChange="(selectedValue) => handleInput(idx, selectedValue)" />
+                </div>
+
+                <!-- Broker Fees -->
+                <div class="col-lg-4 mb-3">
+                  <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <div class="form-floating">
+                      <input type="text" :name="`policies[${idx}].fees.brokerFee`" :id="`brokerFee_${idx}`"
+                        class="form-control" v-model="feeDisplayValues[idx].brokerFee"
+                        @input="(event) => handleAmountInput(event, idx, 'brokerFee')" />
+                      <label :for="`brokerFee_${idx}`">broker Fees</label>
+                    </div>
+                  </div>
+                  <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.brokerFee`" />
+                </div>
+
                 <!-- Additional carreirs Fields -->
                 <div v-if="carrierUid[idx] === '1'" class="row">
                   <div class="col-lg-3 mb-3">
@@ -682,43 +713,12 @@ watch(
 
                 </div>
 
-                <!-- Insurance Company -->
-                <div class="col-lg-4">
-                  <ApplicationsSearchSelector :value="currentApplication.policies[idx]?.carrierUid" :idx="idx"
-                    :array="carriers" :name="`policies[${idx}].carrierUid`" :filterKey="'name'" :displayKey="'name'"
-                    :emitKey="'carrier_uid'" :label="'Insurance Company'" :placeholder="'Insurance Company'"
-                    :onChange="(selectedValue) => carrierHandleInput(idx, selectedValue)" />
-                </div>
-
-                <!-- Wholesaler Or General Agent -->
-                <div class="col-lg-4">
-                  <ApplicationsSearchSelector :value="currentApplication.policies[idx]?.intermediaryUid" :idx="idx"
-                    :array="intermediaries" :name="`policies[${idx}].intermediaryUid`" :filterKey="'name'"
-                    :displayKey="'name'" :emitKey="'intermediary_uid'" :label="'Wholesaler Or General Agent'"
-                    :placeholder="'Search Wholesaler or agent'"
-                    :onChange="(selectedValue) => handleInput(idx, selectedValue)" />
-                </div>
-
-                <!-- Broker Fees -->
-                <div class="col-lg-4 mb-3">
-                  <div class="input-group">
-                    <span class="input-group-text">$</span>
-                    <div class="form-floating">
-                      <input type="text" :name="`policies[${idx}].fees.brokerFee`" :id="`brokerFee_${idx}`"
-                        class="form-control" v-model="feeDisplayValues[idx].brokerFee"
-                        @input="(event) => handleAmountInput(event, idx, 'brokerFee')" />
-                      <label :for="`brokerFee_${idx}`">broker Fees</label>
-                    </div>
-                  </div>
-                  <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.brokerFee`" />
-                </div>
-
                 <!-- Additional Wholesaler Fields -->
                 <div v-if="wholeSalerUid[idx] === '1'" class="row">
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].intermediary.name`" :id="`wholesalerName_${idx}`"
-                      class="form-control" placeholder="Wholesaler Or General Agent"
+                        class="form-control" placeholder="Wholesaler Or General Agent"
                         v-model="intermediariesStore.localIntermediaryName[idx]" @input="filterIntermediaries(idx)"
                         @focus="onFocus(idx)" @blur="onBlur(idx)" autocomplete="off" />
                       <label :for="`wholesalerName_${idx}`" class="custom-floating-label">Wholesaler Or General
