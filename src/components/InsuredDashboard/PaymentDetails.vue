@@ -57,6 +57,9 @@ const customPaymentData = computed(() => insuredStore.getApplicationCustomPaymen
 const renderWidget = ref(paymentData.value.provider === "FIRSTLink");
 // Payemnt Proccessed Status
 const paymentProccessed = ref();
+const paymentError = ref(false);
+const paymentErrorMessage = ref("");
+const showPaymentError = ref(false)
 
 // Processing Payment loader
 const procesingPayment = ref(false);
@@ -393,13 +396,23 @@ const handleWidgetCallback = async (result) => {
 
 const submitPaymentData = async (paymentData) => {
   // Save insured information
-  paymentProccessed.value = await insuredStore.submitPayment(paymentData);
+  const paymentResponse = await insuredStore.submitPayment(paymentData);
+  paymentProccessed.value = paymentResponse.success
 
   if ((props.makePayment || props.setupAutoPay) && paymentProccessed.value) {
     window.location.reload();
   }
   if (!paymentProccessed.value || !props.usePaymentLoader) {
+    toastStore.showToastNotification(
+      "Payment Error",
+      `Payment was not processed successfully.`
+    );
+    paymentErrorMessage.value = paymentResponse.message;
+    showPaymentError.value = true;
     showPaymentLoader.value = false;
+  }
+  if (paymentResponse.error) {
+    paymentError.value = true;
   }
 
   // Set processing to false
@@ -521,6 +534,12 @@ onBeforeMount(() => {
         <div class="float-start" v-else>Payment Details</div>
       </h5>
 
+      <div v-if="showPaymentError" class="col-12 text-center">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+          <div><span style='font-weight: 600;'>{{paymentErrorMessage}}</span></div>
+          <button type="button" class="btn-close" aria-label="Close" @click="showPaymentError=false"></button>
+        </div>
+      </div>
       <!-- Show Loader while getting data -->
       <MainLoading v-if="!paymentData && paymentData != false" />
 
@@ -535,8 +554,8 @@ onBeforeMount(() => {
         :paymentType="paymentType" />
 
       <!-- Payment Issue  -->
-      <PaymentIssue v-else-if="paymentProccessed == false || paymentData == false" />
-
+      <PaymentIssue v-else-if="paymentError" />
+      
       <!-- When getting data show -->
       <div class="card-body py-4"  style="text-align:center;" v-else>
         <!-- Selection between Credit Card Payment and ACH -->

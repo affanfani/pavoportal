@@ -5,6 +5,7 @@ import { useAuthStore } from "@/stores/authStore";
 export const useInsuredStore = defineStore("insured", {
   state: () => ({
     paymentData: null,
+    paymentHistory: null,
     customPaymentData:null,
     flag:0
   }),
@@ -19,7 +20,7 @@ export const useInsuredStore = defineStore("insured", {
             applicationUid +
             `?custom_amount=${customAmount}`
         )
-        .then((res) => {
+        .then(async (res) => {
           if (res.status === 200) {
             // If no payment data found
             if (res.data === null) {
@@ -39,8 +40,33 @@ export const useInsuredStore = defineStore("insured", {
             }
           }
         })
-        .catch((e) => {
+        .catch(async (e) => {
           this.paymentData = false;
+          console.log(e);
+        });
+      return;
+    },
+
+    async getPaymentHistory(applicationUid) {
+      // Fetch payment history from API
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/payments/payment_history/" +
+            applicationUid
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            // If no payment data found
+            if (res.data === null) {
+              this.paymentHistory = false;
+              return;
+            }
+            this.paymentHistory = res.data;
+          }
+        })
+        .catch((e) => {
+          this.paymentHistory = false;
           console.log(e);
         });
       return;
@@ -48,7 +74,9 @@ export const useInsuredStore = defineStore("insured", {
 
     async submitPayment(paymentData) {
       // Submit payment data to API
-      let response = false;
+      let error = false;
+      let paymentSuccess = false;
+      let message = "";
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/payments",
@@ -56,14 +84,18 @@ export const useInsuredStore = defineStore("insured", {
         )
         .then((res) => {
           if (res.status === 200) {
-            response = true;
+            paymentSuccess = res.data.success;
+            message = res.data.message
           }
         })
         .catch((e) => {
-          console.log(e);
-          response = false;
+          error = true;
         });
-      return response;
+      return {
+        "error": error,
+        "success": paymentSuccess,
+        "message": message,
+      };
     },
 
     calculateAmountsData(data, status) {
@@ -160,6 +192,10 @@ export const useInsuredStore = defineStore("insured", {
     getApplicationPaymentData(state) {
       // console.log(state)
       return state.paymentData;
+    },
+    getPaymentHistoryData(state) {
+      // console.log(state)
+      return state.paymentHistory;
     },
     getApplicationCustomPaymentData(state){
       return state.customPaymentData

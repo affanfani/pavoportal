@@ -272,6 +272,9 @@ onMounted(async () => {
                 No action required!<br />
                 Your payment has been scheduled.
               </p>
+              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                Make Payment
+              </button>
             </div>
             
             <div class="text-center"
@@ -337,7 +340,7 @@ onMounted(async () => {
                 formatCurrency(customPaymentData.monthlyAmount.amount) }}</h3>
               <h3 v-else>{{
                 formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
-              <p><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
+              <p><b>Due Date: {{ paymentData.monthlyDueDate }}</b></p>
               <div class="d-flex gap-4">
                 <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
@@ -423,7 +426,7 @@ onMounted(async () => {
                 formatCurrency(customPaymentData.payment_details.amount) }}</h3>
               <h3 v-else>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h3>
-              <p><b>Due Date: {{ paymentData.payment_details.due_date }}</b></p>
+              <p><b>Due Date: {{ paymentData.monthlyDueDate }}</b></p>
               <button v-if="paymentData.payment_details.number_of_monthly_payments_past_due > 1" @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
               </button>
