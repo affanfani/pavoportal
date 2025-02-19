@@ -322,13 +322,21 @@ onMounted(async () => {
             </div>
             <div class="text-center"
               v-else-if="paymentData.status === 'pendingApproval'">
-              <h5 class="mb-3 mt-4">Please check back in a couple of days!</h5>
-              <p class="mb-3">
-                Your Down Payment has been received and your loan is pending approval. 
-              </p>
-              <p > 
-                Once approved, you will be able to set up Autopay or make individual payments towards your monthly amount due.
-              </p>
+              <div v-if="showPaymentSign">
+                <h5 class="mb-3 mt-4">Please sign!</h5>
+                <p class="mb-3">
+                  You have document(s) to sign before your financing can be approved.
+                </p>
+              </div>
+              <div v-else>
+                <h5 class="mb-3 mt-4">Please check back in a couple of days!</h5>
+                <p class="mb-3">
+                  Your Down Payment has been received and your loan is pending approval. 
+                </p>
+                <p > 
+                  Once approved, you will be able to set up Autopay or make individual payments towards your monthly amount due.
+                </p>
+              </div>
             </div>
             <div class="text-center"
               v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && !paymentData.payment_details.autopay">
