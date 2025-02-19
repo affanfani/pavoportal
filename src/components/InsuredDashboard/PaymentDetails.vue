@@ -315,7 +315,21 @@ const openPaymentWidget = async () => {
   if (!(await validateSubmission())) {
     return
   }
-  const policyId = applicationData.value.quotes[0].quoteNumber;
+  
+  console.log("Opening Payment Widget...");
+  console.log("Payment Data:", paymentData.value);
+  
+  let policyId = "";
+  for (const quote of paymentData.value.payment_details.quotes_info) {
+    if (paymentOption.value === 'downAmount') {
+      if (quote.downPaymentOpen > 0) {
+        policyId = quote.quoteNumber;
+        break;
+      }
+    }
+  }
+  
+  //const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
   const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
 
   const options = {
@@ -325,13 +339,15 @@ const openPaymentWidget = async () => {
       email: "",
     },
     custom: {
-      programcode: "", // Add program code from FIRST
+      programcode: "G03306", // Add program code from FIRST
       pif: customAmountEntered.value || 0,
       dp: paymentData.value?.downAmount?.amount || 0,
       pmt: paymentData.value?.monthlyAmount?.amount || 0,
       balancedue: amount,
     },
   };
+
+  console.log("Opening Payment Widget with options:", options);
 
   // Check if widget is ready
   if (window.acordEmbed) {
@@ -384,13 +400,23 @@ const handleWidgetCallback = async (result) => {
 
 const submitPaymentData = async (paymentData) => {
   // Save insured information
-  paymentProccessed.value = await insuredStore.submitPayment(paymentData);
+  const paymentResponse = await insuredStore.submitPayment(paymentData);
+  paymentProccessed.value = paymentResponse.success
 
   if ((props.makePayment || props.setupAutoPay) && paymentProccessed.value) {
     window.location.reload();
   }
   if (!paymentProccessed.value || !props.usePaymentLoader) {
+    toastStore.showToastNotification(
+      "Payment Error",
+      `Payment was not processed successfully.`
+    );
+    paymentErrorMessage.value = paymentResponse.message;
+    showPaymentError.value = true;
     showPaymentLoader.value = false;
+  }
+  if (paymentResponse.error) {
+    paymentError.value = true;
   }
 
   // Set processing to false
@@ -501,7 +527,6 @@ const onSubmit = async (formData) => {
 onBeforeMount(() => {
   // get uid from param and load application data
   insuredStore.getPaymentdata(route.params.uid);
-  //applicationStore.getApplication(route.params.uid);
 });
 </script>
 
@@ -829,11 +854,22 @@ onBeforeMount(() => {
         </div>
 
         <div class="mt-4" v-if="payMethod == 'CC'">
-          <div v-if="renderWidget" class="offset-lg-3 col-lg-6">
-            <button class="btn btn-primary" @click="openPaymentWidget">
-              Open Payment Widget
-            </button>
-          </div>
+          <Form v-if="renderWidget" @submit="openPaymentWidget">
+            <div class="offset-lg-3 col-lg-6">
+              <!-- Signature -->
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+                v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+                v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
+              
+              <button v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" class="btn btn-primary">
+                Sign and Open Payment Widget
+              </button>
+              <button v-else class="btn btn-primary">
+                Open Payment Widget
+              </button>
+            </div>
+          </Form>
           <Form v-else @submit="onSubmit" :validation-schema="validationSchemaCard">
             <div class="row">
               <h6 class="offset-lg-3 col-lg-6 subTitle">Credit/ Debit Card</h6>
@@ -1027,7 +1063,7 @@ onBeforeMount(() => {
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
     <accord-tokenization v-if="props.setupAutoPay" embed-id=""></accord-tokenization>
-    <acord-payment embed-id="67507372e8f142ac18e882f6"></acord-payment>
+    <acord-payment embed-id="6798fecfe8f142ac18eca223"></acord-payment>
   </div>
 </template>
 
