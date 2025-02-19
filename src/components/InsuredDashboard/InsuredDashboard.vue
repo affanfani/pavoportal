@@ -90,7 +90,6 @@ onMounted(async () => {
     paymentData.value &&
     paymentData.value.pfa_signed === false &&
     paymentData.value.status !== "quoteAccepted" &&
-    paymentData.value.status !== "pendingApproval" &&
     paymentData.value.downAmount.amount === 0
   ) {   
     showPaymentSign.value = true;
