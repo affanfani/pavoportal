@@ -317,12 +317,12 @@ const openPaymentWidget = async () => {
   
   let policyId = "";
   for (const quote of paymentData.value.payment_details.quotes_info) {
-    if (paymentOption.value === 'downAmount') {
-      if (quote.downPaymentOpen > 0) {
+    //if (paymentOption.value === 'downAmount') {
+    //  if (quote.downPaymentOpen > 0) {
         policyId = quote.quoteNumber;
         break;
-      }
-    }
+    //  }
+    //}
   }
   
   //const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
@@ -356,6 +356,52 @@ const openPaymentWidget = async () => {
     );
   }
 };
+
+const openAutopayWidget = async () => {
+  console.log("Opening Autopay Widget...");
+  console.log("Payment Data:", paymentData.value);
+
+  let policyId = "";
+  for (const quote of paymentData.value.payment_details.quotes_info) {
+    //if (paymentOption.value === 'downAmount') {
+    //  if (quote.downPaymentOpen > 0) {
+        policyId = quote.quoteNumber;
+        break;
+    //  }
+    //}
+  }
+
+  //const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
+  const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
+
+  const options = {
+    amount: amount,
+    policyId: policyId,
+    clientInformation: {
+      email: "",
+    },
+    custom: {
+      programcode: "G03306", // Add program code from FIRST
+      pif: customAmountEntered.value || 0,
+      dp: paymentData.value?.downAmount?.amount || 0,
+      pmt: paymentData.value?.monthlyAmount?.amount || 0,
+      balancedue: amount,
+    },
+  };
+
+  console.log("Opening Autopay Widget with options:", options);
+
+  // Check if widget is ready
+  if (window.acordEmbed) {
+    window.acordEmbed.open(options, handleWidgetCallback);
+  } else {
+    console.error("AcordPay widget is not initialized.");
+    toastStore.showToastNotification(
+      "Widget Error",
+      "Autopay widget is not available. Please try again later."
+    );
+  }
+}
 
 // Callback function to handle widget result
 const handleWidgetCallback = async (result) => {
@@ -852,7 +898,7 @@ onBeforeMount(() => {
         </div>
         
         <div class="mt-4" v-if="payMethod == 'CC'">
-          <Form v-if="renderWidget" @submit="openPaymentWidget">
+          <Form v-if="renderWidget && props.makePayment" @submit="openPaymentWidget">
             <div class="offset-lg-3 col-lg-6">
               <!-- Signature -->
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
@@ -865,6 +911,13 @@ onBeforeMount(() => {
               </button>
               <button v-else class="btn btn-primary">
                 Open Payment Widget
+              </button>
+            </div>
+          </Form>
+          <Form v-else-if="renderWidget && props.setupAutoPay" @submit="openAutopayWidget">
+            <div class="offset-lg-3 col-lg-6">
+              <button class="btn btn-primary">
+                Open Autopay Widget
               </button>
             </div>
           </Form>
@@ -1060,7 +1113,7 @@ onBeforeMount(() => {
   </div>
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
-    <accord-tokenization v-if="props.setupAutoPay" embed-id=""></accord-tokenization>
+    <accord-tokenization v-if="props.setupAutoPay" embed-id="6798fecfe8f142ac18eca223"></accord-tokenization>
     <acord-payment embed-id="6798fecfe8f142ac18eca223"></acord-payment>
   </div>
 </template>
