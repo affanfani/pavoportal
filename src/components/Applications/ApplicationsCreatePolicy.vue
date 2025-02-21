@@ -11,7 +11,7 @@ import {
 } from "@/utils/arraySortFind";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
-import { useCarriersStore } from "../../stores/carriersStore";
+import { useCarrierStore } from "../../stores/carrierStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
@@ -20,7 +20,7 @@ import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
-const carrierStore = useCarriersStore()
+const carrierStore = useCarrierStore()
 const lobStore = useLineOfBusinessStore();
 
 // Fetch intermediariesm and LOBs on component mount
@@ -504,7 +504,8 @@ const handleDateInput = (event, idx) => {
                 <div v-if="showWarningList[idx]" class="col-12 text-center">
                   <div class="alert alert-warning alert-dismissible fade show" role="alert">
                     <div><span style='font-weight: 600;'>{{ warningMessages[idx] }}</span></div>
-                    <button type="button" class="btn-close" aria-label="Close" @click="showWarningList[idx]=false"></button>
+                    <button type="button" class="btn-close" aria-label="Close"
+                      @click="showWarningList[idx] = false"></button>
                   </div>
                 </div>
 
@@ -512,21 +513,15 @@ const handleDateInput = (event, idx) => {
                 <div v-if="showErrorList[idx]" class="col-12 text-center">
                   <div class="alert alert-danger alert-dismissible fade show" role="alert">
                     <div><span style='font-weight: 600;'>{{ errorMessages[idx] }}</span></div>
-                    <button type="button" class="btn-close" aria-label="Close" @click="showErrorList[idx]=false"></button>
+                    <button type="button" class="btn-close" aria-label="Close"
+                      @click="showErrorList[idx] = false"></button>
                   </div>
                 </div>
 
                 <div class="col-lg-4">
-                  <ApplicationsSearchSelector
-                    :idx="idx"
-                    :array="sortLOBs(lineOfBusiness)"
-                    :label="`Coverage Type`"
-                    :name="`policies[${idx}].lobUid`"
-                    :filterKey="'lobName'"
-                    :displayKey="'lobName'"
-                    :emitKey="'lobUid'"
-                    :placeholder="'Search LOBs'"
-                  />
+                  <ApplicationsSearchSelector :idx="idx" :array="sortLOBs(lineOfBusiness)" :label="`Coverage Type`"
+                    :name="`policies[${idx}].lobUid`" :filterKey="'lobName'" :displayKey="'lobName'" :emitKey="'lobUid'"
+                    :placeholder="'Search LOBs'" />
                 </div>
 
                 <!-- Policy Effective Date -->
@@ -766,11 +761,8 @@ const handleDateInput = (event, idx) => {
                   <div class="input-group">
                     <div class="form-floating">
                       <Field type="number" :name="`policies[${idx}].minimumEarnedPercent`"
-                        :id="`minimumEarnedPercent_${idx}`"
-                        class="form-control" 
-                        v-model="mepValues[idx]"
-                        @blur="handleEmptyInput(idx)"
-                        placeholder />
+                        :id="`minimumEarnedPercent_${idx}`" class="form-control" v-model="mepValues[idx]"
+                        @blur="handleEmptyInput(idx)" placeholder />
                       <label :for="`minimumEarnedPercent_${idx}`">Minimum Earned Premium</label>
                     </div>
                     <span class="input-group-text">%</span>

@@ -10,7 +10,7 @@ import {
 import { computed, onMounted, ref, watch } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
-import { useCarriersStore } from "../../stores/carriersStore";
+import { useCarrierStore } from "../../stores/carrierStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { getAddressByRef } from "@/utils/addressAutocomplete";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
@@ -21,7 +21,7 @@ import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
-const carrierStore = useCarriersStore();
+const carrierStore = useCarrierStore();
 const lobStore = useLineOfBusinessStore();
 
 // Fetch intermediaries, carrieres and LOBs on component mount
@@ -524,14 +524,10 @@ watch(
   <div v-if="currentApplication.insured.contact">
     <Form @submit="onSubmit" :initial-values="initialData" :validation-schema="schema">
       <FieldArray name="policies" v-slot="{ fields, push, remove }">
-        <fieldset
-          class="InputGroup"
-          v-for="(field, idx) in fields"
-          :key="field.key"
-        >
+        <fieldset class="InputGroup" v-for="(field, idx) in fields" :key="field.key">
           <div class="card mb-4 cardPavo">
             <div class="card-header">
-              <div class="float-start">Policy {{ idx + 1 }}</div>
+              <div class="float-start">Policy {{ idx + 1 }} </div>
               <div class="float-end">
                 <div class="btn-link clickable" v-if="idx > 0" @click="() => handleRemove(idx, remove)">
                   <small class="text-white">Remove</small>
@@ -545,7 +541,8 @@ watch(
                 <div v-if="showWarningList[idx]" class="col-12 text-center">
                   <div class="alert alert-warning alert-dismissible fade show" role="alert">
                     <div><span style='font-weight: 600;'>{{ warningMessages[idx] }}</span></div>
-                    <button type="button" class="btn-close" aria-label="Close" @click="showWarningList[idx]=false"></button>
+                    <button type="button" class="btn-close" aria-label="Close"
+                      @click="showWarningList[idx] = false"></button>
                   </div>
                 </div>
 
@@ -553,22 +550,15 @@ watch(
                 <div v-if="showErrorList[idx]" class="col-12 text-center">
                   <div class="alert alert-danger alert-dismissible fade show" role="alert">
                     <div><span style='font-weight: 600;'>{{ errorMessages[idx] }}</span></div>
-                    <button type="button" class="btn-close" aria-label="Close" @click="showErrorList[idx]=false"></button>
+                    <button type="button" class="btn-close" aria-label="Close"
+                      @click="showErrorList[idx] = false"></button>
                   </div>
                 </div>
 
                 <div class="col-lg-4">
-                  <ApplicationsSearchSelector
-                    :value="currentApplication.policies[idx]?.lobUid"
-                    :idx="idx"
-                    :array="sortLOBs(lineOfBusiness)"
-                    :label="`Coverage Type`"
-                    :name="`policies[${idx}].lobUid`"
-                    :filterKey="'lobName'"
-                    :displayKey="'lobName'"
-                    :emitKey="'lobUid'"
-                    :placeholder="'Search LOBs'"
-                  />
+                  <ApplicationsSearchSelector :value="currentApplication.policies[idx]?.lobUid" :idx="idx"
+                    :array="sortLOBs(lineOfBusiness)" :label="`Coverage Type`" :name="`policies[${idx}].lobUid`"
+                    :filterKey="'lobName'" :displayKey="'lobName'" :emitKey="'lobUid'" :placeholder="'Search LOBs'" />
                 </div>
 
                 <!-- Policy Effective Date -->
@@ -584,20 +574,10 @@ watch(
                 <!-- Policy Term Months -->
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
-                    <Field
-                      type="number"
-                      :name="`policies[${idx}].policyTerm`"
-                      :id="`policyTerm_${idx}`"
-                      class="form-control"
-                      placeholder
-                    />
-                    <label :for="`policyTerm_${idx}`"
-                      >Policy Terms in Months</label
-                    >
-                    <ErrorMessage
-                      class="text-danger"
-                      :name="`policies[${idx}].policyTerm`"
-                    />
+                    <Field type="number" :name="`policies[${idx}].policyTerm`" :id="`policyTerm_${idx}`"
+                      class="form-control" placeholder />
+                    <label :for="`policyTerm_${idx}`">Policy Terms in Months</label>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].policyTerm`" />
                   </div>
                 </div>
 
@@ -620,8 +600,8 @@ watch(
                   <div class="input-group">
                     <span class="input-group-text">$</span>
                     <div class="form-floating">
-                      <input type="text" :name="`policies[${idx}].fees.taxStampFee`" :id="`taxStampFee_${idx}`" class="form-control"
-                        v-model="feeDisplayValues[idx].taxStampFee"
+                      <input type="text" :name="`policies[${idx}].fees.taxStampFee`" :id="`taxStampFee_${idx}`"
+                        class="form-control" v-model="feeDisplayValues[idx].taxStampFee"
                         @input="(event) => handleAmountInput(event, idx, 'taxStampFee')" />
                       <label :for="`taxStampFee_${idx}`">Taxes</label>
                     </div>
@@ -634,8 +614,8 @@ watch(
                   <div class="input-group">
                     <span class="input-group-text">$</span>
                     <div class="form-floating">
-                      <input type="text" :name="`policies[${idx}].fees.policyFee`" :id="`policyFee_${idx}`" class="form-control"
-                        v-model="feeDisplayValues[idx].policyFee"
+                      <input type="text" :name="`policies[${idx}].fees.policyFee`" :id="`policyFee_${idx}`"
+                        class="form-control" v-model="feeDisplayValues[idx].policyFee"
                         @input="(event) => handleAmountInput(event, idx, 'policyFee')" />
                       <label :for="`policyFee_${idx}`">Policy Fees</label>
                     </div>
@@ -792,37 +772,24 @@ watch(
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.zip`" />
                   </div>
-                  
+
                 </div>
-            
+
                 <!-- Days to Cancel -->
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
-                    <Field
-                      :name="`policies[${idx}].daysToCancel`"
-                      :id="`daysToCancel_${idx}`"
-                      class="form-select"
-                      as="select"
-                    >
-                      <option
-                        v-for="(option, key) in daysToCancel"
-                        :key="key"
-                        :value="option"
-                        :selected="
-                          currentApplication.policies[idx]?.daysToCancel ==
-                          option
-                            ? true
-                            : false
-                        "
-                      >
+                    <Field :name="`policies[${idx}].daysToCancel`" :id="`daysToCancel_${idx}`" class="form-select"
+                      as="select">
+                      <option v-for="(option, key) in daysToCancel" :key="key" :value="option" :selected="currentApplication.policies[idx]?.daysToCancel ==
+                        option
+                        ? true
+                        : false
+                        ">
                         {{ option }}
                       </option>
                     </Field>
                     <label :for="`daysToCancel_${idx}`">Days to Cancel</label>
-                    <ErrorMessage
-                      class="text-danger"
-                      :name="`policies[${idx}].daysToCancel`"
-                    />
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].daysToCancel`" />
                   </div>
                 </div>
 
@@ -831,11 +798,8 @@ watch(
                   <div class="input-group">
                     <div class="form-floating">
                       <Field type="number" :name="`policies[${idx}].minimumEarnedPercent`"
-                        :id="`minimumEarnedPercent_${idx}`"
-                        class="form-control" 
-                        v-model="mepValues[idx]"
-                        @blur="handleEmptyInput(idx)"
-                        placeholder />
+                        :id="`minimumEarnedPercent_${idx}`" class="form-control" v-model="mepValues[idx]"
+                        @blur="handleEmptyInput(idx)" placeholder />
                       <label :for="`minimumEarnedPercent_${idx}`">Minimum Earned Premium</label>
                     </div>
                     <span class="input-group-text">%</span>
@@ -850,50 +814,30 @@ watch(
 
                     <!-- Auditable Policy -->
                     <label :for="`auditablePolicy_${idx}`">
-                      <Field
-                        type="checkbox"
-                        :name="`policies[${idx}].auditablePolicy`"
-                        :id="`auditablePolicy_${idx}`"
-                        :value="true"
-                        class="form-check-input"
-                      />
+                      <Field type="checkbox" :name="`policies[${idx}].auditablePolicy`" :id="`auditablePolicy_${idx}`"
+                        :value="true" class="form-check-input" />
                       Auditable Policy
                     </label>
                     <br />
 
                     <!-- Short Rate Cancellation -->
                     <label :for="`shortRateCancellation_${idx}`">
-                      <Field
-                        type="checkbox"
-                        :name="`policies[${idx}].hasShortRateTerms`"
-                        :id="`shortRateCancellation_${idx}`"
-                        :value="true"
-                        class="form-check-input"
-                      />
+                      <Field type="checkbox" :name="`policies[${idx}].hasShortRateTerms`"
+                        :id="`shortRateCancellation_${idx}`" :value="true" class="form-check-input" />
                       Short Rate Cancellation
                     </label>
                     <br />
 
                     <!-- PUC or DOT Auto Filling -->
                     <label :for="`pucDotAutoFilling_${idx}`">
-                      <Field
-                        type="checkbox"
-                        :name="`policies[${idx}].hasFilings`"
-                        :id="`pucDotAutoFilling_${idx}`"
-                        :value="true"
-                        class="form-check-input" 
-                      />
+                      <Field type="checkbox" :name="`policies[${idx}].hasFilings`" :id="`pucDotAutoFilling_${idx}`"
+                        :value="true" class="form-check-input" />
                       PUC or DOT Auto Filling
                     </label>
 
                     <label :for="`directAppointment_${idx}`">
-                      <Field
-                        type="checkbox"
-                        :name="`policies[${idx}].directAppointment`"
-                        :id="`directAppointment_${idx}`"
-                        :value="true"
-                        class="form-check-input d-none"
-                      />
+                      <Field type="checkbox" :name="`policies[${idx}].directAppointment`"
+                        :id="`directAppointment_${idx}`" :value="true" class="form-check-input d-none" />
                     </label>
                   </div>
                 </div>
@@ -902,7 +846,7 @@ watch(
           </div>
         </fieldset>
         <div class="row">
-          <button type="button" class="btn btn-link mb-3" @click="() => handlePush(push)">
+          <button type="button" class="btn btn-link mb-3" @click="() => handlePush(push, pol)">
             + Add Another Policy
           </button>
         </div>
@@ -910,11 +854,7 @@ watch(
 
       <!-- Submit button -->
       <div class="col text-center">
-        <button
-          type="submit"
-          id="submitApplicationPolicy"
-          class="btn btn-primary mt-2"
-        >
+        <button type="submit" id="submitApplicationPolicy" class="btn btn-primary mt-2">
           Continue to Review <i class="bi bi-arrow-bar-down"></i>
         </button>
       </div>
@@ -923,8 +863,8 @@ watch(
 </template>
 <style scoped>
 .custom-floating-label {
-  color: rgba(var(--bs-body-color-rgb), .65); 
-  transform: scale(.85) translateY(-.5rem) translateX(.15rem); 
+  color: rgba(var(--bs-body-color-rgb), .65);
+  transform: scale(.85) translateY(-.5rem) translateX(.15rem);
 }
 
 .dropdown-menu {
