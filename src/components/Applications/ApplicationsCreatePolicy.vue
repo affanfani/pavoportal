@@ -1,9 +1,8 @@
 <!-- @format -->
 
 <script setup>
-import { computed, onBeforeMount, ref } from "vue";
+import { computed, onBeforeMount, ref, watch } from "vue";
 import UsaStates from "@/assets/json/US-states.json";
-import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
 import { getAddressByRef } from "@/utils/addressAutocomplete";
 import {
@@ -12,6 +11,7 @@ import {
 } from "@/utils/arraySortFind";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
+import { useCarriersStore } from "../../stores/carriersStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
@@ -20,11 +20,13 @@ import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
+const carrierStore = useCarriersStore()
 const lobStore = useLineOfBusinessStore();
 
 // Fetch intermediariesm and LOBs on component mount
 onBeforeMount(() => {
   intermediariesStore.fetchIntermediaries();
+  carrierStore.fetchCarriers()
   lobStore.fetchLobs();
 });
 
@@ -37,6 +39,24 @@ const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
 
+// Get carriers data
+const carriers = computed(
+  () => carrierStore.getCarriers
+)
+
+const isFocused = ref({});
+
+const onFocus = (idx) => {
+  isFocused.value[idx] = true;
+};
+
+const onBlur = (idx) => {
+  setTimeout(() => {
+    // Delay blur event to avoid closing the dropdown immediately after click
+    isFocused.value[idx] = false;
+  }, 100);
+};
+
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 
@@ -45,11 +65,19 @@ const initialData = {
   policies: [
     {
       carrierUid: "",
+      carrier: {
+        name: "",
+        address: {
+          address1: "",
+          city: "",
+          state: "",
+          zip: "",
+        }
+      },
       lobUid: "",
       effectiveDate: "",
       policyTerm: "",
       premium: "",
-      intermediaryUid: "",
       fees: {
         policyFee: 0,
         taxStampFee: 0,
@@ -60,6 +88,7 @@ const initialData = {
       auditablePolicy: false,
       hasShortRateTerms: false,
       hasFilings: false,
+      intermediaryUid: "",
       intermediary: {
         name: "",
         address: {
@@ -76,11 +105,21 @@ const initialData = {
 // GPlaces Autocomplete
 const gAddressRefs = ref([{
   gAddressAutocomplete: "",
+  gAddress: "",
   gAddressCity: "",
   gAddressState: "",
   gAddressZip: ""
 }])
 
+const cAddressRefs = ref([{
+  cAddressAutocomplete: "",
+  cAddress: "",
+  cAddressCity: "",
+  cAddressState: "",
+  cAddressZip: ""
+}])
+
+// Whole Saler 
 const wholesalerDetailsSchema = yup.object().shape({
   name: yup.string().required().label("Wholesaler Or General Agent"),
   address: yup.object({
@@ -129,13 +168,17 @@ const schema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        lobUid: yup.string().required("Invalid Coverage Type").label("Coverage Type"),
+        lobUid: yup.string().required("Coverage Type is required").label("Coverage Type"),
         effectiveDate: yup.string().required().label("Policy Effective Date"),
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.mixed().required().label("Policy Premium"),
         carrierUid: yup.string().required("Invalid Insurance Company").label("Insurance Company"),
+        carrier: yup.object().when("carrierUid", {
+          is: "1",
+          then: () => carrierDetailsSchema,
+          otherwise: () => defaultCarrierDetailsSchema,
+        }),
         intermediaryUid: yup.string().required("Invalid Wholesaler Or General Agent").label("Wholesaler Or General Agent"),
-        // Whole Saler details if the option is not-listed
         intermediary: yup.object().when("intermediaryUid", {
           is: "1",
           then: () => wholesalerDetailsSchema,
@@ -302,7 +345,7 @@ const selectIntermediary = (e, intermediary, idx) => {
   e.preventDefault();
   // Check if cAddressRefs[idx] exists, otherwise create an entry for it
   if (!gAddressRefs.value[idx]) {
-  gAddressRefs.value[idx] = {
+    gAddressRefs.value[idx] = {
       gAddressAutocomplete: "",
       gAddress: "",
       gAddressCity: "",
@@ -372,11 +415,19 @@ const handlePush = (pushFn) => {
     gAddressState: "",
     gAddressZip: ""
   })
+  cAddressRefs.value.push({
+    cAddressAutocomplete: "",
+    cAddressCity: "",
+    cAddressState: "",
+    cAddressZip: ""
+  })
 }
 
 const handleRemove = (idx, removeFn) => {
   removeFn(idx);
-  [gAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages, mepValues].forEach((array) => array.value.splice(idx, 1));
+  [gAddressRefs, cAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages].forEach((array) => array.value.splice(idx, 1));
+  carrierStore.removeCarrier(idx);
+  intermediariesStore.removeIntermediary(idx);
 }
 
 const handleAmountInput = (event, idx, feeType) => {
@@ -436,7 +487,7 @@ const handleDateInput = (event, idx) => {
   <div>
     <Form @submit="onSubmit" :initial-values="initialData" :validation-schema="schema">
       <FieldArray name="policies" v-slot="{ fields, push, remove }">
-        <fieldset class="InputGroup" v-for="(field, idx) in fields" :key="field.key">
+        <fieldset class="InputGroup" v-for="(field, idx) in fields" :key="idx">
           <div class="card mb-4 cardPavo boxShadow">
             <div class="card-header">
               <div class="float-start">Policy {{ idx + 1 }}</div>
@@ -636,9 +687,18 @@ const handleDateInput = (event, idx) => {
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].intermediary.name`" :id="`wholesalerName_${idx}`"
-                        class="form-control" placeholder="Wholesaler Or General Agent" />
+                        class="form-control" placeholder="Wholesaler Or General Agent"
+                        v-model="intermediariesStore.localIntermediaryName[idx]" @input="filterIntermediaries(idx)"
+                        @focus="onFocus(idx)" @blur="onBlur(idx)" autocomplete="off" />
                       <label :for="`wholesalerName_${idx}`" class="custom-floating-label">Wholesaler Or General
                         Agent</label>
+                    </div>
+                    <!-- Display filtered intermediaries in dropdown -->
+                    <div v-show="isFocused[idx] && filteredIntermediaries.length" class="dropdown-menu show mt-2">
+                      <div v-for="intermediary in filteredIntermediaries" :key="intermediary.uid" class="dropdown-item"
+                        @click="(e) => selectIntermediary(e, intermediary, idx)">
+                        {{ intermediary.name }}
+                      </div>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.name`" />
                   </div>
@@ -762,5 +822,34 @@ const handleDateInput = (event, idx) => {
 .custom-floating-label {
   color: rgba(var(--bs-body-color-rgb), .65);
   transform: scale(.85) translateY(-.5rem) translateX(.15rem);
+}
+
+.dropdown-menu {
+  position: absolute;
+  z-index: 1000;
+  background: #fff;
+  border: 1px solid #ccc;
+  padding: 0;
+  margin: 0;
+  max-height: 200px;
+  overflow-y: auto;
+  width: 22%;
+}
+
+.dropdown-item {
+  padding: 0.5rem;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.dropdown-item:hover {
+  background: #f0f0f0;
+  color: black;
+}
+
+.dropdown-menu[style*="display: block"] {
+  display: block;
+  opacity: 1;
+  transition: opacity 0.3s ease;
 }
 </style>
