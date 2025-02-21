@@ -5,7 +5,7 @@ export async function getAddress(
   gAddressCity,
   gAddressState,
   gAddressZip,
-  id,
+  id
 ) {
   // Set API key and API version
   const loader = new Loader({
@@ -66,7 +66,6 @@ export async function getAddressByRef(ref, id, carrierStore, index) {
 
   // Parse results and display them on their respective fields
   autocomplete.addListener("place_changed", () => {
-    console.log("called")
     const place = autocomplete.getPlace();
     const parsedAddress = parseAddress(place.address_components);
     ref.gAddress = place.formatted_address;

@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import axios from "axios";
 import { useAuthStore } from "@/stores/authStore";
 
-export const useCarriersStore = defineStore("carrier", {
+export const useCarrierStore = defineStore("carrier", {
   state: () => ({
     localCarrier: [],
     carriers: [],
@@ -67,7 +67,7 @@ export const useCarriersStore = defineStore("carrier", {
     },
     removeCarrier(index) {
       this.localCarrier.splice(index, 1);
-      this.localCarrierName.splice(index, 1); 
+      this.localCarrierName.splice(index, 1);
     },
   },
 
