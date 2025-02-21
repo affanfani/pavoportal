@@ -10,6 +10,7 @@ import {
 import { computed, onMounted, ref, watch } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
+import { useCarriersStore } from "../../stores/carriersStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { getAddressByRef } from "@/utils/addressAutocomplete";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
@@ -20,11 +21,13 @@ import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
+const carrierStore = useCarriersStore();
 const lobStore = useLineOfBusinessStore();
 
-// Fetch intermediaries and LOBs on component mount
+// Fetch intermediaries, carrieres and LOBs on component mount
 onMounted(() => {
   intermediariesStore.fetchIntermediaries();
+  carrierStore.fetchCarriers();
   lobStore.fetchLobs();
 });
 
@@ -40,15 +43,81 @@ const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
 
+const carriers = computed(
+  () => carrierStore.getCarriers
+)
+
+const isFocused = ref({});
+
+const onFocus = (idx) => {
+  isFocused.value[idx] = true;
+};
+
+const onBlur = (idx) => {
+  setTimeout(() => {
+    isFocused.value[idx] = false;
+  }, 100);
+};
+
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 const gAddressRefs = ref([{
   gAddressAutocomplete: "",
+  gAddress: "",
   gAddressCity: "",
   gAddressState: "",
   gAddressZip: ""
 }])
 
+const cAddressRefs = ref([{
+  cAddressAutocomplete: "",
+  cAddress: "",
+  cAddressCity: "",
+  cAddressState: "",
+  cAddressZip: ""
+}])
+
+// Whole Saler
+const wholesalerDetailsSchema = yup.object().shape({
+  name: yup.string().required().label("Wholesaler Or General Agent"),
+  address: yup.object({
+    address1: yup.string().required("Required"),
+    city: yup.string().required("Required"),
+    state: yup.string().required("Required"),
+    zip: yup.string().required("Required"),
+  }),
+});
+
+const defaultWholesalerDetailsSchema = yup.object().shape({
+  name: yup.string().notRequired(),
+  address: yup.object({
+    address1: yup.string().notRequired(),
+    city: yup.string().notRequired(),
+    state: yup.string().notRequired(),
+    zip: yup.string().notRequired(),
+  }),
+});
+
+// Carrier 
+const carrierDetailsSchema = yup.object().shape({
+  name: yup.string().required().label("Carrier Name"),
+  address: yup.object({
+    address1: yup.string().required("Required"),
+    city: yup.string().required("Required"),
+    state: yup.string().required("Required"),
+    zip: yup.string().required("Required"),
+  }),
+});
+
+const defaultCarrierDetailsSchema = yup.object().shape({
+  name: yup.string().notRequired(),
+  address: yup.object({
+    address1: yup.string().notRequired("ewrwwewerqwe"),
+    city: yup.string().notRequired(),
+    state: yup.string().notRequired(),
+    zip: yup.string().notRequired(),
+  }),
+});
 
 // validation and Form scheme
 const schema = yup.object().shape({
@@ -61,10 +130,20 @@ const schema = yup.object().shape({
         policyTerm: yup.number().required().min(1).label("Policy Term"),
         premium: yup.mixed().label("Policy Premium"),
         carrierUid: yup.string().required("Invalid Insurance Company").label("Insurance Company"),
+        carrier: yup.object().when("carrierUid", {
+          is: "1",
+          then: () => carrierDetailsSchema,
+          otherwise: () => defaultCarrierDetailsSchema,
+        }),
         intermediaryUid: yup
           .string()
           .required("Invalid Wholesaler Or General Agent")
           .label("Wholesaler Or General Agent"),
+        intermediary: yup.object().when("intermediaryUid", {
+          is: "1",
+          then: () => wholesalerDetailsSchema,
+          otherwise: () => defaultWholesalerDetailsSchema,
+        }),
         fees: yup.object({
           policyFee: yup.mixed().label("Policy Fees"),
           taxStampFee: yup.mixed().label("Taxes"),
@@ -166,13 +245,161 @@ function onSubmit(formData) {
     openReviewInfo();
   }
 }
-const handleInput = (event, idx) => {
-  wholeSalerUid.value[idx] = event.target.value;
+const intermediaryName = ref([]);
+watch(() => intermediaryName, (newName) => {
+  if (newName) {
+    intermediariesStore.localIntermediaryName = newName;
+  }
+});
+
+const handleInput = (idx, value) => {
+  wholeSalerUid.value[idx] = value
+
+  if (!gAddressRefs.value[idx]) {
+    gAddressRefs.value[idx] = {
+      gAddressAutocomplete: "",
+      gAddressCity: "",
+      gAddressState: "",
+      gAddressZip: ""
+    };
+  }
   getAddressByRef(
     gAddressRefs.value[idx],
-    `wholesaleraddress_${idx}`
+    `wholesaleraddress_${idx}`,
+    intermediariesStore,
+    idx
   );
+  intermediariesStore.addIntermediary(null, idx);
 }
+
+const carrierName = ref([]);
+watch(() => carrierName, (newName) => {
+  if (newName) {
+    carrierStore.localCarrierName = newName;
+  }
+});
+
+const carrierHandleInput = (idx, value) => {
+  carrierUid.value[idx] = value
+
+  if (!cAddressRefs.value[idx]) {
+    cAddressRefs.value[idx] = {
+      cAddressAutocomplete: "",
+      cAddressCity: "",
+      cAddressState: "",
+      cAddressZip: ""
+    };
+  }
+
+  getAddressByRef(
+    cAddressRefs.value[idx],
+    `carrieraddress_${idx}`,
+    carrierStore,
+    idx
+  );
+  carrierStore.addCarrier(null, idx);
+}
+
+// Reactive array to store filtered carriers
+const filteredCarriers = ref([]);
+
+// Get carriers data
+const localCarriers = computed(
+  () => carrierStore.getLocalCarrier
+)
+
+// Get carriers data
+const localCarrierName = computed(
+  () => carrierStore.getLocalCarrierName
+)
+
+// Method to filter carriers based on user input
+const filterCarriers = (idx) => {
+  const input = carrierStore.localCarrierName[idx];
+  if (input) {
+    filteredCarriers.value = carrierStore.getLocalCarrier.filter(carrier => {
+      return carrier?.name?.toLowerCase().includes(input.toLowerCase()) || false;
+    });
+  } else {
+    filteredCarriers.value = [];
+  }
+};
+
+// Method to handle selecting a carrier from the suggestions list
+const selectCarrier = (e, carrier, idx) => {
+  e.preventDefault();
+  console.log("Setting carrier");
+  // Check if cAddressRefs[idx] exists, otherwise create an entry for it
+  if (!cAddressRefs.value[idx]) {
+    cAddressRefs.value[idx] = {
+      cAddressAutocomplete: "",
+      cAddress: "",
+      cAddressCity: "",
+      cAddressState: "",
+      cAddressZip: ""
+    };
+  }
+
+  // Update the selected carrier details
+  carrierStore.localCarrierName[idx] = carrier.name;
+  cAddressRefs.value[idx].cAddressAutocomplete = carrier.address.address1;
+  cAddressRefs.value[idx].cAddress = carrier.address.rawAddress;
+  cAddressRefs.value[idx].cAddressCity = carrier.address.city;
+  cAddressRefs.value[idx].cAddressState = carrier.address.state;
+  cAddressRefs.value[idx].cAddressZip = carrier.address.zip;
+  filteredCarriers.value = [];
+};
+
+//filter for intermedries
+const filteredIntermediaries = ref([]);
+
+// Get intermediary data
+const localIntermediaries = computed(
+  () => intermediariesStore.getLocalIntermediaries
+)
+
+// Get intermediary data
+const localIntermediaryName = computed(
+  () => intermediariesStore.getLocalIntermediaryName
+)
+
+console.log('->', localIntermediaries.value);
+
+// Method to filter intermediary based on user input
+const filterIntermediaries = (idx) => {
+  const input = intermediariesStore.localIntermediaryName[idx];
+  if (input) {
+    filteredIntermediaries.value = intermediariesStore.getLocalIntermediaries.filter(intermediary => {
+      return intermediary?.name?.toLowerCase().includes(input.toLowerCase()) || false;
+    });
+  } else {
+    filteredIntermediaries.value = [];
+  }
+};
+
+// Method to handle selecting a intermediary from the suggestions list
+const selectIntermediary = (e, intermediary, idx) => {
+  e.preventDefault();
+  // Check if cAddressRefs[idx] exists, otherwise create an entry for it
+  if (!gAddressRefs.value[idx]) {
+    gAddressRefs.value[idx] = {
+      gAddressAutocomplete: "",
+      gAddress: "",
+      gAddressCity: "",
+      gAddressState: "",
+      gAddressZip: ""
+    };
+  }
+
+  // Update the selected Intermediary details
+  intermediariesStore.localIntermediaryName[idx] = intermediary.name;
+  gAddressRefs.value[idx].gAddressAutocomplete = intermediary.address.address1;
+  gAddressRefs.value[idx].gAddress = intermediary.address.rawAddress;
+  gAddressRefs.value[idx].gAddressCity = intermediary.address.city;
+  gAddressRefs.value[idx].gAddressState = intermediary.address.state;
+  gAddressRefs.value[idx].gAddressZip = intermediary.address.zip;
+  filteredIntermediaries.value = [];
+};
 
 const feesDisplayStructure = {
   premium: "",
@@ -186,7 +413,10 @@ const handlePush = (pushFn) => {
   errorMessages.value.push("");
   showWarningList.value.push(false);
   warningMessages.value.push("");
-  wholeSalerUid.value.push(0);
+  wholeSalerUid.value.push({});
+  // wholeSalerUid.value[`wholesaler_${wholeSalerUid.value.length + 1}`] = {};
+  carrierUid.value.push({});
+  // carrierUid.value[`carrier_${carrierUid.value.length + 1}`] = {};
   feeDisplayValues.value.push(Object.assign({}, feesDisplayStructure));
   lastUpdated.value.push(Object.assign({}, feesDisplayStructure))
   feeState.value.push({
@@ -204,10 +434,18 @@ const handlePush = (pushFn) => {
     gAddressState: "",
     gAddressZip: ""
   })
+  cAddressRefs.value.push({
+    cAddressAutocomplete: "",
+    cAddressCity: "",
+    cAddressState: "",
+    cAddressZip: ""
+  })
 }
 const handleRemove = (idx, removeFn) => {
   removeFn(idx);
-  [gAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages, mepValues].forEach((array) => array.value.splice(idx, 1));
+  [gAddressRefs, cAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages].forEach((array) => array.value.splice(idx, 1));
+  carrierStore.removeCarrier(idx);
+  intermediariesStore.removeIntermediary(idx);
 }
 
 const showWarningList = ref([false]);
@@ -229,7 +467,8 @@ const handleDateInput = (event, idx) => {
 };
 
 const initialData = ref({});
-const wholeSalerUid = ref([0])
+const wholeSalerUid = ref([])
+const carrierUid = ref([])
 // Watch for changes in policies
 watch(
   () => currentApplication.value?.policies,
@@ -495,7 +734,7 @@ watch(
                 </div>
 
                 <!-- Additional Wholesaler Fields -->
-                <div v-if = "wholeSalerUid[idx] === '1'" class="row">
+                <div v-if="wholeSalerUid[idx] === '1'" class="row">
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].intermediary.name`" :id="`wholesalerName_${idx}`"
@@ -517,7 +756,8 @@ watch(
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].intermediary.address.address1`"
-                        :id="`wholesaleraddress_${idx}`" class="form-control" placeholder="Address" />
+                        :id="`wholesaleraddress_${idx}`" class="form-control" placeholder="Address"
+                        v-model="gAddressRefs[idx].gAddress" />
                       <label :for="`gAddressAutocomplete`" class="custom-floating-label">Address</label>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.address1`" />
@@ -685,5 +925,34 @@ watch(
 .custom-floating-label {
   color: rgba(var(--bs-body-color-rgb), .65); 
   transform: scale(.85) translateY(-.5rem) translateX(.15rem); 
+}
+
+.dropdown-menu {
+  position: absolute;
+  z-index: 1000;
+  background: #fff;
+  border: 1px solid #ccc;
+  padding: 0;
+  margin: 0;
+  max-height: 200px;
+  overflow-y: auto;
+  width: 22%;
+}
+
+.dropdown-item {
+  padding: 0.5rem;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.dropdown-item:hover {
+  background: #f0f0f0;
+  color: black;
+}
+
+.dropdown-menu[style*="display: block"] {
+  display: block;
+  opacity: 1;
+  transition: opacity 0.3s ease;
 }
 </style>
