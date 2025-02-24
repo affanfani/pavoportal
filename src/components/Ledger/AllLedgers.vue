@@ -5,11 +5,15 @@ import DataTable from "primevue/datatable";
 import Column from "primevue/column";
 import GenericLoader from "../Loaders/GenericLoader.vue";
 import { downloadSheet } from "@/utils/sheetMap";
+import Calendar from "primevue/calendar";
 
 const ledgerStore = useLedgerStore();
 const loading = ref(true);
 const limit = ref(25);
 const searchTerm = ref("");
+const dateRange = ref(null);
+const tempDateRange = ref(null);
+const calendarRef = ref(null);
 
 const ledgerData = ref([]);
 
@@ -45,7 +49,7 @@ const formatCurrency = (value) => {
   }).format(value);
 };
 
-// Filtered ledgers based on search term
+// Filtered ledgers based on search term and date range
 const filteredLedgers = computed(() => {
   let ledgers = allLedgers.value;
 
@@ -56,16 +60,54 @@ const filteredLedgers = computed(() => {
     );
   }
 
+  // Apply date range filter if it's set
+  if (dateRange.value && dateRange.value[0] && dateRange.value[1]) {
+    const startDate = new Date(dateRange.value[0]);
+    startDate.setHours(0, 0, 0, 0);
+    
+    const endDate = new Date(dateRange.value[1]);
+    endDate.setHours(23, 59, 59, 999);
+    
+    ledgers = ledgers.filter((ledger) => {
+      if (!ledger.paymentDateObj) return false;
+      return ledger.paymentDateObj >= startDate && ledger.paymentDateObj <= endDate;
+    });
+  }
+  
+
   return ledgers;
 });
 
 // Handle exporting the data
 const handleExport = () => {
-  downloadSheet(ledgerData.value);
+  downloadSheet(filteredLedgers.value);
 };
 
 const handleIncreaseLimit = () => {
   limit.value += 25;
+};
+
+// Reset filters
+const resetFilters = () => {
+  searchTerm.value = "";
+  dateRange.value = null;
+  tempDateRange.value = null;
+};
+
+// Apply and cancel date selection
+const applyDateSelection = () => {
+  dateRange.value = tempDateRange.value;
+  if (calendarRef.value) {
+    calendarRef.value.overlayVisible = false; // Close the calendar
+  }
+};
+
+const cancelDateSelection = () => {
+  tempDateRange.value = null; // Clear the temporary date range
+  dateRange.value = null; // Clear the selected date range
+  if (calendarRef.value) {
+    calendarRef.value.overlayVisible = false; // Close the calendar
+  }
 };
 </script>
 
@@ -81,7 +123,7 @@ const handleIncreaseLimit = () => {
     </h5>
     <div class="card-body">
       <div class="row mt-2">
-        <div class="col-md-12">
+        <div class="col-12 col-md-6">
           <input
             class="form-control mb-4"
             @input="filteredLedgers()"
@@ -95,6 +137,61 @@ const handleIncreaseLimit = () => {
             <option value="approved">Approved</option>
           </select>
         </div>-->
+        <div class="col-12 col-md-6 " >
+          <div class="mb-4 w-100 ">
+            <Calendar 
+              ref="calendarRef"
+              v-model="tempDateRange" 
+              selectionMode="range" 
+              :showButtonBar="false"
+              placeholder="Search by Date Range"
+              class="w-100"
+              dateFormat="mm-dd-yy"
+              :manualInput="false"
+              :numberOfMonths="2" 
+            >
+              <template #footer>
+                <div class="p-datepicker-buttonbar d-flex justify-content-end p-2 border-top">
+                  <button 
+                    type="button" 
+                    class="btn btn-secondary btn-sm me-2"
+                    @click="cancelDateSelection"
+                    style="background-color: grey;"
+                  >
+                    Cancel
+                  </button>
+                  <button 
+                    type="button" 
+                    class="btn btn-primary btn-sm"
+                    @click="applyDateSelection"
+                  >
+                    Apply
+                  </button>
+                </div>
+              </template>
+            </Calendar>
+          </div>
+        </div>
+        <!-- <div class="col-12 col-md-2">
+          <button @click="resetFilters" class="btn btn-secondary btn-sm mt-4 w-100">
+            Reset Filters
+          </button>
+        </div> -->
+      </div>
+
+      <div v-if="dateRange && dateRange[0] && dateRange[1]" class="mb-3">
+        <div class="date-filter-indicator p-2 bg-light rounded">
+          <span class="fw-bold">Date Filter: </span>
+          {{ new Date(dateRange[0]).toLocaleDateString() }} - 
+          {{ new Date(dateRange[1]).toLocaleDateString() }}
+          <button 
+            @click="cancelDateSelection"
+            class="btn btn-sm btn-link float-end p-0"
+            title="Clear date filter"
+          >
+            <i class="bi bi-x-circle" ></i> Clear
+          </button>
+        </div>
       </div>
 
       <div v-if="loading">
@@ -176,5 +273,42 @@ table thead th {
 }
 table tbody {
   font-size: 13px;
+}
+
+/* Custom styles for the Calendar component */
+
+
+:deep(.p-datepicker .p-datepicker-group-container) {
+  display: flex;
+  gap: 1rem; /* Add spacing between the two calendars */
+}
+
+:deep(.p-datepicker .p-datepicker-group) {
+  flex: 1; /* Ensure both calendars take equal space */
+}
+
+/* Highlight the range selection across both calendars */
+:deep(.p-datepicker .p-datepicker-calendar td.p-highlight) {
+  background-color: #007bff; /* Highlight color for selected range */
+  color: #fff; /* Text color for selected range */
+}
+
+:deep(.p-datepicker .p-datepicker-calendar td.p-highlight-range) {
+  background-color: #007bff; /* Highlight color for range */
+  color: #fff; /* Text color for range */
+}
+
+:deep(.p-calendar) {
+  width: 100%;
+}
+
+:deep(.p-calendar .p-inputtext) {
+  width: 100%;
+}
+
+.date-filter-indicator {
+  font-size: 0.9rem;
+  color: #495057;
+  border-left: 3px solid #006269;
 }
 </style>
