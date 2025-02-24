@@ -1,553 +1,332 @@
+<!-- @format -->
+
 <script setup>
-import { useInsuredStore } from "@/stores/insuredStore";
-import MainLoading from "@/components/Loaders/MainLoading.vue";
+import router from "@/router";
+import { computed, ref } from "vue";
 import LOBs from "@/assets/json/lob.json";
-import { findLOB } from "@/utils/arraySortFind"
-import capital from "@/assets/img/capital.png";
-import stetson from "@/assets/img/stetson.png";
-import agile from "@/assets/img/agile.png";
-import input1 from "@/assets/img/input1.png";
-import siuprem from "@/assets/img/siuprem.png";
-import firstlink from "@/assets/img/firstlink.png";
-import { ref, onBeforeMount, onMounted, computed, watch } from "vue";
+import Carriers from "@/assets/json/carriers.json";
+import { findLOB, findCarrier, findIntermediary } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
-import { useRoute } from "vue-router";
-import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
-import PaymentSign from "@/components/InsuredDashboard/PaymentSign.vue";
+import { useApplicationStore } from "@/stores/applicationStore";
+import { useIntermediaryStore } from "@/stores/intermediariesStore";
+import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
+import { useCarrierStore } from "../../stores/carrierStore";
+import { Form, Field, ErrorMessage } from "vee-validate";
+import * as yup from "yup";
 
 // Loading Stores
-const insuredStore = useInsuredStore();
+const applicationStore = useApplicationStore();
+const intermediariesStore = useIntermediaryStore();
+const carrierStore = useCarrierStore();
+const lobStore = useLineOfBusinessStore();
 
-
-// load route data
-const route = useRoute();
-
-// Get application Payment data
-const paymentData = computed(() => insuredStore.getApplicationPaymentData);
-const customPaymentData = computed(() => insuredStore.getApplicationCustomPaymentData);
-
-// policies non endorsements
-const policiesNonEndorsement = computed(() => {
-  return paymentData.value.policies.filter(
-    (policy) => !policy.isEndorsement
-  );
-});
-
-const showPaymentDetail = ref(false);
-const showPaymentSign = ref(false);
-const makePayment = ref(false);
-const setupAutoPay = ref(false);
-const paidBy = ref(null); 
-
-const handleDownloadQuote = (url) => {
-  window.open(url, "_blank");
-};
-
-// This function will be used to navigate to payments page
-const handleMakePayment = () => {
-  showPaymentDetail.value = !showPaymentDetail.value;
-  if (setupAutoPay.value){
-    setupAutoPay.value = false;
-  }
-  else{
-    makePayment.value = !makePayment.value; 
-  }
-};
-
-const handleSetupAutoPay = () => {
-  showPaymentDetail.value = !showPaymentDetail.value;
-  if (makePayment.value){
-      makePayment.value = false;
-  }
-  else{
-    setupAutoPay.value = !setupAutoPay.value;
-  }
-};
-
-// Get Image URL based on provider short name
-const getImageUrl = (providerShortName) => {
-  switch (providerShortName) {
-    case "capital":
-      return capital;
-    case "stetson":
-      return stetson;
-    case "agile":
-      return agile;
-    case "input1":
-      return input1;
-    case "siuprem":
-      return siuprem;
-    case "FIRSTLink":
-      return firstlink;
-    default:
-      return "";
-  }
-};
-
-onMounted(async () => {
-  await insuredStore.getPaymentdata(route.params.uid);
-  
-  if (
-    paymentData.value &&
-    paymentData.value.pfa_signed === false &&
-    paymentData.value.status !== "quoteAccepted" &&
-    paymentData.value.downAmount.amount === 0
-  ) {   
-    showPaymentSign.value = true;
-  }
-});
-watch(
-  paymentData,
-  async (newValue) => {
-    paidBy.value = newValue.insured.contact.email;
-  }
+// Get Current application & intermediaries data
+const currentApplication = computed(
+  () => applicationStore.getCurrentApplicationData
+);
+const intermediaries = computed(
+  () => intermediariesStore.getIntermediaries
+);
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
 );
 
+const carriers = computed(
+  () => carrierStore.getCarriers
+);
+
+const checkDirectAppointment = ref(false);
+
+// Gets form data on submit and post
+const onSubmit = async () => {
+  const allChecked = currentApplication.value.policies.every(policy => {
+    return policy.intermediaryUid !== '0' || policy.directAppointment;
+  });
+  if (!allChecked) {
+    checkDirectAppointment.value = true;
+    return;
+  }
+  // Save latest data of policies
+  applicationStore.savePolicyData(currentApplication.value.policies);
+
+  // Update application
+  await applicationStore.updateApplication();
+
+  // Go back to Application View
+  router.push({
+    name: "applicationdetails",
+    params: { uid: currentApplication.value.uid },
+  });
+};
 </script>
 
 <template>
-  <MainLoading v-if="!paymentData && paymentData != false" />
-  <div v-else>
-
-    <!-- Header Section  -->
-    <div class="row mt-4">
-      <div class="col-lg-3 d-flex">
-        <h3>{{ paymentData.agency.name }}</h3>
-      </div>
-      <div class="col-lg-3 d-flex">
-        <p>
-          {{ paymentData.agency.address1 }},
-          {{ paymentData.agency.city }},<br />
-          {{ paymentData.agency.state }}
-          {{ paymentData.agency.zip }}
-        </p>
-      </div>
-      <div class="col-lg-3 d-flex">
-        <p>
-          {{ paymentData.agency.name }}<br />
-          {{ paymentData.agency.email }}
-        </p>
-      </div>
-      <div class="col-lg-3 d-flex justify-content-lg-end justify-content-start">
-        <img :src="getImageUrl(paymentData.provider)" alt="Provider Image" style="max-width: 75%; max-height: 75%;" />
-      </div>
-
+  <div>
+    <!-- if no policy or insured information has been completed -->
+    <div v-if="
+      !currentApplication.insured.contact ||
+      currentApplication.policies.length == 0
+    ">
+      Please complete Insured and Policy Information
     </div>
-    
-    <!-- loan details -->
-    <div class="card mt-4 mb-2 boxShadow cardPavo">
-      <h5 class="card-header">
-        <div class="float-start mt-1">Loan Details</div>
-        <div class="float-end">
-          <button @click="handleDownloadQuote(paymentData.pfa_original_url)" type="button"
-            class="btn btn-info me-2">
-            View Finance Agreement
+
+    <!-- Policy and insured information -->
+    <div v-else>
+      <!-- Insured Info -->
+      <div class="card text-bg-light mb-4 cardPavo boxShadow">
+        <div class="card-header">Insured Information</div>
+        <div class="card-body pb-4 striped-card">
+          <div class="row">
+            <!-- Insured Name -->
+            <div class="col-sm-6 col-lg-4 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Name Insured</h6>
+              </div>
+              <div class="striped-row" v-if="currentApplication.insured.contact">
+                {{ currentApplication.insured.contact.name }}
+              </div>
+            </div>
+
+            <!-- Insured Email -->
+            <div class="col-sm-6 col-lg-4 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Insured Email</h6>
+              </div>
+              <div class="striped-row" v-if="currentApplication.insured.contact">
+                {{ currentApplication.insured.contact.email }}
+              </div>
+            </div>
+
+            <!-- Insured Phone -->
+            <div class="col-sm-6 col-lg-4 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Insured Phone</h6>
+              </div>
+              <div class="striped-row" v-if="currentApplication.insured.contact">
+                {{ currentApplication.insured.contact.phone }}
+              </div>
+            </div>
+
+            <!-- Insured Address -->
+            <div class="col-sm-6 col-lg-4 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Address</h6>
+              </div>
+              <div class="striped-row" v-if="currentApplication.insured.address">
+                {{ currentApplication.insured.address.address1 }}
+              </div>
+            </div>
+
+            <!-- Insured Address City -->
+            <div class="col-sm-6 col-lg-4 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">City</h6>
+              </div>
+              <div class="striped-row" v-if="currentApplication.insured.address">
+                {{ currentApplication.insured.address.city }}
+              </div>
+            </div>
+
+            <!-- Insured Address State -->
+            <div class="col-sm-3 col-lg-2 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">State</h6>
+              </div>
+              <div class="striped-row" v-if="currentApplication.insured.address">
+                {{ currentApplication.insured.address.state }}
+              </div>
+            </div>
+
+            <!-- Insured Address State -->
+            <div class="col-sm-3 col-lg-2 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Zipcode</h6>
+              </div>
+              <div class="striped-row" v-if="currentApplication.insured.address">
+                {{ currentApplication.insured.address.zip }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Policies Info -->
+      <div class="card text-bg-light mb-4 cardPavo boxShadow" v-for="(policy, key) in currentApplication.policies"
+        :key="key">
+        <div class="card-header">Policy {{ key + 1 }}</div>
+        <div class="card-body card-body pb-4 striped-card">
+          <div class="row">
+            <!-- Coverage Type -->
+            <div class="col-sm-6 col-lg-3 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Coverage Type</h6>
+              </div>
+
+              <div class="striped-row" v-if="policy">
+                {{ findLOB(lineOfBusiness, policy.lobUid) }}
+              </div>
+            </div>
+
+            <!-- Policy Effective Date -->
+            <div class="col-sm-6 col-lg-3 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Policy Effective Date</h6>
+              </div>
+              <div class="striped-row" v-if="policy">
+                {{ new Date(policy.effectiveDate).toLocaleDateString("en-US") }}
+              </div>
+            </div>
+
+            <!-- Policy Term Month -->
+            <div class="col-sm-6 col-lg-3 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Policy Term in Months</h6>
+              </div>
+              <div class="striped-row" v-if="policy">
+                {{ policy.policyTerm }} Months
+              </div>
+            </div>
+
+            <!-- Policy Days to cancel -->
+            <div class="col-sm-6 col-lg-3 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Days to Cancel</h6>
+              </div>
+              <div class="striped-row" v-if="policy">
+                {{ policy.daysToCancel }}
+              </div>
+            </div>
+
+            <!-- Policy Premium -->
+            <div class="col-sm-6 col-lg-3 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Policy Premium</h6>
+              </div>
+              <div class="striped-row" v-if="policy">
+                {{ formatCurrency(policy.premium) }}
+              </div>
+            </div>
+
+            <!-- Taxes Fees -->
+            <div class="col-sm-6 col-lg-3 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Taxes Fees</h6>
+              </div>
+              <div class="striped-row" v-if="policy">
+                {{ formatCurrency(policy.fees.taxStampFee) }}
+              </div>
+            </div>
+
+            <!-- Policy Fees -->
+            <div class="col-sm-6 col-lg-3 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Policy Fees</h6>
+              </div>
+              <div class="striped-row" v-if="policy">
+                {{ formatCurrency(policy.fees.policyFee) }}
+              </div>
+            </div>
+
+            <!-- Broker Fees -->
+            <div class="col-sm-6 col-lg-3 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Broker Fees</h6>
+              </div>
+              <div class="striped-row" v-if="policy">
+                {{ formatCurrency(policy.fees.brokerFee) }}
+              </div>
+            </div>
+
+            <!-- Policy Insurance Company -->
+            <div class="col-sm-6 col-lg-3 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Insurance Company</h6>
+              </div>
+              <div class="striped-row" v-if="policy">
+                {{ findCarrier(carriers, policy.carrierUid) }}
+              </div>
+            </div>
+
+            <!-- Policy intermediaryUid -->
+            <div class="col-sm-6 col-lg-3 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Wholesaler Or General Agent</h6>
+              </div>
+              <div class="striped-row" v-if="policy">
+                {{ findIntermediary(intermediaries, policy.intermediaryUid) }}
+              </div>
+            </div>
+
+            <!-- Policy Is Auditable -->
+            <div class="col-sm-6 col-lg-2 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Policy Is Auditable</h6>
+              </div>
+              <div class="striped-row" v-if="policy">
+                {{ policy.auditablePolicy ? "Yes" : "No" }}
+              </div>
+            </div>
+
+            <!-- Short Rate Terms -->
+            <div class="col-sm-6 col-lg-2 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Short Rate Terms</h6>
+              </div>
+              <div class="striped-row" v-if="policy">
+                {{ policy.hasShortRateTerms ? "Yes" : "No" }}
+              </div>
+            </div>
+
+            <!-- Has Filings -->
+            <div class="col-sm-6 col-lg-2 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Policy Has Filings</h6>
+              </div>
+              <div class="striped-row" v-if="policy">
+                {{ policy.hasFilings ? "Yes" : "No" }}
+              </div>
+            </div>
+
+            <!-- Has  Direct Appointment - No Wholesaler/GA -->
+            <div class="p-0">
+              <div class="striped-row" v-if="policy && policy.intermediaryUid == '0'">
+                <label :for="`pucDirectAppointment_${key}`">
+                  <input type="checkbox" class="form-check-input me-2" v-model="policy.directAppointment" />
+                  <b>I confirm direct appointment with carrier, no GA or Wholesaler for the account</b>
+                </label>
+                <div class="text-danger"
+                  v-if="!policy.directAppointment && policy.intermediaryUid === '0' && checkDirectAppointment">Please
+                  confirm direct appointment with carrier</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <Form @submit="onSubmit" :validation-schema="validationSchema">
+        <!-- Submit button -->
+        <div class="col text-center">
+          <button type="submit" class="btn btn-primary mt-2">
+            Save Application and get Quotes
           </button>
         </div>
-      </h5>
-
-      <div class="card-body py-4">
-        <div class="row">
-          <!-- Insured Info -->
-          <div class="col-lg-4 d-flex">
-            <div class="card my-2 flex-fill">
-              <div class="card-body">
-                <h5 class="card-title subTitle">Insured Info</h5>
-                <h6 class="card-subtitle mb-2 text-body-secondary">
-                  {{ paymentData.insured.name }}
-                </h6>
-                <p class="card-text">
-                  {{ paymentData.insured.addresses.mailing.address1 }}<br />
-                  {{ paymentData.insured.addresses.mailing.city }},
-                  {{ paymentData.insured.addresses.mailing.state }}
-                  {{ paymentData.insured.addresses.mailing.zip }}
-                  <br /><br />
-                </p>
-                <p>
-                  {{ paymentData.insured.contact.email }}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Policy Info -->
-          <div class="col-lg-4 d-flex">
-            <div class="card my-2 flex-fill">
-              <div class="card-body">
-                <h5 class="card-title subTitle">Policy Info</h5>
-                <table class="table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Effective Date</th>
-                      <th scope="col">Coverage</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    <tr v-for="policy in policiesNonEndorsement" :key="policy.uid">
-                      <td>{{ policy.effectiveDate }}</td>
-                      <td>{{ findLOB(LOBs, policy.lobUid) }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- Financing Info -->
-          <div class="col-lg-4 d-flex">
-            <div class="card my-2 flex-fill">
-              <div class="card-body">
-                <h5 class="card-title subTitle">Financing Info</h5>
-                <ul class="list-unstyled">
-                  <li>
-                    Insured :
-                    {{ paymentData.insured.name }}
-                  </li>
-                  <li>
-                    Amount financed :
-                    {{
-                      formatCurrency(paymentData.financing_details.amount_financed)
-                    }}
-                  </li>
-                  <li>
-                    Down Payment :
-                    {{ formatCurrency(paymentData.financing_details.down_payment) }}
-                  </li>
-                  <li>
-                    Number of Payments :
-                    {{ paymentData.financing_details.number_of_payments }}
-                  </li>
-                  <li>
-                    Monthly Payment :
-                    {{
-                      formatCurrency(paymentData.financing_details.monthly_payment)
-                    }}
-                  </li>
-                </ul>
-                <h6 v-if="paymentData.status === 'quoteAccepted'" class="card-subtitle mb-2 text-body-secondary">
-                  <small><i>* Does not include endorsements</i></small>
-                </h6>
-
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
+      </Form>
     </div>
-
-    <!-- Payment Details & Payment History -->
-    <div class="row">
-      <!-- Payment Details section -->
-      <div class="col-lg-4 flex">
-        <div class="card mt-4 mb-2 boxShadow cardPavo">
-          <h5 class="card-header">
-            <div class="float-start mt-1">Amount Due</div>
-          </h5>
-          <div class="card-body py-4 d-flex justify-content-center align-items-center card-table">
-            <div class="text-center"
-              v-if="paymentData.downAmount.amount > 0">
-              
-              <h2 v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.downAmount.amount) }}</h2>
-              <h2 v-else>{{
-                formatCurrency(paymentData.downAmount.amount) }}
-              </h2>
-              <div class="mb-2">
-                  Down Payment
-              </div>
-              <p>
-                <b>Due Date: 
-                  <span>Now</span>
-                </b>
-                <br>
-              </p>
-              <p></p>
-              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                Make Payment
-              </button>
-            </div>
-            <div class="text-center"
-              v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && paymentData.payment_details.autopay">
-              <h3 v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.monthlyAmount.amount) }}</h3>
-              <h3 v-else>{{
-                formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
-              <p>
-                No action required!<br />
-                Your payment has been scheduled.
-              </p>
-              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                Make Payment
-              </button>
-            </div>
-            
-            <div class="text-center"
-            v-else-if="paymentData.lateAmount.amount > 0">
-              
-              <h2 v-if="customPaymentData" class="text-danger">{{
-                formatCurrency(customPaymentData.lateAmount.amount) }}</h2>
-              <h2 v-else class="text-danger">{{
-                formatCurrency(paymentData.lateAmount.amount) }}
-              </h2>
-              <div class="mb-2">
-                  Late Payment
-              </div>
-              <p>
-                <b>Due Date: 
-                  <span>Now</span>
-                </b>
-                <br>
-              </p>
-              <p></p>
-              <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
-              <button v-else @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                Make Payment
-              </button>
-            </div>
-            <div class="text-center"
-            v-else-if="paymentData.monthlyDownAmount.amount > 0">
-              
-              <h2 class="mb-1" v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.downAmount.amount) }}</h2>
-              <h2 class="mb-1" v-else>{{
-                formatCurrency(paymentData.downAmount.amount) }}
-              </h2>
-              <div class="mb-2">
-                <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
-              </div>
-              <p>
-                <div class="mb-2"><b>Due Date: Now</b></div>
-                <span>Monthly payment of {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{ paymentData.monthlyDueDate }}</span>
-              </p>
-              <p></p>
-              <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
-              <button v-else @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                Make Payment
-              </button>
-            </div>
-            <div class="text-center"
-              v-else-if="paymentData.status === 'pendingApproval'">
-              <div v-if="showPaymentSign">
-                <h5 class="mb-3 mt-4">Please sign!</h5>
-                <p class="mb-3">
-                  You have document(s) to sign before your financing can be approved.
-                </p>
-              </div>
-              <div v-else>
-                <h5 class="mb-3 mt-4">Please check back in a couple of days!</h5>
-                <p class="mb-3">
-                  Your Down Payment has been received and your loan is pending approval. 
-                </p>
-                <p > 
-                  Once approved, you will be able to set up Autopay or make individual payments towards your monthly amount due.
-                </p>
-              </div>
-            </div>
-            <div class="text-center"
-              v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && !paymentData.payment_details.autopay">
-              <div class="mb-3 heading">
-                Amount Due
-              </div>
-              <h3 v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.monthlyAmount.amount) }}</h3>
-              <h3 v-else>{{
-                formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
-              <p><b>Due Date: {{ paymentData.monthlyDueDate }}</b></p>
-              <div class="d-flex gap-4">
-                <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                  Make Payment
-                </button>
-                <button @click="handleSetupAutoPay()" type="button" class="btn btn-info me-2">
-                  Setup Autopay
-                </button>
-              </div>
-            </div>
-            <div class="text-center"
-            v-else-if="paymentData.totalAmount.amount > 0">
-              
-              <h2 v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.totalAmount.amount) }}</h2>
-              <h2 v-else>{{
-                formatCurrency(paymentData.totalAmount.amount) }}
-              </h2>
-              <div class="mb-2">
-                <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
-                <span v-if="paymentData.lateAmount.amount > 0">
-                  <span v-if="paymentData.downAmount.amount > 0"> + </span>
-                  Late Payment
-                </span>
-                <span>
-                  <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0"> + </span>
-                  Monthly Payment
-                </span>
-              </div>
-              <p>
-                <b>Due Date: 
-                  <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0">Now</span>
-                  <span v-else>{{ paymentData.monthlyDueDate }}</span>
-                </b>
-                <br>
-                <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0"> of which {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{ paymentData.monthlyDueDate }}</span>
-              </p>
-              <p></p>
-              <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
-              <button v-else @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                Make Payment
-              </button>
-            </div>
-            <div class="text-center"
-            v-else-if="['quoteAccepted', 'pendingApproval'].includes(paymentData.status) && paymentData.payment_details.number_of_monthly_payments_past_due > 0">
-              <div class="mb-3 heading">
-                Amount Due <br />
-                ( {{ paymentData.status === 'pendingApproval' ? '' : 'Down Payment + ' }}{{ paymentData.payment_details.number_of_monthly_payments_past_due }} Monthly Payment(s) )
-              </div>
-              <h2 v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.payment_details.amount) }}</h2>
-              <h2 v-else>{{
-                formatCurrency(paymentData.payment_details.amount) }}</h2>
-              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                Make Payment
-              </button>
-            </div>
-            <div class="text-center" v-else-if="paymentData.status === 'quoteAccepted'">
-              <div class="mb-3 heading">
-                Amount Due
-                (Down Payment)
-              </div>
-              <h2 v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.payment_details.amount) }}</h2>
-              <h2 v-else>{{
-                formatCurrency(paymentData.payment_details.amount) }}</h2>
-              
-              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                Make Payment
-              </button>
-            </div>
-            <div class="text-center"
-              v-else-if="!paymentData.payment_details.due_date">
-              <p>
-                No more payments due.
-              </p>
-            </div>
-            <div class="text-center"
-              v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && paymentData.payment_details.autopay">
-              <div class="mb-3 heading">
-                Amount Due
-              </div>
-              <h3 v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.payment_details.amount) }}</h3>
-              <h3 v-else>{{
-                formatCurrency(paymentData.payment_details.amount) }}</h3>
-              <p><b>Due Date: {{ paymentData.monthlyDueDate }}</b></p>
-              <button v-if="paymentData.payment_details.number_of_monthly_payments_past_due > 1" @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                  Make Payment
-              </button>
-              <p v-else>
-                No action required!<br />
-                Your payment has been scheduled.
-              </p>
-            </div>
-            <div class="text-center"
-              v-else-if="paymentData.status === 'pendingApproval'">
-              <h5 class="mb-3 mt-4">Please check back in a couple of days!</h5>
-              <p class="mb-3">
-                Your Down Payment has been received and your loan is pending approval. 
-              </p>
-              <p > 
-                Once approved, you will be able to set up Autopay or make individual payments towards your monthly amount due.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <!-- Payment History -->
-      <div class="col-lg flex">
-        <div class="card mt-4 mb-2 boxShadow cardPavo">
-          <h5 class="card-header">
-            <div class="float-start mt-1">Payment History</div>
-          </h5>
-          <div class="card-body py-4 card-table">
-            <div v-if="!paymentData.payment_histories || paymentData.payment_histories.length === 0">No payments have been made yet</div>
-            <div v-else>
-              <div class="table-container">
-                <table class="table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Date</th>
-                      <th scope="col">Type</th>
-                      <th scope="col">Amount</th>
-                      <th scope="col">Status</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    <tr v-if="paymentData.application_uid == 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8'">
-                      <td>2024-11-04</td>
-                      <td><span>Down Payment</span></td>
-                      <td>{{
-                        formatCurrency(11750.59)
-                        }}</td>
-                      <td>Declined</td>
-                    </tr>
-
-                    <tr v-if="paymentData.application_uid == 'app_2oFtM95NCkadsS1U70XoPeHMOKm'">
-                      <td>2024-11-07</td>
-                      <td><span>Down Payment</span></td>
-                      <td>{{
-                        formatCurrency(2777.18)
-                        }}</td>
-                      <td>Refunded</td>
-                    </tr>
-                    
-                    <tr v-for="payment_history in paymentData.payment_histories" :key="payment_history.uid">
-                      <td>{{ payment_history.created_at.split('T')[0] }}</td>
-                      <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
-                      <td v-else>Monthly Payment</td>
-                      <td>{{
-                        formatCurrency(payment_history.payment_amount)
-                        }}</td>
-                      <td>Processed</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <PaymentDetail v-if="showPaymentDetail"  :makePayment="makePayment" :setupAutoPay="setupAutoPay" :usePaymentLoader="true" :paidBy="paidBy"/>
-    <PaymentSign v-if="showPaymentSign" />
-
   </div>
 </template>
 
 <style scoped>
-table thead th {
-  font-size: 13px;
-  font-weight: 500;
-  color: #006269 !important;
+.striped-row {
+  padding: 5px 0px 16px 16px;
 }
 
-.card-table {
-  height: 212px;
+.striped-row-title {
+  background-color: #efefef;
+  padding: 12px 16px;
 }
 
-.card-table table thead th {
-  color: black !important;
-  font-weight: 700;
-}
-
-.table-container {
-  max-height: 175px;
-  overflow-y: auto;
-  overflow-x: auto;
-}
-.heading{
-  font-size: large;
+.striped-card {
+  padding: 0px 12px 0px 12px;
+  margin-right: -1;
 }
 </style>

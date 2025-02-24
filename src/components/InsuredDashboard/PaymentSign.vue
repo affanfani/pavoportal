@@ -79,12 +79,12 @@ const getImageUrl = (providerShortName) => {
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
   if (
-        (status.value === 'quoteAccepted' && !paymentData.value.pfa_signed) 
-        || 
-        (
-          signaturesFormRef.value
-        )
-    ) {
+    (status.value === 'quoteAccepted' && !paymentData.value.pfa_signed)
+    ||
+    (
+      signaturesFormRef.value
+    )
+  ) {
     // check Required signature
     if (!(await signaturesFormRef.value.signatureCheck())) {
       return;
@@ -93,10 +93,10 @@ const onSubmit = async (formData) => {
 
     // Get Signature File
     const signatureFile = await signaturesFormRef.value.getSignatureFile();
-  
+
     // upload Signature File
     const signFileName = await fileUpload.uploadFile(signatureFile);
-  
+
     // attach signature to Insure
     const signUploaded = await fileUpload.uploadSignInsured(
       signFileName,
@@ -115,7 +115,7 @@ const onSubmit = async (formData) => {
 
     signatureProcessed.value = true;
   }
-  
+
   // Set processing to true
   processingSignature.value = true;
   showSignatureLoader.value = true;
@@ -158,13 +158,13 @@ const onSubmit = async (formData) => {
 
       <!-- When getting data show -->
       <div class="card-body py-4" v-else>
-        
-        <div class="mt-2" style="text-align:center;" v-if="paymentData.status != 'quoteAccepted' && !paymentData.pfa_signed">
-          <button @click="handleDownloadQuote(paymentData.pfa_url)" type="button"
-            class="btn btn-info me-2 mb-4">
+
+        <div class="mt-2" style="text-align:center;"
+          v-if="paymentData.status != 'quoteAccepted' && !paymentData.pfa_signed">
+          <button @click="handleDownloadQuote(paymentData.pfa_url)" type="button" class="btn btn-info me-2 mb-4">
             View Finance Agreement for Signature
           </button>
-          
+
           <Form @submit="onSubmit">
             <!-- Signature -->
             <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" />
