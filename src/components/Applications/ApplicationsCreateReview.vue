@@ -22,9 +22,17 @@ const lobStore = useLineOfBusinessStore();
 const currentApplication = computed(
   () => applicationStore.getCurrentApplicationData
 );
-const intermediaries = computed(() => intermediariesStore.getIntermediaries);
-const carriers = computed(() => carrierStore.getCarriers);
-const lineOfBusiness = computed(() => lobStore.getLobs);
+const intermediaries = computed(
+  () => intermediariesStore.getIntermediaries
+);
+
+const lineOfBusiness = computed(
+  () => lobStore.getLobs
+);
+
+const carriers = computed(
+  () => carrierStore.getCarriers
+);
 const checkDirectAppointment = ref(false);
 
 // Get Response application data and Uid
@@ -34,8 +42,9 @@ const applicationResponseUid = computed(
 
 // Gets form data on submit and post
 const onSubmit = async () => {
-  const allChecked = currentApplication.value.policies.every((policy) => {
-    return policy.intermediaryUid !== "0" || policy.directAppointment;
+
+  const allChecked = currentApplication.value.policies.every(policy => {
+    return policy.intermediaryUid !== '0' || policy.directAppointment;
   });
   if (!allChecked) {
     checkDirectAppointment.value = true;
@@ -62,7 +71,7 @@ const onSubmit = async () => {
     <div v-if="
       !currentApplication.insured.contact ||
       currentApplication.policies.length == 0
-      ">
+    ">
       Please complete Insured and Policy Information
     </div>
 
@@ -288,16 +297,11 @@ const onSubmit = async () => {
               <div class="striped-row" v-if="policy && policy.intermediaryUid == '0'">
                 <label :for="`pucDirectAppointment_${key}`">
                   <input type="checkbox" class="form-check-input me-2" v-model="policy.directAppointment" />
-                  <b>I confirm direct appointment with carrier, no GA or
-                    Wholesaler for the account</b>
+                  <b>I confirm direct appointment with carrier, no GA or Wholesaler for the account</b>
                 </label>
-                <div class="text-danger" v-if="
-                  !policy.directAppointment &&
-                  policy.intermediaryUid === '0' &&
-                    checkDirectAppointment
-                  ">
-                  Please confirm direct appointment with carrier
-                </div>
+                <div class="text-danger"
+                  v-if="!policy.directAppointment && policy.intermediaryUid === '0' && checkDirectAppointment">Please
+                  confirm direct appointment with carrier</div>
               </div>
             </div>
           </div>
