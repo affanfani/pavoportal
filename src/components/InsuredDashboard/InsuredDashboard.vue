@@ -359,7 +359,7 @@ watch(
                 <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
                 </button>
-                <button @click="handleSetupAutoPay()" type="button" class="btn btn-info me-2">
+                <button v-if="paymentData.provider !== 'FIRSTLink'" @click="handleSetupAutoPay()" type="button" class="btn btn-info me-2">
                   Setup Autopay
                 </button>
               </div>
