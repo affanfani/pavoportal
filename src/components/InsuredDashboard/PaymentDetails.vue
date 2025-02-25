@@ -151,6 +151,10 @@ watchEffect(() => {
 })
 
 watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
+  if (newPaymentData.provider === "FIRSTLink") {
+    props.setupAutoPay = false
+  }
+  
   // Set paymentType based on applicaton status
   status.value = newPaymentData.status;
   
