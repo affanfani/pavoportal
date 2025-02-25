@@ -145,24 +145,23 @@ const cancelDateSelection = () => {
               selectionMode="range" 
               :showButtonBar="false"
               placeholder="Search by Date Range"
-              class="w-100"
+                class="w-100 cursor-pointer custom-calendar "
               dateFormat="mm-dd-yy"
               :manualInput="false"
-              :numberOfMonths="2" 
+              :numberOfMonths="1" 
             >
               <template #footer>
-                <div class="p-datepicker-buttonbar d-flex justify-content-end p-2 border-top">
+                <div class="p-datepicker-buttonbar d-flex justify-content-end align-items-center   p-2 pt-3 pb-0 border-top">
                   <button 
                     type="button" 
-                    class="btn btn-secondary btn-sm me-2"
+                    class="btn btn-sm me-2 text-white bg-secondary"
                     @click="cancelDateSelection"
-                    style="background-color: grey;"
                   >
                     Cancel
                   </button>
                   <button 
                     type="button" 
-                    class="btn btn-primary btn-sm"
+                    class="btn btn-sm bg-pavogreen text-white apply-button "
                     @click="applyDateSelection"
                   >
                     Apply
@@ -275,28 +274,6 @@ table tbody {
   font-size: 13px;
 }
 
-/* Custom styles for the Calendar component */
-
-
-:deep(.p-datepicker .p-datepicker-group-container) {
-  display: flex;
-  gap: 1rem; /* Add spacing between the two calendars */
-}
-
-:deep(.p-datepicker .p-datepicker-group) {
-  flex: 1; /* Ensure both calendars take equal space */
-}
-
-/* Highlight the range selection across both calendars */
-:deep(.p-datepicker .p-datepicker-calendar td.p-highlight) {
-  background-color: #007bff; /* Highlight color for selected range */
-  color: #fff; /* Text color for selected range */
-}
-
-:deep(.p-datepicker .p-datepicker-calendar td.p-highlight-range) {
-  background-color: #007bff; /* Highlight color for range */
-  color: #fff; /* Text color for range */
-}
 
 :deep(.p-calendar) {
   width: 100%;
@@ -311,4 +288,34 @@ table tbody {
   color: #495057;
   border-left: 3px solid #006269;
 }
+
+:deep(.p-calendar) {
+  cursor: pointer 
+}
+
+:deep(.custom-calendar .p-inputtext) {
+  cursor: pointer; 
+  padding: .375rem .75rem;
+  border-radius: var(--bs-border-radius);
+  box-shadow: none ;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+:deep(.custom-calendar .p-inputtext:focus) {
+  box-shadow: none ;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+:deep(.custom-calendar .p-inputtext:hover) {
+  box-shadow: none ;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+:deep(.apply-button:hover) {
+  background-color:#006269 ; 
+  color: white ; 
+}
+
 </style>
