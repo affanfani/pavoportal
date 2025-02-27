@@ -23,14 +23,21 @@ env:
   VITE_PORTAL_URL_STAGING: "https://d10avauy96gtdd.cloudfront.net" #"https://sub2.portal.pavoinsure.com"
   VITE_PAYMENT_URL_STAGING: "https://sub2.portal.pavoinsure.com"
 
+  # New staging environment variables
+  VITE_PORTAL_URL_STG: "https://stg.portal.pavoinsure.com"
+  VITE_PAYMENT_URL_STG: "https://stg.portal.pavoinsure.com"
+
   VITE_AWS_FILE_BUCKET_STAGING: "https://dev-pavo-portal-uploads.s3.amazonaws.com/"
   VITE_AWS_FILE_BUCKET_PROD: "https://prod-pavo-portal-uploads.s3.amazonaws.com/"
+  VITE_AWS_FILE_BUCKET_STG: "https://stg-pavo-portal-uploads.s3.amazonaws.com/"
 
   VITE_HONETBADGER_API_KEY_STAGING: ""
   VITE_HONETBADGER_API_KEY_PROD: "hbp_H0nn6phN5UOuxUTzeBgWeMmvkeVVDg0hN8ge"
+  VITE_HONETBADGER_API_KEY_STG: "hbp_H0nn6phN5UOuxUTzeBgWeMmvkeVVDg0hN8ge" # TODO: change to STG_HONETBADGER_API_KEY
 
   VITE_HONEYBADGER_ENV_STAGING: "development"
   VITE_HONEYBADGER_ENV_PROD: "production"
+  VITE_HONEYBADGER_ENV_STG: "staging"
 
 
   VITE_IFRAME_URL_PROD: "https://d12nqouadwsnz9.cloudfront.net" #"https://emb.api.pavoinsure.com"
@@ -117,6 +124,24 @@ jobs:
           echo "VITE_HONETBADGER_API_KEY" = $VITE_HONETBADGER_API_KEY_PROD >> .env
           echo "VITE_HONEYBADGER_ENV" = $VITE_HONEYBADGER_ENV_PROD >> .env
 
+      # Update .env for staging deployment after production build
+      - name: Update .env file for new stg deployment
+        if: github.ref == 'refs/heads/main' && success()
+        run: |
+          true > .env
+          echo "VITE_PAVO_API_URL = $PORTAL_API_STAGING" >> .env
+          echo "VITE_IFRAME_ACCESS = ${{ secrets.PROD_VITE_IFRAME_ACCESS }}" >> .env # TODO: change to STG_VITE_IFRAME_ACCESS
+          echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_STG" >> .env
+          echo "VITE_PAYMENT_URL = $VITE_PAYMENT_URL_STG" >> .env
+          echo "VITE_GOOGLE_PLACES = ${{ secrets.VITE_GOOGLE_PLACES }}" >> .env
+          echo "VITE_GOOGLE_SSO = ${{ secrets.VITE_GOOGLE_SSO }}" >> .env
+          echo "VITE_AWS_FILE_BUCKET = $VITE_AWS_FILE_BUCKET_STG" >> .env
+          echo "VITE_HONETBADGER_API_KEY = $VITE_HONETBADGER_API_KEY_STG" >> .env
+          echo "VITE_HONEYBADGER_ENV = $VITE_HONEYBADGER_ENV_STG" >> .env
+          
+          # Rebuild with staging environment variables
+          npm run build
+
       - name: list .env file
         run: ls -l .env
 
@@ -171,9 +196,7 @@ jobs:
           echo "[INFO] Invalidating Cloudfront cache"
           INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id E14MK8425SLZ9R --paths "/*" | jq .Invalidation.Id)
           echo "[INFO] Invalidation ID: $INVALIDATION_ID"
-          #until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id E14MK8425SLZ9R | grep -q Completed; do sleep 30; done
           echo "[INFO] Deployment completed"
-
 
       - name: Deploy to S3 and Cloudfront (sub2 Staging)
         if: github.ref == 'refs/heads/develop'
@@ -183,7 +206,6 @@ jobs:
           echo "[INFO] Invalidating Cloudfront cache"
           INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id EFUC6YVG3IIC6 --paths "/*" | jq .Invalidation.Id)
           echo "[INFO] Invalidation ID: $INVALIDATION_ID"
-          #until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id EFUC6YVG3IIC6 | grep -q Completed; do sleep 30; done
           echo "[INFO] Deployment completed for sub2"
 
       - name: Configure AWS Credentials (Prod)
@@ -201,5 +223,27 @@ jobs:
           echo "[INFO] Invalidating Cloudfront cache"
           INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id E20YLWLPKUQ86Z --paths "/*" | jq .Invalidation.Id)
           echo "[INFO] Invalidation ID: $INVALIDATION_ID"
-          #until aws cloudfront get-invalidation --id $INVALIDATION_ID --distribution-id E20YLWLPKUQ86Z | grep -q Completed; do sleep 30; done
-          echo "[INFO] Deployment completed"
+          echo "[INFO] Production deployment completed successfully"
+
+      # Configure AWS credentials for staging deployment
+      - name: Configure AWS Credentials (STG)
+        if: github.ref == 'refs/heads/main' && success()
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: "arn:aws:iam::244530608502:role/github-actions-6639d2771c"
+          aws-region: us-east-1
+
+      # Deploy to staging after production is complete
+      - name: Deploy to Staging (After Production)
+        if: github.ref == 'refs/heads/main' && success()
+        run: |
+          echo "[INFO] Production deployment was successful. Starting staging deployment..."
+          
+          # Deploy to staging
+          echo "[INFO] Deploying to STG S3"
+          aws s3 sync --delete --quiet dist/ s3://stg.portal.pavoinsure.com/  --output text || echo "[WARNING] Staging deployment failed but won't affect production"
+          
+          echo "[INFO] Invalidating STG Cloudfront cache"
+          aws cloudfront create-invalidation --distribution-id EZ81GAXJIVBEN --paths "/*" || echo "[WARNING] Staging CloudFront invalidation failed but won't affect production"
+          
+          echo "[INFO] Staging deployment process completed"
