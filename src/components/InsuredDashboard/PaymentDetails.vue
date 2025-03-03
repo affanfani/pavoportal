@@ -351,6 +351,8 @@ const openPaymentWidget = async () => {
     },
   };
 
+  console.log(JSON.stringify(options));
+
   console.log("Opening Payment Widget with options:", options);
 
   // Check if widget is ready
@@ -813,7 +815,7 @@ onBeforeMount(() => {
                     </span>
                   </li>
                   <li>
-                    Fee
+                    {{paymentData.provider === 'FIRSTLink' ? '3% Security & Delivery Fee' : 'Fee'}}
                     <span class="float-end" v-if="customAmountEntered !== null">
                       {{
                         formatCurrency(
@@ -915,6 +917,10 @@ onBeforeMount(() => {
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
                 v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
               
+              <div v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" class="text-center mb-2">
+                <strong>By signing</strong> you are <strong>agreeing</strong> to the <strong>terms and conditions</strong>, <br>of the premium finance agreement.
+              </div>
+              
               <button v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" class="btn btn-primary" id="payment_button">
                 Sign and Open Payment Widget
               </button>
@@ -1014,7 +1020,7 @@ onBeforeMount(() => {
                 v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
                 <p>
                   By clicking " Sign and Submit Payment ", I authorize
-                  {{ paymentData.provider }} to debit my account.
+                  {{ paymentData.provider_name }} to debit my account.
                 </p>
                 <button type="submit" class="btn btn-primary">
                   Sign and Submit Payment
@@ -1023,7 +1029,7 @@ onBeforeMount(() => {
               <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-else>
                 <p>
                   By clicking " Submit Payment ", I authorize
-                  {{ paymentData.provider }} to debit my account.
+                  {{ paymentData.provider_name }} to debit my account.
                 </p>
                 <button type="submit" class="btn btn-primary">
                   Submit Payment
@@ -1098,8 +1104,14 @@ onBeforeMount(() => {
               <div class="form-floating col-lg-6 offset-lg-3 mt-4"
                 v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
                 <p>
-                  By clicking " Sign and Submit Payment ", I authorize
-                  {{ paymentData.provider }} to debit my account.
+                  <div v-if="paymentData.provider === 'FIRSTLink'" class="text-center mb-2">
+                    By clicking <strong>"Sign and Submit Payment"</strong> you are <strong>agreeing</strong> to the <strong>terms and conditions</strong>, <br>of the Premium Finance Agreement, and authorizing
+                    {{ paymentData.provider_name }} to debit your account.
+                  </div>
+                  <div v-else>
+                    By clicking " Sign and Submit Payment ", I authorize
+                    {{ paymentData.provider_name }} to debit my account.
+                  </div>
                 </p>
                 <button type="submit" class="btn btn-primary">
                   Sign and Submit Payment
@@ -1108,7 +1120,7 @@ onBeforeMount(() => {
               <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-else>
                 <p>
                   By clicking " Submit Payment ", I authorize
-                  {{ paymentData.provider }} to debit my account.
+                  {{ paymentData.provider_name }} to debit my account.
                 </p>
                 <button type="submit" class="btn btn-primary">
                   Submit Payment
