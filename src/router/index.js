@@ -4,6 +4,7 @@ import { useSessionStore } from "@/stores/sessionStore";
 
 // Open Views
 import LoginView from "@/views/Login.vue";
+import LoginViewInsuredUsers from  "@/views/LoginInsured.vue"
 import PendingView from "@/views/Pending/index.vue";
 import AgencyCreateView from "@/views/Pending/AgencyCreate.vue";
 
@@ -50,6 +51,11 @@ const router = createRouter({
       path: "/login",
       name: "login",
       component: LoginView,
+    },
+    {
+      path: "/login/insured",
+      name: "loginInsured",
+      component: LoginViewInsuredUsers,
     },
     {
       path: "/login/partner/:partner",
@@ -178,7 +184,7 @@ router.beforeEach(async (to) => {
   }
 
   // Open routes
-  var openRoutes = ["login", "authMagicLink", "loginPartner", "payments", "insuredDashboard", "paymentDashboard"];
+  var openRoutes = ["login","loginInsured", "authMagicLink", "loginPartner", "payments", "paymentDashboard"];
   var waitingRoutes = ["pending", "agencycreate"];
 
   // check if has referral "partner" and store it
@@ -202,14 +208,32 @@ router.beforeEach(async (to) => {
     };
   }
 
+  if (
+    authStore.authToken !== null &&
+    !authStore.isApproved &&
+    authStore.isInsured &&
+    !waitingRoutes.includes(to.name) 
+  ) {
+    //return { name: "insuredDashboard" };
+
+    return { name: 'insuredDashboard',
+      params: { uid: "app_2oFZsFkXRVXQ6v0KA0pZ73PIo9N" } }
+  }
+
   // User has clicked on magic link and is pending
   // or if not yet approved
   if (
     authStore.authToken !== null &&
     !authStore.isApproved &&
-    !waitingRoutes.includes(to.name)
+    !authStore.isInsured &&
+    !waitingRoutes.includes(to.name) 
   ) {
     return { name: "pending" };
+  }
+   // Prevent infinite redirect for insured users
+   if (authStore.authToken !== null && !authStore.isApproved && authStore.isInsured) {
+    if (to.name === "insuredashboard" && to.params.uid === "app_2oFZsFkXRVXQ6v0KA0pZ73PIo9N") return;
+    return { name: "insuredashboard", params: { uid: "app_2oFZsFkXRVXQ6v0KA0pZ73PIo9N" } };
   }
 
   // user is in pending and is approved
