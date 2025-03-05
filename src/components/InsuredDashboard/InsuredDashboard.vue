@@ -247,7 +247,29 @@ watch(
           </h5>
           <div class="card-body py-4 d-flex justify-content-center align-items-center card-table">
             <div class="text-center"
-              v-if="paymentData.downAmount.amount > 0">
+              v-if="paymentData.monthlyDownAmount.amount > 0">
+              
+              <h2 class="mb-1" v-if="customPaymentData">{{
+                formatCurrency(customPaymentData.monthlyDownAmount.amount) }}</h2>
+              <h2 class="mb-1" v-else>{{
+                formatCurrency(paymentData.monthlyDownAmount.amount) }}
+              </h2>
+              <!-- <div class="mb-2">
+                <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
+              </div> -->
+              <p>
+                <div class="mb-2"><b>Due Date: Now</b></div>
+                <span>Down payment ({{ formatCurrency(paymentData.downAmount.amount) }}) + First installment ({{ formatCurrency(paymentData.monthlyAmount.amount) }})</span>
+              </p>
+              <p></p>
+              <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
+              <button v-else @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                Make Payment
+              </button>
+            </div>
+            
+            <div class="text-center"
+              v-else-if="paymentData.downAmount.amount > 0">
               
               <h2 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.downAmount.amount) }}</h2>
@@ -284,7 +306,7 @@ watch(
             </div>
             
             <div class="text-center"
-            v-else-if="paymentData.lateAmount.amount > 0">
+              v-else-if="paymentData.lateAmount.amount > 0">
               
               <h2 v-if="customPaymentData" class="text-danger">{{
                 formatCurrency(customPaymentData.lateAmount.amount) }}</h2>
@@ -299,27 +321,6 @@ watch(
                   <span>Now</span>
                 </b>
                 <br>
-              </p>
-              <p></p>
-              <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
-              <button v-else @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                Make Payment
-              </button>
-            </div>
-            <div class="text-center"
-            v-else-if="paymentData.monthlyDownAmount.amount > 0">
-              
-              <h2 class="mb-1" v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.downAmount.amount) }}</h2>
-              <h2 class="mb-1" v-else>{{
-                formatCurrency(paymentData.downAmount.amount) }}
-              </h2>
-              <div class="mb-2">
-                <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
-              </div>
-              <p>
-                <div class="mb-2"><b>Due Date: Now</b></div>
-                <span>Monthly payment of {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US")}}</span>
               </p>
               <p></p>
               <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
@@ -365,7 +366,7 @@ watch(
               </div>
             </div>
             <div class="text-center"
-            v-else-if="paymentData.totalAmount.amount > 0">
+              v-else-if="paymentData.totalAmount.amount > 0">
               
               <h2 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.totalAmount.amount) }}</h2>
@@ -398,7 +399,7 @@ watch(
               </button>
             </div>
             <div class="text-center"
-            v-else-if="['quoteAccepted', 'pendingApproval'].includes(paymentData.status) && paymentData.payment_details.number_of_monthly_payments_past_due > 0">
+              v-else-if="['quoteAccepted', 'pendingApproval'].includes(paymentData.status) && paymentData.payment_details.number_of_monthly_payments_past_due > 0">
               <div class="mb-3 heading">
                 Amount Due <br />
                 ( {{ paymentData.status === 'pendingApproval' ? '' : 'Down Payment + ' }}{{ paymentData.payment_details.number_of_monthly_payments_past_due }} Monthly Payment(s) )

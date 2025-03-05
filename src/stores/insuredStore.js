@@ -159,12 +159,11 @@ export const useInsuredStore = defineStore("insured", {
           
         }
 
-        if (amountsData.downAmount.amount > 0 && amountsData.monthlyAmount.amount > 0) {
+        if (amountsData.downAmount.amount > 0 && amountsData.monthlyAmount.amount > 0 && amountsData.monthlyDueDate == "due_now") {
           amountsData.monthlyDownAmount.amount = amountsData.downAmount.amount + amountsData.monthlyAmount.amount;
           amountsData.monthlyDownAmount.ccFee = amountsData.downAmount.ccFee + amountsData.monthlyAmount.ccFee;
           amountsData.monthlyDownAmount.achFee = amountsData.downAmount.achFee + amountsData.monthlyAmount.achFee;
         }
-
         
         console.log(amountsData);
 

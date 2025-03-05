@@ -159,7 +159,9 @@ watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
   status.value = newPaymentData.status;
   
   if (paymentOption.value === '') {
-    if (newPaymentData.downAmount.amount > 0) {
+    if (newPaymentData.monthlyDownAmount.amount > 0) {
+      paymentOption.value = 'monthlyDownAmount';
+    } else if (newPaymentData.downAmount.amount > 0) {
       paymentOption.value = 'downAmount';
     } else if (newPaymentData.lateAmount.amount > 0) {
       paymentOption.value = 'lateAmount';
@@ -334,20 +336,33 @@ const openPaymentWidget = async () => {
   }
   
   //const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
-  const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
+  
+  let amount = 0;
+  let pif = 0;
+  let dp = 0;
+  let pmt = 0;
 
+  if (paymentOption.value === 'monthlyDownAmount') {
+    amount = (customAmountEntered.value || paymentData.value?.monthlyDownAmount?.amount || 0).toFixed(2);
+    dp = (paymentData.value?.downAmount?.amount || 0).toFixed(2);
+    pmt = (paymentData.value?.monthlyAmount?.amount || 0).toFixed(2);
+  } else if (paymentOption.value === 'downAmount') {
+    amount = (customAmountEntered.value || paymentData.value?.downAmount?.amount || 0).toFixed(2);
+    dp = (paymentData.value?.downAmount?.amount || 0).toFixed(2);
+  }
+  
   const options = {
-    amount: amount,
-    policyId: policyId,
+    amount: `${amount}`,
+    policyId: `${policyId}`,
     clientInformation: {
       email: "",
     },
     custom: {
       programcode: "G03306", // Add program code from FIRST
-      pif: customAmountEntered.value || 0,
-      dp: paymentData.value?.downAmount?.amount || 0,
-      pmt: paymentData.value?.monthlyAmount?.amount || 0,
-      balancedue: amount,
+      pif: `${pif}`,
+      dp: `${dp}`,
+      pmt: `${pmt}`,
+      balancedue: "0",
     },
   };
 
@@ -702,7 +717,31 @@ onBeforeMount(() => {
         </button>
 
         <div v-if="props.makePayment">
-          <div v-if="paymentData.downAmount.amount > 0 && paymentData.status === 'quoteAccepted'" class="row mt-4">
+          <div v-if="paymentData.monthlyDownAmount.amount > 0 && paymentData.status === 'quoteAccepted'" class="row mt-4">
+            <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Amount</h6>
+            <div class="col-lg-6 offset-lg-3">
+              <div v-if="paymentData.monthlyDownAmount.amount > 0" class="form-check d-flex align-items-center">
+                <label class="form-check-label" for="monthlyDownAmount">
+                  <input class="form-check-input" type="radio" value="monthlyDownAmount" v-model="paymentOption"
+                    id="monthlyDownAmount" />
+                  Down Payment + First installment: ({{ formatCurrency(paymentData.monthlyDownAmount.amount) }})
+                </label>
+                <br />
+              </div>
+              
+              <div v-if="paymentData.custom_amount" class="form-check d-flex align-items-center">
+                <label class="form-check-label" for="customAmount">
+                  <input class="form-check-input" type="radio" value="customAmount" v-model="paymentOption"
+                    id="customAmount" />
+                  Custom Amount
+                </label>
+                <input v-if="paymentOption === 'customAmount'" class="form-control ms-2" type="number"
+                  placeholder="Enter amount" style="width: auto;" v-model="customAmountEntered"
+                  @input="debounceHandleinput" id="customAmountInput" />
+              </div>
+            </div>
+          </div>
+          <div v-else-if="paymentData.downAmount.amount > 0 && paymentData.status === 'quoteAccepted'" class="row mt-4">
             <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Amount</h6>
             <div class="col-lg-6 offset-lg-3">
               <!-- <div v-if="paymentData.totalAmount.amount > 0" class="form-check d-flex align-items-center">
