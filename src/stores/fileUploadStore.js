@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
+import { getUserIP } from '@/utils/ipUtil';
 import axios from "axios";
 
 export const useFileUploadStore = defineStore("fileUpload", {
@@ -43,6 +44,9 @@ export const useFileUploadStore = defineStore("fileUpload", {
       const userEmail = authStore.getAuthUser.email;
       let response = null;
 
+      const ip = await getUserIP();
+      console.log("User IP:", ip);
+      
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
         .post(
@@ -54,6 +58,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
           {
             headers: {
               Authorization: "Bearer " + authToken,
+              "X-User-IP": userIp,
             },
           }
         )
@@ -77,6 +82,9 @@ export const useFileUploadStore = defineStore("fileUpload", {
       const authToken = authStore.getAuthToken;
       let response = null;
 
+      const ip = await getUserIP();
+      console.log("User IP:", ip);
+      
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
         .post(
@@ -89,6 +97,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
           {
             headers: {
               Authorization: "Bearer " + authToken,
+              "X-User-IP": userIp,
             },
           }
         )
