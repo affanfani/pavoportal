@@ -338,9 +338,9 @@ const openPaymentWidget = async () => {
   //const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
   
   let amount = 0;
-  let pif = 0;
-  let dp = 0;
-  let pmt = 0;
+  let pif = "";
+  let dp = "";
+  let pmt = "";
 
   if (paymentOption.value === 'monthlyDownAmount') {
     amount = (customAmountEntered.value || paymentData.value?.monthlyDownAmount?.amount || 0).toFixed(2);
@@ -362,7 +362,7 @@ const openPaymentWidget = async () => {
       pif: `${pif}`,
       dp: `${dp}`,
       pmt: `${pmt}`,
-      balancedue: "0",
+      balancedue: "",
     },
   };
 
