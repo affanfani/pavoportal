@@ -361,8 +361,7 @@ const openPaymentWidget = async () => {
       programcode: "G03306", // Add program code from FIRST
       pif: `${pif}`,
       dp: `${dp}`,
-      pmt: `${pmt}`,
-      balancedue: "",
+      pmt: `${pmt}`
     },
   };
 
