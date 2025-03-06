@@ -124,23 +124,7 @@ jobs:
           echo "VITE_HONETBADGER_API_KEY" = $VITE_HONETBADGER_API_KEY_PROD >> .env
           echo "VITE_HONEYBADGER_ENV" = $VITE_HONEYBADGER_ENV_PROD >> .env
 
-      # Update .env for staging deployment after production build
-      - name: Update .env file for new stg deployment
-        if: github.ref == 'refs/heads/main' && success()
-        run: |
-          true > .env
-          echo "VITE_PAVO_API_URL = $PORTAL_API_STAGING" >> .env
-          echo "VITE_IFRAME_ACCESS = ${{ secrets.PROD_VITE_IFRAME_ACCESS }}" >> .env # TODO: change to STG_VITE_IFRAME_ACCESS
-          echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_STG" >> .env
-          echo "VITE_PAYMENT_URL = $VITE_PAYMENT_URL_STG" >> .env
-          echo "VITE_GOOGLE_PLACES = ${{ secrets.VITE_GOOGLE_PLACES }}" >> .env
-          echo "VITE_GOOGLE_SSO = ${{ secrets.VITE_GOOGLE_SSO }}" >> .env
-          echo "VITE_AWS_FILE_BUCKET = $VITE_AWS_FILE_BUCKET_STG" >> .env
-          echo "VITE_HONETBADGER_API_KEY = $VITE_HONETBADGER_API_KEY_STG" >> .env
-          echo "VITE_HONEYBADGER_ENV = $VITE_HONEYBADGER_ENV_STG" >> .env
-          
-          # Rebuild with staging environment variables
-          npm run build
+     
 
       - name: list .env file
         run: ls -l .env
@@ -232,6 +216,24 @@ jobs:
         with:
           role-to-assume: "arn:aws:iam::244530608502:role/github-actions-6639d2771c"
           aws-region: us-east-1
+
+       # Update .env for staging deployment after production build
+      - name: Update .env file for new stg deployment
+        if: github.ref == 'refs/heads/main' && success()
+        run: |
+           true > .env
+           echo "VITE_PAVO_API_URL = $PORTAL_API_STAGING" >> .env
+           echo "VITE_IFRAME_ACCESS = ${{ secrets.PROD_VITE_IFRAME_ACCESS }}" >> .env # TODO: change to STG_VITE_IFRAME_ACCESS
+           echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_STG" >> .env
+           echo "VITE_PAYMENT_URL = $VITE_PAYMENT_URL_STG" >> .env
+           echo "VITE_GOOGLE_PLACES = ${{ secrets.VITE_GOOGLE_PLACES }}" >> .env
+           echo "VITE_GOOGLE_SSO = ${{ secrets.VITE_GOOGLE_SSO }}" >> .env
+           echo "VITE_AWS_FILE_BUCKET = $VITE_AWS_FILE_BUCKET_STG" >> .env
+           echo "VITE_HONETBADGER_API_KEY = $VITE_HONETBADGER_API_KEY_STG" >> .env
+           echo "VITE_HONEYBADGER_ENV = $VITE_HONEYBADGER_ENV_STG" >> .env
+           
+           # Rebuild with staging environment variables
+           npm run build
 
       # Deploy to staging after production is complete
       - name: Deploy to Staging (After Production)
