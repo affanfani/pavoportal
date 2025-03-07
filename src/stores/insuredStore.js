@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import axios from "axios";
+import { getUserIP } from "@/utils/ipUtil";
 import { useAuthStore } from "@/stores/authStore";
 
 export const useInsuredStore = defineStore("insured", {
@@ -77,10 +78,16 @@ export const useInsuredStore = defineStore("insured", {
       let error = false;
       let paymentSuccess = false;
       let message = "";
+      const userIp = await getUserIP();
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/payments",
-          paymentData
+          paymentData,
+          {
+            headers: {
+              "X-User-IP": userIp,
+            },
+          }
         )
         .then((res) => {
           if (res.status === 200) {
