@@ -59,6 +59,13 @@ watch(
   { deep: true }
 );
 
+// Watch for changes to selectedDownPaymentType
+watch(selectedDownPaymentType, (newValue) => {
+  if (!newValue) {
+    selectedDownPaymentType.value = "pavo-provide"; 
+  }
+});
+
 const filteredQuotes = computed(() => {
   return props.applicationData.quotes.filter((quote) => quote.verified);
 });
@@ -171,7 +178,12 @@ const handleSignQuote = async () => {
         return;
       }
     }
-    await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted");
+    if (selectedDownPaymentType.value === 'agency-comfirm') {
+      await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "pendingApproval", true);
+    }
+    else {
+      await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted");
+    }
   }
   else {
     if (!selectedFile.value) {
@@ -259,6 +271,11 @@ const handleSendQuotes = async (formData) => {
           fastest and most convenient way to finance your policies.
         </p>
         <SignaturesForm class="my-4" ref="signaturesFormRef" />
+        <div class="d-flex flew-row align-items-center gap-2 mb-1">
+          <Field type="checkbox" name="down-payment-option" value="agency-comfirm"
+          v-model="selectedDownPaymentType" class=" custom-checkbox" />
+          <p class="mb-0">Down Payment has been collected</p>
+        </div>
         <p>
           By clicking " Sign Now " you are submiting this Finance Agreement to
           us for processing and acceptance.
@@ -323,8 +340,8 @@ const handleSendQuotes = async (formData) => {
                       </button>
                     </li>
                     <li class="list-inline-item mt-2">
-                      <button type="button" class="btn btn-primary" @click="setActiveQuote(quote.uid)">Upload
-                        Signed</button>
+                      <button type="button" class="btn btn-primary" @click="setActiveQuote(quote.uid)">
+                        Upload Signed</button>
                     </li>
                   </ul>
                   <button @click="handleDownloadQuote(quote.pfa)" type="button" class="btn btn-link"
@@ -446,6 +463,10 @@ const handleSendQuotes = async (formData) => {
 .disabled-card {
   opacity: 0.5;
   pointer-events: none;
+}
+
+.custom-checkbox {
+  accent-color: var(--main-color);
 }
 
 @media (max-width: 1200px) {
