@@ -338,7 +338,7 @@ const openPaymentWidget = async () => {
   //const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
   
   let amount = 0;
-  let pif = "";
+  let pif = 0;
   let dp = "";
   let pmt = "";
 
