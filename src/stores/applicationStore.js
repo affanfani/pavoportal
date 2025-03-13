@@ -213,6 +213,19 @@ export const useApplicationStore = defineStore("application", {
         })
         .catch((e) => {
           this.checkSessionAndErrors(e);
+          if (e.response && e.response.status === 400 && e.response.data.detail) {
+        const toastStore = useToastStore();
+        toastStore.showToastNotification(
+          "Error",
+          e.response.data.detail || "An error occurred. Please try again."
+        );
+      } else {
+        const toastStore = useToastStore();
+        toastStore.showToastNotification(
+          "Error",
+          "An unexpected error occurred. Please try again."
+        );
+      }
         });
       // Stop the loader
       this.isLoadingApplication = false;
@@ -281,6 +294,20 @@ export const useApplicationStore = defineStore("application", {
         })
         .catch((e) => {
           this.checkSessionAndErrors(e);
+
+          if (e.response && e.response.status === 400 && e.response.data.detail) {
+        const toastStore = useToastStore();
+        toastStore.showToastNotification(
+          "Error",
+          e.response.data.detail || "An error occurred. Please try again."
+        );
+      } else {
+        const toastStore = useToastStore();
+        toastStore.showToastNotification(
+          "Error",
+          "An unexpected error occurred. Please try again."
+        );
+      }
         });
       // Stop the loader
       this.isLoadingApplication = false;

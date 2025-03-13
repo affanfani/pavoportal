@@ -1,11 +1,11 @@
-import { defineStore } from 'pinia';
-import axios from 'axios';
-import { useAuthStore } from '@/stores/authStore'; // Adjust the path as necessary
+import { defineStore } from "pinia";
+import axios from "axios";
+import { useAuthStore } from "@/stores/authStore"; // Adjust the path as necessary
 
 export const useIntermediaryStore = defineStore("intermediary", {
   state: () => ({
     intermediaries: [],
-    error: null, 
+    error: null,
   }),
 
   actions: {
@@ -27,15 +27,15 @@ export const useIntermediaryStore = defineStore("intermediary", {
           this.intermediaries = response.data;
         })
         .catch((error) => {
-          this.intermediaries = []; 
+          this.intermediaries = [];
           this.error = error.message;
         });
-    }
+    },
   },
 
   getters: {
     getIntermediaries(state) {
       return state.intermediaries;
-    }
+    },
   },
 });

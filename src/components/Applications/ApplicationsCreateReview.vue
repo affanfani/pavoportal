@@ -7,6 +7,7 @@ import { findLOB, findCarrier, findIntermediary } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
+import { useCarrierStore } from "../../stores/carrierStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
@@ -14,6 +15,7 @@ import * as yup from "yup";
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
+const carrierStore = useCarrierStore();
 const lobStore = useLineOfBusinessStore();
 
 // Get Current application & intermediaries data
@@ -26,6 +28,10 @@ const intermediaries = computed(
 
 const lineOfBusiness = computed(
   () => lobStore.getLobs
+);
+
+const carriers = computed(
+  () => carrierStore.getCarriers
 );
 const checkDirectAppointment = ref(false);
 
@@ -242,7 +248,7 @@ const onSubmit = async () => {
                 <h6 class="card-subtitle">Insurance Company</h6>
               </div>
               <div class="striped-row" v-if="policy">
-                {{ findCarrier(Carriers, policy.carrierUid) }}
+                {{ findCarrier(carriers, policy.carrierUid) }}
               </div>
             </div>
 
