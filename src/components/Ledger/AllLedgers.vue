@@ -29,17 +29,32 @@ const allLedgers = computed(() => {
 
   if (!data) return [];
 
-  const filteredData = data.filter(entry => entry.payment_type !== "recurring_scheduled");
+  return data
+    .filter(entry => entry.payment_type !== "recurring_scheduled")
+    .map(({ 
+      insured_name: insuredName, 
+      coverage_type: policyType, 
+      application_id: account, 
+      total, 
+      payment_type: paymentType, 
+      payment_date, 
+      status, 
+      ...rest 
+    }) => {
+      const dateObj = payment_date ? new Date(payment_date.split("T")[0]) : null;
 
-  return filteredData.map((entry) => ({
-    insuredName: entry.insured_name,
-    policyType: entry.coverage_type,
-    account: entry.application_id,
-    debit: formatCurrency(entry.total),
-    paymentType: entry.payment_type,
-    date: entry.payment_date ? entry.payment_date.split("T")[0] : "",  
-    status: entry.status, 
-  }));
+      return {
+        insuredName,
+        policyType,
+        account,
+        debit: formatCurrency(total),
+        paymentType,
+        date: payment_date ? new Date(payment_date).toLocaleDateString("en-US") : "",
+        paymentDateObj: dateObj, 
+        status,
+        ...rest, // Spread all remaining fields dynamically
+      };
+    });
 });
 
 const formatCurrency = (value) => {
@@ -146,7 +161,7 @@ const cancelDateSelection = () => {
               :showButtonBar="false"
               placeholder="Search by Date Range"
                 class="w-100 cursor-pointer custom-calendar "
-              dateFormat="mm-dd-yy"
+              dateFormat="mm/dd/yy"
               :manualInput="false"
               :numberOfMonths="1" 
             >
@@ -181,8 +196,8 @@ const cancelDateSelection = () => {
       <div v-if="dateRange && dateRange[0] && dateRange[1]" class="mb-3">
         <div class="date-filter-indicator p-2 bg-light rounded">
           <span class="fw-bold">Date Filter: </span>
-          {{ new Date(dateRange[0]).toLocaleDateString() }} - 
-          {{ new Date(dateRange[1]).toLocaleDateString() }}
+          {{ new Date(dateRange[0]).toLocaleDateString("en-US") }} - 
+          {{ new Date(dateRange[1]).toLocaleDateString("en-US") }}
           <button 
             @click="cancelDateSelection"
             class="btn btn-sm btn-link float-end p-0"
