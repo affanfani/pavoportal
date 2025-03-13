@@ -171,7 +171,7 @@ const onSubmit = async (formData) => {
             <!-- Submit button -->
             <div class="form-floating col-lg-6 offset-lg-3 mt-4">
               <p>
-                By clicking " Sign ", I agree to the terms of the Finance Agreement.
+                By clicking <strong>"Sign"</strong> you are <strong>agreeing</strong> to the <strong>terms and conditions</strong>, <br>of the Premium Finance Agreement
               </p>
               <button type="submit" class="btn btn-primary">
                 Sign
