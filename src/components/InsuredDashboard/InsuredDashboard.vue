@@ -90,7 +90,7 @@ onMounted(async () => {
   if (
     paymentData.value &&
     paymentData.value.pfa_signed === false &&
-    paymentData.value.status !== "quoteAccepted" &&
+    //paymentData.value.status !== "quoteAccepted" &&
     paymentData.value.downAmount.amount === 0
   ) {   
     showPaymentSign.value = true;
@@ -413,18 +413,12 @@ watch(
               </button>
             </div>
             <div class="text-center" v-else-if="paymentData.status === 'quoteAccepted'">
-              <div class="mb-3 heading">
-                Amount Due
-                (Down Payment)
+              <div v-if="showPaymentSign">
+                <h5 class="mb-3 mt-4">Please sign!</h5>
+                <p class="mb-3">
+                  You have document(s) to sign before your financing can be approved.
+                </p>
               </div>
-              <h2 v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.payment_details.amount) }}</h2>
-              <h2 v-else>{{
-                formatCurrency(paymentData.payment_details.amount) }}</h2>
-              
-              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                Make Payment
-              </button>
             </div>
             <div class="text-center"
               v-else-if="!paymentData.payment_details.due_date">
