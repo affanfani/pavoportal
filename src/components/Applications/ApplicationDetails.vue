@@ -99,6 +99,23 @@ onMounted(async () => {
   lobStore.fetchLobs();
   await insuredStore.getPaymentHistory(route.params.uid);
   paymentHistory.value = insuredStore.getPaymentHistoryData;
+  if (applicationData.value.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
+    paymentHistory.value.push({
+      created_at: new Date("11/04/2024"),
+      payment_type: "Down Payment",
+      payment_amount: 11750.59,
+      status: "Declined"
+    });
+  }
+  
+  if (applicationData.value.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
+    paymentHistory.value.push({
+      created_at: new Date("11/07/2024"),
+      payment_type: "Down Payment",
+      payment_amount: 2777.18,
+      status: "Refunded"
+    });
+  }
   const ip = await getUserIP();
   console.log("User IP:", ip);
 });
@@ -519,23 +536,6 @@ watch(
                           </tr>
                         </thead>
                         <tbody>
-                          <tr v-if="paymentData?.application_uid == 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8'">
-                            <td>04-11-2024</td>
-                            <td><span>Down Payment</span></td>
-                            <td>{{
-                              formatCurrency(11750.59)
-                              }}</td>
-                            <td>Declined</td>
-                          </tr>
-
-                          <tr v-if="paymentData?.application_uid == 'app_2oFtM95NCkadsS1U70XoPeHMOKm'">
-                            <td>07-11-2024</td>
-                            <td><span>Down Payment</span></td>
-                            <td>{{
-                              formatCurrency(2777.18)
-                              }}</td>
-                            <td>Refunded</td>
-                          </tr>
                           <tr
                             v-for="payment_history in paymentHistory"
                             :key="payment_history?.uid"
@@ -551,7 +551,7 @@ watch(
                                 formatCurrency(payment_history?.payment_amount)
                               }}
                             </td>
-                            <td>processed</td>
+                            <td>{{ (payment_history.status) ? payment_history.status : 'processed' }}</td>
                           </tr>
                         </tbody>
                       </table>
