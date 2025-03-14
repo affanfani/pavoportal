@@ -16,6 +16,7 @@ on:
 
 env:
   PORTAL_API_STAGING: "https://sub2.portal.api.pavoinsure.com"
+  PORTAL_API_NEW_STG: "https://stg.portal.pavoinsure.com"
   PORTAL_API_PROD: "https://portal.api.pavoinsure.com"
 
   VITE_IFRAME_URL_STAGING: "https://d2g5wm6x5lxhnq.cloudfront.net" #"https://emb.sub.pavoinsurance.com"
@@ -222,7 +223,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && success()
         run: |
            true > .env
-           echo "VITE_PAVO_API_URL = $PORTAL_API_STAGING" >> .env
+           echo "VITE_PAVO_API_URL = $PORTAL_API_NEW_STG" >> .env
            echo "VITE_IFRAME_ACCESS = ${{ secrets.PROD_VITE_IFRAME_ACCESS }}" >> .env # TODO: change to STG_VITE_IFRAME_ACCESS
            echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_STG" >> .env
            echo "VITE_PAYMENT_URL = $VITE_PAYMENT_URL_STG" >> .env
