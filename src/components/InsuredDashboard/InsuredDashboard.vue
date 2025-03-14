@@ -292,17 +292,29 @@ watch(
             </div>
             <div class="text-center"
               v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && paymentData.payment_details.autopay">
+              
               <h3 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.monthlyAmount.amount) }}</h3>
               <h3 v-else>{{
                 formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
-              <p>
-                No action required!<br />
-                Your payment has been scheduled.
-              </p>
-              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                Make Payment
-              </button>
+              
+              <div v-if="showPaymentSign">
+                <p>
+                  Your payment has been scheduled.
+                </p>
+                <p>
+                  You have document(s) to sign before you can make a payment
+                </p>
+              </div>
+              <div v-else>
+                <p>
+                  No action required!<br />
+                  Your payment has been scheduled.
+                </p>
+                <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                  Make Payment
+                </button>
+              </div>
             </div>
             
             <div class="text-center"
@@ -503,7 +515,7 @@ watch(
                       <td>{{
                         formatCurrency(payment_history.payment_amount)
                         }}</td>
-                      <td>Processed</td>
+                      <td>processed</td>
                     </tr>
                   </tbody>
                 </table>
