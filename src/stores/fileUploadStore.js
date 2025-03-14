@@ -44,8 +44,8 @@ export const useFileUploadStore = defineStore("fileUpload", {
       const userEmail = authStore.getAuthUser.email;
       let response = null;
 
-      const ip = await getUserIP();
-      console.log("User IP:", ip);
+      const userIp = await getUserIP();
+      console.log("User IP:", userIp);
       
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
@@ -82,8 +82,8 @@ export const useFileUploadStore = defineStore("fileUpload", {
       const authToken = authStore.getAuthToken;
       let response = null;
 
-      const ip = await getUserIP();
-      console.log("User IP:", ip);
+      const userIp = await getUserIP();
+      console.log("User IP:", userIp);
       
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
