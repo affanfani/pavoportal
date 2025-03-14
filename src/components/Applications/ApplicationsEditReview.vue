@@ -10,8 +10,8 @@ import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
-import { Form, Field, ErrorMessage } from "vee-validate";
-import * as yup from "yup";
+import { Form } from "vee-validate";
+import dayjs from '@/utils/dayjs';
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -166,7 +166,7 @@ const onSubmit = async () => {
                 <h6 class="card-subtitle">Policy Effective Date</h6>
               </div>
               <div class="striped-row" v-if="policy">
-                {{new Date(policy.effectiveDate).toLocaleDateString("en-US")}}
+                {{ dayjs.utc(policy.effectiveDate).format('MM/DD/YYYY') }}
               </div>
             </div>
 

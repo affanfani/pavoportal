@@ -279,7 +279,8 @@ const errorMessages = ref([""]);
 
 // Method to handle Effective date input
 const handleDateInput = (event, idx) => {
-  const inputDate = new Date(event.target.value);
+  const [year, month, day] = event.target.value.split("-").map(Number);
+  const inputDate = new Date(year, month - 1, day);
   const currentDate = new Date();
   currentDate.setMonth(currentDate.getMonth() + 3);
   if (inputDate > currentDate) {

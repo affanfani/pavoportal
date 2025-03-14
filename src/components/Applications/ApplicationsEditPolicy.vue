@@ -217,8 +217,8 @@ const errorMessages = ref([""]);
 
 // Method to handle Effective date input
 const handleDateInput = (event, idx) => {
-  const inputDate = new Date(event.target.value);
-  const currentDate = new Date();
+  const [year, month, day] = event.target.value.split("-").map(Number);
+  const inputDate = new Date(year, month - 1, day);
   currentDate.setMonth(currentDate.getMonth() + 3);
   if (inputDate > currentDate) {
     showWarningList.value[idx] = true;

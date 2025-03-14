@@ -29,6 +29,7 @@ import input1 from "@/assets/img/input1.png";
 import siuprem from "@/assets/img/siuprem.png";
 import firstlink from "@/assets/img/firstlink.png";
 import signed_pfa from "@/assets/img/signed_pfa.png";
+import dayjs from '@/utils/dayjs';
 
 // Loading Stores
 const authStore = useAuthStore();
@@ -375,7 +376,7 @@ watch(
                     v-for="policy in policiesNonEndorsement"
                     :key="policy.uid"
                   >
-                    <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US")}}</td>
+                    <td>{{ dayjs.utc(policy.effectiveDate).format('MM/DD/YYYY') }}</td>
                     <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
                   </tr>
                 </tbody>
