@@ -548,7 +548,7 @@ watch(
                                 formatCurrency(payment_history?.payment_amount)
                               }}
                             </td>
-                            <td>{{ payment_history.payment_status }}</td>
+                            <td>processed</td>
                           </tr>
                         </tbody>
                       </table>
