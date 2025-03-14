@@ -96,7 +96,7 @@ onMounted(async () => {
     showPaymentSign.value = true;
   }
 
-  if (paymentData.value?.application_uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
+  if (route.params.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
     paymentData.payment_histories.value.push({
       created_at: new Date("11/04/2024"),
       payment_type: "Down Payment",
@@ -105,7 +105,7 @@ onMounted(async () => {
     });
   }
   
-  if (paymentData.value?.application_uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
+  if (route.params.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
     paymentData.payment_histories.value.push({
       created_at: new Date("11/07/2024"),
       payment_type: "Down Payment",
