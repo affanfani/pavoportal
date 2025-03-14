@@ -3,7 +3,6 @@
 <script setup>
 import { computed, onBeforeMount, ref, watch } from "vue";
 import UsaStates from "@/assets/json/US-states.json";
-import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
 import { getAddressByRef } from "@/utils/addressAutocomplete";
 import {
@@ -12,7 +11,7 @@ import {
 } from "@/utils/arraySortFind";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
-import { useCarrierStore } from "../../stores/carrierStore";
+import { useCarrierStore } from "@/stores/carrierStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
@@ -24,7 +23,7 @@ const intermediariesStore = useIntermediaryStore();
 const carrierStore = useCarrierStore()
 const lobStore = useLineOfBusinessStore();
 
-// Fetch intermediariesm and LOBs on component mount
+// Fetch intermediaries and LOBs on component mount
 onBeforeMount(() => {
   intermediariesStore.fetchIntermediaries();
   carrierStore.fetchCarriers()
@@ -35,7 +34,7 @@ onBeforeMount(() => {
 const intermediaries = computed(
   () => intermediariesStore.getIntermediaries
 );
-
+// Get line of Business data
 const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
@@ -79,7 +78,6 @@ const initialData = {
       effectiveDate: "",
       policyTerm: "",
       premium: "",
-      intermediaryUid: "",
       fees: {
         policyFee: 0,
         taxStampFee: 0,
@@ -107,6 +105,7 @@ const initialData = {
 // GPlaces Autocomplete
 const gAddressRefs = ref([{
   gAddressAutocomplete: "",
+  gAddress: "",
   gAddressCity: "",
   gAddressState: "",
   gAddressZip: ""
@@ -120,7 +119,7 @@ const cAddressRefs = ref([{
   cAddressZip: ""
 }])
 
-// Whole Saler 
+// wholesaler
 const wholesalerDetailsSchema = yup.object().shape({
   name: yup.string().required().label("Wholesaler Or General Agent"),
   address: yup.object({
@@ -180,7 +179,6 @@ const schema = yup.object().shape({
           otherwise: () => defaultCarrierDetailsSchema,
         }),
         intermediaryUid: yup.string().required("Invalid Wholesaler Or General Agent").label("Wholesaler Or General Agent"),
-        // Whole Saler details if the option is not-listed
         intermediary: yup.object().when("intermediaryUid", {
           is: "1",
           then: () => wholesalerDetailsSchema,
@@ -260,7 +258,8 @@ watch(() => intermediaryName, (newName) => {
 // handle input
 const handleInput = async (idx, type) => {
   if (type === "wholesaler") {
-    await getAddressByRef(gAddressRefs.value[idx], `wholesaleraddress_${idx}`);
+    await getAddressByRef(gAddressRefs.value[idx], `wholesaleraddress_${idx}`, intermediariesStore, idx);
+    intermediariesStore.addIntermediary(null, idx);
   } else if (type === "carrier") {
     await getAddressByRef(cAddressRefs.value[idx], `carrieraddress_${idx}`, carrierStore, idx);
     carrierStore.addCarrier(null, idx);
@@ -316,7 +315,54 @@ const selectCarrier = (e, carrier, idx) => {
   filteredCarriers.value = [];
 };
 
+//filter for Intermediaries
+const filteredIntermediaries = ref([]);
 
+// Get intermediary data
+const localIntermediaries = computed(
+  () => intermediariesStore.getLocalIntermediaries
+)
+
+// Get intermediary data
+const localIntermediaryName = computed(
+  () => intermediariesStore.getLocalIntermediaryName
+)
+
+// Method to filter intermediary based on user input
+const filterIntermediaries = (idx) => {
+  const input = intermediariesStore.localIntermediaryName[idx];
+  if (input) {
+    filteredIntermediaries.value = intermediariesStore.getLocalIntermediaries.filter(intermediary => {
+      return intermediary?.name?.toLowerCase().includes(input.toLowerCase()) || false;
+    });
+  } else {
+    filteredIntermediaries.value = [];
+  }
+};
+
+// Method to handle selecting a intermediary from the suggestions list
+const selectIntermediary = (e, intermediary, idx) => {
+  e.preventDefault();
+  // Check if cAddressRefs[idx] exists, otherwise create an entry for it
+  if (!gAddressRefs.value[idx]) {
+    gAddressRefs.value[idx] = {
+      gAddressAutocomplete: "",
+      gAddress: "",
+      gAddressCity: "",
+      gAddressState: "",
+      gAddressZip: ""
+    };
+  }
+
+  // Update the selected Intermediary details
+  intermediariesStore.localIntermediaryName[idx] = intermediary.name;
+  gAddressRefs.value[idx].gAddressAutocomplete = intermediary.address.address1;
+  gAddressRefs.value[idx].gAddress = intermediary.address.rawAddress;
+  gAddressRefs.value[idx].gAddressCity = intermediary.address.city;
+  gAddressRefs.value[idx].gAddressState = intermediary.address.state;
+  gAddressRefs.value[idx].gAddressZip = intermediary.address.zip;
+  filteredIntermediaries.value = [];
+};
 
 const feesDisplayStructure = {
   premium: "",
@@ -381,6 +427,7 @@ const handleRemove = (idx, removeFn) => {
   removeFn(idx);
   [gAddressRefs, cAddressRefs, feeDisplayValues, lastUpdated, feeState, showErrorList, errorMessages, showWarningList, warningMessages].forEach((array) => array.value.splice(idx, 1));
   carrierStore.removeCarrier(idx);
+  intermediariesStore.removeIntermediary(idx);
 }
 
 const handleAmountInput = (event, idx, feeType) => {
@@ -635,9 +682,18 @@ const handleDateInput = (event, idx) => {
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].intermediary.name`" :id="`wholesalerName_${idx}`"
-                        class="form-control" placeholder="Wholesaler Or General Agent" />
+                        class="form-control" placeholder="Wholesaler Or General Agent"
+                        v-model="intermediariesStore.localIntermediaryName[idx]" @input="filterIntermediaries(idx)"
+                        @focus="onFocus(idx)" @blur="onBlur(idx)" autocomplete="off" />
                       <label :for="`wholesalerName_${idx}`" class="custom-floating-label">Wholesaler Or General
                         Agent</label>
+                    </div>
+                    <!-- Display filtered intermediaries in dropdown -->
+                    <div v-show="isFocused[idx] && filteredIntermediaries.length" class="dropdown-menu show mt-2">
+                      <div v-for="intermediary in filteredIntermediaries" :key="intermediary.uid" class="dropdown-item"
+                        @click="(e) => selectIntermediary(e, intermediary, idx)">
+                        {{ intermediary.name }}
+                      </div>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.name`" />
                   </div>
@@ -645,7 +701,8 @@ const handleDateInput = (event, idx) => {
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
                       <Field type="text" :name="`policies[${idx}].intermediary.address.address1`"
-                        :id="`wholesaleraddress_${idx}`" class="form-control" placeholder="Address" />
+                        :id="`wholesaleraddress_${idx}`" class="form-control" placeholder="Address"
+                        v-model="gAddressRefs[idx].gAddress" />
                       <label :for="`gAddressAutocomplete`" class="custom-floating-label">Address</label>
                     </div>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].intermediary.address.address1`" />
