@@ -68,6 +68,7 @@ export async function getAddressByRef(ref, id, carrierStore, index) {
   autocomplete.addListener("place_changed", () => {
     const place = autocomplete.getPlace();
     const parsedAddress = parseAddress(place.address_components);
+    ref.gAddress = place.formatted_address;
     ref.gAddressAutocomplete =
       parsedAddress.street_number + " " + parsedAddress.address;
     ref.gAddressCity = parsedAddress.city;
@@ -82,6 +83,7 @@ export async function getAddressByRef(ref, id, carrierStore, index) {
     ref.cAddressZip = parsedAddress.zip;
 
     if (carrierStore && index >= 0) {
+      if (carrierStore.$id === "carrier") {
         const newAddress = {
           address1: parsedAddress.street_number + " " + parsedAddress.address,
           rawAddress: ref.cAddress,
@@ -90,6 +92,16 @@ export async function getAddressByRef(ref, id, carrierStore, index) {
           zip: parsedAddress.zip,
         };
         carrierStore.setCarrierAddress(newAddress, index);
+      } else if (carrierStore.$id === "intermediary") {
+        const newAddress = {
+          address1: parsedAddress.street_number + " " + parsedAddress.address,
+          rawAddress: ref.gAddress,
+          city: parsedAddress.city,
+          state: parsedAddress.state,
+          zip: parsedAddress.zip,
+        };
+        carrierStore.setIntermediaryAddress(newAddress, index);
+      }
     }
   });
 }
