@@ -17,6 +17,7 @@ import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { downloadSheet } from "@/utils/sheetMap";
+import { getUserIP } from '@/utils/ipUtil';
 
 import { computed, onMounted, ref, watch } from "vue";
 import router from "@/router";
@@ -115,6 +116,8 @@ onMounted(async () => {
       status: "Refunded"
     });
   }
+  const ip = await getUserIP();
+  console.log("User IP:", ip);
 });
 
 // Handle Edit Application
