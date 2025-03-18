@@ -129,8 +129,14 @@ watch(
 
     <!-- Header Section  -->
     <div class="row mt-4">
-      <div class="col-lg-3 d-flex">
-        <h3>{{ paymentData.agency.name }}</h3>
+      <div class="col-lg-3 d-flex flex-column align-items-center text-center">
+        <div v-if="paymentData.agency.logo_url">
+          <img :src="paymentData.agency.logo_url" alt="Agency Logo" class="logo-img" />
+          <h6 class="mt-1"><b>{{ paymentData.agency.name }}</b></h6>
+        </div>
+        <!-- <div class="d-flex align-item-center" > -->
+          <h3 v-else>{{ paymentData.agency.name }}</h3>
+        <!-- </div> -->
       </div>
       <div class="col-lg-3 d-flex">
         <p>
@@ -146,19 +152,18 @@ watch(
           {{ paymentData.agency.email }}
         </p>
       </div>
-      <div class="col-lg-3 d-flex justify-content-lg-end justify-content-start">
-        <img :src="getImageUrl(paymentData.provider)" alt="Provider Image" style="max-width: 75%; max-height: 75%;" />
+      <div class="col-lg-3 d-flex justify-content-lg-end justify-content-center">
+        <img :src="getImageUrl(paymentData.provider)" alt="Provider Logo" class="logo-img" />
       </div>
 
     </div>
-    
+
     <!-- loan details -->
     <div class="card mt-4 mb-2 boxShadow cardPavo">
       <h5 class="card-header">
         <div class="float-start mt-1">Loan Details</div>
         <div class="float-end">
-          <button @click="handleDownloadQuote(paymentData.pfa_original_url)" type="button"
-            class="btn btn-info me-2">
+          <button @click="handleDownloadQuote(paymentData.pfa_original_url)" type="button" class="btn btn-info me-2">
             View Finance Agreement
           </button>
         </div>
@@ -225,7 +230,7 @@ watch(
                   <li>
                     Amount financed :
                     {{
-                      formatCurrency(paymentData.financing_details.amount_financed)
+                    formatCurrency(paymentData.financing_details.amount_financed)
                     }}
                   </li>
                   <li>
@@ -239,7 +244,7 @@ watch(
                   <li>
                     Monthly Payment :
                     {{
-                      formatCurrency(paymentData.financing_details.monthly_payment)
+                    formatCurrency(paymentData.financing_details.monthly_payment)
                     }}
                   </li>
                 </ul>
@@ -264,9 +269,8 @@ watch(
             <div class="float-start mt-1">Amount Due</div>
           </h5>
           <div class="card-body py-4 d-flex justify-content-center align-items-center card-table">
-            <div class="text-center"
-              v-if="paymentData.monthlyDownAmount.amount > 0">
-              
+            <div class="text-center" v-if="paymentData.monthlyDownAmount.amount > 0">
+
               <h2 class="mb-1" v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.monthlyDownAmount.amount) }}</h2>
               <h2 class="mb-1" v-else>{{
@@ -276,8 +280,9 @@ watch(
                 <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
               </div> -->
               <p>
-                <div class="mb-2"><b>Due Date: Now</b></div>
-                <span>Down payment ({{ formatCurrency(paymentData.downAmount.amount) }}) + First installment ({{ formatCurrency(paymentData.monthlyAmount.amount) }})</span>
+              <div class="mb-2"><b>Due Date: Now</b></div>
+              <span>Down payment ({{ formatCurrency(paymentData.downAmount.amount) }}) + First installment ({{
+                formatCurrency(paymentData.monthlyAmount.amount) }})</span>
               </p>
               <p></p>
               <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
@@ -285,20 +290,19 @@ watch(
                 Make Payment
               </button>
             </div>
-            
-            <div class="text-center"
-              v-else-if="paymentData.downAmount.amount > 0">
-              
+
+            <div class="text-center" v-else-if="paymentData.downAmount.amount > 0">
+
               <h2 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.downAmount.amount) }}</h2>
               <h2 v-else>{{
                 formatCurrency(paymentData.downAmount.amount) }}
               </h2>
               <div class="mb-2">
-                  Down Payment
+                Down Payment
               </div>
               <p>
-                <b>Due Date: 
+                <b>Due Date:
                   <span>Now</span>
                 </b>
                 <br>
@@ -310,12 +314,12 @@ watch(
             </div>
             <div class="text-center"
               v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && paymentData.payment_details.autopay">
-              
+
               <h3 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.monthlyAmount.amount) }}</h3>
               <h3 v-else>{{
                 formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
-              
+
               <div v-if="showPaymentSign">
                 <p>
                   Your payment has been scheduled.
@@ -334,20 +338,19 @@ watch(
                 </button>
               </div>
             </div>
-            
-            <div class="text-center"
-              v-else-if="paymentData.lateAmount.amount > 0">
-              
+
+            <div class="text-center" v-else-if="paymentData.lateAmount.amount > 0">
+
               <h2 v-if="customPaymentData" class="text-danger">{{
                 formatCurrency(customPaymentData.lateAmount.amount) }}</h2>
               <h2 v-else class="text-danger">{{
                 formatCurrency(paymentData.lateAmount.amount) }}
               </h2>
               <div class="mb-2">
-                  Late Payment
+                Late Payment
               </div>
               <p>
-                <b>Due Date: 
+                <b>Due Date:
                   <span>Now</span>
                 </b>
                 <br>
@@ -358,8 +361,7 @@ watch(
                 Make Payment
               </button>
             </div>
-            <div class="text-center"
-              v-else-if="paymentData.status === 'pendingApproval'">
+            <div class="text-center" v-else-if="paymentData.status === 'pendingApproval'">
               <div v-if="showPaymentSign">
                 <h5 class="mb-3 mt-4">Please sign!</h5>
                 <p class="mb-3">
@@ -369,10 +371,11 @@ watch(
               <div v-else>
                 <h5 class="mb-3 mt-4">Please check back in a couple of days!</h5>
                 <p class="mb-3">
-                  Your Down Payment has been received and your loan is pending approval. 
+                  Your Down Payment has been received and your loan is pending approval.
                 </p>
-                <p > 
-                  Once approved, you will be able to set up Autopay or make individual payments towards your monthly amount due.
+                <p>
+                  Once approved, you will be able to set up Autopay or make individual payments towards your monthly
+                  amount due.
                 </p>
               </div>
             </div>
@@ -390,14 +393,14 @@ watch(
                 <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
                 </button>
-                <button v-if="paymentData.provider !== 'FIRSTLink'" @click="handleSetupAutoPay()" type="button" class="btn btn-info me-2">
+                <button v-if="paymentData.provider !== 'FIRSTLink'" @click="handleSetupAutoPay()" type="button"
+                  class="btn btn-info me-2">
                   Setup Autopay
                 </button>
               </div>
             </div>
-            <div class="text-center"
-              v-else-if="paymentData.totalAmount.amount > 0">
-              
+            <div class="text-center" v-else-if="paymentData.totalAmount.amount > 0">
+
               <h2 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.totalAmount.amount) }}</h2>
               <h2 v-else>{{
@@ -415,12 +418,13 @@ watch(
                 </span>
               </div>
               <p>
-                <b>Due Date: 
+                <b>Due Date:
                   <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0">Now</span>
                   <span v-else>{{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</span>
                 </b>
                 <br>
-                <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0"> of which {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{ paymentData.monthlyDueDate }}</span>
+                <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0"> of which {{
+                  formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{ paymentData.monthlyDueDate }}</span>
               </p>
               <p></p>
               <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
@@ -432,7 +436,8 @@ watch(
               v-else-if="['quoteAccepted', 'pendingApproval'].includes(paymentData.status) && paymentData.payment_details.number_of_monthly_payments_past_due > 0">
               <div class="mb-3 heading">
                 Amount Due <br />
-                ( {{ paymentData.status === 'pendingApproval' ? '' : 'Down Payment + ' }}{{ paymentData.payment_details.number_of_monthly_payments_past_due }} Monthly Payment(s) )
+                ( {{ paymentData.status === 'pendingApproval' ? '' : 'Down Payment + ' }}{{
+                paymentData.payment_details.number_of_monthly_payments_past_due }} Monthly Payment(s) )
               </div>
               <h2 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.payment_details.amount) }}</h2>
@@ -450,8 +455,7 @@ watch(
                 </p>
               </div>
             </div>
-            <div class="text-center"
-              v-else-if="!paymentData.payment_details.due_date">
+            <div class="text-center" v-else-if="!paymentData.payment_details.due_date">
               <p>
                 No more payments due.
               </p>
@@ -465,23 +469,24 @@ watch(
                 formatCurrency(customPaymentData.payment_details.amount) }}</h3>
               <h3 v-else>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h3>
-              <p><b>Due Date:  {{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</b></p>
-              <button v-if="paymentData.payment_details.number_of_monthly_payments_past_due > 1" @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                  Make Payment
+              <p><b>Due Date: {{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</b></p>
+              <button v-if="paymentData.payment_details.number_of_monthly_payments_past_due > 1"
+                @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                Make Payment
               </button>
               <p v-else>
                 No action required!<br />
                 Your payment has been scheduled.
               </p>
             </div>
-            <div class="text-center"
-              v-else-if="paymentData.status === 'pendingApproval'">
+            <div class="text-center" v-else-if="paymentData.status === 'pendingApproval'">
               <h5 class="mb-3 mt-4">Please check back in a couple of days!</h5>
               <p class="mb-3">
-                Your Down Payment has been received and your loan is pending approval. 
+                Your Down Payment has been received and your loan is pending approval.
               </p>
-              <p > 
-                Once approved, you will be able to set up Autopay or make individual payments towards your monthly amount due.
+              <p>
+                Once approved, you will be able to set up Autopay or make individual payments towards your monthly
+                amount due.
               </p>
             </div>
           </div>
@@ -494,7 +499,8 @@ watch(
             <div class="float-start mt-1">Payment History</div>
           </h5>
           <div class="card-body py-4 card-table">
-            <div v-if="!paymentData.payment_histories || paymentData.payment_histories.length === 0">No payments have been made yet</div>
+            <div v-if="!paymentData.payment_histories || paymentData.payment_histories.length === 0">No payments have
+              been made yet</div>
             <div v-else>
               <div class="table-container">
                 <table class="table">
@@ -510,12 +516,13 @@ watch(
                   <tbody>
                     <tr v-for="payment_history in paymentData.payment_histories" :key="payment_history.uid">
                       <td>{{ new Date(payment_history.created_at).toLocaleDateString("en-US") }}</td>
-                      <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
+                      <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
+                          v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
                       <td v-else>Monthly Payment</td>
                       <td>{{
                         formatCurrency(payment_history.payment_amount)
                         }}</td>
-                        <td>{{ (payment_history.status) ? payment_history.status : 'processed' }}</td>
+                      <td>{{ (payment_history.status) ? payment_history.status : 'processed' }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -527,7 +534,8 @@ watch(
 
     </div>
 
-    <PaymentDetail v-if="showPaymentDetail"  :makePayment="makePayment" :setupAutoPay="setupAutoPay" :usePaymentLoader="true" :paidBy="paidBy"/>
+    <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay"
+      :usePaymentLoader="true" :paidBy="paidBy" />
     <PaymentSign v-if="showPaymentSign" />
 
   </div>
@@ -556,5 +564,11 @@ table thead th {
 }
 .heading{
   font-size: large;
+}
+
+.logo-img {
+  max-width: 75%;
+  max-height: 75%;
+  display: block;
 }
 </style>
