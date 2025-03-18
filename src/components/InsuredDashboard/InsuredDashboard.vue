@@ -134,8 +134,8 @@ watch(
       </div>
       <div class="col-lg-3 d-flex">
         <p>
-          {{ paymentData.agency.address1 }},
-          {{ paymentData.agency.city }},<br />
+          {{ paymentData.agency.address1 }},<br />
+          {{ paymentData.agency.city }},
           {{ paymentData.agency.state }}
           {{ paymentData.agency.zip }}
         </p>
