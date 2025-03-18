@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import axios from "axios";
+import { getUserIP } from "@/utils/ipUtil";
 import { useAuthStore } from "@/stores/authStore";
 
 export const useInsuredStore = defineStore("insured", {
@@ -77,10 +78,16 @@ export const useInsuredStore = defineStore("insured", {
       let error = false;
       let paymentSuccess = false;
       let message = "";
+      const userIp = await getUserIP();
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/payments",
-          paymentData
+          paymentData,
+          {
+            headers: {
+              "X-User-IP": userIp,
+            },
+          }
         )
         .then((res) => {
           if (res.status === 200) {
@@ -159,12 +166,11 @@ export const useInsuredStore = defineStore("insured", {
           
         }
 
-        if (amountsData.downAmount.amount > 0 && amountsData.monthlyAmount.amount > 0) {
+        if (amountsData.downAmount.amount > 0 && amountsData.monthlyAmount.amount > 0 && amountsData.monthlyDueDate == "due_now") {
           amountsData.monthlyDownAmount.amount = amountsData.downAmount.amount + amountsData.monthlyAmount.amount;
           amountsData.monthlyDownAmount.ccFee = amountsData.downAmount.ccFee + amountsData.monthlyAmount.ccFee;
           amountsData.monthlyDownAmount.achFee = amountsData.downAmount.achFee + amountsData.monthlyAmount.achFee;
         }
-
         
         console.log(amountsData);
 
