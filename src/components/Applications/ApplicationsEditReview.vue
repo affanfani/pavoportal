@@ -9,6 +9,7 @@ import { findLOB, findCarrier, findIntermediary } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
+import { useCarrierStore } from "../../stores/carrierStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
@@ -16,24 +17,22 @@ import * as yup from "yup";
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
+const carrierStore = useCarrierStore();
 const lobStore = useLineOfBusinessStore();
 
 // Get Current application & intermediaries data
 const currentApplication = computed(
   () => applicationStore.getCurrentApplicationData
 );
-const intermediaries = computed(
-  () => intermediariesStore.getIntermediaries
-);
-const lineOfBusiness = computed(
-  () => lobStore.getLobs
-);
+const intermediaries = computed(() => intermediariesStore.getIntermediaries);
+const carriers = computed(() => carrierStore.getCarriers);
+const lineOfBusiness = computed(() => lobStore.getLobs);
 const checkDirectAppointment = ref(false);
 
 // Gets form data on submit and post
 const onSubmit = async () => {
-  const allChecked = currentApplication.value.policies.every(policy => {
-    return policy.intermediaryUid !== '0' || policy.directAppointment;
+  const allChecked = currentApplication.value.policies.every((policy) => {
+    return policy.intermediaryUid !== "0" || policy.directAppointment;
   });
   if (!allChecked) {
     checkDirectAppointment.value = true;
@@ -236,7 +235,7 @@ const onSubmit = async () => {
                 <h6 class="card-subtitle">Insurance Company</h6>
               </div>
               <div class="striped-row" v-if="policy">
-                {{ findCarrier(Carriers, policy.carrierUid) }}
+                {{ findCarrier(carriers, policy.carrierUid) }}
               </div>
             </div>
 
@@ -285,11 +284,16 @@ const onSubmit = async () => {
               <div class="striped-row" v-if="policy && policy.intermediaryUid == '0'">
                 <label :for="`pucDirectAppointment_${key}`">
                   <input type="checkbox" class="form-check-input me-2" v-model="policy.directAppointment" />
-                  <b>I confirm direct appointment with carrier, no GA or Wholesaler for the account</b>
+                  <b>I confirm direct appointment with carrier, no GA or
+                    Wholesaler for the account</b>
                 </label>
-                <div class="text-danger"
-                  v-if="!policy.directAppointment && policy.intermediaryUid === '0' && checkDirectAppointment">Please
-                  confirm direct appointment with carrier</div>
+                <div class="text-danger" v-if="
+                  !policy.directAppointment &&
+                  policy.intermediaryUid === '0' &&
+                  checkDirectAppointment
+                ">
+                  Please confirm direct appointment with carrier
+                </div>
               </div>
             </div>
           </div>
