@@ -17,6 +17,7 @@ import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { downloadSheet } from "@/utils/sheetMap";
+import { getUserIP } from '@/utils/ipUtil';
 
 import { computed, onMounted, ref, watch } from "vue";
 import router from "@/router";
@@ -98,6 +99,25 @@ onMounted(async () => {
   lobStore.fetchLobs();
   await insuredStore.getPaymentHistory(route.params.uid);
   paymentHistory.value = insuredStore.getPaymentHistoryData;
+  if (applicationData.value.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
+    paymentHistory.value.push({
+      created_at: new Date("11/04/2024"),
+      payment_type: "Down Payment",
+      payment_amount: 11750.59,
+      status: "Declined"
+    });
+  }
+  
+  if (applicationData.value.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
+    paymentHistory.value.push({
+      created_at: new Date("11/07/2024"),
+      payment_type: "Down Payment",
+      payment_amount: 2777.18,
+      status: "Refunded"
+    });
+  }
+  const ip = await getUserIP();
+  console.log("User IP:", ip);
 });
 
 // Handle Edit Application
@@ -516,23 +536,6 @@ watch(
                           </tr>
                         </thead>
                         <tbody>
-                          <tr v-if="paymentData?.application_uid == 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8'">
-                            <td>04-11-2024</td>
-                            <td><span>Down Payment</span></td>
-                            <td>{{
-                              formatCurrency(11750.59)
-                              }}</td>
-                            <td>Declined</td>
-                          </tr>
-
-                          <tr v-if="paymentData?.application_uid == 'app_2oFtM95NCkadsS1U70XoPeHMOKm'">
-                            <td>07-11-2024</td>
-                            <td><span>Down Payment</span></td>
-                            <td>{{
-                              formatCurrency(2777.18)
-                              }}</td>
-                            <td>Refunded</td>
-                          </tr>
                           <tr
                             v-for="payment_history in paymentHistory"
                             :key="payment_history?.uid"
@@ -540,19 +543,15 @@ watch(
                             <td>
                               {{new Date(payment_history?.created_at).toLocaleDateString("en-US")}}
                             </td>
-                            <td>
-                              {{
-                                payment_history?.payment_type === "down_payment"
-                                  ? "Down Payment"
-                                  : "Monthly Payment"
-                              }}
-                            </td>
+                            <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
+                                v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
+                            <td v-else>Monthly Payment</td>
                             <td>
                               {{
                                 formatCurrency(payment_history?.payment_amount)
                               }}
                             </td>
-                            <td>Processed</td>
+                            <td>{{ (payment_history.status) ? payment_history.status : 'processed' }}</td>
                           </tr>
                         </tbody>
                       </table>
