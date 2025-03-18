@@ -16,7 +16,7 @@ on:
 
 env:
   PORTAL_API_STAGING: "https://sub2.portal.api.pavoinsure.com"
-  PORTAL_API_NEW_STG: "https://stg.portal.pavoinsure.com"
+  PORTAL_API_NEW_STG: "https://stg.portal.api.pavoinsure.com"
   PORTAL_API_PROD: "https://portal.api.pavoinsure.com"
 
   VITE_IFRAME_URL_STAGING: "https://d2g5wm6x5lxhnq.cloudfront.net" #"https://emb.sub.pavoinsurance.com"
