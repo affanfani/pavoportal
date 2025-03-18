@@ -133,7 +133,7 @@ const viewFile = (fileUrl) => {
                   <tbody>
                     <tr v-for="(file, index) in files" :key="index">
                       <td style="width: 20%; white-space: nowrap">
-                        {{ new Date(file.createdAt).toLocaleDateString("en-US") }}
+                        {{ new Date(file.createdAt).toLocaleDateString("en-US", { timeZone: "UTC" }) }}
                       </td>
                       <td style="width: 20%; white-space: nowrap">
                         <select
