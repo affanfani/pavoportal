@@ -166,7 +166,7 @@ const onSubmit = async () => {
                 <h6 class="card-subtitle">Policy Effective Date</h6>
               </div>
               <div class="striped-row" v-if="policy">
-                {{new Date(policy.effectiveDate).toLocaleDateString("en-US")}}
+                {{new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" })}}
               </div>
             </div>
 
