@@ -5,8 +5,10 @@ import DataTable from "primevue/datatable";
 import Column from "primevue/column";
 import GenericLoader from "../Loaders/GenericLoader.vue";
 import { downloadSheet } from "@/utils/sheetMap";
+import { useRouter } from "vue-router";
 
 const ledgerStore = useLedgerStore();
+const router = useRouter();
 const loading = ref(true);
 const limit = ref(25);
 const searchTerm = ref("");
@@ -67,6 +69,13 @@ const handleExport = () => {
 const handleIncreaseLimit = () => {
   limit.value += 25;
 };
+
+const handleViewDetails = (applicationUid) => {
+  router.push({
+    name: "applicationdetails",
+    params: { uid: applicationUid },
+  });
+};
 </script>
 
 <template>
@@ -82,13 +91,8 @@ const handleIncreaseLimit = () => {
     <div class="card-body">
       <div class="row mt-2">
         <div class="col-md-12">
-          <input
-            class="form-control mb-4"
-            @input="filteredLedgers()"
-            type="text"
-            v-model="searchTerm"
-            placeholder="Search Insured..."
-          />
+          <input class="form-control mb-4" type="text" v-model="searchTerm" placeholder="Search Insured..." />
+
         </div>
         <!--<div class="col-md-4">
           <select class="form-select" disabled>
@@ -102,48 +106,20 @@ const handleIncreaseLimit = () => {
       </div>
 
       <div v-else-if="filteredLedgers && filteredLedgers.length > 0">
-        <DataTable
-          :value="filteredLedgers.slice(0, limit)"
-          stripedRows
-          removableSort
-          tableStyle="min-width: 100%"
-        >
-          <Column
-            field="insuredName"
-            header="Insured"
-            :sortable="true"
-            style="width: 20%"
-          />
-          <Column
-            field="policyType"
-            header="Policy Type"
-            :sortable="true"
-            style="width: 20%"
-          />
-          <Column
-            field="debit"
-            header="Account Debit"
-            :sortable="true"
-            style="width: 15%"
-          />
-          <Column
-            field="paymentType"
-            header="Payment Type"
-            :sortable="true"
-            style="width: 15%"
-          />
-          <Column
-            field="date"
-            header="Date"
-            :sortable="true"
-            style="width: 15%"
-          />
-          <Column
-            field="status"
-            header="Status"
-            :sortable="true"
-            style="width: 15%"
-          />
+        <DataTable :value="filteredLedgers.slice(0, limit)" stripedRows removableSort tableStyle="min-width: 100%">
+          <Column field="insuredName" header="Insured" :sortable="true" style="width: 20%" />
+          <Column field="policyType" header="Policy Type" :sortable="true" style="width: 20%" />
+          <Column field="debit" header="Account Debit" :sortable="true" style="width: 15%" />
+          <Column field="paymentType" header="Payment Type" :sortable="true" style="width: 15%" />
+          <Column field="date" header="Date" :sortable="true" style="width: 15%" />
+          <Column field="status" header="Status" :sortable="true" style="width: 15%" />
+          <Column>
+            <template #body="slotProps">
+              <button @click="handleViewDetails(slotProps.data.account)" class="btn btn-link btn-sm">
+                View&nbsp;Details
+              </button>
+            </template>
+          </Column>
         </DataTable>
 
         <div v-if="filteredLedgers.length > limit">

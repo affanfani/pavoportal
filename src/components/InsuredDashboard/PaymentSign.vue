@@ -158,10 +158,10 @@ const onSubmit = async (formData) => {
 
       <!-- When getting data show -->
       <div class="card-body py-4" v-else>
-
-        <div class="mt-2" style="text-align:center;"
-          v-if="paymentData.status != 'quoteAccepted' && !paymentData.pfa_signed">
-          <button @click="handleDownloadQuote(paymentData.pfa_url)" type="button" class="btn btn-info me-2 mb-4">
+        
+        <div class="mt-2" style="text-align:center;" v-if="!paymentData.pfa_signed">
+          <button @click="handleDownloadQuote(paymentData.pfa_url)" type="button"
+            class="btn btn-info me-2 mb-4">
             View Finance Agreement for Signature
           </button>
 
@@ -171,7 +171,7 @@ const onSubmit = async (formData) => {
             <!-- Submit button -->
             <div class="form-floating col-lg-6 offset-lg-3 mt-4">
               <p>
-                By clicking " Sign ", I agree to the terms of the Finance Agreement.
+                By clicking <strong>"Sign"</strong> you are <strong>agreeing</strong> to the <strong>terms and conditions</strong>, <br>of the Premium Finance Agreement
               </p>
               <button type="submit" class="btn btn-primary">
                 Sign
