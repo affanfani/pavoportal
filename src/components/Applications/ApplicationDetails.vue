@@ -131,6 +131,7 @@ onMounted(async () => {
       status: "Declined"
     });
   }
+  console.log("Payment History:", paymentHistory.value);
   const ip = await getUserIP();
   console.log("User IP:", ip);
 });
