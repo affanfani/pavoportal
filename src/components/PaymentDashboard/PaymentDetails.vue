@@ -357,7 +357,7 @@ const onSubmit = async (formData) => {
         </div>
 
         <!-- ACH Transaction -->
-        <div class="mt-4" v-else>
+        <div class="mt-4" v-else-if="paymentRequestData.agency.uid != 'agcy_2fVVK4QIB3fsmAp5vtY5fwrcRPr'">
           <Form @submit="onSubmit" :validation-schema="validationSchemaAch">
             <div class="row">
               <h6 class="offset-lg-3 col-lg-6 subTitle">ACH Transaction</h6>
