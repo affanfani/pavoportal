@@ -96,9 +96,13 @@ const warningText = computed(() => ({
 }));
 
 onMounted(async () => {
+  console.log("onMounted");
   lobStore.fetchLobs();
+  console.log("Fetched LOBs");
   await insuredStore.getPaymentHistory(route.params.uid);
+  console.log("Fetched Payment History");
   paymentHistory.value = insuredStore.getPaymentHistoryData;
+  console.log("Payment History:", paymentHistory.value);
   if (applicationData.value.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
     paymentHistory.value.push({
       created_at: new Date("11/04/2024"),
