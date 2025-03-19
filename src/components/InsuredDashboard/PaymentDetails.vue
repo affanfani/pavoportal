@@ -886,7 +886,7 @@ onBeforeMount(() => {
               </div>
             </div>
           </div>
-          <div class="col-lg-3 col-sm-6">
+          <div v-if="paymentRequestData.agency.uid != 'agcy_2fVVK4QIB3fsmAp5vtY5fwrcRPr'"  class="col-lg-3 col-sm-6">
             <div class="card clickable" :class="{ activePayment: payMethod == 'ACH' }" @click="payMethod = 'ACH'">
               <div v-if="cardloader">
                 <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />

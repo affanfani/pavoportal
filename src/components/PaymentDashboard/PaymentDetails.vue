@@ -234,7 +234,7 @@ const onSubmit = async (formData) => {
               </div>
             </div>
           </div>
-          <div v-if="paymentRequestData.agency.uid != 'agcy_2fVVK4QIB3fsmAp5vtY5fwrcRPr'" class="col-lg-3 col-sm-6">
+          <div class="col-lg-3 col-sm-6">
             <div class="card clickable" :class="{ activePayment: payMethod == 'ACH' }" @click="payMethod = 'ACH'">
               <div class="card-body">
                 <h5 class="card-title">ACH</h5>
