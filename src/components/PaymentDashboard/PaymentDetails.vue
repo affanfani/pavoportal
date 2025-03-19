@@ -234,7 +234,7 @@ const onSubmit = async (formData) => {
               </div>
             </div>
           </div>
-          <div class="col-lg-3 col-sm-6">
+          <div v-if="paymentRequestData.agency.uid != 'agcy_2fVVK4QIB3fsmAp5vtY5fwrcRPr'" class="col-lg-3 col-sm-6">
             <div class="card clickable" :class="{ activePayment: payMethod == 'ACH' }" @click="payMethod = 'ACH'">
               <div class="card-body">
                 <h5 class="card-title">ACH</h5>
@@ -357,7 +357,7 @@ const onSubmit = async (formData) => {
         </div>
 
         <!-- ACH Transaction -->
-        <div class="mt-4" v-else-if="paymentRequestData.agency.uid != 'agcy_2fVVK4QIB3fsmAp5vtY5fwrcRPr'">
+        <div class="mt-4" v-else>
           <Form @submit="onSubmit" :validation-schema="validationSchemaAch">
             <div class="row">
               <h6 class="offset-lg-3 col-lg-6 subTitle">ACH Transaction</h6>
