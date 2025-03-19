@@ -126,13 +126,6 @@ const cancelDateSelection = () => {
     calendarRef.value.overlayVisible = false; // Close the calendar
   }
 };
-
-const handleViewDetails = (applicationUid) => {
-  router.push({
-    name: "applicationdetails",
-    params: { uid: applicationUid },
-  });
-};
 </script>
 
 <template>
