@@ -171,7 +171,13 @@ const handleSignQuote = async () => {
         return;
       }
     }
-    await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted");
+
+    if (selectedDownPaymentType.value === 'agency-comfirm') {
+      await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false , true);
+    }
+    else {
+      await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false, false);
+    }
   }
   else {
     if (!selectedFile.value) {
@@ -189,10 +195,10 @@ const handleSignQuote = async () => {
     }
     
     if (selectedDownPaymentType.value === 'agency-comfirm') {
-      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true);
+      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true); 
     }
     else {
-      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true);
+      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
     }
   }
 
