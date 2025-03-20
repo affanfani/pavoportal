@@ -366,13 +366,9 @@ export const useApplicationStore = defineStore("application", {
       return;
     },
 
-    // Update status of appliciation
+    // Update status of appliciation using the qoute
     async updateStatus(applicationUid, applicationStatus, ) {
-      // get Auth Variables
-      const authStore = useAuthStore();
-      const authToken = authStore.getAuthToken;
 
-      // Call endpoint to accept the quote
       try{
         const response = await axios
         .put(
@@ -382,11 +378,6 @@ export const useApplicationStore = defineStore("application", {
               applicationUid: applicationUid,
               applicationStatus: applicationStatus,
             },
-            // {
-            //   headers: {
-            //     Authorization: "Bearer " + authToken,
-            //   },
-            // }
         )
         return response;
       } catch(e) {
