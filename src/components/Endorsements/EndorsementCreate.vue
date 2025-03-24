@@ -56,13 +56,13 @@ const schema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        lobUid: yup.string().required().label("Coverage Type"),
-        effectiveDate: yup.string().required().label("Policy Effective Date"),
-        premium: yup.number().required().label("Policy Premium"),
+        lobUid: yup.string().required("Please select the coverage type").label("Coverage Type"),
+        effectiveDate: yup.string().required("Please select a date.").label("Policy Effective Date"),
+        premium: yup.number().required().label("Policy Premium").typeError("Please enter premium"),
         fees: yup.object({
-          policyFee: yup.number().required().label("Policy Fees"),
-          taxStampFee: yup.number().required().label("Taxes"),
-          brokerFee: yup.number().required().label("Broker Fees"),
+          policyFee: yup.number().required().label("Policy Fees").typeError("Please enter a policy fee"),
+          taxStampFee: yup.number().required().label("Taxes").typeError("Please enter tax"),
+          brokerFee: yup.number().required().label("Broker Fees").typeError("Please enter broker fees"),
         }),
         description: yup.string().required().label("Description"),
       })
