@@ -228,10 +228,13 @@ jobs:
            echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_STG" >> .env
            echo "VITE_PAYMENT_URL = $VITE_PAYMENT_URL_STG" >> .env
            echo "VITE_GOOGLE_PLACES = ${{ secrets.VITE_GOOGLE_PLACES }}" >> .env
-           echo "VITE_GOOGLE_SSO = ${{ secrets.VITE_GOOGLE_SSO }}" >> .env
            echo "VITE_AWS_FILE_BUCKET = $VITE_AWS_FILE_BUCKET_STG" >> .env
            echo "VITE_HONETBADGER_API_KEY = $VITE_HONETBADGER_API_KEY_STG" >> .env
            echo "VITE_HONEYBADGER_ENV = $VITE_HONEYBADGER_ENV_STG" >> .env
+           echo "VITE_GOOGLE_SSO = ${{ secrets.VITE_GOOGLE_SSO }}" >> .env
+           #Added Prod values for STG
+           echo "VITE_STYTCH_GOOGLE_SSO" = $VITE_STYTCH_GOOGLE_SSO_PROD >> .env
+           echo "VITE_STYTCH_GOOGLE_SSO_REDIRECT" = $VITE_STYTCH_GOOGLE_SSO_REDIRECT_PROD >> .env
            
            # Rebuild with staging environment variables
            npm run build
