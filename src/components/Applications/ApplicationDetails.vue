@@ -99,7 +99,7 @@ onMounted(async () => {
   lobStore.fetchLobs();
   await insuredStore.getPaymentHistory(route.params.uid);
   paymentHistory.value = insuredStore.getPaymentHistoryData;
-  if (applicationData.value.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
+  if (route.params.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
     paymentHistory.value.push({
       created_at: new Date("11/04/2024"),
       payment_type: "Down Payment",
@@ -108,7 +108,7 @@ onMounted(async () => {
     });
   }
   
-  if (applicationData.value.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
+  if (route.params.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
     paymentHistory.value.push({
       created_at: new Date("11/07/2024"),
       payment_type: "Down Payment",
@@ -116,6 +116,22 @@ onMounted(async () => {
       status: "Refunded"
     });
   }
+
+  if (route.params.uid === 'app_2sj5cE1dWbHRphNXkpAyeHKwNaw') {
+    paymentHistory.value.push({
+      created_at: new Date("03/12/2025"),
+      payment_type: "Monthly Payment",
+      payment_amount: 61.85,
+      status: "Declined"
+    });
+    paymentHistory.value.push({
+      created_at: new Date("03/19/2025"),
+      payment_type: "Monthly Payment",
+      payment_amount: 61.85,
+      status: "Declined"
+    });
+  }
+  console.log("Payment History:", paymentHistory.value);
   const ip = await getUserIP();
   console.log("User IP:", ip);
 });
