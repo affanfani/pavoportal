@@ -113,6 +113,21 @@ onMounted(async () => {
       status: "Refunded"
     });
   }
+
+  if (route.params.uid === 'app_2sj5cE1dWbHRphNXkpAyeHKwNaw') {
+    paymentData.payment_histories.value.push({
+      created_at: new Date("03/12/2025"),
+      payment_type: "Monthly Payment",
+      payment_amount: 61.85,
+      status: "Declined"
+    });
+    paymentData.payment_histories.value.push({
+      created_at: new Date("03/19/2025"),
+      payment_type: "Monthly Payment",
+      payment_amount: 61.85,
+      status: "Declined"
+    });
+  }
 });
 watch(
   paymentData,
