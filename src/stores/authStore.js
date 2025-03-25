@@ -92,7 +92,6 @@ export const useAuthStore = defineStore("auth", {
     },
 
     async buildAuth(sessionData) {
-      console.log(sessionData, "checacando sesion") 
       this.isAdmin = sessionData.isAdmin;
       this.isApproved = sessionData.isApproved;
       this.accountExists = sessionData.accountExists;
