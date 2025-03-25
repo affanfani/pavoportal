@@ -47,6 +47,7 @@ env:
 
   VITE_STYTCH_GOOGLE_SSO_STAGING: "https://test.stytch.com/v1/public/oauth/google/start?public_token=public-token-test-4205090e-38d8-42d8-9507-c18f1d406ccb"
   VITE_STYTCH_GOOGLE_SSO_REDIRECT_STAGING: "https://sub2.portal.pavoinsure.com/auth/magiclink"
+  VITE_STYTCH_GOOGLE_SSO_REDIRECT_NEW_STG: "http://stg.portal.pavoinsure.com/auth/magiclink"
 
   VITE_STYTCH_GOOGLE_SSO_PROD: "https://api.stytch.com/v1/public/oauth/google/start?public_token=public-token-live-1d293885-12d5-4a82-bcf9-97811cc52736"
   VITE_STYTCH_GOOGLE_SSO_REDIRECT_PROD: "https://portal.pavoinsure.com/auth/magiclink"
@@ -228,10 +229,12 @@ jobs:
            echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_STG" >> .env
            echo "VITE_PAYMENT_URL = $VITE_PAYMENT_URL_STG" >> .env
            echo "VITE_GOOGLE_PLACES = ${{ secrets.VITE_GOOGLE_PLACES }}" >> .env
-           echo "VITE_GOOGLE_SSO = ${{ secrets.VITE_GOOGLE_SSO }}" >> .env
            echo "VITE_AWS_FILE_BUCKET = $VITE_AWS_FILE_BUCKET_STG" >> .env
            echo "VITE_HONETBADGER_API_KEY = $VITE_HONETBADGER_API_KEY_STG" >> .env
            echo "VITE_HONEYBADGER_ENV = $VITE_HONEYBADGER_ENV_STG" >> .env
+           echo "VITE_GOOGLE_SSO = ${{ secrets.VITE_GOOGLE_SSO }}" >> .env
+           echo "VITE_STYTCH_GOOGLE_SSO" = $VITE_STYTCH_GOOGLE_SSO_PROD >> .env #Added Prod values in STG for GOOGLE SSO
+           echo "VITE_STYTCH_GOOGLE_SSO_REDIRECT" = $VITE_STYTCH_GOOGLE_SSO_REDIRECT_NEW_STG >> .env
            
            # Rebuild with staging environment variables
            npm run build
