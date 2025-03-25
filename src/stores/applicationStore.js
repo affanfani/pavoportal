@@ -287,6 +287,46 @@ export const useApplicationStore = defineStore("application", {
       return;
     },
 
+    // Update Application
+    async updateApplicationInsuredInfo(data) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      this.applicationSchema.agencyUid = authStore.getAuthUser.agencyUid;
+
+      // Start the loader
+      this.isLoadingApplication = true;
+
+      await axios
+        .patch(
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/applications/details/" +
+            this.applicationDetailsData.insuredUid,
+            data,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            console.log(res.data)
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Insured Info updated",
+              "The insured info has been updated successfully!"
+            );
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      // Stop the loader
+      this.isLoadingApplication = false;
+      return;
+    },
+
     // Send Quotes to Insured
     async sendQuotes(applicationUid, email) {
       // get Auth Variables
