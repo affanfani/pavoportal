@@ -108,12 +108,12 @@ const schema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        lobUid: yup.string().required("Invalid Coverage Type").label("Coverage Type"),
-        effectiveDate: yup.string().required().label("Policy Effective Date"),
-        policyTerm: yup.number().required().min(1).label("Policy Term"),
-        premium: yup.mixed().required().label("Policy Premium"),
-        carrierUid: yup.string().required("Invalid Insurance Company").label("Insurance Company"),
-        intermediaryUid: yup.string().required("Invalid Wholesaler Or General Agent").label("Wholesaler Or General Agent"),
+        lobUid: yup.string().required("Please enter coverage type").label("Coverage Type"),
+        effectiveDate: yup.string().required("Please select policy effective date").label("Policy Effective Date"),
+        policyTerm: yup.number().required().min(1).label("Policy Term").typeError("Please enter the policy term in months "),
+        premium: yup.mixed().required("").label("Policy Premium").typeError("Please enter the policy premium"),
+        carrierUid: yup.string().required("Please enter insurance company name").label("Insurance Company"),
+        intermediaryUid: yup.string().required("Please enter wholesaler or general agent name").label("Wholesaler Or General Agent"),
         // Whole Saler details if the option is not-listed
         intermediary: yup.object().when("intermediaryUid", {
           is: "1",
@@ -123,9 +123,9 @@ const schema = yup.object().shape({
         fees: yup.object({
           policyFee: yup.mixed().required().label("Policy Fees"),
           taxStampFee: yup.mixed().required().label("Taxes"),
-          brokerFee: yup.mixed().required().label("Broker Fees"),
+          brokerFee: yup.mixed().required("").label("Broker Fees"),
         }),
-        daysToCancel: yup.number().required().label("Days To Cancel"),
+        daysToCancel: yup.number().required().label("Days To Cancel").typeError("Please select days to cancel"),
         minimumEarnedPercent: yup
           .number()
           .required()
