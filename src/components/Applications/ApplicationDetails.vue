@@ -321,6 +321,12 @@ watch(
       editedEmail.value = applicationData.value.insured.contact.email; 
 
     };
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isEditingEmail.value) {
+        cancelEditingEmail();
+      }
+    });
 </script>
 
 <template>

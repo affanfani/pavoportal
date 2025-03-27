@@ -297,12 +297,33 @@ export const useApplicationStore = defineStore("application", {
       // Start the loader
       this.isLoadingApplication = true;
 
+      const insuredInfo = {
+        name: data.insured.name,
+        dba: data.insured.dba || null,
+        addresses: {
+          business: {
+            address_uid: data.insured.address.address1 || null,
+            address1: data.insured.address.address1,
+            address2: data.insured.address.address2 || null,
+            city: data.insured.address.city,
+            state: data.insured.address.state,
+            zip: data.insured.address.zip,
+          }
+        },
+        contact: {
+          name: data.insured.contact.name,
+          email: data.insured.contact.email,
+          phone: data.insured.contact.phone,
+      }
+        
+      };
+
       await axios
         .patch(
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/applications/details/" +
             this.applicationDetailsData.insuredUid,
-            data,
+            insuredInfo,
           {
             headers: {
               Authorization: "Bearer " + authToken,
