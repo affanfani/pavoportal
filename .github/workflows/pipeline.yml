@@ -233,7 +233,7 @@ jobs:
            echo "VITE_HONETBADGER_API_KEY = $VITE_HONETBADGER_API_KEY_STG" >> .env
            echo "VITE_HONEYBADGER_ENV = $VITE_HONEYBADGER_ENV_STG" >> .env
            echo "VITE_GOOGLE_SSO = ${{ secrets.VITE_GOOGLE_SSO }}" >> .env
-           echo "VITE_STYTCH_GOOGLE_SSO" = $VITE_STYTCH_GOOGLE_SSO_PROD >> .env #Added Prod values in STG for GOOGLE SSO
+           echo "VITE_STYTCH_GOOGLE_SSO" = $VITE_STYTCH_GOOGLE_SSO_STAGING >> .env
            echo "VITE_STYTCH_GOOGLE_SSO_REDIRECT" = $VITE_STYTCH_GOOGLE_SSO_REDIRECT_NEW_STG >> .env
            
            # Rebuild with staging environment variables
