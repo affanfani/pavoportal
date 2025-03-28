@@ -240,8 +240,7 @@ jobs:
            # Rebuild with staging environment variables
            npm run build
 
-      # Deploy to staging after production is complete
-      - name: Deploy to Staging (After Production)
+      - name: Deploy to stg
         if: github.ref == 'refs/heads/staging'
         run: |
           echo "[INFO] Production deployment was successful. Starting staging deployment..."
