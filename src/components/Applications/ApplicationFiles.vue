@@ -124,8 +124,8 @@ const viewFile = (fileUrl) => {
                 <table v-else class="table">
                   <thead>
                     <tr>
-                      <th scope="col" style="width: 20%">Uploaded</th>
-                      <th scope="col" style="width: 20%">Type</th>
+                      <th scope="col" style="width: 10%">Uploaded</th>
+                      <th scope="col" style="width: 30%">Type</th>
                       <th scope="col" style="width: 40%">Name</th>
                       <th scope="col" style="width: 20%">Actions</th>
                     </tr>
@@ -133,7 +133,7 @@ const viewFile = (fileUrl) => {
                   <tbody>
                     <tr v-for="(file, index) in files" :key="index">
                       <td style="width: 20%; white-space: nowrap">
-                        {{ file.createdAt.split("T")[0] }}
+                        {{ new Date(file.createdAt).toLocaleDateString("en-US", { timeZone: "UTC" }) }}
                       </td>
                       <td style="width: 20%; white-space: nowrap">
                         <select
