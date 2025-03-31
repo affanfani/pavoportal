@@ -119,11 +119,52 @@ const cAddressRefs = ref([{
   cAddressZip: ""
 }])
 
+// validator function and passes gAddressRefs 
+const intermediaryAddressUnique = (address) => {
+  if (!address?.address1 || !address?.city || !address?.state || !address?.zip) return true;
+
+  const foundAddresses = gAddressRefs.value.filter((gAddress) => gAddress.gAddress === address.address1)
+
+  // Ensure name check works correctly
+  const sameExists = localIntermediaryName.value.slice(0, -1).includes(address.name)
+
+  if (foundAddresses.length > 1 && !sameExists) {
+    return false;
+  }
+  const addressWithAutocomplete = foundAddresses[0];
+  const val = intermediaries.value?.find(
+    (intermediary) =>
+      intermediary?.address &&
+      (intermediary.address.address1?.trim().toLowerCase() === addressWithAutocomplete.gAddressAutocomplete.trim().toLowerCase() || intermediary.address.address1?.trim().toLowerCase() === addressWithAutocomplete.gAddress.trim().toLowerCase()) &&
+      intermediary.address.city?.trim().toLowerCase() === addressWithAutocomplete.gAddressCity.trim().toLowerCase() &&
+      intermediary.address.state?.trim().toLowerCase() === addressWithAutocomplete.gAddressState.trim().toLowerCase() &&
+      intermediary.address.zip?.trim() === addressWithAutocomplete.gAddressZip.trim()
+  );
+
+  return !val;
+};
+
 // wholesaler
 const wholesalerDetailsSchema = yup.object().shape({
   name: yup.string().required().label("Wholesaler Or General Agent"),
   address: yup.object({
-    address1: yup.string().required("Required"),
+    address1: yup.string()
+      .required("Required")
+      .test(
+        "is-unique",
+        "This address is already in use",
+        function (value) {
+          // Use the full address object for validation
+          const intermediaryName = this.from[1].value.name;
+          return intermediaryAddressUnique({
+            name: intermediaryName,
+            address1: value,
+            city: this.parent.city,
+            state: this.parent.state,
+            zip: this.parent.zip
+          });
+        }
+      ),
     city: yup.string().required("Required"),
     state: yup.string().required("Required"),
     zip: yup.string().required("Required"),
@@ -140,12 +181,51 @@ const defaultWholesalerDetailsSchema = yup.object().shape({
   }),
 });
 
+// validator function and passes cAddressRefs 
+const carrierAddressUnique = (address) => {
+  if (!address?.address1 || !address?.city || !address?.state || !address?.zip) return true;
+
+  const foundAddresses = cAddressRefs.value.filter((cAddress) => cAddress.cAddress === address.address1)
+  // Ensure name check works correctly
+  const sameExists = localCarrierName.value.slice(0, -1).includes(address.name)
+
+  if (foundAddresses.length > 1 && !sameExists) {
+    return false;
+  }
+  const addressWithAutocomplete = foundAddresses[0];
+
+  const val = carriers.value?.find(
+    (carrier) =>
+      carrier?.address &&
+      (carrier.address.address1?.trim().toLowerCase() === addressWithAutocomplete.cAddressAutocomplete.trim().toLowerCase() || carrier.address.address1?.trim().toLowerCase() === addressWithAutocomplete.cAddress.trim().toLowerCase()) &&
+      carrier.address.city?.trim().toLowerCase() === addressWithAutocomplete.cAddressCity.trim().toLowerCase() &&
+      carrier.address.state?.trim().toLowerCase() === addressWithAutocomplete.cAddressState.trim().toLowerCase() &&
+      carrier.address.zip?.trim() === addressWithAutocomplete.cAddressZip.trim()
+  );
+  return !val;
+};
 
 // carries 
 const carrierDetailsSchema = yup.object().shape({
   name: yup.string().required().label("Carrier Name"),
   address: yup.object({
-    address1: yup.string().required("Required"),
+    address1: yup.string()
+      .required("Required")
+      .test(
+        "is-unique",
+        "This address is already in use",
+        function (value) {
+          // Use the full address object for validation
+          const carrierName = this.from[1].value.name;
+          return carrierAddressUnique({
+            name: carrierName,
+            address1: value,
+            city: this.parent.city,
+            state: this.parent.state,
+            zip: this.parent.zip
+          });
+        }
+      ),
     city: yup.string().required("Required"),
     state: yup.string().required("Required"),
     zip: yup.string().required("Required"),
@@ -482,7 +562,6 @@ const handleDateInput = (event, idx) => {
 
 </script>
 
-
 <template>
   <div>
     <Form @submit="onSubmit" :initial-values="initialData" :validation-schema="schema">
@@ -810,6 +889,7 @@ const handleDateInput = (event, idx) => {
     </Form>
   </div>
 </template>
+
 <style scoped>
 .custom-floating-label {
   color: rgba(var(--bs-body-color-rgb), .65);
