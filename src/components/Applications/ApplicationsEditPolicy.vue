@@ -442,7 +442,7 @@ watch(
                       <input type="text" :name="`policies[${idx}].fees.brokerFee`" :id="`brokerFee_${idx}`" class="form-control"
                         v-model="feeDisplayValues[idx].brokerFee"
                         @input="(event) => handleAmountInput(event, idx, 'brokerFee')" />
-                      <label :for="`brokerFee_${idx}`">broker Fees</label>
+                      <label :for="`brokerFee_${idx}`">Broker Fees</label>
                     </div>
                   </div>
                   <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.brokerFee`" />

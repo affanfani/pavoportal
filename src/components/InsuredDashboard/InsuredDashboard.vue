@@ -90,10 +90,43 @@ onMounted(async () => {
   if (
     paymentData.value &&
     paymentData.value.pfa_signed === false &&
-    paymentData.value.status !== "quoteAccepted" &&
+    //paymentData.value.status !== "quoteAccepted" &&
     paymentData.value.downAmount.amount === 0
   ) {   
     showPaymentSign.value = true;
+  }
+
+  if (route.params.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
+    paymentData.payment_histories.value.push({
+      created_at: new Date("11/04/2024"),
+      payment_type: "Down Payment",
+      payment_amount: 11750.59,
+      status: "Declined"
+    });
+  }
+  
+  if (route.params.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
+    paymentData.payment_histories.value.push({
+      created_at: new Date("11/07/2024"),
+      payment_type: "Down Payment",
+      payment_amount: 2777.18,
+      status: "Refunded"
+    });
+  }
+
+  if (route.params.uid === 'app_2sj5cE1dWbHRphNXkpAyeHKwNaw') {
+    paymentData.payment_histories.value.push({
+      created_at: new Date("03/12/2025"),
+      payment_type: "Monthly Payment",
+      payment_amount: 61.85,
+      status: "Declined"
+    });
+    paymentData.payment_histories.value.push({
+      created_at: new Date("03/19/2025"),
+      payment_type: "Monthly Payment",
+      payment_amount: 61.85,
+      status: "Declined"
+    });
   }
 });
 watch(
@@ -247,7 +280,29 @@ watch(
           </h5>
           <div class="card-body py-4 d-flex justify-content-center align-items-center card-table">
             <div class="text-center"
-              v-if="paymentData.downAmount.amount > 0">
+              v-if="paymentData.monthlyDownAmount.amount > 0">
+              
+              <h2 class="mb-1" v-if="customPaymentData">{{
+                formatCurrency(customPaymentData.monthlyDownAmount.amount) }}</h2>
+              <h2 class="mb-1" v-else>{{
+                formatCurrency(paymentData.monthlyDownAmount.amount) }}
+              </h2>
+              <!-- <div class="mb-2">
+                <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
+              </div> -->
+              <p>
+                <div class="mb-2"><b>Due Date: Now</b></div>
+                <span>Down payment ({{ formatCurrency(paymentData.downAmount.amount) }}) + First installment ({{ formatCurrency(paymentData.monthlyAmount.amount) }})</span>
+              </p>
+              <p></p>
+              <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
+              <button v-else @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                Make Payment
+              </button>
+            </div>
+            
+            <div class="text-center"
+              v-else-if="paymentData.downAmount.amount > 0">
               
               <h2 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.downAmount.amount) }}</h2>
@@ -270,21 +325,33 @@ watch(
             </div>
             <div class="text-center"
               v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && paymentData.payment_details.autopay">
+              
               <h3 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.monthlyAmount.amount) }}</h3>
               <h3 v-else>{{
                 formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
-              <p>
-                No action required!<br />
-                Your payment has been scheduled.
-              </p>
-              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                Make Payment
-              </button>
+              
+              <div v-if="showPaymentSign">
+                <p>
+                  Your payment has been scheduled.
+                </p>
+                <p>
+                  You have document(s) to sign before you can make a payment
+                </p>
+              </div>
+              <div v-else>
+                <p>
+                  No action required!<br />
+                  Your payment has been scheduled.
+                </p>
+                <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                  Make Payment
+                </button>
+              </div>
             </div>
             
             <div class="text-center"
-            v-else-if="paymentData.lateAmount.amount > 0">
+              v-else-if="paymentData.lateAmount.amount > 0">
               
               <h2 v-if="customPaymentData" class="text-danger">{{
                 formatCurrency(customPaymentData.lateAmount.amount) }}</h2>
@@ -299,27 +366,6 @@ watch(
                   <span>Now</span>
                 </b>
                 <br>
-              </p>
-              <p></p>
-              <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
-              <button v-else @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                Make Payment
-              </button>
-            </div>
-            <div class="text-center"
-            v-else-if="paymentData.monthlyDownAmount.amount > 0">
-              
-              <h2 class="mb-1" v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.downAmount.amount) }}</h2>
-              <h2 class="mb-1" v-else>{{
-                formatCurrency(paymentData.downAmount.amount) }}
-              </h2>
-              <div class="mb-2">
-                <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
-              </div>
-              <p>
-                <div class="mb-2"><b>Due Date: Now</b></div>
-                <span>Monthly payment of {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US")}}</span>
               </p>
               <p></p>
               <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
@@ -359,13 +405,13 @@ watch(
                 <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
                 </button>
-                <button @click="handleSetupAutoPay()" type="button" class="btn btn-info me-2">
+                <button v-if="paymentData.provider !== 'FIRSTLink'" @click="handleSetupAutoPay()" type="button" class="btn btn-info me-2">
                   Setup Autopay
                 </button>
               </div>
             </div>
             <div class="text-center"
-            v-else-if="paymentData.totalAmount.amount > 0">
+              v-else-if="paymentData.totalAmount.amount > 0">
               
               <h2 v-if="customPaymentData">{{
                 formatCurrency(customPaymentData.totalAmount.amount) }}</h2>
@@ -398,7 +444,7 @@ watch(
               </button>
             </div>
             <div class="text-center"
-            v-else-if="['quoteAccepted', 'pendingApproval'].includes(paymentData.status) && paymentData.payment_details.number_of_monthly_payments_past_due > 0">
+              v-else-if="['quoteAccepted', 'pendingApproval'].includes(paymentData.status) && paymentData.payment_details.number_of_monthly_payments_past_due > 0">
               <div class="mb-3 heading">
                 Amount Due <br />
                 ( {{ paymentData.status === 'pendingApproval' ? '' : 'Down Payment + ' }}{{ paymentData.payment_details.number_of_monthly_payments_past_due }} Monthly Payment(s) )
@@ -412,18 +458,12 @@ watch(
               </button>
             </div>
             <div class="text-center" v-else-if="paymentData.status === 'quoteAccepted'">
-              <div class="mb-3 heading">
-                Amount Due
-                (Down Payment)
+              <div v-if="showPaymentSign">
+                <h5 class="mb-3 mt-4">Please sign!</h5>
+                <p class="mb-3">
+                  You have document(s) to sign before your financing can be approved.
+                </p>
               </div>
-              <h2 v-if="customPaymentData">{{
-                formatCurrency(customPaymentData.payment_details.amount) }}</h2>
-              <h2 v-else>{{
-                formatCurrency(paymentData.payment_details.amount) }}</h2>
-              
-              <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                Make Payment
-              </button>
             </div>
             <div class="text-center"
               v-else-if="!paymentData.payment_details.due_date">
@@ -483,24 +523,6 @@ watch(
                   </thead>
 
                   <tbody>
-                    <tr v-if="paymentData.application_uid == 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8'">
-                      <td>11-04-2024</td>
-                      <td><span>Down Payment</span></td>
-                      <td>{{
-                        formatCurrency(11750.59)
-                        }}</td>
-                      <td>Declined</td>
-                    </tr>
-
-                    <tr v-if="paymentData.application_uid == 'app_2oFtM95NCkadsS1U70XoPeHMOKm'">
-                      <td>11-07-2024</td>
-                      <td><span>Down Payment</span></td>
-                      <td>{{
-                        formatCurrency(2777.18)
-                        }}</td>
-                      <td>Refunded</td>
-                    </tr>
-                    
                     <tr v-for="payment_history in paymentData.payment_histories" :key="payment_history.uid">
                       <td>{{ new Date(payment_history.created_at).toLocaleDateString("en-US") }}</td>
                       <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
@@ -508,7 +530,7 @@ watch(
                       <td>{{
                         formatCurrency(payment_history.payment_amount)
                         }}</td>
-                      <td>Processed</td>
+                        <td>{{ (payment_history.status) ? payment_history.status : 'processed' }}</td>
                     </tr>
                   </tbody>
                 </table>
