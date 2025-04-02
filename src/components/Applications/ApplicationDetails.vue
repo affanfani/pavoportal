@@ -102,7 +102,7 @@ onMounted(async () => {
   if (route.params.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
     paymentHistory.value.push({
       created_at: new Date("11/04/2024"),
-      payment_type: "Down Payment",
+      payment_type: "down_payment",
       payment_amount: 11750.59,
       status: "Declined"
     });
@@ -111,7 +111,7 @@ onMounted(async () => {
   if (route.params.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
     paymentHistory.value.push({
       created_at: new Date("11/07/2024"),
-      payment_type: "Down Payment",
+      payment_type: "down_payment",
       payment_amount: 2777.18,
       status: "Refunded"
     });
@@ -120,13 +120,13 @@ onMounted(async () => {
   if (route.params.uid === 'app_2v5pU9FWNZJ54Jb5RoCCY8IIjFz') {
     paymentHistory.value.push({
       created_at: new Date("04/02/2025"),
-      payment_type: "Down Payment",
+      payment_type: "down_payment",
       payment_amount: 525.00,
       status: "Declined"
     });
     paymentHistory.value.push({
       created_at: new Date("04/02/2025"),
-      payment_type: "Down Payment",
+      payment_type: "down_payment",
       payment_amount: 525.00,
       status: "Declined"
     });
