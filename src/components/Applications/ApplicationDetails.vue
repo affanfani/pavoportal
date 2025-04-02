@@ -117,6 +117,21 @@ onMounted(async () => {
     });
   }
 
+  if (route.params.uid === 'app_2v5pU9FWNZJ54Jb5RoCCY8IIjFz') {
+    paymentHistory.value.push({
+      created_at: new Date("04/02/2025"),
+      payment_type: "Down Payment",
+      payment_amount: 525.00,
+      status: "Declined"
+    });
+    paymentHistory.value.push({
+      created_at: new Date("04/02/2025"),
+      payment_type: "Down Payment",
+      payment_amount: 525.00,
+      status: "Declined"
+    });
+  }
+
   if (route.params.uid === 'app_2sj5cE1dWbHRphNXkpAyeHKwNaw') {
     paymentHistory.value.push({
       created_at: new Date("03/12/2025"),
