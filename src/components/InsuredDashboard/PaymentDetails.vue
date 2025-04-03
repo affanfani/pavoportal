@@ -475,7 +475,7 @@ const submitPaymentData = async (paymentData) => {
   if (!paymentProccessed.value || !props.usePaymentLoader) {
     toastStore.showToastNotification(
       "Payment Error",
-      `Payment was not processed successfully.`
+      `Payment was not processed successfully. ` + paymentResponse.message
     );
     paymentErrorMessage.value = paymentResponse.message;
     showPaymentError.value = true;
