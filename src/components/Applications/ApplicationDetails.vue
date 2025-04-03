@@ -99,23 +99,60 @@ onMounted(async () => {
   lobStore.fetchLobs();
   await insuredStore.getPaymentHistory(route.params.uid);
   paymentHistory.value = insuredStore.getPaymentHistoryData;
-  if (applicationData.value.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
+  if (route.params.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
     paymentHistory.value.push({
       created_at: new Date("11/04/2024"),
-      payment_type: "Down Payment",
+      payment_type: "down_payment",
       payment_amount: 11750.59,
       status: "Declined"
     });
   }
   
-  if (applicationData.value.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
+  if (route.params.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
     paymentHistory.value.push({
       created_at: new Date("11/07/2024"),
-      payment_type: "Down Payment",
+      payment_type: "down_payment",
       payment_amount: 2777.18,
       status: "Refunded"
     });
   }
+
+  if (route.params.uid === 'app_2v5pU9FWNZJ54Jb5RoCCY8IIjFz') {
+    paymentHistory.value.push({
+      created_at: new Date("04/02/2025"),
+      payment_type: "down_payment",
+      payment_amount: 525.00,
+      status: "Declined"
+    });
+    paymentHistory.value.push({
+      created_at: new Date("04/02/2025"),
+      payment_type: "down_payment",
+      payment_amount: 525.00,
+      status: "Declined"
+    });
+    paymentHistory.value.push({
+      created_at: new Date("04/03/2025"),
+      payment_type: "down_payment",
+      payment_amount: 525.00,
+      status: "Declined"
+    });
+  }
+
+  if (route.params.uid === 'app_2sj5cE1dWbHRphNXkpAyeHKwNaw') {
+    paymentHistory.value.push({
+      created_at: new Date("03/12/2025"),
+      payment_type: "Monthly Payment",
+      payment_amount: 61.85,
+      status: "Declined"
+    });
+    paymentHistory.value.push({
+      created_at: new Date("03/19/2025"),
+      payment_type: "Monthly Payment",
+      payment_amount: 61.85,
+      status: "Declined"
+    });
+  }
+  console.log("Payment History:", paymentHistory.value);
   const ip = await getUserIP();
   console.log("User IP:", ip);
 });
@@ -618,8 +655,7 @@ watch(
         </div>
 
         <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay" :paidBy="paidBy" />
-        <PaymentSign v-if="showPaymentSign" />
-
+        
         <h5
           class="bg-pavogreen p-5 my-4"
           v-if="applicationData && applicationData?.status === 'quoteAccepted'"

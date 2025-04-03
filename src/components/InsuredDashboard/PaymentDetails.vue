@@ -475,7 +475,7 @@ const submitPaymentData = async (paymentData) => {
   if (!paymentProccessed.value || !props.usePaymentLoader) {
     toastStore.showToastNotification(
       "Payment Error",
-      `Payment was not processed successfully.`
+      `Payment was not processed successfully. ` + paymentResponse.message
     );
     paymentErrorMessage.value = paymentResponse.message;
     showPaymentError.value = true;
@@ -491,11 +491,11 @@ const submitPaymentData = async (paymentData) => {
 
 const validateSubmission = async () => {
   if (
-    (status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed)
+    ((status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed)
     ||
     (
       signaturesFormRef.value
-    )
+    )) && props.paidBy === paymentData.value.insured.contact.email
   ) {
     // check Required signature
     if (!(await signaturesFormRef.value.signatureCheck())) {
@@ -886,7 +886,7 @@ onBeforeMount(() => {
               </div>
             </div>
           </div>
-          <div class="col-lg-3 col-sm-6">
+          <div v-if="paymentData.agency.uid != 'agcy_2l1RE42AGSp1FgOdS9hOuG5b6eJ'"  class="col-lg-3 col-sm-6">
             <div class="card clickable" :class="{ activePayment: payMethod == 'ACH' }" @click="payMethod = 'ACH'">
               <div v-if="cardloader">
                 <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
@@ -1048,10 +1048,10 @@ onBeforeMount(() => {
 
               <!-- Signature -->
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
-                v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
+                v-if="props.paidBy == paymentData.insured.contact.email && paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
 
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
-                v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
+                v-if="props.paidBy == paymentData.insured.contact.email && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4"
@@ -1133,10 +1133,10 @@ onBeforeMount(() => {
 
               <!-- Signature -->
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
-                v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
+                v-if="props.paidBy === paymentData.insured.contact.email && paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
 
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
-                v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
+                v-if="!props.paidBy === paymentData.insured.contact.email && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4"
