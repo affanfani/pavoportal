@@ -24,6 +24,8 @@ onBeforeMount(async () => {
     customPaymentData.value = insuredStore.getApplicationCustomPaymentData;
 });
 
+console.log("-->", paymentData);
+
 </script>
 
 <template>
@@ -32,7 +34,30 @@ onBeforeMount(async () => {
             <h6 class="subTitle mb-3">
                 Amount Due
             </h6>
-            <div class="text-center" v-if="paymentData.downAmount.amount > 0">
+            <div class="text-center" v-if="paymentData.monthlyDownAmount.amount > 0">
+
+                <h2 class="mb-1" v-if="customPaymentData">{{
+                    formatCurrency(customPaymentData.monthlyDownAmount.amount) }}</h2>
+                <h2 class="mb-1" v-else>{{
+                    formatCurrency(paymentData.monthlyDownAmount.amount) }}
+                </h2>
+                <!-- <div class="mb-2">
+                <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
+                </div> -->
+                <p>
+                <div class="mb-2"><b>Due Date: Now</b></div>
+                <span>Down payment ({{ formatCurrency(paymentData.downAmount.amount) }}) + First installment ({{
+                    formatCurrency(paymentData.monthlyAmount.amount) }})</span>
+                </p>
+                <p></p>
+                <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
+                <button v-else @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
+                    Make Payment
+                </button>
+            </div>
+
+            <div class="text-center" v-else-if="paymentData.downAmount.amount > 0">
+
                 <h2 v-if="customPaymentData">{{
                     formatCurrency(customPaymentData.downAmount.amount) }}</h2>
                 <h2 v-else>{{
@@ -90,36 +115,23 @@ onBeforeMount(async () => {
                     Make Payment 
                 </button>
             </div>
-            <div class="text-center" v-else-if="paymentData.monthlyDownAmount.amount > 0">
-
-                <h2 class="mb-1" v-if="customPaymentData">{{
-                    formatCurrency(customPaymentData.downAmount.amount) }}</h2>
-                <h2 class="mb-1" v-else>{{
-                    formatCurrency(paymentData.downAmount.amount) }}
-                </h2>
-                <div class="mb-2">
-                    <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
-                </div>
-                <p>
-                <div class="mb-2"><b>Due Date: Now</b></div>
-                <span>Monthly payment of {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{
-                    paymentData.monthlyDueDate }}</span>
-                </p>
-                <p></p>
-                <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
-                <button v-else @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
-                    Make Payment 
-                </button>
-            </div>
             <div class="text-center" v-else-if="paymentData.status === 'pendingApproval'">
-                <h5 class="mb-3 mt-4">Please check back in a couple of days!</h5>
-                <p class="mb-3">
-                    Your Down Payment has been received and your loan is pending approval.
-                </p>
-                <p>
-                    Once approved, you will be able to set up Autopay or make individual payments towards your
-                    monthly amount due.
-                </p>
+                <!-- <div v-if="props.showPaymentSign">
+                    <h5 class="mb-3 mt-4">Please sign!</h5>
+                    <p class="mb-3">
+                        You have document(s) to sign before your financing can be approved.
+                    </p>
+                </div>
+                <div v-else> -->
+                    <h5 class="mb-3 mt-4">Please check back in a couple of days!</h5>
+                    <p class="mb-3">
+                        Your Down Payment has been received and your loan is pending approval.
+                    </p>
+                    <p>
+                        Once approved, you will be able to set up Autopay or make individual payments towards your
+                        monthly amount due.
+                    </p>
+                <!-- </div> -->
             </div>
             <div class="text-center"
                 v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && !paymentData.payment_details.autopay">
@@ -130,12 +142,12 @@ onBeforeMount(async () => {
                     formatCurrency(customPaymentData.monthlyAmount.amount) }}</h3>
                 <h3 v-else>{{
                     formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
-                <p><b>Due Date: {{ paymentData.monthlyDueDate }}</b></p>
+                <p><b>Due Date:{{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</b></p>
                 <div class="d-flex gap-4">
                     <button @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                         Make Payment 
                     </button>
-                    <button @click="handleSetupAutoPay()" type="button" class="btn btn-info me-2">
+                    <button v-if="paymentData.provider !== 'FIRSTLink'" @click="handleSetupAutoPay()" type="button" class="btn btn-info me-2">
                         Setup Autopay 
                     </button>
                 </div>
@@ -164,10 +176,10 @@ onBeforeMount(async () => {
                     <b>Due Date:
                         <span
                             v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0">Now</span>
-                        <span v-else>{{ paymentData.monthlyDueDate }}</span>
+                        <span v-else>{{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</span>
                     </b>
                     <br>
-                    <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0"> of
+                    <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0"> of 
                         which {{
                             formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{
                             paymentData.monthlyDueDate
@@ -195,18 +207,12 @@ onBeforeMount(async () => {
                 </button>
             </div>
             <div class="text-center" v-else-if="paymentData.status === 'quoteAccepted'">
-                <div class="mb-3 heading">
-                    Amount Due
-                    (Down Payment)
+                <div v-if="props.showPaymentSign">
+                    <h5 class="mb-3 mt-4">Please sign!</h5>
+                    <p class="mb-3">
+                        You have document(s) to sign before your financing can be approved.
+                    </p>
                 </div>
-                <h2 v-if="customPaymentData">{{
-                    formatCurrency(customPaymentData.payment_details.amount) }}</h2>
-                <h2 v-else>{{
-                    formatCurrency(paymentData.payment_details.amount) }}</h2>
-
-                <button @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
-                    Make Payment
-                </button>
             </div>
             <div class="text-center" v-else-if="!paymentData.payment_details.due_date">
                 <p>
@@ -222,7 +228,7 @@ onBeforeMount(async () => {
                     formatCurrency(customPaymentData.payment_details.amount) }}</h3>
                 <h3 v-else>{{
                     formatCurrency(paymentData.payment_details.amount) }}</h3>
-                <p><b>Due Date: {{ paymentData.monthlyDueDate }}</b></p>
+                <p><b>Due Date: {{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</b></p>
                 <button v-if="paymentData.payment_details.number_of_monthly_payments_past_due > 1"
                     @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                     Make Payment 
@@ -239,7 +245,8 @@ onBeforeMount(async () => {
                 </p>
                 <p>
                     Once approved, you will be able to set up Autopay or make individual payments towards your
-                    monthly amount due.
+                    monthly 
+                    amount due.
                 </p>
             </div>
         </div>
