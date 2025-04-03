@@ -127,6 +127,12 @@ onMounted(async () => {
       payment_amount: 525.00,
       status: "Declined"
     });
+    paymentData.value.payment_histories.push({
+      created_at: new Date("04/03/2025"),
+      payment_type: "down_payment",
+      payment_amount: 525.00,
+      status: "Declined"
+    });
   }
 
   if (route.params.uid === 'app_2sj5cE1dWbHRphNXkpAyeHKwNaw') {
