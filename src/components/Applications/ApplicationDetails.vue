@@ -649,8 +649,7 @@ watch(
         </div>
 
         <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay" :paidBy="paidBy" />
-        <PaymentSign v-if="showPaymentSign" />
-
+        
         <h5
           class="bg-pavogreen p-5 my-4"
           v-if="applicationData && applicationData?.status === 'quoteAccepted'"
