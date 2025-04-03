@@ -97,31 +97,52 @@ onMounted(async () => {
   }
 
   if (route.params.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
-    paymentData.payment_histories.value.push({
+    paymentData.value.payment_histories.push({
       created_at: new Date("11/04/2024"),
-      payment_type: "Down Payment",
+      payment_type: "down_payment",
       payment_amount: 11750.59,
       status: "Declined"
     });
   }
 
   if (route.params.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
-    paymentData.payment_histories.value.push({
+    paymentData.value.payment_histories.push({
       created_at: new Date("11/07/2024"),
-      payment_type: "Down Payment",
+      payment_type: "down_payment",
       payment_amount: 2777.18,
       status: "Refunded"
     });
   }
 
+  if (route.params.uid === 'app_2v5pU9FWNZJ54Jb5RoCCY8IIjFz') {
+    paymentData.value.payment_histories.push({
+      created_at: new Date("04/02/2025"),
+      payment_type: "down_payment",
+      payment_amount: 525.00,
+      status: "Declined"
+    });
+    paymentData.value.payment_histories.push({
+      created_at: new Date("04/02/2025"),
+      payment_type: "down_payment",
+      payment_amount: 525.00,
+      status: "Declined"
+    });
+    paymentData.value.payment_histories.push({
+      created_at: new Date("04/03/2025"),
+      payment_type: "down_payment",
+      payment_amount: 525.00,
+      status: "Declined"
+    });
+  }
+
   if (route.params.uid === 'app_2sj5cE1dWbHRphNXkpAyeHKwNaw') {
-    paymentData.payment_histories.value.push({
+    paymentData.value.payment_histories.push({
       created_at: new Date("03/12/2025"),
       payment_type: "Monthly Payment",
       payment_amount: 61.85,
       status: "Declined"
     });
-    paymentData.payment_histories.value.push({
+    paymentData.value.payment_histories.push({
       created_at: new Date("03/19/2025"),
       payment_type: "Monthly Payment",
       payment_amount: 61.85,
@@ -217,7 +238,7 @@ watch(
 
                   <tbody>
                     <tr v-for="policy in policiesNonEndorsement" :key="policy.uid">
-                      <td>{{ new Date(policy.effectiveDate).toLocaleDateString("en-US") }} </td>
+                      <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" })}} </td>
                       <td>{{ findLOB(LOBs, policy.lobUid) }}</td>
                     </tr>
                   </tbody>
@@ -397,7 +418,7 @@ watch(
                 formatCurrency(customPaymentData.monthlyAmount.amount) }}</h3>
               <h3 v-else>{{
                 formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
-              <p><b>Due Date:{{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</b></p>
+              <p><b>Due Date:{{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</b></p>
               <div class="d-flex gap-4">
                 <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
@@ -429,7 +450,7 @@ watch(
               <p>
                 <b>Due Date:
                   <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0">Now</span>
-                  <span v-else>{{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</span>
+                  <span v-else>{{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</span>
                 </b>
                 <br>
                 <span v-if="paymentData.downAmount.amount > 0 || paymentData.lateAmount.amount > 0"> of which {{
@@ -478,10 +499,9 @@ watch(
                 formatCurrency(customPaymentData.payment_details.amount) }}</h3>
               <h3 v-else>{{
                 formatCurrency(paymentData.payment_details.amount) }}</h3>
-              <p><b>Due Date: {{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US") }}</b></p>
-              <button v-if="paymentData.payment_details.number_of_monthly_payments_past_due > 1"
-                @click="handleMakePayment()" type="button" class="btn btn-info me-2">
-                Make Payment
+              <p><b>Due Date:  {{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</b></p>
+              <button v-if="paymentData.payment_details.number_of_monthly_payments_past_due > 1" @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                  Make Payment
               </button>
               <p v-else>
                 No action required!<br />
@@ -524,9 +544,8 @@ watch(
 
                   <tbody>
                     <tr v-for="payment_history in paymentData.payment_histories" :key="payment_history.uid">
-                      <td>{{ new Date(payment_history.created_at).toLocaleDateString("en-US") }}</td>
-                      <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
-                          v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
+                      <td>{{ new Date(payment_history.created_at).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</td>
+                      <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
                       <td v-else>Monthly Payment</td>
                       <td>{{
                         formatCurrency(payment_history.payment_amount)

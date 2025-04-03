@@ -102,7 +102,7 @@ onMounted(async () => {
   if (route.params.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
     paymentHistory.value.push({
       created_at: new Date("11/04/2024"),
-      payment_type: "Down Payment",
+      payment_type: "down_payment",
       payment_amount: 11750.59,
       status: "Declined"
     });
@@ -111,9 +111,30 @@ onMounted(async () => {
   if (route.params.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
     paymentHistory.value.push({
       created_at: new Date("11/07/2024"),
-      payment_type: "Down Payment",
+      payment_type: "down_payment",
       payment_amount: 2777.18,
       status: "Refunded"
+    });
+  }
+
+  if (route.params.uid === 'app_2v5pU9FWNZJ54Jb5RoCCY8IIjFz') {
+    paymentHistory.value.push({
+      created_at: new Date("04/02/2025"),
+      payment_type: "down_payment",
+      payment_amount: 525.00,
+      status: "Declined"
+    });
+    paymentHistory.value.push({
+      created_at: new Date("04/02/2025"),
+      payment_type: "down_payment",
+      payment_amount: 525.00,
+      status: "Declined"
+    });
+    paymentHistory.value.push({
+      created_at: new Date("04/03/2025"),
+      payment_type: "down_payment",
+      payment_amount: 525.00,
+      status: "Declined"
     });
   }
 
@@ -394,7 +415,7 @@ watch(
                     v-for="policy in policiesNonEndorsement"
                     :key="policy.uid"
                   >
-                    <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US")}}</td>
+                    <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" })}}</td>
                     <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
                   </tr>
                 </tbody>
@@ -557,7 +578,7 @@ watch(
                             :key="payment_history?.uid"
                           >
                             <td>
-                              {{new Date(payment_history?.created_at).toLocaleDateString("en-US")}}
+                              {{new Date(payment_history?.created_at).toLocaleDateString("en-US", { timeZone: "UTC" })}}
                             </td>
                             <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
                                 v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
@@ -634,8 +655,7 @@ watch(
         </div>
 
         <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay" :paidBy="paidBy" />
-        <PaymentSign v-if="showPaymentSign" />
-
+        
         <h5
           class="bg-pavogreen p-5 my-4"
           v-if="applicationData && applicationData?.status === 'quoteAccepted'"
