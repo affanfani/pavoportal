@@ -1055,7 +1055,7 @@ onBeforeMount(() => {
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4"
-                v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
+                v-if="props.paidBy == paymentData.insured.contact.email && paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
                 <p>
                   By clicking " Sign and Submit Payment ", I authorize
                   {{ paymentData.provider_name }} to debit my account.
@@ -1140,7 +1140,7 @@ onBeforeMount(() => {
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4"
-                v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
+                v-if="props.paidBy == paymentData.insured.contact.email && paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
                 <p>
                   <div v-if="paymentData.provider === 'FIRSTLink'" class="text-center mb-2">
                     By clicking <strong>"Sign and Submit Payment"</strong> you are <strong>agreeing</strong> to the <strong>terms and conditions</strong>, <br>of the Premium Finance Agreement, and authorizing
