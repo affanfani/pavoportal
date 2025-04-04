@@ -46,6 +46,10 @@ const props = defineProps({
     type: String,
     default: "",
   },
+  loading: {
+    type: Boolean,
+    default: false
+  },
 });
 const searchText = ref("");
 const filteredOptions = ref([]);
@@ -122,6 +126,11 @@ watch(
       @blur="hideDropdown"
       @input="handleInputChange"
     />
+    <div v-if="loading" class="position-absolute top-50 end-0 translate-middle-y pe-3">
+      <div class="spinner-border spinner-border-sm text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
     <ul
       v-show="showDropdown"
       v-if="filteredOptions.length"
@@ -136,7 +145,6 @@ watch(
         {{ option[props.displayKey] }}
       </li>
     </ul>
-
     <label :for="`input_${idx}`">{{ label }}</label>
     <ErrorMessage class="text-danger" :name="name" />
   </div>

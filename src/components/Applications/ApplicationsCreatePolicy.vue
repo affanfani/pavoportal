@@ -22,10 +22,20 @@ const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
 const lobStore = useLineOfBusinessStore();
 
+const lobsLoading = ref(true);
+const intermediariesLoading = ref(true);
+
 // Fetch intermediariesm and LOBs on component mount
 onBeforeMount(() => {
-  intermediariesStore.fetchIntermediaries();
-  lobStore.fetchLobs();
+  intermediariesStore.fetchIntermediaries()
+    .finally(() => {
+      intermediariesLoading.value = false;
+    });
+    
+  lobStore.fetchLobs()
+    .finally(() => {
+      lobsLoading.value = false;
+    });
 });
 
 // Get intermediaries data
@@ -336,6 +346,7 @@ const handleDateInput = (event, idx) => {
                     :displayKey="'lobName'"
                     :emitKey="'lobUid'"
                     :placeholder="'Search LOBs'"
+                    :loading="lobsLoading"
                   />
                 </div>
 
