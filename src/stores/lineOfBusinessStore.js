@@ -13,7 +13,7 @@ export const useLineOfBusinessStore = defineStore("lineOfBusiness", {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
 
-      axios
+      return axios
         .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/lob", 
         {
           headers: {
@@ -22,10 +22,12 @@ export const useLineOfBusinessStore = defineStore("lineOfBusiness", {
         })
         .then((response) => {
           this.lobs = response.data;
+          return response.data;
         })
         .catch((error) => {
           this.lobs = []; 
           this.error = error.message;
+          throw error;
         });
     }
   },
