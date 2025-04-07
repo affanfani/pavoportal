@@ -420,7 +420,7 @@ watch(
                     v-for="policy in policiesNonEndorsement"
                     :key="policy.uid"
                   >
-                    <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US")}}</td>
+                    <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" })}}</td>
                     <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
                   </tr>
                 </tbody>
@@ -585,7 +585,7 @@ watch(
                             :key="payment_history?.uid"
                           >
                             <td>
-                              {{new Date(payment_history?.created_at).toLocaleDateString("en-US")}}
+                              {{new Date(payment_history?.created_at).toLocaleDateString("en-US", { timeZone: "UTC" })}}
                             </td>
                             <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
                                 v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>

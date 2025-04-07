@@ -25,21 +25,21 @@ const gAddressZip = ref("");
 // validation and Form scheme
 const validationSchema = yup.object({
   contact: yup.object({
-    name: yup.string().required().label("Name"),
+    name: yup.string().required("Please enter name").label("Name"),
     phone: yup
       .string()
-      .required()
+      .required("Please enter phone number")
       .test("firstChar", "First character should not be 1", (value) => {
         return value.charAt(0) !== "1" && value.charAt(1) !== "1";
       })
       .label("Phone"),
-    email: yup.string().email().required().label("Email"),
+    email: yup.string().email().required("Please enter email").label("Email"),
   }),
   address: yup.object({
-    address1: yup.string().required("Required"),
-    city: yup.string().required("Required"),
-    state: yup.string().required("Required"),
-    zip: yup.string().required("Required"),
+    address1: yup.string().required("Please enter address"),
+    city: yup.string().required("Please enter city"),
+    state: yup.string().required("Please select state"),
+    zip: yup.string().required("Please enter zip code"),
   }),
 });
 
