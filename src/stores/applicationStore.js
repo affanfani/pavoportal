@@ -539,6 +539,11 @@ export const useApplicationStore = defineStore("application", {
       return;
     },
 
+     // Saves agency data
+     async saveAgencydData(agencyData) {
+      this.applicationSchema.insured = agencyData;
+    },
+
     // Saves insured data
     async saveInsuredData(insuredData) {
       this.applicationSchema.insured = insuredData;

@@ -1,12 +1,15 @@
 <script setup>
+import AgencyInfoForm from "@/components/Applications/ApplicationsCreateAgency.vue";
 import InsuredInfoForm from "@/components/Applications/ApplicationsCreateInsured.vue";
 import PoliciesInfoForm from "@/components/Applications/ApplicationsCreatePolicy.vue";
 import ApplicationReview from "@/components/Applications/ApplicationsCreateReview.vue";
 import LoadingApplicationCreate from "@/components/Loaders/ApplicationCreateLoader.vue";
+import { useAuthStore } from "@/stores/authStore";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { computed, onBeforeMount } from "vue";
 // Loading Stores
 const applicationStore = useApplicationStore();
+const authStore = useAuthStore();
 
 const isLoading = computed(() => applicationStore.getIsLoadingApplication);
 
@@ -25,7 +28,7 @@ onBeforeMount(() => {
         <h5 class="card-header">Start New Application</h5>
         <div class="">
           <div class="accordion accordion-flush" id="accordionApplication">
-            <div class="accordion-item">
+            <div class="accordion-item"  v-if="authStore.userRole === 'ADMIN'">
               <h2 class="accordion-header">
                 <button
                   class="accordion-button"
@@ -35,12 +38,36 @@ onBeforeMount(() => {
                   aria-expanded="true"
                   aria-controls="collapseOne"
                 >
-                  Insured Information
+                  Agency Information
                 </button>
               </h2>
               <div
                 id="collapseOne"
                 class="accordion-collapse collapse show"
+                data-bs-parent="#accordionApplication"
+              >
+                <div class="accordion-body">
+                  <AgencyInfoForm />
+                </div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button
+                  class="accordion-button collapsed"
+                  id="InsuredInfoBtn"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#collapseTwo"
+                  aria-expanded="false"
+                  aria-controls="collapseTwo"
+                >
+                  Insured Information
+                </button>
+              </h2>
+              <div
+                id="collapseTwo"
+                class="accordion-collapse collapse"
                 data-bs-parent="#accordionApplication"
               >
                 <div class="accordion-body">
@@ -55,16 +82,16 @@ onBeforeMount(() => {
                   id="policyInfoBtn"
                   type="button"
                   data-bs-toggle="collapse"
-                  data-bs-target="#collapseTwo"
+                  data-bs-target="#collapseThree"
                   aria-expanded="false"
-                  aria-controls="collapseTwo"
+                  aria-controls="collapseThree"
                 >
                   Policy Information
                 </button>
               </h2>
 
               <div
-                id="collapseTwo"
+                id="collapseThree"
                 class="accordion-collapse collapse"
                 data-bs-parent="#accordionApplication"
               >
@@ -80,15 +107,15 @@ onBeforeMount(() => {
                   class="accordion-button collapsed"
                   type="button"
                   data-bs-toggle="collapse"
-                  data-bs-target="#collapseThree"
+                  data-bs-target="#collapseFour"
                   aria-expanded="false"
-                  aria-controls="collapseThree"
+                  aria-controls="collapseFour"
                 >
                   Review and Confirm Information to Submit
                 </button>
               </h2>
               <div
-                id="collapseThree"
+                id="collapseFour"
                 class="accordion-collapse collapse"
                 data-bs-parent="#accordionApplication"
               >

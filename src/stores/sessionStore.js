@@ -26,7 +26,12 @@ export const useSessionStore = defineStore("session", {
             // get Auth Variables
 
             await authStore.checkSessionAuth();
-            router.push({ name: "home" });
+            if (authStore.userRole === "ADMIN") {
+              router.push({ name: "applicationcreate" });
+            } else {
+              router.push({ name: "home" });
+            }
+            
           }
         })
         .catch((e) => {

@@ -71,6 +71,38 @@ const onSubmit = async () => {
 
     <!-- Policy and insured information -->
     <div v-else>
+
+
+      <!-- Agency Information-->
+      <div class="card text-bg-light mb-4 cardPavo boxShadow">
+        <div class="card-header">Agency Information</div>
+        <div class="card-body pb-4 striped-card">
+          <div class="row">
+            <!-- Insured Name -->
+            <div class="col-sm-6 col-lg-4 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Agency Name</h6>
+              </div>
+              <div class="striped-row" v-if="currentApplication.insured.contact">
+                {{ currentApplication.insured.contact.name }}
+              </div>
+            </div>
+
+            <!-- Insured Email -->
+            <div class="col-sm-6 col-lg-4 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Agent Name</h6>
+              </div>
+              <div class="striped-row" v-if="currentApplication.insured.contact">
+                {{ currentApplication.insured.contact.email }}
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+
       <!-- Insured Info -->
       <div class="card text-bg-light mb-4 cardPavo boxShadow">
         <div class="card-header">Insured Information</div>

@@ -139,13 +139,13 @@ const router = createRouter({
       path: "/portal/users/",
       name: "usersall",
       component: UsersView,
-      meta: { requiresAdmin: true },
+      meta: { agencyAdmin: true },
     },
     {
       path: "/portal/ledgers/",
       name: "ledgersall",
       component: AllLedgers,
-      meta: { requiresAdmin: true },
+      meta: { agencyAdmin: true },
     },
     {
       // Catch Magic Link Auth redirect
@@ -222,10 +222,16 @@ router.beforeEach(async (to) => {
   }
 
   // Check if path requires admin
-  if (to.matched.some((record) => record.meta.requiresAdmin)) {
-    if (!authStore.isAdmin) {
+  if (to.matched.some((record) => record.meta.agencyAdmin)) {
+    if (authStore.userRole !== "AGENCY_ADMIN") {
       return { name: "home" };
     }
+  }
+
+
+  // Restrict ADMIN role to only access "applicationcreate" view
+  if (authStore.userRole === "ADMIN" && to.name !== "applicationcreate") {
+    return { name: "applicationcreate" };
   }
 });
 
