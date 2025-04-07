@@ -133,7 +133,7 @@ const openToEdit = ref(false);
                 </li>
                 <li>
                   <strong>Effective Date:</strong>
-                  {{new Date(paymentRequestData.policyHolder.effectiveDate).toLocaleDateString("en-US")}}
+                  {{new Date(paymentRequestData.policyHolder.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" })}}
                 </li>
                 <li>
                   <strong>Carrier:</strong>
@@ -189,7 +189,7 @@ const openToEdit = ref(false);
                 </li>
                 <li>
                   <strong>Due Date:</strong>
-                  {{new Date(paymentRequestData.accountDetails.dueDate).toLocaleDateString("en-US")}}
+                  {{new Date(paymentRequestData.accountDetails.dueDate).toLocaleDateString("en-US", { timeZone: "UTC" })}}
                 </li>
                 <li>
                   <strong>Memo:</strong>
@@ -216,7 +216,7 @@ const openToEdit = ref(false);
                     Amount for Credit
                   </div>
                   <h2>{{ formatCurrency(paymentRequestData.accountDetails.paymentAmount) }}</h2>
-                  <p v-if="paymentRequestData.payee.paymentType === 'InBound'"><b>Due Date:{{new Date(paymentRequestData.accountDetails.dueDate).toLocaleDateString("en-US")}}</b></p>
+                  <p v-if="paymentRequestData.payee.paymentType === 'InBound'"><b>Due Date:{{new Date(paymentRequestData.accountDetails.dueDate).toLocaleDateString("en-US", { timeZone: "UTC" })}}</b></p>
                 </div>
                 <div class="text-center"
                   v-else-if="paymentRequestData.status === 'completed'">
