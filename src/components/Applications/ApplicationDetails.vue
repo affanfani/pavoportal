@@ -333,8 +333,6 @@ watch(
   },
   { immediate: true }
 );
-
-console.log("--application data:", applicationData);
 </script>
 
 <template>
