@@ -237,9 +237,12 @@ export const useApplicationStore = defineStore("application", {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-
-      await axios
-        .get(
+      
+      // Set loading state
+      this.isLoadingApplication = true;
+      
+      try {
+        const response = await axios.get(
           import.meta.env.VITE_PAVO_API_URL +
             "/api/v1/applications/" +
             applicationUid,
@@ -248,15 +251,22 @@ export const useApplicationStore = defineStore("application", {
               Authorization: "Bearer " + authToken,
             },
           }
-        )
-        .then((res) => {
-          if (res.status === 200) {
-            this.applicationDetailsData = res.data;
-          }
-        })
-        .catch((e) => {
-          this.checkSessionAndErrors(e);
-        });
+        );
+        
+        if (response.status === 200) {
+          this.applicationDetailsData = response.data;
+        }
+      } catch (e) {
+        this.checkSessionAndErrors(e);
+        const toastStore = useToastStore();
+        toastStore.showToastNotification(
+          "Error Loading Application",
+          "There was an error loading the application data. Please try again."
+        );
+      } finally {
+        // Reset loading state
+        this.isLoadingApplication = false;
+      }
       return;
     },
 

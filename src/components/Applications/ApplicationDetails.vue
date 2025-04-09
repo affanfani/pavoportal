@@ -31,6 +31,8 @@ import siuprem from "@/assets/img/siuprem.png";
 import firstlink from "@/assets/img/firstlink.png";
 import signed_pfa from "@/assets/img/signed_pfa.png";
 
+import GenericLoader from "../Loaders/GenericLoader.vue";
+
 // Loading Stores
 const authStore = useAuthStore();
 const applicationStore = useApplicationStore();
@@ -96,65 +98,68 @@ const warningText = computed(() => ({
 }));
 
 onMounted(async () => {
+  // Start loading LOBs independently (no need to await)
   lobStore.fetchLobs();
-  await insuredStore.getPaymentHistory(route.params.uid);
-  paymentHistory.value = insuredStore.getPaymentHistoryData;
-  if (route.params.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
-    paymentHistory.value.push({
-      created_at: new Date("11/04/2024"),
-      payment_type: "down_payment",
-      payment_amount: 11750.59,
-      status: "Declined"
-    });
-  }
   
-  if (route.params.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
-    paymentHistory.value.push({
-      created_at: new Date("11/07/2024"),
-      payment_type: "down_payment",
-      payment_amount: 2777.18,
-      status: "Refunded"
-    });
-  }
+  // Create refs to track loading states
+  const paymentHistoryLoading = ref(true);
+  const ipLoading = ref(true);
+  
+  // Load payment history
+  const paymentHistoryPromise = insuredStore.getPaymentHistory(route.params.uid)
+    .then(() => {
+      paymentHistory.value = insuredStore.getPaymentHistoryData;
+      
+      // Add extra payment data if needed
+      if (route.params.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
+        paymentHistory.value.push({
+          created_at: new Date("11/04/2024"),
+          payment_type: "Down Payment",
+          payment_amount: 11750.59,
+          status: "Declined"
+        });
+      }
+      
+      if (route.params.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
+        paymentHistory.value.push({
+          created_at: new Date("11/07/2024"),
+          payment_type: "Down Payment",
+          payment_amount: 2777.18,
+          status: "Refunded"
+        });
+      }
 
-  if (route.params.uid === 'app_2v5pU9FWNZJ54Jb5RoCCY8IIjFz') {
-    paymentHistory.value.push({
-      created_at: new Date("04/02/2025"),
-      payment_type: "down_payment",
-      payment_amount: 525.00,
-      status: "Declined"
+      if (route.params.uid === 'app_2sj5cE1dWbHRphNXkpAyeHKwNaw') {
+        paymentHistory.value.push({
+          created_at: new Date("03/12/2025"),
+          payment_type: "Monthly Payment",
+          payment_amount: 61.85,
+          status: "Declined"
+        });
+        paymentHistory.value.push({
+          created_at: new Date("03/19/2025"),
+          payment_type: "Monthly Payment",
+          payment_amount: 61.85,
+          status: "Declined"
+        });
+      }
+      console.log("Payment History:", paymentHistory.value);
+    })
+    .finally(() => {
+      paymentHistoryLoading.value = false;
     });
-    paymentHistory.value.push({
-      created_at: new Date("04/02/2025"),
-      payment_type: "down_payment",
-      payment_amount: 525.00,
-      status: "Declined"
+  
+  // Get IP address in parallel
+  const ipPromise = getUserIP()
+    .then(ip => {
+      console.log("User IP:", ip);
+    })
+    .finally(() => {
+      ipLoading.value = false;
     });
-    paymentHistory.value.push({
-      created_at: new Date("04/03/2025"),
-      payment_type: "down_payment",
-      payment_amount: 525.00,
-      status: "Declined"
-    });
-  }
-
-  if (route.params.uid === 'app_2sj5cE1dWbHRphNXkpAyeHKwNaw') {
-    paymentHistory.value.push({
-      created_at: new Date("03/12/2025"),
-      payment_type: "Monthly Payment",
-      payment_amount: 61.85,
-      status: "Declined"
-    });
-    paymentHistory.value.push({
-      created_at: new Date("03/19/2025"),
-      payment_type: "Monthly Payment",
-      payment_amount: 61.85,
-      status: "Declined"
-    });
-  }
-  console.log("Payment History:", paymentHistory.value);
-  const ip = await getUserIP();
-  console.log("User IP:", ip);
+    
+  // Wait for both operations to complete
+  await Promise.all([paymentHistoryPromise, ipPromise]);
 });
 
 // Handle Edit Application
@@ -514,8 +519,10 @@ watch(
         <!-- Public URL link to Payment Application -->
 
         <div class="row">
-
-          <div class="col-lg-3 d-flex" v-if="showPaymentAmount">
+          <div class="col-lg-3 d-flex" v-if="paymentHistoryLoading">
+            <GenericLoader logoHeight="50vh" loadingText="Loading payment data..." />
+          </div>
+          <div class="col-lg-3 d-flex"  v-else-if="showPaymentAmount">
               <PaymentAmountDue :handleMakePayment="handleMakePayment" :showPaymentSign="showPaymentSign"/>
           </div>
           

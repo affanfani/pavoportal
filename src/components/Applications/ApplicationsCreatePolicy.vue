@@ -23,11 +23,20 @@ const intermediariesStore = useIntermediaryStore();
 const carrierStore = useCarrierStore()
 const lobStore = useLineOfBusinessStore();
 
-// Fetch intermediaries and LOBs on component mount
+const lobsLoading = ref(true);
+const intermediariesLoading = ref(true);
+
+// Fetch intermediariesm and LOBs on component mount
 onBeforeMount(() => {
-  intermediariesStore.fetchIntermediaries();
-  carrierStore.fetchCarriers()
-  lobStore.fetchLobs();
+  intermediariesStore.fetchIntermediaries()
+    .finally(() => {
+      intermediariesLoading.value = false;
+    });
+    
+  lobStore.fetchLobs()
+    .finally(() => {
+      lobsLoading.value = false;
+    });
 });
 
 // Get intermediaries data
@@ -598,9 +607,17 @@ const handleDateInput = (event, idx) => {
                 </div>
 
                 <div class="col-lg-4">
-                  <ApplicationsSearchSelector :idx="idx" :array="sortLOBs(lineOfBusiness)" :label="`Coverage Type`"
-                    :name="`policies[${idx}].lobUid`" :filterKey="'lobName'" :displayKey="'lobName'" :emitKey="'lobUid'"
-                    :placeholder="'Search LOBs'" />
+                  <ApplicationsSearchSelector
+                    :idx="idx"
+                    :array="sortLOBs(lineOfBusiness)"
+                    :label="`Coverage Type`"
+                    :name="`policies[${idx}].lobUid`"
+                    :filterKey="'lobName'"
+                    :displayKey="'lobName'"
+                    :emitKey="'lobUid'"
+                    :placeholder="'Search LOBs'"
+                    :loading="lobsLoading"
+                  />
                 </div>
 
                 <!-- Policy Effective Date -->

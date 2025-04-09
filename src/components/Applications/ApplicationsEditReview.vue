@@ -20,6 +20,8 @@ const intermediariesStore = useIntermediaryStore();
 const carrierStore = useCarrierStore();
 const lobStore = useLineOfBusinessStore();
 
+const formSubmitting = ref(false);
+
 // Get Current application & intermediaries data
 const currentApplication = computed(
   () => applicationStore.getCurrentApplicationData
@@ -38,17 +40,24 @@ const onSubmit = async () => {
     checkDirectAppointment.value = true;
     return;
   }
-  // Save latest data of policies
-  applicationStore.savePolicyData(currentApplication.value.policies);
+  
+  try {
+    formSubmitting.value = true;
+    
+    // Save latest data of policies
+    applicationStore.savePolicyData(currentApplication.value.policies);
 
-  // Update application
-  await applicationStore.updateApplication();
+    // Update application
+    await applicationStore.updateApplication();
 
-  // Go back to Application View
-  router.push({
-    name: "applicationdetails",
-    params: { uid: currentApplication.value.uid },
-  });
+    // Go back to Application View
+    router.push({
+      name: "applicationdetails",
+      params: { uid: currentApplication.value.uid },
+    });
+  } finally {
+    formSubmitting.value = false;
+  }
 };
 </script>
 
@@ -303,8 +312,12 @@ const onSubmit = async () => {
       <Form @submit="onSubmit" :validation-schema="validationSchema">
         <!-- Submit button -->
         <div class="col text-center">
-          <button type="submit" class="btn btn-primary mt-2">
-            Save Application and get Quotes
+          <button type="submit" class="btn btn-primary mt-2" :disabled="formSubmitting">
+            <span v-if="formSubmitting">
+              <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              Saving...
+            </span>
+            <span v-else>Save Application and get Quotes</span>
           </button>
         </div>
       </Form>

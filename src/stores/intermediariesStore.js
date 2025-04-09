@@ -15,7 +15,7 @@ export const useIntermediaryStore = defineStore("intermediary", {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
 
-      axios
+      return axios
         .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/intermediary/list", {
           params: {
             limit: 100000,
@@ -27,10 +27,12 @@ export const useIntermediaryStore = defineStore("intermediary", {
         })
         .then((response) => {
           this.intermediaries = response.data;
+          return response.data;
         })
         .catch((error) => {
           this.intermediaries = [];
           this.error = error.message;
+          throw error;
         });
     },
     addIntermediary(newIntermediary, index) {
