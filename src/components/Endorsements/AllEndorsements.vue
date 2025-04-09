@@ -9,6 +9,7 @@ import { Form, Field } from "vee-validate";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
 import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
+import signed_pfa from "@/assets/img/signed_pfa.png";
 
 const applicationStore = useApplicationStore();
 const lobStore = useLineOfBusinessStore();
@@ -107,6 +108,27 @@ const handleChangeQuote = () => {
 
 const handleDownloadQuote = (url) => {
   window.open(url, "_blank");
+};
+
+const downloadEndorsementPFA = async (applicationUid, endorsementUid) => {
+  try {
+    const response = await fetch(`/applications/${applicationUid}/endorsements/${endorsementUid}/pfa`, {
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+      }
+    });
+    if (!response.ok) {
+      throw new Error('Failed to fetch PFA');
+    }
+    const data = await response.json();
+    if (data.pfa_url) {
+      window.open(data.pfa_url, '_blank');
+    } else {
+      toastStore.showToastNotification("Error", "PFA URL not found");
+    }
+  } catch (error) {
+    toastStore.showToastNotification("Error", "Unable to download PFA");
+  }
 };
 
 const handleSignQuote = async (endorsementUid) => {
@@ -274,6 +296,14 @@ const handleSignQuote = async (endorsementUid) => {
             <p class="mb-3">
               This endorsement has been activated. 
             </p>
+            <button
+                @click.prevent="downloadEndorsementPFA(applicationData.value?.uid, endorsement?.uid)"
+                class="btn btn-link text-center"
+                style="border: none; background: none; padding: 0; cursor: pointer;"
+              >
+              <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="signed PFA" />
+              <p class="text-center btn-link">Signed PFA</p>
+            </button>
           </div>
         </div>
         
