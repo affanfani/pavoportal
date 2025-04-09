@@ -453,7 +453,7 @@ watch(
                     <u>Insured</u> : {{ applicationData.insuredSignatureEmail }}
                     <br />
                     <u>Agent</u> :
-                    {{ applicationData.brokerSignatureEmail }}
+                    {{ applicationData.brokerEmail }}
                   </p>
                 </div>
                 <div
