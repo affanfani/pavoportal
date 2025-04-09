@@ -81,12 +81,12 @@ const getImageUrl = (providerShortName) => {
 // Gets form data on submit and post
 const onSubmit = async (formData) => {
   if (
-        (status.value === 'quoteAccepted' && !paymentData.value.pfa_signed) ||
-        
-        (
-          signaturesFormRef.value
-        )
-    ) {
+    (status.value === 'quoteAccepted' && !paymentData.value.pfa_signed)
+    ||
+    (
+      signaturesFormRef.value
+    )
+  ) {
     // check Required signature
     if (!(await signaturesFormRef.value.signatureCheck())) {
       return;
@@ -95,10 +95,10 @@ const onSubmit = async (formData) => {
 
     // Get Signature File
     const signatureFile = await signaturesFormRef.value.getSignatureFile();
-  
+
     // upload Signature File
     const signFileName = await fileUpload.uploadFile(signatureFile);
-  
+
     // attach signature to Insure
     const signUploaded = await fileUpload.uploadSignInsured(
       signFileName,
@@ -117,9 +117,7 @@ const onSubmit = async (formData) => {
 
     signatureProcessed.value = true;
   }
-  processingSignature.value = false;
-  const res = await applicationStore.updateStatus(paymentData.value.application_uid,"pendingApproval")
-  
+
   // Set processing to true
   processingSignature.value = true;
   showSignatureLoader.value = true;
@@ -168,7 +166,7 @@ const onSubmit = async (formData) => {
             class="btn btn-info me-2 mb-4">
             View Finance Agreement for Signature
           </button>
-          
+
           <Form @submit="onSubmit">
             <!-- Signature -->
             <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" />

@@ -7,6 +7,7 @@ on:
       - "fix/*"
       - develop
       - main
+      - staging
       - develop-sub2
     paths-ignore:
       - "Terraform/**"
@@ -16,7 +17,7 @@ on:
 
 env:
   PORTAL_API_STAGING: "https://sub2.portal.api.pavoinsure.com"
-  PORTAL_API_NEW_STG: "https://portal.stg.api.pavoinsure.com"
+  PORTAL_API_NEW_STG: "https://stg.portal.api.pavoinsure.com"
   PORTAL_API_PROD: "https://portal.api.pavoinsure.com"
 
   VITE_IFRAME_URL_STAGING: "https://d2g5wm6x5lxhnq.cloudfront.net" #"https://emb.sub.pavoinsurance.com"
@@ -47,7 +48,8 @@ env:
 
   VITE_STYTCH_GOOGLE_SSO_STAGING: "https://test.stytch.com/v1/public/oauth/google/start?public_token=public-token-test-4205090e-38d8-42d8-9507-c18f1d406ccb"
   VITE_STYTCH_GOOGLE_SSO_REDIRECT_STAGING: "https://sub2.portal.pavoinsure.com/auth/magiclink"
-  VITE_STYTCH_GOOGLE_SSO_REDIRECT_NEW_STG: "http://stg.portal.pavoinsure.com/auth/magiclink"
+  VITE_STYTCH_GOOGLE_SSO_NEW_STG: "https://test.stytch.com/v1/public/oauth/google/start?public_token=public-token-test-4205090e-38d8-42d8-9507-c18f1d406ccb"
+  VITE_STYTCH_GOOGLE_SSO_REDIRECT_NEW_STG: "https://stg.portal.pavoinsure.com/auth/magiclink"
 
   VITE_STYTCH_GOOGLE_SSO_PROD: "https://api.stytch.com/v1/public/oauth/google/start?public_token=public-token-live-1d293885-12d5-4a82-bcf9-97811cc52736"
   VITE_STYTCH_GOOGLE_SSO_REDIRECT_PROD: "https://portal.pavoinsure.com/auth/magiclink"
@@ -213,7 +215,7 @@ jobs:
 
       # Configure AWS credentials for staging deployment
       - name: Configure AWS Credentials (STG)
-        if: github.ref == 'refs/heads/main' && success()
+        if: github.ref == 'refs/heads/staging'
         uses: aws-actions/configure-aws-credentials@v2
         with:
           role-to-assume: "arn:aws:iam::244530608502:role/github-actions-6639d2771c"
@@ -221,7 +223,7 @@ jobs:
 
        # Update .env for staging deployment after production build
       - name: Update .env file for new stg deployment
-        if: github.ref == 'refs/heads/main' && success()
+        if: github.ref == 'refs/heads/staging'
         run: |
            true > .env
            echo "VITE_PAVO_API_URL = $PORTAL_API_NEW_STG" >> .env
@@ -232,16 +234,15 @@ jobs:
            echo "VITE_AWS_FILE_BUCKET = $VITE_AWS_FILE_BUCKET_STG" >> .env
            echo "VITE_HONETBADGER_API_KEY = $VITE_HONETBADGER_API_KEY_STG" >> .env
            echo "VITE_HONEYBADGER_ENV = $VITE_HONEYBADGER_ENV_STG" >> .env
-           echo "VITE_GOOGLE_SSO = ${{ secrets.VITE_GOOGLE_SSO }}" >> .env
-           echo "VITE_STYTCH_GOOGLE_SSO" = $VITE_STYTCH_GOOGLE_SSO_PROD >> .env #Added Prod values in STG for GOOGLE SSO
-           echo "VITE_STYTCH_GOOGLE_SSO_REDIRECT" = $VITE_STYTCH_GOOGLE_SSO_REDIRECT_NEW_STG >> .env
+           echo "VITE_GOOGLE_SSO=${{ secrets.VITE_GOOGLE_SSO }}" >> .env
+           echo "VITE_STYTCH_GOOGLE_SSO=$VITE_STYTCH_GOOGLE_SSO_NEW_STG" >> .env
+           echo "VITE_STYTCH_GOOGLE_SSO_REDIRECT=$VITE_STYTCH_GOOGLE_SSO_REDIRECT_NEW_STG" >> .env
            
            # Rebuild with staging environment variables
            npm run build
 
-      # Deploy to staging after production is complete
-      - name: Deploy to Staging (After Production)
-        if: github.ref == 'refs/heads/main' && success()
+      - name: Deploy to stg
+        if: github.ref == 'refs/heads/staging'
         run: |
           echo "[INFO] Production deployment was successful. Starting staging deployment..."
           

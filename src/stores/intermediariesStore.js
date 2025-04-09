@@ -1,11 +1,13 @@
-import { defineStore } from 'pinia';
-import axios from 'axios';
-import { useAuthStore } from '@/stores/authStore'; // Adjust the path as necessary
+import { defineStore } from "pinia";
+import axios from "axios";
+import { useAuthStore } from "@/stores/authStore"; // Adjust the path as necessary
 
 export const useIntermediaryStore = defineStore("intermediary", {
   state: () => ({
     intermediaries: [],
-    error: null, 
+    localIntermediaries: [],
+    error: null,
+    localIntermediaryName: [],
   }),
 
   actions: {
@@ -27,15 +29,54 @@ export const useIntermediaryStore = defineStore("intermediary", {
           this.intermediaries = response.data;
         })
         .catch((error) => {
-          this.intermediaries = []; 
+          this.intermediaries = [];
           this.error = error.message;
         });
-    }
+    },
+    addIntermediary(newIntermediary, index) {
+      if (newIntermediary && this.localIntermediaries[index] === null) {
+        const Intermediary = {
+          name: newIntermediary.name,
+          address: {
+            address1: newIntermediary.address.address1,
+            rawAddress: newIntermediary.address.rawAddress,
+            city: newIntermediary.address.city,
+            state: newIntermediary.address.state,
+            zip: newIntermediary.address.zip,
+          },
+        };
+        this.localIntermediaries.push(Intermediary);
+        this.localIntermediaryName.push(newIntermediary.name);
+      } else if (newIntermediary === null) {
+        this.localIntermediaries.push(null);
+        this.localIntermediaryName.push(null);
+      }
+    },
+    setIntermediaryAddress(newIntermediary, index) {
+      if (this.localIntermediaries[index] === null) {
+        const Intermediary = {
+          name: this.localIntermediaryName[index],
+          address: { ...newIntermediary },
+        };
+        this.localIntermediaries[index] = Intermediary;
+      }
+      this.localIntermediaries[index].address = newIntermediary;
+      if (
+        this.localIntermediaries[index] !== this.localIntermediaries[index].name
+      ) {
+        this.localIntermediaryName[index] =
+          this.localIntermediaries[index].name;
+      }
+    },
+    removeIntermediary(index) {
+      this.localIntermediaries.splice(index, 1);
+      this.localIntermediaryName.splice(index, 1);
+    },
   },
 
   getters: {
-    getIntermediaries(state) {
-      return state.intermediaries;
-    }
+    getIntermediaries: (state) => state.intermediaries,
+    getLocalIntermediaries: (state) => state.localIntermediaries,
+    getLocalIntermediaryName: (state) => state.localIntermediaryName,
   },
 });
