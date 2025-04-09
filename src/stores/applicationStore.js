@@ -362,7 +362,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // Accept Quote
-    async acceptQuote(applicationUid, quoteUid, applicationStatus, pfaSigned = false) {
+    async acceptQuote(applicationUid, quoteUid, applicationStatus, pfaSigned = false, dpCollectedByAgent=false, callUpdate=false) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -378,7 +378,9 @@ export const useApplicationStore = defineStore("application", {
             "/accept",
             {
               applicationStatus: applicationStatus,
-              pfaSigned: pfaSigned
+              pfaSigned: pfaSigned,
+              dp_collected:dpCollectedByAgent
+
             },
           {
             headers: {
@@ -399,6 +401,25 @@ export const useApplicationStore = defineStore("application", {
           this.checkSessionAndErrors(e);
         });
       return;
+    },
+
+    // Update status of appliciation using the qoute
+    async updateStatus(applicationUid, applicationStatus, ) {
+
+      try{
+        const response = await axios
+        .put(
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/signatures/updatestatus/" ,
+            {
+              applicationUid: applicationUid,
+              applicationStatus: applicationStatus,
+            },
+        )
+        return response;
+      } catch(e) {
+        this.checkSessionAndErrors(e);
+      }
     },
 
     // create endorsement
