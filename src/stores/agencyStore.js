@@ -123,7 +123,6 @@ export const useAgencyStore = defineStore("agency", {
           }
         );
         if (response.status === 200) {
-          console.log(response.data, "agenciess");
           this.agenciesData = response.data;
         }
       } catch (error) {
@@ -138,8 +137,6 @@ export const useAgencyStore = defineStore("agency", {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       const toastStore = useToastStore();
-      console.log(agencyUid, "agencyUid");
-
       try {
         const response = await axios.get(
           `${import.meta.env.VITE_PAVO_API_URL}/api/v1/agencies/${agencyUid}/users`,
@@ -148,7 +145,6 @@ export const useAgencyStore = defineStore("agency", {
           }
         );
         if (response.status === 200) {
-          console.log(response.data, "agents");
           return response.data;
         }
       } catch (error) {
