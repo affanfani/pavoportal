@@ -6,12 +6,16 @@ import ApplicationReview from "@/components/Applications/ApplicationsCreateRevie
 import LoadingApplicationCreate from "@/components/Loaders/ApplicationCreateLoader.vue";
 import { useAuthStore } from "@/stores/authStore";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useAgencyStore } from "@/stores/agencyStore";
 import { computed, onBeforeMount } from "vue";
 // Loading Stores
 const applicationStore = useApplicationStore();
+const agencyStore = useAgencyStore();
 const authStore = useAuthStore();
 
 const isLoading = computed(() => applicationStore.getIsLoadingApplication);
+const isLoadingGetAgencies = computed(() => agencyStore.getIsLoadingGetAgencies)
+
 
 // Before Mount
 onBeforeMount(() => {
@@ -24,6 +28,7 @@ onBeforeMount(() => {
   <div class="agencyCreate">
     <LoadingApplicationCreate v-if="isLoading" />
     <div class="container" v-else>
+      <LoadingApplicationCreate v-if="isLoadingGetAgencies" />
       <div class="card my-5 cardPavo boxShadow">
         <h5 class="card-header">Start New Application</h5>
         <div class="">
@@ -54,7 +59,7 @@ onBeforeMount(() => {
             <div class="accordion-item">
               <h2 class="accordion-header">
                 <button
-                  class="accordion-button collapsed"
+                  :class="authStore.user.email === 'hello@pavoinsure.com' ? 'accordion-button collapsed' : 'accordion-button'"
                   id="InsuredInfoBtn"
                   type="button"
                   data-bs-toggle="collapse"
@@ -67,7 +72,7 @@ onBeforeMount(() => {
               </h2>
               <div
                 id="collapseTwo"
-                class="accordion-collapse collapse"
+                :class="authStore.user.email === 'hello@pavoinsure.com' ? 'accordion-collapse collapse' : 'accordion-collapse collapse show'"
                 data-bs-parent="#accordionApplication"
               >
                 <div class="accordion-body">

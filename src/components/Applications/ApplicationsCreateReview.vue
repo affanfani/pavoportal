@@ -50,7 +50,9 @@ const onSubmit = async () => {
   // Save latest data of policies
   applicationStore.savePolicyData(currentApplication.value.policies);
 
-  applicationStore.saveCreatedBy(authStore.getAuthUser.userId);
+  if (authStore.user.email === 'hello@pavoinsure.com'){
+    applicationStore.saveCreatedBy(authStore.getAuthUser.userId);
+  }
 
 
   await applicationStore.createApplication();

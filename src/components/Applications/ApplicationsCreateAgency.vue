@@ -15,11 +15,7 @@ const applicationStore = useApplicationStore();
 
 
 onBeforeMount(async () => {
-
-  try {
       await agencyStore.getAgencies();
-  } finally {
-  }
 });
 
 
@@ -31,12 +27,6 @@ const agencies = computed(
 // Estado reactivo para la agencia seleccionada
 const selectedAgency = ref("");
 const agentsForSelectedAgency = ref([]);
-
-// // Computed para obtener los agentes según la agencia seleccionada
-// const agentsForSelectedAgency = computed(() => {
-//     const agency = agencies.find((a) => a.name === selectedAgency.value);
-//     return agency ? agency.agents : [];
-// });
 
 // Validation schema
 const validationSchema = yup.object({
