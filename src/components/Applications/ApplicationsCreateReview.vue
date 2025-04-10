@@ -34,6 +34,7 @@ const carriers = computed(
   () => carrierStore.getCarriers
 );
 const checkDirectAppointment = ref(false);
+const confirmationCheckBox = ref(false);
 
 // Get Response application data and Uid
 const applicationResponseUid = computed(
@@ -307,11 +308,19 @@ const onSubmit = async () => {
           </div>
         </div>
       </div>
+      <!-- confirmation checkbox -->
+      <div class="form-check mb-3 d-flex justify-content-center">
+        <input class="form-check-input" type="checkbox" id="confirmationCheckBox" v-model="confirmationCheckBox" />
+        <label class="form-check-label mx-2" for="confirmationCheckBox">
+          I certify that I have reviewed all information provided in this application and confirm that it is complete,
+          accurate, and up to date.
+        </label>
+      </div>
 
       <Form @submit="onSubmit" :validation-schema="validationSchema">
         <!-- Submit button -->
         <div class="col text-center">
-          <button type="submit" class="btn btn-primary mt-2">
+          <button type="submit" class="btn btn-primary mt-2" :disabled="!confirmationCheckBox">
             Save Application and get Quotes
           </button>
         </div>

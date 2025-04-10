@@ -28,6 +28,7 @@ const intermediaries = computed(() => intermediariesStore.getIntermediaries);
 const carriers = computed(() => carrierStore.getCarriers);
 const lineOfBusiness = computed(() => lobStore.getLobs);
 const checkDirectAppointment = ref(false);
+const confirmationCheckBox = ref(false)
 
 // Gets form data on submit and post
 const onSubmit = async () => {
@@ -299,11 +300,19 @@ const onSubmit = async () => {
           </div>
         </div>
       </div>
+      <!-- confirmation checkbox -->
+      <div class="form-check mb-3 d-flex justify-content-center">
+        <input class="form-check-input" type="checkbox" id="confirmationCheckBox" v-model="confirmationCheckBox" />
+        <label class="form-check-label mx-2" for="confirmationCheckBox">
+          I certify that I have reviewed all information provided in this application and confirm that it is complete,
+          accurate, and up to date.
+        </label>
+      </div>
 
       <Form @submit="onSubmit" :validation-schema="validationSchema">
         <!-- Submit button -->
         <div class="col text-center">
-          <button type="submit" class="btn btn-primary mt-2">
+          <button type="submit" class="btn btn-primary mt-2" :disabled="!confirmationCheckBox">
             Save Application and get Quotes
           </button>
         </div>
