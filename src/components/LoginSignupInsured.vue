@@ -49,7 +49,7 @@ const onSubmit = (loginValues) => {
 
     <!-- Display message if the user is not found -->
     <h6 v-if="notFoundInsuredUser" class="text-danger">
-      Email does not belong to any insured user
+      There is no Application associated to the email address provided.
     </h6>
 
     <Form @submit="onSubmit" :validation-schema="validationSchema">

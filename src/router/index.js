@@ -208,16 +208,20 @@ router.beforeEach(async (to) => {
     };
   }
 
+// in case if the insured user isInsured will be true and the will be redirected to insureddashboard with the application_uid assosiated
   if (
     authStore.authToken !== null &&
     !authStore.isApproved &&
     authStore.isInsured &&
     !waitingRoutes.includes(to.name) 
   ) {
-    //return { name: "insuredDashboard" };
-
-    return { name: 'insuredDashboard',
-      params: { uid: "app_2oFZsFkXRVXQ6v0KA0pZ73PIo9N" } }
+    if (to.name !== "insuredDashboard") {
+      const appUid = authStore?.user?.applicationUid;
+      return {
+        name: "insuredDashboard",
+        params: { uid: appUid },
+      };
+    }
   }
 
   // User has clicked on magic link and is pending
@@ -229,11 +233,6 @@ router.beforeEach(async (to) => {
     !waitingRoutes.includes(to.name) 
   ) {
     return { name: "pending" };
-  }
-   // Prevent infinite redirect for insured users
-   if (authStore.authToken !== null && !authStore.isApproved && authStore.isInsured) {
-    if (to.name === "insuredashboard" && to.params.uid === "app_2oFZsFkXRVXQ6v0KA0pZ73PIo9N") return;
-    return { name: "insuredashboard", params: { uid: "app_2oFZsFkXRVXQ6v0KA0pZ73PIo9N" } };
   }
 
   // user is in pending and is approved
