@@ -305,6 +305,9 @@ watch(
     paidBy.value = applicationData.value.brokerEmail;
     await insuredStore.getPaymentdata(route.params.uid);
     showPaymentAmount.value = true;
+    if(applicationData.dp_collected  == 1 ){
+      showPaymentAmount = false;
+    }
     if (
       applicationData?.value?.status !== "quoteAccepted" &&
       applicationData?.value?.status !== "created"
@@ -441,7 +444,7 @@ watch(
                     v-for="policy in policiesNonEndorsement"
                     :key="policy.uid"
                   >
-                    <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US")}}</td>
+                    <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" })}}</td>
                     <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
                   </tr>
                 </tbody>
@@ -474,7 +477,7 @@ watch(
                     <u>Insured</u> : {{ applicationData.insuredSignatureEmail }}
                     <br />
                     <u>Agent</u> :
-                    {{ applicationData.brokerSignatureEmail }}
+                    {{ applicationData.brokerEmail }}
                   </p>
                 </div>
                 <div
@@ -606,7 +609,7 @@ watch(
                             :key="payment_history?.uid"
                           >
                             <td>
-                              {{new Date(payment_history?.created_at).toLocaleDateString("en-US")}}
+                              {{new Date(payment_history?.created_at).toLocaleDateString("en-US", { timeZone: "UTC" })}}
                             </td>
                             <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
                                 v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>

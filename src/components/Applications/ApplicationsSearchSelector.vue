@@ -40,7 +40,7 @@ const props = defineProps({
   },
   onChange: {
     type: Function,
-    default: () => {},
+    default: () => { },
   },
   value: {
     type: String,
@@ -52,7 +52,7 @@ const props = defineProps({
   },
 });
 const searchText = ref("");
-const filteredOptions = ref([]);
+const filteredOptions = ref(props.array);
 const showDropdown = ref(false);
 let isProgrammaticChange = false;
 const { setValue } = useField(props.name);
@@ -60,7 +60,7 @@ const selectOption = (option) => {
   searchText.value = option[props.displayKey];
   showDropdown.value = false;
   setValue(option[props.emitKey]);
-  props.onChange();
+  props.onChange(option[props.emitKey]);
 };
 const filterOptions = () => {
   filteredOptions.value = props.array.filter((option) =>
@@ -98,9 +98,10 @@ const hideDropdown = () => {
   }
 };
 watch(
-  [() => props.value, () => props.array],
-  ([newValue, newArray]) => {
-    if (!isProgrammaticChange && newArray.length > 0) {
+  [() => props.value, () => props.array, () => props.loading],
+  ([newValue, newArray, isLoading]) => {
+    // Only update when data is loaded and array has items
+    if (!isProgrammaticChange && newArray.length > 0 && !isLoading) {
       const matchingOption = newArray.find(
         (option) => option[props.emitKey] === newValue
       );
@@ -125,6 +126,7 @@ watch(
       @focus="handleFocus"
       @blur="hideDropdown"
       @input="handleInputChange"
+      :disabled="loading"
     />
     <div v-if="loading" class="position-absolute top-50 end-0 translate-middle-y pe-3">
       <div class="spinner-border spinner-border-sm text-primary" role="status">
@@ -132,7 +134,7 @@ watch(
       </div>
     </div>
     <ul
-      v-show="showDropdown"
+      v-show="showDropdown && !loading"
       v-if="filteredOptions.length"
       class="dropdown-menu"
     >
@@ -167,15 +169,18 @@ watch(
   overflow-y: auto;
   width: 100%;
 }
+
 .dropdown-item {
   padding: 0.5rem;
   cursor: pointer;
   font-size: 12px;
 }
+
 .dropdown-item:hover {
   background: #f0f0f0;
   color: black;
 }
+
 .dropdown-menu[style*="display: block"] {
   display: block;
   opacity: 1;
