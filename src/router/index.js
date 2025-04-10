@@ -228,11 +228,6 @@ router.beforeEach(async (to) => {
     }
   }
 
-
-  // Restrict ADMIN role to only access "applicationcreate" view
-  if (authStore.userRole === "ADMIN" && to.name !== "applicationcreate") {
-    return { name: "applicationcreate" };
-  }
 });
 
 export default router;

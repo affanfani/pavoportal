@@ -12,8 +12,6 @@ const authToken = computed(() => authStore.getAuthToken);
 const accountExists = computed(() => authStore.getAccountExists);
 const isApproved = computed(() => authStore.getIsApproved);
 const isAdmin = computed(() => authStore.getIsAdmin);
-const userRole = computed(() => authStore.getUserRole);
-
 
 // get Username
 const userName = computed(() => authStore.getAuthUser.name);
@@ -84,7 +82,7 @@ const handleMakePayment = () => {
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
           <!-- Menu Links and options -->
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-            <li class="nav-item" v-if="userRole !== 'ADMIN'">
+            <li class="nav-item">
               <button
                 @click="handleGoToDashboard()"
                 class="nav-link active"
@@ -93,7 +91,7 @@ const handleMakePayment = () => {
                 Dashboard
               </button>
             </li>
-            <li class="nav-item" v-if="userRole !== 'ADMIN'">
+            <li class="nav-item">
               <button
                 @click="handleGoToApplications()"
                 class="nav-link active"
@@ -102,12 +100,12 @@ const handleMakePayment = () => {
                 Applications
               </button>
             </li>
-            <li v-if="userEmail && userEmail.includes('@pavoinsure.com') && userRole !== 'ADMIN'" class="nav-item">
+            <li v-if="userEmail && userEmail.includes('@pavoinsure.com')" class="nav-item">
               <button @click="handleGoToPayments()" class="nav-link active" aria-current="page">
                 Payments
               </button>
             </li>
-            <li class="nav-item" v-if="isAdmin && userRole !== 'ADMIN'">
+            <li class="nav-item" v-if="isAdmin">
               <button
                 @click="handleGoToUsers()"
                 class="nav-link active"
@@ -117,7 +115,7 @@ const handleMakePayment = () => {
               </button>
             </li>
 
-            <li class="nav-item" v-if="isAdmin  && userRole !== 'ADMIN'">
+            <li class="nav-item" v-if="isAdmin">
               <button
                 @click="handleGoToLedger()"
                 class="nav-link active"
@@ -142,12 +140,12 @@ const handleMakePayment = () => {
           <!-- Profile  -->
           <div class="d-flex">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-              <li v-if="userEmail && userEmail.includes('@pavoinsure.com') && userRole !== 'ADMIN'" class="nav-item">
+              <li v-if="userEmail && userEmail.includes('@pavoinsure.com')" class="nav-item">
                 <button @click="handleMakePayment" class="btn btn-outline-dark me-4 mb-2 mb-lg-0">
                   Make Payment
                 </button>
               </li>
-              <li class="nav-item" v-if="userRole !== 'ADMIN'">
+              <li class="nav-item">
                 <button @click="handleNewQuote" class="btn btn-info me-4">
                   Start New Quote
                 </button>

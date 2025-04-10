@@ -117,7 +117,7 @@ export const useAgencyStore = defineStore("agency", {
 
       try {
         const response = await axios.get(
-          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/admin/agencies`,
+          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/agencies`,
           {
             headers: { Authorization: `Bearer ${authToken}` },
           }

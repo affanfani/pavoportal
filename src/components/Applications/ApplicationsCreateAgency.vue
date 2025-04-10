@@ -40,8 +40,8 @@ const agentsForSelectedAgency = ref([]);
 
 // Validation schema
 const validationSchema = yup.object({
-    agencyUid: yup.string().required("Agency Name is required"),
-    agentEmail: yup.string().required("Agent Name is required"),
+    agencyInfo: yup.string().required("Agency Name is required"),
+    agentInfo: yup.string().required("Agent Name is required"),
 });
 
 // Open review and confirm
@@ -52,8 +52,12 @@ const openInsured = () => {
 
 // On submit handler
 const onSubmit = (formData) => {
-    console.log("Form submitted:", formData, );
-
+    const parsedAgencyInfo = JSON.parse(formData.agencyInfo);
+    formData.agencyInfo = {
+        agency_name: parsedAgencyInfo.agency_name,
+        agency_uid: parsedAgencyInfo.agency_uid,
+    };
+    formData.agentInfo = JSON.parse(formData.agentInfo);
     applicationStore.saveAgencydData(formData);
     openInsured();
    
@@ -68,13 +72,7 @@ const fetchAgentsForAgency = async () => {
   }
   const selectParse = JSON.parse(selectedAgency.value);
 
-  try {
-    // Llama a una función del store o API para obtener los agentes
-    agentsForSelectedAgency.value = await agencyStore.getAgentsByAgency(selectParse.agency_uid);
-  } catch (error) {
-    console.error("Error fetching agents:", error);
-    agentsForSelectedAgency.value = [];
-  }
+  agentsForSelectedAgency.value = selectParse.agents;
 };
 
 
@@ -94,9 +92,9 @@ const fetchAgentsForAgency = async () => {
                     <div class="form-floating mb-3">
                         <Field
                             as="select"
-                            name="agencyUid"
+                            name="agencyInfo"
                             class="form-control"
-                            id="agencyUid"
+                            id="agencyInfo"
                             v-model="selectedAgency"
                             @change="fetchAgentsForAgency"
                         >
@@ -104,16 +102,16 @@ const fetchAgentsForAgency = async () => {
                             <option
                                 v-for="agency in agencies"
                                 :key="agency.name"
-                                :value="JSON.stringify({ agency_uid: agency.agency_uid, name: agency.name })"
+                                :value="JSON.stringify({ agency_uid: agency.agency_uid, agency_name: agency.name, agents: agency.agents })"
                             >
                                 {{ agency.name }}
                             </option>
                         </Field>
-                        <label for="agencyUid">
+                        <label for="agencyInfo">
                             <i class="bi bi-building"></i> Agency Name
                         </label>
                         <i class="bi bi-caret-down-fill position-absolute" style="right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none;"></i>
-                        <ErrorMessage class="text-danger" name="agencyUid" />
+                        <ErrorMessage class="text-danger" name="agencyInfo" />
                     </div>
                 </div>
 
@@ -122,24 +120,24 @@ const fetchAgentsForAgency = async () => {
                     <div class="form-floating mb-3">
                         <Field
                             as="select"
-                            name="agentEmail"
+                            name="agentInfo"
                             class="form-control"
-                            id="agentEmail"
+                            id="agentInfo"
                         >
                             <option value="" disabled>Select Agent</option>
                             <option
                                 v-for="agent in agentsForSelectedAgency"
                                 :key="agent.name"
-                                :value="agent.email"
+                                :value="JSON.stringify({ agent_email: agent.email, agent_name: agent.name })"
                             >
                                 {{ agent.name }}
                             </option>
                         </Field>
-                        <label for="agentEmail">
+                        <label for="agentInfo">
                             <i class="bi bi-person"></i> Agent Name
                         </label>
                         <i class="bi bi-caret-down-fill position-absolute" style="right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none;"></i>
-                        <ErrorMessage class="text-danger" name="agentEmail" />
+                        <ErrorMessage class="text-danger" name="agentInfo" />
                     </div>
                 </div>
 

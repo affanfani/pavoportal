@@ -202,16 +202,18 @@ export const useApplicationStore = defineStore("application", {
           }
         )
         .then((res) => {
-          if (res.status === 200) {
+            if (res.status === 200) {
             this.applicationDetailsData = res.data;
             const toastStore = useToastStore();
             toastStore.showToastNotification(
               "Application Created",
               "Your application has been created successfully!"
             );
-          }
-        })
-        .catch((e) => {
+            // Reset applicationSchema to its original state
+            this.resetApplicationSchema();
+            }
+          })
+          .catch((e) => {
           this.checkSessionAndErrors(e);
         });
       // Stop the loader
@@ -541,7 +543,11 @@ export const useApplicationStore = defineStore("application", {
 
      // Saves agency data
      async saveAgencydData(agencyData) {
-      this.applicationSchema.insured = agencyData;
+      this.applicationSchema.agencyData = agencyData;
+    },
+
+    async saveCreatedBy(UserId){
+      this.applicationSchema.createdBy = UserId;
     },
 
     // Saves insured data

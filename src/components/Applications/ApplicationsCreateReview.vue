@@ -9,12 +9,15 @@ import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
+import { useAuthStore } from "@/stores/authStore";
 import * as yup from "yup";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
 const lobStore = useLineOfBusinessStore();
+const authStore = useAuthStore();
+
 
 // Get Current application & intermediaries data
 const currentApplication = computed(
@@ -47,7 +50,9 @@ const onSubmit = async () => {
   // Save latest data of policies
   applicationStore.savePolicyData(currentApplication.value.policies);
 
-  // Create application
+  applicationStore.saveCreatedBy(authStore.getAuthUser.userId);
+
+
   await applicationStore.createApplication();
 
   if (applicationResponseUid.value.length > 0) {
@@ -74,7 +79,7 @@ const onSubmit = async () => {
 
 
       <!-- Agency Information-->
-      <div class="card text-bg-light mb-4 cardPavo boxShadow">
+      <div class="card text-bg-light mb-4 cardPavo boxShadow" v-if="authStore.user.email === 'hello@pavoinsure.com'">
         <div class="card-header">Agency Information</div>
         <div class="card-body pb-4 striped-card">
           <div class="row">
@@ -83,8 +88,8 @@ const onSubmit = async () => {
               <div class="striped-row-title striped-row">
                 <h6 class="card-subtitle">Agency Name</h6>
               </div>
-              <div class="striped-row" v-if="currentApplication.insured.contact">
-                {{ currentApplication.insured.contact.name }}
+              <div class="striped-row" v-if="currentApplication.agencyData.agencyInfo">
+                {{ currentApplication.agencyData.agencyInfo.agency_name }}
               </div>
             </div>
 
@@ -93,8 +98,8 @@ const onSubmit = async () => {
               <div class="striped-row-title striped-row">
                 <h6 class="card-subtitle">Agent Name</h6>
               </div>
-              <div class="striped-row" v-if="currentApplication.insured.contact">
-                {{ currentApplication.insured.contact.email }}
+              <div class="striped-row" v-if="currentApplication.agencyData.agentInfo">
+                {{ currentApplication.agencyData.agentInfo.agent_name }}
               </div>
             </div>
 

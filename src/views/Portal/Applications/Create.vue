@@ -28,7 +28,7 @@ onBeforeMount(() => {
         <h5 class="card-header">Start New Application</h5>
         <div class="">
           <div class="accordion accordion-flush" id="accordionApplication">
-            <div class="accordion-item"  v-if="authStore.userRole === 'ADMIN'">
+            <div class="accordion-item"  v-if="authStore.user.email === 'hello@pavoinsure.com'">
               <h2 class="accordion-header">
                 <button
                   class="accordion-button"
