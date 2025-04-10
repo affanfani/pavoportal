@@ -8,7 +8,10 @@ export const useAgencyStore = defineStore("agency", {
   state: () => ({
     agencyExist: false,
     isLoadingCreate: false,
+    IsLoadingGetAgencies: false,
     logo_url: null,
+    agenciesData: {},
+    agentsData: {}, 
   }),
 
   actions: {
@@ -115,11 +118,62 @@ export const useAgencyStore = defineStore("agency", {
       }
     },
 
+    async getAgencies() {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const toastStore = useToastStore();
+      this.IsLoadingGetAgencies = true;
+
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/agencies`,
+          {
+            headers: { Authorization: `Bearer ${authToken}` },
+          }
+        );
+        if (response.status === 200) {
+          this.agenciesData = response.data;
+          this.IsLoadingGetAgencies = false;
+        }
+      } catch (error) {
+        toastStore.showToastNotification(
+          "Failed to get the agencies",
+          "Some unexpected error occured while getting the agencies",
+        );
+        this.IsLoadingGetAgencies = false;
+      }
+    },
+
+    async getAgentsByAgency(agencyUid) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const toastStore = useToastStore();
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/agencies/${agencyUid}/users`,
+          {
+            headers: { Authorization: `Bearer ${authToken}` },
+          }
+        );
+        if (response.status === 200) {
+          return response.data;
+        }
+      } catch (error) {
+        toastStore.showToastNotification(
+          "Failed to get the agents",
+          "Some unexpected error occured while getting the agents",
+        );
+      }
+    }
+
   },
 
   getters: {
     getAgencyExits(state) {
       return state.agencyExist;
+    },
+    getIsLoadingGetAgencies(state) {
+      return state.IsLoadingGetAgencies;
     },
     getIsLoadingCreate(state) {
       return state.isLoadingCreate;
@@ -127,5 +181,10 @@ export const useAgencyStore = defineStore("agency", {
     getLogoURL(state){
       return state.logo_url;
     },
+
+    getAgenciesData(state){
+      return state.agenciesData;
+    }
+
   },
 });
