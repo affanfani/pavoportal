@@ -5,16 +5,19 @@ import { useToastStore } from "@/stores/toastStore";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
 import { computed, onMounted, ref, nextTick } from "vue";
+import { useRoute } from "vue-router";
 import { Form, Field } from "vee-validate";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
 import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import signed_pfa from "@/assets/img/signed_pfa.png";
-
+import axios from "axios";
 const applicationStore = useApplicationStore();
 const lobStore = useLineOfBusinessStore();
 const fileUpload = useFileUploadStore();
 const toastStore = useToastStore();
+const route = useRoute();
+import { useAuthStore } from "@/stores/authStore";
 
 const quotePending = ref(false);
 const signatureRequest = ref(false);
@@ -110,22 +113,47 @@ const handleDownloadQuote = (url) => {
   window.open(url, "_blank");
 };
 
-const downloadEndorsementPFA = async (applicationUid, endorsementUid) => {
+const downloadEndorsementPFA = async (_unused, endorsementUid) => {
+  const applicationUid = route.params.uid;
+  if (!applicationUid) {
+    toastStore.showToastNotification("Error", "Application ID is missing from route. Please try again later.");
+    return;
+  }
+  if (!endorsementUid) {
+    toastStore.showToastNotification("Error", "Endorsement ID is missing. Please try again later.");
+    return;
+  }
   try {
-    const response = await fetch(`/applications/${applicationUid}/endorsements/${endorsementUid}/pfa`, {
-      headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`
+    const authStore = useAuthStore();
+    const authToken = authStore.getAuthToken;
+    const response = await axios.get(
+      `${import.meta.env.VITE_PAVO_API_URL}/api/v1/endorsements/applications/${applicationUid}/endorsements/${endorsementUid}/pfa`,
+      {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        },
+        responseType: 'blob'
       }
-    });
-    if (!response.ok) {
-      throw new Error('Failed to fetch PFA');
+    );
+
+    const blob = new Blob([response.data], { type: response.headers['content-type'] });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    // Optional: set filename from response headers or default
+    const contentDisposition = response.headers['content-disposition'];
+    let fileName = 'endorsement_pfa.pdf';
+    if (contentDisposition) {
+      const fileNameMatch = contentDisposition.match(/filename="?([^"]+)"?/);
+      if (fileNameMatch && fileNameMatch.length > 1) {
+        fileName = fileNameMatch[1];
+      }
     }
-    const data = await response.json();
-    if (data.pfa_url) {
-      window.open(data.pfa_url, '_blank');
-    } else {
-      toastStore.showToastNotification("Error", "PFA URL not found");
-    }
+    link.setAttribute('download', fileName);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
   } catch (error) {
     toastStore.showToastNotification("Error", "Unable to download PFA");
   }
