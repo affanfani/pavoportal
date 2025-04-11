@@ -51,6 +51,10 @@ const onSubmit = async () => {
     checkDirectAppointment.value = true;
     return;
   }
+
+  // Save the confirmation_date
+  currentApplication.value.confirmationDate = new Date().toISOString();
+
   // Save latest data of policies
   applicationStore.savePolicyData(currentApplication.value.policies);
 
@@ -310,8 +314,9 @@ const onSubmit = async () => {
       </div>
       <!-- confirmation checkbox -->
       <div class="form-check mb-3 d-flex justify-content-center">
-        <input class="form-check-input" type="checkbox" id="confirmationCheckBox" v-model="confirmationCheckBox" />
-        <label class="form-check-label mx-2" for="confirmationCheckBox">
+        <input class="form-check-input" type="checkbox" id="confirmationCheck" v-model="confirmationCheckBox"
+          required />
+        <label class="form-check-label mx-2" for="confirmationCheck">
           I certify that I have reviewed all information provided in this application and confirm that it is complete,
           accurate, and up to date.
         </label>
