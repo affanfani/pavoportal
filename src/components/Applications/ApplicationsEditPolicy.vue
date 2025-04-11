@@ -29,6 +29,7 @@ const intermediariesLoading = ref(true);
 
 // Fetch intermediaries and LOBs on component mount
 onMounted(() => {
+  carrierStore.fetchCarriers();
   intermediariesStore.fetchIntermediaries()
     .finally(() => {
       intermediariesLoading.value = false;
