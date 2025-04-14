@@ -273,6 +273,17 @@ const handleMakePayment = () => {
     makePayment.value = !makePayment.value; 
   }
 };
+
+const handleSetupAutoPay = () => {
+  showPaymentDetail.value = !showPaymentDetail.value;
+  if (makePayment.value) {
+    makePayment.value = false;
+  }
+  else {
+    setupAutoPay.value = !setupAutoPay.value;
+  }
+};
+
 watch(
   applicationData,
   async (newValue) => {
