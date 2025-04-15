@@ -17,7 +17,6 @@ export const useAuthStore = defineStore("auth", {
     isAdmin: false,
     isInsured:false,
     accountExists: false,
-    userRole: "",
     user: {
       name: "",
       email: "",
@@ -116,7 +115,6 @@ export const useAuthStore = defineStore("auth", {
     },
 
     async buildAuth(sessionData) {
-      this.userRole = sessionData.userRole;
       this.isAdmin = sessionData.isAdmin;
       this.isApproved = sessionData.isApproved;
       this.accountExists = sessionData.accountExists;
@@ -167,16 +165,9 @@ export const useAuthStore = defineStore("auth", {
     getAuthIsLoading(state) {
       return state.authIsLoading;
     },
-    getUserRole(state) {
-      return state.userRole;
-    },
     getInsuredUserExist(state) {
       return state.insuredUserExist;
     },
   },
 
-  // persist: {
-  //   storage: sessionStorage,
-  //   key: "pavoAuth",
-  // },
 });
