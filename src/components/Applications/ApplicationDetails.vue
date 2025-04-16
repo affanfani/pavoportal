@@ -581,7 +581,7 @@ watch(
           <div class="col-lg-3 d-flex" v-if="paymentHistoryLoading">
             <GenericLoader logoHeight="50vh" loadingText="Loading payment data..." />
           </div>
-          <div class="col-lg-3 d-flex"  v-else-if="showPaymentAmount">
+          <div class="col-lg-3 d-flex"  v-else-if="!showPaymentAmount">
               <PaymentAmountDue :handleMakePayment="handleMakePayment" :showPaymentSign="showPaymentSign"/>
           </div>
           
