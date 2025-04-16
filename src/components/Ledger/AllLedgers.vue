@@ -43,7 +43,8 @@ const allLedgers = computed(() => {
       status, 
       ...rest 
     }) => {
-      const dateObj = payment_date ? new Date(payment_date.split("T")[0]) : null;
+      const [year, month, day] = payment_date.split("T")[0].split("-");
+      const dateObj = new Date(Number(year), Number(month) - 1, Number(day));
 
       return {
         insuredName,
