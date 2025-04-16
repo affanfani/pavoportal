@@ -344,6 +344,37 @@ watch(
   },
   { immediate: true }
 );
+
+
+
+    const isEditingEmail = ref(false); 
+    const editedEmail = ref("");
+
+    const startEditingEmail = () => {
+      isEditingEmail.value = true;
+      editedEmail.value = applicationData.value.insured.contact.email;
+    };
+
+    const saveEmail = async () =>  {
+      if (editedEmail.value.trim() !== "") {
+        const applicationDataUpdated = applicationData.value;
+        applicationDataUpdated.insured.contact.email = editedEmail.value.trim();
+        await applicationStore.updateApplicationInsuredInfo(applicationDataUpdated);
+      }
+      isEditingEmail.value = false;
+    };
+
+    const cancelEditingEmail = () => {
+      isEditingEmail.value = false; 
+      editedEmail.value = applicationData.value.insured.contact.email; 
+
+    };
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isEditingEmail.value) {
+        cancelEditingEmail();
+      }
+    });
 </script>
 
 <template>
@@ -401,7 +432,32 @@ watch(
                 <br /><br />
               </p>
               <p>
-                {{ applicationData.insured.contact.email }}
+                <span v-if="!isEditingEmail">
+                  {{ applicationData.insured.contact.email }}
+                  <i 
+                    class="bi bi-pencil text-primary ms-2 hover-effect pointer"
+                    @click="startEditingEmail"
+                    title="Edit Email"
+                  ></i>
+                </span>
+                <span v-else>
+                  <input 
+                    type="email" 
+                    v-model="editedEmail" 
+                    class="form-control d-inline w-auto" 
+                    @keyup.enter="saveEmail"
+                  />
+                  <i 
+                    class="bi bi-check text-success ms-2 hover-effect pointer icon-large"
+                    @click="saveEmail"
+                    title="Save Email"
+                  ></i>
+                  <i 
+                    class="bi bi-x text-danger ms-2 hover-effect pointer icon-large"
+                    @click="cancelEditingEmail"
+                    title="Cancel"
+                  ></i>
+                </span>
               </p>
             </div>
           </div>
@@ -717,5 +773,9 @@ table thead th {
 .card-table table thead th {
   color: black !important;
   font-weight: 700;
+}
+
+.icon-large {
+  font-size: 1.5rem;
 }
 </style>
