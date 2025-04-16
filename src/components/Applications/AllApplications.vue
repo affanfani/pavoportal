@@ -46,10 +46,13 @@ const limit = ref(25);
 const handleIncreaseLimit = () => {
   // Value increase by 25
   limit.value = limit.value + 25;
-
+  
   // If limit is equal to all applications length - 25 then get more applications
   if (limit.value == allApplications.value.length - 25) {
-    applicationStore.getApplications(allApplications.value.length);
+    loading.value = true;
+    applicationStore.getApplications(allApplications.value.length).finally(() => {
+      loading.value = false;
+    });
   }
 };
 

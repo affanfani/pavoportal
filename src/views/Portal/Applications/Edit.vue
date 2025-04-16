@@ -17,14 +17,20 @@ const isLoading = computed(() => applicationStore.getIsLoadingApplication);
 
 // Before Mount
 onBeforeMount(async () => {
-  // reset the application store
-  applicationStore.resetApplicationSchema();
+  try {
+    // reset the application store
+    applicationStore.resetApplicationSchema();
 
-  // get uid from param
-  await applicationStore.getApplication(route.params.uid);
+    // get uid from param
+    await applicationStore.getApplication(route.params.uid);
 
-  // Build edit Data
-  applicationStore.buildSubmitData();
+    // Build edit Data
+    if (applicationStore.getApplicationDetailsData) {
+      applicationStore.buildSubmitData();
+    }
+  } catch (error) {
+    console.error("Error loading application data:", error);
+  }
 });
 </script>
 

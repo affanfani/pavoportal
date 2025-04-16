@@ -31,6 +31,8 @@ import siuprem from "@/assets/img/siuprem.png";
 import firstlink from "@/assets/img/firstlink.png";
 import signed_pfa from "@/assets/img/signed_pfa.png";
 
+import GenericLoader from "../Loaders/GenericLoader.vue";
+
 // Loading Stores
 const authStore = useAuthStore();
 const applicationStore = useApplicationStore();
@@ -96,65 +98,68 @@ const warningText = computed(() => ({
 }));
 
 onMounted(async () => {
+  // Start loading LOBs independently (no need to await)
   lobStore.fetchLobs();
-  await insuredStore.getPaymentHistory(route.params.uid);
-  paymentHistory.value = insuredStore.getPaymentHistoryData;
-  if (route.params.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
-    paymentHistory.value.push({
-      created_at: new Date("11/04/2024"),
-      payment_type: "down_payment",
-      payment_amount: 11750.59,
-      status: "Declined"
-    });
-  }
   
-  if (route.params.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
-    paymentHistory.value.push({
-      created_at: new Date("11/07/2024"),
-      payment_type: "down_payment",
-      payment_amount: 2777.18,
-      status: "Refunded"
-    });
-  }
+  // Create refs to track loading states
+  const paymentHistoryLoading = ref(true);
+  const ipLoading = ref(true);
+  
+  // Load payment history
+  const paymentHistoryPromise = insuredStore.getPaymentHistory(route.params.uid)
+    .then(() => {
+      paymentHistory.value = insuredStore.getPaymentHistoryData;
+      
+      // Add extra payment data if needed
+      if (route.params.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
+        paymentHistory.value.push({
+          created_at: new Date("11/04/2024"),
+          payment_type: "Down Payment",
+          payment_amount: 11750.59,
+          status: "Declined"
+        });
+      }
+      
+      if (route.params.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
+        paymentHistory.value.push({
+          created_at: new Date("11/07/2024"),
+          payment_type: "Down Payment",
+          payment_amount: 2777.18,
+          status: "Refunded"
+        });
+      }
 
-  if (route.params.uid === 'app_2v5pU9FWNZJ54Jb5RoCCY8IIjFz') {
-    paymentHistory.value.push({
-      created_at: new Date("04/02/2025"),
-      payment_type: "down_payment",
-      payment_amount: 525.00,
-      status: "Declined"
+      if (route.params.uid === 'app_2sj5cE1dWbHRphNXkpAyeHKwNaw') {
+        paymentHistory.value.push({
+          created_at: new Date("03/12/2025"),
+          payment_type: "Monthly Payment",
+          payment_amount: 61.85,
+          status: "Declined"
+        });
+        paymentHistory.value.push({
+          created_at: new Date("03/19/2025"),
+          payment_type: "Monthly Payment",
+          payment_amount: 61.85,
+          status: "Declined"
+        });
+      }
+      console.log("Payment History:", paymentHistory.value);
+    })
+    .finally(() => {
+      paymentHistoryLoading.value = false;
     });
-    paymentHistory.value.push({
-      created_at: new Date("04/02/2025"),
-      payment_type: "down_payment",
-      payment_amount: 525.00,
-      status: "Declined"
+  
+  // Get IP address in parallel
+  const ipPromise = getUserIP()
+    .then(ip => {
+      console.log("User IP:", ip);
+    })
+    .finally(() => {
+      ipLoading.value = false;
     });
-    paymentHistory.value.push({
-      created_at: new Date("04/03/2025"),
-      payment_type: "down_payment",
-      payment_amount: 525.00,
-      status: "Declined"
-    });
-  }
-
-  if (route.params.uid === 'app_2sj5cE1dWbHRphNXkpAyeHKwNaw') {
-    paymentHistory.value.push({
-      created_at: new Date("03/12/2025"),
-      payment_type: "Monthly Payment",
-      payment_amount: 61.85,
-      status: "Declined"
-    });
-    paymentHistory.value.push({
-      created_at: new Date("03/19/2025"),
-      payment_type: "Monthly Payment",
-      payment_amount: 61.85,
-      status: "Declined"
-    });
-  }
-  console.log("Payment History:", paymentHistory.value);
-  const ip = await getUserIP();
-  console.log("User IP:", ip);
+    
+  // Wait for both operations to complete
+  await Promise.all([paymentHistoryPromise, ipPromise]);
 });
 
 // Handle Edit Application
@@ -290,6 +295,9 @@ watch(
     paidBy.value = applicationData.value.brokerEmail;
     await insuredStore.getPaymentdata(route.params.uid);
     showPaymentAmount.value = true;
+    if(applicationData.dp_collected  == 1 ){
+      showPaymentAmount = false;
+    }
     if (
       applicationData?.value?.status !== "quoteAccepted" &&
       applicationData?.value?.status !== "created"
@@ -344,6 +352,37 @@ watch(
   },
   { immediate: true }
 );
+
+
+
+    const isEditingEmail = ref(false); 
+    const editedEmail = ref("");
+
+    const startEditingEmail = () => {
+      isEditingEmail.value = true;
+      editedEmail.value = applicationData.value.insured.contact.email;
+    };
+
+    const saveEmail = async () =>  {
+      if (editedEmail.value.trim() !== "") {
+        const applicationDataUpdated = applicationData.value;
+        applicationDataUpdated.insured.contact.email = editedEmail.value.trim();
+        await applicationStore.updateApplicationInsuredInfo(applicationDataUpdated);
+      }
+      isEditingEmail.value = false;
+    };
+
+    const cancelEditingEmail = () => {
+      isEditingEmail.value = false; 
+      editedEmail.value = applicationData.value.insured.contact.email; 
+
+    };
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isEditingEmail.value) {
+        cancelEditingEmail();
+      }
+    });
 </script>
 
 <template>
@@ -401,7 +440,32 @@ watch(
                 <br /><br />
               </p>
               <p>
-                {{ applicationData.insured.contact.email }}
+                <span v-if="!isEditingEmail">
+                  {{ applicationData.insured.contact.email }}
+                  <i 
+                    class="bi bi-pencil text-primary ms-2 hover-effect pointer"
+                    @click="startEditingEmail"
+                    title="Edit Email"
+                  ></i>
+                </span>
+                <span v-else>
+                  <input 
+                    type="email" 
+                    v-model="editedEmail" 
+                    class="form-control d-inline w-auto" 
+                    @keyup.enter="saveEmail"
+                  />
+                  <i 
+                    class="bi bi-check text-success ms-2 hover-effect pointer icon-large"
+                    @click="saveEmail"
+                    title="Save Email"
+                  ></i>
+                  <i 
+                    class="bi bi-x text-danger ms-2 hover-effect pointer icon-large"
+                    @click="cancelEditingEmail"
+                    title="Cancel"
+                  ></i>
+                </span>
               </p>
             </div>
           </div>
@@ -459,7 +523,7 @@ watch(
                     <u>Insured</u> : {{ applicationData.insuredSignatureEmail }}
                     <br />
                     <u>Agent</u> :
-                    {{ applicationData.brokerSignatureEmail }}
+                    {{ applicationData.brokerEmail }}
                   </p>
                 </div>
                 <div
@@ -525,9 +589,11 @@ watch(
         <!-- Public URL link to Payment Application -->
 
         <div class="row">
-
-          <div class="col-lg-3 d-flex" v-if="showPaymentAmount">
-              <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
+          <div class="col-lg-3 d-flex" v-if="paymentHistoryLoading">
+            <GenericLoader logoHeight="50vh" loadingText="Loading payment data..." />
+          </div>
+          <div class="col-lg-3 d-flex"  v-else-if="showPaymentAmount">
+              <PaymentAmountDue :handleMakePayment="handleMakePayment" :showPaymentSign="showPaymentSign"/>
           </div>
           
           <div 
@@ -717,5 +783,9 @@ table thead th {
 .card-table table thead th {
   color: black !important;
   font-weight: 700;
+}
+
+.icon-large {
+  font-size: 1.5rem;
 }
 </style>

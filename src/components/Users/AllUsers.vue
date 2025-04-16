@@ -2,7 +2,9 @@
 import UsersCreate from "@/components/Users/UsersCreate.vue";
 import { useUserStore } from "@/stores/userStore";
 import { useAuthStore } from "@/stores/authStore";
-import { computed, onBeforeMount } from "vue";
+import { computed, onBeforeMount, ref } from "vue";
+
+const loading = ref(true);
 
 // Loading Stores
 const userStore = useUserStore();
@@ -23,16 +25,23 @@ const handleUpdateUser = (user) => {
 
 // When loading component Run :
 onBeforeMount(async () => {
-  userStore.getUsers();
+  try {
+    await userStore.getUsers();
+  } finally {
+    loading.value = false;
+  }
 });
 </script>
 
 <template>
   <div class="card my-5 boxShadow cardPavo">
     <h5 class="card-header">Users</h5>
-    <div class="card-body" v-if="users">
+    <div class="card-body">
       <div><UsersCreate /></div>
-      <table class="table table-striped">
+      <div v-if="loading">
+        <GenericLoader logoHeight="50vh" loadingText="Getting User Data..." />
+      </div>
+      <table class="table table-striped" v-else-if="users && users.length > 0">
         <thead>
           <tr>
             <th scope="col">User</th>
@@ -72,6 +81,9 @@ onBeforeMount(async () => {
           </tr>
         </tbody>
       </table>
+      <div v-else class="text-center mt-4">
+        <p>No users found.</p>
+      </div>
     </div>
   </div>
 </template>

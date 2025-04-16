@@ -9,11 +9,13 @@ export const useAuthStore = defineStore("auth", {
     // Magiclink and login
     magicLinkSent: false,
     emailLogin: null,
+    insuredUserExist:true,
 
     // auth Session
     authToken: null,
     isApproved: false,
     isAdmin: false,
+    isInsured:false,
     accountExists: false,
     user: {
       name: "",
@@ -45,6 +47,27 @@ export const useAuthStore = defineStore("auth", {
         });
       return true;
     },
+
+
+      // send Magic Link
+      async sendMagicLinkInsured(userEmail) {
+        // check if it has refer
+        await axios
+          .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/auth/login/insured", {
+            email: userEmail,
+          })
+          .then((res) => {
+            if (res.status === 200) {
+              this.emailLogin = userEmail;
+              this.magicLinkSent = true;
+            }
+          })
+          .catch((e) => {
+            this.insuredUserExist=false;
+            console.log(e);
+          });
+        return true;
+      },
 
     // Resend Magic Link
     async resendMagicLink() {
@@ -95,6 +118,7 @@ export const useAuthStore = defineStore("auth", {
       this.isAdmin = sessionData.isAdmin;
       this.isApproved = sessionData.isApproved;
       this.accountExists = sessionData.accountExists;
+      this.isInsured=sessionData.isInsured;
       this.user = sessionData.user;
     },
 
@@ -103,7 +127,16 @@ export const useAuthStore = defineStore("auth", {
       const sessionStore = useSessionStore();
       sessionStore.$reset();
       this.$reset();
-      router.push({ name: "login" });
+
+      const currentPath = window.location.pathname;
+
+      if (currentPath.includes("/login/insured")) {
+        router.push({ name: "loginInsured" });
+      } else if (currentPath.includes("/login")) {
+        router.push({ name: "login" });
+      } else {
+        router.push({ name: "login" }); // Default fallback
+      }
     },
   },
 
@@ -132,10 +165,9 @@ export const useAuthStore = defineStore("auth", {
     getAuthIsLoading(state) {
       return state.authIsLoading;
     },
+    getInsuredUserExist(state) {
+      return state.insuredUserExist;
+    },
   },
 
-  // persist: {
-  //   storage: sessionStorage,
-  //   key: "pavoAuth",
-  // },
 });

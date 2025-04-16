@@ -293,7 +293,7 @@ watch(
     <!-- Payment Details & Payment History -->
     <div class="row">
       <!-- Payment Details section -->
-      <div class="col-lg-4 flex">
+      <div class="col-lg-4 flex" v-if="!paymentData.dp_collected">
         <div class="card mt-4 mb-2 boxShadow cardPavo">
           <h5 class="card-header">
             <div class="float-start mt-1">Amount Due</div>
@@ -562,9 +562,8 @@ watch(
 
     </div>
 
-    <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay"
-      :usePaymentLoader="true" :paidBy="paidBy" />
-    <PaymentSign v-if="showPaymentSign" />
+    <PaymentDetail v-if="showPaymentDetail"  :makePayment="makePayment" :setupAutoPay="setupAutoPay" :usePaymentLoader="true" :paidBy="paidBy"/>
+    <PaymentSign v-if="paymentData.dp_collected && paymentData.status === 'quoteAccepted'"></PaymentSign>
 
   </div>
 </template>

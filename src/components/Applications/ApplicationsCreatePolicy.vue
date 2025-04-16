@@ -23,11 +23,21 @@ const intermediariesStore = useIntermediaryStore();
 const carrierStore = useCarrierStore()
 const lobStore = useLineOfBusinessStore();
 
-// Fetch intermediaries and LOBs on component mount
+const lobsLoading = ref(true);
+const intermediariesLoading = ref(true);
+
+// Fetch intermediariesm and LOBs on component mount
 onBeforeMount(() => {
-  intermediariesStore.fetchIntermediaries();
   carrierStore.fetchCarriers()
-  lobStore.fetchLobs();
+  intermediariesStore.fetchIntermediaries()
+    .finally(() => {
+      intermediariesLoading.value = false;
+    });
+    
+  lobStore.fetchLobs()
+    .finally(() => {
+      lobsLoading.value = false;
+    });
 });
 
 // Get intermediaries data
@@ -322,6 +332,13 @@ function onSubmit(formData) {
   }
 }
 
+function handleFocus(event, idx) {
+  if (event.target.value === '0' || event.target.value === 0) {
+    event.target.value = '';
+    this.$set(this.mepValues, idx, '');
+  }
+}
+
 const carrierName = ref([]);
 watch(() => carrierName, (newName) => {
   if (newName) {
@@ -598,9 +615,17 @@ const handleDateInput = (event, idx) => {
                 </div>
 
                 <div class="col-lg-4">
-                  <ApplicationsSearchSelector :idx="idx" :array="sortLOBs(lineOfBusiness)" :label="`Coverage Type`"
-                    :name="`policies[${idx}].lobUid`" :filterKey="'lobName'" :displayKey="'lobName'" :emitKey="'lobUid'"
-                    :placeholder="'Search LOBs'" />
+                  <ApplicationsSearchSelector
+                    :idx="idx"
+                    :array="sortLOBs(lineOfBusiness)"
+                    :label="`Coverage Type`"
+                    :name="`policies[${idx}].lobUid`"
+                    :filterKey="'lobName'"
+                    :displayKey="'lobName'"
+                    :emitKey="'lobUid'"
+                    :placeholder="'Search LOBs'"
+                    :loading="lobsLoading"
+                  />
                 </div>
 
                 <!-- Policy Effective Date -->
@@ -841,7 +866,7 @@ const handleDateInput = (event, idx) => {
                     <div class="form-floating">
                       <Field type="number" :name="`policies[${idx}].minimumEarnedPercent`"
                         :id="`minimumEarnedPercent_${idx}`" class="form-control" v-model="mepValues[idx]"
-                        @blur="handleEmptyInput(idx)" placeholder />
+                        @blur="handleEmptyInput(idx)" @focus="handleFocus($event, idx)" placeholder />
                       <label :for="`minimumEarnedPercent_${idx}`">Minimum Earned Premium</label>
                     </div>
                     <span class="input-group-text">%</span>

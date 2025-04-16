@@ -16,6 +16,10 @@ const fileTypeSelected = ref(null);
 const showDeleteModal = ref(false);
 const showEditModal = ref(false);
 
+const fileUploadLoading = ref(false);
+const fileDeleteLoading = ref(false);
+const fileUpdateLoading = ref(false);
+
 // Function to handle file drop
 const handleFileDrop = (event) => {
   event.preventDefault();
@@ -37,16 +41,26 @@ const triggerFileInput = () => {
 // Add file to the list
 const addFile = async (file) => {
   if (file) {
-    await applicationStore.saveFile(props.appUid, "Signed PFA", file);
-    await applicationStore.getFiles(props.appUid);
+    try {
+      fileUploadLoading.value = true;
+      await applicationStore.saveFile(props.appUid, "Signed PFA", file);
+      await applicationStore.getFiles(props.appUid);
+    } finally {
+      fileUploadLoading.value = false;
+    }
   }
 };
 
 const confirmDelete = async () => {
   showDeleteModal.value = false;
   if (fileSelected.value) {
-    await applicationStore.deleteFile(fileSelected.value);
-    await applicationStore.getFiles(props.appUid);
+    try {
+      fileDeleteLoading.value = true;
+      await applicationStore.deleteFile(fileSelected.value);
+      await applicationStore.getFiles(props.appUid);
+    } finally {
+      fileDeleteLoading.value = false;
+    }
   }
 };
 
@@ -59,13 +73,19 @@ const editFile = async (fileID, fileType) => {
 const confirmEdit = async () => {
   showEditModal.value = false;
   if (fileSelected.value) {
-    await applicationStore.updateFileType(
-      fileSelected.value,
-      fileTypeSelected.value
-    );
-    await applicationStore.getFiles(props.appUid);
+    try {
+      fileUpdateLoading.value = true;
+      await applicationStore.updateFileType(
+        fileSelected.value,
+        fileTypeSelected.value
+      );
+      await applicationStore.getFiles(props.appUid);
+    } finally {
+      fileUpdateLoading.value = false;
+    }
   }
 };
+
 // Remove file from the list
 const deleteFile = async (fileID) => {
   fileSelected.value = fileID;
@@ -90,7 +110,11 @@ const viewFile = (fileUrl) => {
           <div class="card my-2 flex-fill">
             <div class="card-body">
               <h5 class="card-title subTitle">Upload File(s).</h5>
+              <div v-if="fileUploadLoading">
+                <GenericLoader logoHeight="30vh" loadingText="Uploading file..." />
+              </div>
               <div
+                v-else
                 class="text-center py-5 px-4"
                 style="border: 2px dashed #6c757d"
                 @dragover.prevent

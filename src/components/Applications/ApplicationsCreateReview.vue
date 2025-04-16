@@ -10,6 +10,7 @@ import { useIntermediaryStore } from "@/stores/intermediariesStore";
 import { useCarrierStore } from "../../stores/carrierStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
+import { useAuthStore } from "@/stores/authStore";
 import * as yup from "yup";
 
 // Loading Stores
@@ -17,6 +18,8 @@ const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
 const carrierStore = useCarrierStore();
 const lobStore = useLineOfBusinessStore();
+const authStore = useAuthStore();
+
 
 // Get Current application & intermediaries data
 const currentApplication = computed(
@@ -34,6 +37,7 @@ const carriers = computed(
   () => carrierStore.getCarriers
 );
 const checkDirectAppointment = ref(false);
+const confirmationCheckBox = ref(false);
 
 // Get Response application data and Uid
 const applicationResponseUid = computed(
@@ -50,10 +54,18 @@ const onSubmit = async () => {
     checkDirectAppointment.value = true;
     return;
   }
+
+  // Save the confirmation_date
+  currentApplication.value.confirmationDate = new Date().toISOString();
+
   // Save latest data of policies
   applicationStore.savePolicyData(currentApplication.value.policies);
 
-  // Create application
+  if (authStore.user.email === 'hello@pavoinsure.com'){
+    applicationStore.saveCreatedBy(authStore.getAuthUser.userId);
+  }
+
+
   await applicationStore.createApplication();
 
   if (applicationResponseUid.value.length > 0) {
@@ -77,6 +89,38 @@ const onSubmit = async () => {
 
     <!-- Policy and insured information -->
     <div v-else>
+
+
+      <!-- Agency Information-->
+      <div class="card text-bg-light mb-4 cardPavo boxShadow" v-if="authStore.user.email === 'hello@pavoinsure.com'">
+        <div class="card-header">Agency Information</div>
+        <div class="card-body pb-4 striped-card">
+          <div class="row">
+            <!-- Insured Name -->
+            <div class="col-sm-6 col-lg-4 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Agency Name</h6>
+              </div>
+              <div class="striped-row" v-if="currentApplication.agencyData.agencyInfo">
+                {{ currentApplication.agencyData.agencyInfo.agency_name }}
+              </div>
+            </div>
+
+            <!-- Insured Email -->
+            <div class="col-sm-6 col-lg-4 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Agent Name</h6>
+              </div>
+              <div class="striped-row" v-if="currentApplication.agencyData.agentInfo">
+                {{ currentApplication.agencyData.agentInfo.agent_name }}
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+
       <!-- Insured Info -->
       <div class="card text-bg-light mb-4 cardPavo boxShadow">
         <div class="card-header">Insured Information</div>
@@ -307,11 +351,20 @@ const onSubmit = async () => {
           </div>
         </div>
       </div>
+      <!-- confirmation checkbox -->
+      <div class="form-check mb-3 d-flex justify-content-center">
+        <input class="form-check-input" type="checkbox" id="confirmationCheck" v-model="confirmationCheckBox"
+          required />
+        <label class="form-check-label mx-2" for="confirmationCheck">
+          I certify that I have reviewed all information provided in this application and confirm that it is complete,
+          accurate, and up to date.
+        </label>
+      </div>
 
       <Form @submit="onSubmit" :validation-schema="validationSchema">
         <!-- Submit button -->
         <div class="col text-center">
-          <button type="submit" class="btn btn-primary mt-2">
+          <button type="submit" class="btn btn-primary mt-2" :disabled="!confirmationCheckBox">
             Save Application and get Quotes
           </button>
         </div>

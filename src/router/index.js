@@ -4,6 +4,7 @@ import { useSessionStore } from "@/stores/sessionStore";
 
 // Open Views
 import LoginView from "@/views/Login.vue";
+import LoginViewInsuredUsers from  "@/views/LoginInsured.vue"
 import PendingView from "@/views/Pending/index.vue";
 import AgencyCreateView from "@/views/Pending/AgencyCreate.vue";
 
@@ -50,6 +51,11 @@ const router = createRouter({
       path: "/login",
       name: "login",
       component: LoginView,
+    },
+    {
+      path: "/login/insured",
+      name: "loginInsured",
+      component: LoginViewInsuredUsers,
     },
     {
       path: "/login/partner/:partner",
@@ -178,7 +184,7 @@ router.beforeEach(async (to) => {
   }
 
   // Open routes
-  var openRoutes = ["login", "authMagicLink", "loginPartner", "payments", "insuredDashboard", "paymentDashboard"];
+  var openRoutes = ["login","loginInsured", "authMagicLink", "loginPartner", "payments", "paymentDashboard"];
   var waitingRoutes = ["pending", "agencycreate"];
 
   // check if has referral "partner" and store it
@@ -202,12 +208,29 @@ router.beforeEach(async (to) => {
     };
   }
 
+// in case if the insured user isInsured will be true and the will be redirected to insureddashboard with the application_uid assosiated
+  if (
+    authStore.authToken !== null &&
+    !authStore.isApproved &&
+    authStore.isInsured &&
+    !waitingRoutes.includes(to.name) 
+  ) {
+    if (to.name !== "insuredDashboard") {
+      const appUid = authStore?.user?.applicationUid;
+      return {
+        name: "insuredDashboard",
+        params: { uid: appUid },
+      };
+    }
+  }
+
   // User has clicked on magic link and is pending
   // or if not yet approved
   if (
     authStore.authToken !== null &&
     !authStore.isApproved &&
-    !waitingRoutes.includes(to.name)
+    !authStore.isInsured &&
+    !waitingRoutes.includes(to.name) 
   ) {
     return { name: "pending" };
   }
