@@ -70,8 +70,17 @@ const onSubmit = async () => {
   <div>
     <!-- if no policy or insured information has been completed -->
     <div v-if="
-      !currentApplication.insured.contact ||
-      currentApplication.policies.length == 0
+    authStore.user.email === 'hello@pavoinsure.com' &&
+    (!currentApplication.agencyData || 
+    !currentApplication.insured.contact || 
+    currentApplication.policies.length == 0)
+    ">
+      Please complete Agency, Insured and Policy Information
+    </div>
+    <div v-else-if="
+    authStore.user.email !== 'hello@pavoinsure.com' &&
+    (!currentApplication.insured.contact || 
+    currentApplication.policies.length == 0)
     ">
       Please complete Insured and Policy Information
     </div>
