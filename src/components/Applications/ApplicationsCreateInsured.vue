@@ -62,6 +62,32 @@ const formattedPhoneNumber = computed({
   },
 });
 
+const handlePhonePaste = (event) => {
+  event.preventDefault();
+
+  const pastedText = event.clipboardData.getData("text");
+  const digitsOnly = pastedText.replace(/\D/g, "").slice(0, 10);
+
+  // Format the number
+  let formatted = digitsOnly;
+  if (digitsOnly.length === 10) {
+    const areaCode = digitsOnly.slice(0, 3);
+    const firstPart = digitsOnly.slice(3, 6);
+    const secondPart = digitsOnly.slice(6, 10);
+    formatted = `(${areaCode}) ${firstPart} ${secondPart}`;
+  }
+
+  // Update the input UI
+  rawPhoneNumber.value = digitsOnly;
+
+  // Inject the formatted value into the actual field
+  const input = event.target;
+  input.value = formatted;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+};
+
+
+
 // Open policyInfo on submit
 const openPolicyInfo = () => {
   var policyInfoBtn = document.getElementById("policyInfoBtn");
@@ -138,6 +164,7 @@ onMounted(async () => {
                 v-bind="field"
                 maxlength="10"
                 @input="formattedPhoneNumber = $event.target.value"
+                @paste="handlePhonePaste"
                 :value="
                   currentApplication.insured.contact
                     ? currentApplication.insured.contact.phone
