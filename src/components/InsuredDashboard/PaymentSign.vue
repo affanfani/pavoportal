@@ -113,6 +113,12 @@ const onSubmit = async (formData) => {
       return;
     }
 
+    await applicationStore.updateStatus(
+      route.params.uid,
+      'pendingApproval'
+    );
+
+
     signatureProcessed.value = true;
   }
   
