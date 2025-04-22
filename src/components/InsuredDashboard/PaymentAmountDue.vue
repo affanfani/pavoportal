@@ -10,6 +10,10 @@ const props = defineProps({
         type: Function,
         default: () => {},
     },
+    handleSetupAutoPay: {
+        type: Function,
+        default: () => {},
+    },
     showPaymentSign:{
         type: boolean,
         default: false

@@ -277,11 +277,12 @@ const handleSendQuotes = async (formData) => {
           v-model="selectedDownPaymentType" class=" custom-checkbox" />
           <p class="mb-0">Down Payment has been collected</p>
         </div>
-        <p style="color: red;">
-          By proceeding, I certify that I have reviewed all information provided in this finance agreement,
-          and confirm that it is complete, accurate, and up to date. I acknowledge that I am solely
-          responsible for the accuracy of the information submitted, and I agree to the
-          <a style="color: red; font-weight: 800; text-decoration: none;" href="https://www.pavoinsure.com/terms">Terms of Service</a> of Pavo Insurance Solutions
+        <p>
+          By proceeding, I certify that I have reviewed all information provided
+          in this finance agreement, and confirm that it is complete, accurate,
+          and up to date. I acknowledge that I am solely responsible for the
+          accuracy of the information submitted, and I agree to the
+          <a style="font-weight: 800; text-decoration: none;" href="https://www.pavoinsure.com/terms">Terms of Service</a> of Pavo Insurance Solutions
         </p>
         <button @click="handleChangeQuote()" type="button" class="btn btn-secondary me-5">
           Cancel

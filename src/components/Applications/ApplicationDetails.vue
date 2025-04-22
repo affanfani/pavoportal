@@ -278,6 +278,17 @@ const handleMakePayment = () => {
     makePayment.value = !makePayment.value; 
   }
 };
+
+const handleSetupAutoPay = () => {
+  showPaymentDetail.value = !showPaymentDetail.value;
+  if (makePayment.value) {
+    makePayment.value = false;
+  }
+  else {
+    setupAutoPay.value = !setupAutoPay.value;
+  }
+};
+
 watch(
   applicationData,
   async (newValue) => {
@@ -582,7 +593,7 @@ watch(
             <GenericLoader logoHeight="50vh" loadingText="Loading payment data..." />
           </div>
           <div class="col-lg-3 d-flex"  v-else-if="!showPaymentAmount">
-              <PaymentAmountDue :handleMakePayment="handleMakePayment" :showPaymentSign="showPaymentSign"/>
+              <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
           </div>
           
           <div 
