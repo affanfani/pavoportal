@@ -20,6 +20,19 @@ const fileUploadLoading = ref(false);
 const fileDeleteLoading = ref(false);
 const fileUpdateLoading = ref(false);
 
+// File type options - same as in admin-dashboard
+const fileTypeOptions = [
+  'Signed PFA',
+  'Dec Page / Invoice',
+  'Policy',
+  'Broker communication',
+  'Insured communication',
+  'Finance company communication',
+  'Payment',
+  'Cancellation',
+  'Other'
+];
+
 // Function to handle file drop
 const handleFileDrop = (event) => {
   event.preventDefault();
@@ -160,26 +173,24 @@ const viewFile = (fileUrl) => {
                         {{ new Date(file.createdAt).toLocaleDateString("en-US", { timeZone: "UTC" }) }}
                       </td>
                       <td style="width: 20%; white-space: nowrap">
+                        <!-- Show dropdown only if file has an ID, otherwise just show text -->
                         <select
+                          v-if="file.id"
                           class="form-select form-select-sm"
                           @change="editFile(file.id, $event.target.value)"
                           style="white-space: nowrap; width: 100%"
                         >
                           <option
-                            value="Signed PFA"
-                            :selected="file.type === 'Signed PFA'"
+                            v-for="(option, index) in fileTypeOptions"
+                            :key="index"
+                            :value="option"
+                            :selected="file.type === option"
                             style="white-space: nowrap"
                           >
-                            Signed PFA
-                          </option>
-                          <option
-                            value="Dec Page / Invoice"
-                            :selected="file.type === 'Dec Page / Invoice'"
-                            style="white-space: nowrap"
-                          >
-                            Dec Page / Invoice
+                            {{ option }}
                           </option>
                         </select>
+                        <span v-else>{{ file.type }}</span>
                       </td>
                       <td
                         style="

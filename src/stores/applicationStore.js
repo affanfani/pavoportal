@@ -635,7 +635,7 @@ export const useApplicationStore = defineStore("application", {
         .patch(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/files/" + fileID,
           {
-            fileType: fileType
+            file_type: fileType
           },
           {
             headers: {
