@@ -284,9 +284,8 @@ watch(
     paidBy.value = applicationData.value.brokerEmail;
     await insuredStore.getPaymentdata(route.params.uid);
     showPaymentAmount.value = true;
-    if(applicationData.dp_collected  == 1 ){
-      showPaymentAmount = false;
-    }
+    paymentData.value = insuredStore.getApplicationPaymentData;
+    showPaymentAmount.value = paymentData.value?.dp_collected !== true;
     if (
       applicationData?.value?.status !== "quoteAccepted" &&
       applicationData?.value?.status !== "created"
@@ -581,7 +580,7 @@ watch(
           <div class="col-lg-3 d-flex" v-if="paymentHistoryLoading">
             <GenericLoader logoHeight="50vh" loadingText="Loading payment data..." />
           </div>
-          <div class="col-lg-3 d-flex"  v-else-if="!showPaymentAmount">
+          <div class="col-lg-3 d-flex"  v-else-if="showPaymentAmount">
               <PaymentAmountDue :handleMakePayment="handleMakePayment" :showPaymentSign="showPaymentSign"/>
           </div>
           
