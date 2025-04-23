@@ -120,7 +120,6 @@ const onSubmit = async (formData) => {
       'pendingApproval'
     );
 
-
     signatureProcessed.value = true;
   }
 
