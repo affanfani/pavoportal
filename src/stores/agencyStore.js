@@ -10,7 +10,7 @@ export const useAgencyStore = defineStore("agency", {
     isLoadingCreate: false,
     IsLoadingGetAgencies: false,
     logo_url: null,
-    agenciesData: {},
+    agenciesData: [],
     agentsData: {}, 
   }),
 
