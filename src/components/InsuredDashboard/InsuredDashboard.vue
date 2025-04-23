@@ -165,8 +165,14 @@ watch(
 
     <!-- Header Section  -->
     <div class="row mt-4">
-      <div class="col-lg-3 d-flex">
-        <h3>{{ paymentData.agency.name }}</h3>
+      <div class="col-lg-3 d-flex flex-column align-items-center text-center">
+        <div v-if="paymentData.agency.logo_url">
+          <img :src="paymentData.agency.logo_url" alt="Agency Logo" class="logo-img" />
+          <h6 class="mt-1"><b>{{ paymentData.agency.name }}</b></h6>
+        </div>
+        <!-- <div class="d-flex align-item-center" > -->
+          <h3 v-else>{{ paymentData.agency.name }}</h3>
+        <!-- </div> -->
       </div>
       <div class="col-lg-3 d-flex">
         <p>
@@ -182,8 +188,8 @@ watch(
           {{ paymentData.agency.email }}
         </p>
       </div>
-      <div class="col-lg-3 d-flex justify-content-lg-end justify-content-start">
-        <img :src="getImageUrl(paymentData.provider)" alt="Provider Image" style="max-width: 75%; max-height: 75%;" />
+      <div class="col-lg-3 d-flex justify-content-lg-end justify-content-center">
+        <img :src="getImageUrl(paymentData.provider)" alt="Provider Logo" class="logo-img" />
       </div>
 
     </div>
@@ -260,7 +266,7 @@ watch(
                   <li>
                     Amount financed :
                     {{
-                      formatCurrency(paymentData.financing_details.amount_financed)
+                    formatCurrency(paymentData.financing_details.amount_financed)
                     }}
                   </li>
                   <li>
@@ -274,7 +280,7 @@ watch(
                   <li>
                     Monthly Payment :
                     {{
-                      formatCurrency(paymentData.financing_details.monthly_payment)
+                    formatCurrency(paymentData.financing_details.monthly_payment)
                     }}
                   </li>
                 </ul>
@@ -592,5 +598,11 @@ table thead th {
 
 .heading {
   font-size: large;
+}
+
+.logo-img {
+  max-width: 75%;
+  max-height: 75%;
+  display: block;
 }
 </style>
