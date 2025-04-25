@@ -464,7 +464,7 @@ const handleWidgetCallback = async (result) => {
   }
 };
 
-const submitPaymentData = async (paymentData) => {
+const submitPaymentData = async (paymentData, signatureFile) => {
     const paymentResponse = await insuredStore.submitPayment(paymentData);
     paymentProccessed.value = paymentResponse.success;
 
@@ -474,13 +474,10 @@ const submitPaymentData = async (paymentData) => {
         ||
         (
           signaturesFormRef.value
-        )) && props.paidBy === paymentData.value.insured.contact.email
+        )) && props.paidBy === customPaymentData.value.insured.contact.email
       ) {
         procesingSignature.value = true;
         showSignatureLoader.value = true;
-
-        // Get Signature File
-        const signatureFile = await signaturesFormRef.value.getSignatureFile();
 
         // upload Signature File
         const signFileName = await fileUpload.uploadFile(signatureFile);
@@ -547,6 +544,9 @@ const onSubmit = async (formData) => {
     return 
   }
 
+  // Get Signature File
+  const signatureFile = await signaturesFormRef.value.getSignatureFile();
+
   const paymentData = {
     applicationUid: route.params.uid,
     paymentType: paymentType.value,
@@ -596,7 +596,7 @@ const onSubmit = async (formData) => {
       accountType: "PersonalChecking",
     };
   }
-  await submitPaymentData(paymentData)
+  await submitPaymentData(paymentData, signatureFile)
 };
 
 onBeforeMount(() => {
