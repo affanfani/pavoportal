@@ -236,3 +236,16 @@ body {
   background-color: var(--main-color);
   color: #fff;
 }
+
+.pointer {
+  cursor: pointer; /* Cambia el cursor a un puntero */
+}
+
+.hover-effect {
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.hover-effect:hover {
+  transform: scale(1.2); /* Aumenta ligeramente el tamaño del ícono */
+  color: var(--main-color-light); /* Cambia el color al pasar el mouse */
+}

@@ -40,7 +40,7 @@ const props = defineProps({
   },
   onChange: {
     type: Function,
-    default: () => {},
+    default: () => { },
   },
   value: {
     type: String,
@@ -48,7 +48,7 @@ const props = defineProps({
   },
 });
 const searchText = ref("");
-const filteredOptions = ref([]);
+const filteredOptions = ref(props.array);
 const showDropdown = ref(false);
 let isProgrammaticChange = false;
 const { setValue } = useField(props.name);
@@ -56,7 +56,7 @@ const selectOption = (option) => {
   searchText.value = option[props.displayKey];
   showDropdown.value = false;
   setValue(option[props.emitKey]);
-  props.onChange();
+  props.onChange(option[props.emitKey]);
 };
 const filterOptions = () => {
   filteredOptions.value = props.array.filter((option) =>
@@ -110,29 +110,10 @@ watch(
 
 <template>
   <div class="form-floating mb-3">
-    <input
-      :id="`input_${idx}`"
-      class="form-control"
-      as="input"
-      type="text"
-      :value="searchText"
-      autocomplete="off"
-      :placeholder="placeholder"
-      @focus="handleFocus"
-      @blur="hideDropdown"
-      @input="handleInputChange"
-    />
-    <ul
-      v-show="showDropdown"
-      v-if="filteredOptions.length"
-      class="dropdown-menu"
-    >
-      <li
-        v-for="(option, key) in filteredOptions"
-        :key="key"
-        @click="selectOption(option)"
-        class="dropdown-item"
-      >
+    <input :id="`input_${idx}`" class="form-control" as="input" type="text" :value="searchText" autocomplete="off"
+      :placeholder="placeholder" @focus="handleFocus" @blur="hideDropdown" @input="handleInputChange" />
+    <ul v-show="showDropdown" v-if="filteredOptions.length" class="dropdown-menu">
+      <li v-for="(option, key) in filteredOptions" :key="key" @click="selectOption(option)" class="dropdown-item">
         {{ option[props.displayKey] }}
       </li>
     </ul>
@@ -159,15 +140,18 @@ watch(
   overflow-y: auto;
   width: 100%;
 }
+
 .dropdown-item {
   padding: 0.5rem;
   cursor: pointer;
   font-size: 12px;
 }
+
 .dropdown-item:hover {
   background: #f0f0f0;
   color: black;
 }
+
 .dropdown-menu[style*="display: block"] {
   display: block;
   opacity: 1;

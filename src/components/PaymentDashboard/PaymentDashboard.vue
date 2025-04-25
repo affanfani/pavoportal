@@ -67,7 +67,7 @@ onBeforeMount(() => {
                       Amount for Credit
                     </div>
                     <h2>{{ formatCurrency(paymentRequestData.accountDetails.paymentAmount) }}</h2>
-                    <p v-if="makePayment"><b>Due Date:{{new Date(paymentRequestData.accountDetails.dueDate).toLocaleDateString("en-US")}} </b></p>
+                    <p v-if="makePayment"><b>Due Date:{{new Date(paymentRequestData.accountDetails.dueDate).toLocaleDateString("en-US", { timeZone: "UTC" })}} </b></p>
                   </div>
                   <div class="text-center"
                     v-else-if="paymentRequestData.status === 'completed'">
@@ -140,7 +140,7 @@ onBeforeMount(() => {
                   </li>
                   <li>
                     <strong>Effective Date:</strong>
-                    {{new Date(paymentRequestData.policyHolder.effectiveDate).toLocaleDateString("en-US")}}
+                    {{new Date(paymentRequestData.policyHolder.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" })}}
                   </li>
                   <li>
                     <strong>Carrier:</strong>

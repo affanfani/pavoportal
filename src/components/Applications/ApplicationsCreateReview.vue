@@ -7,6 +7,7 @@ import { findLOB, findCarrier, findIntermediary } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
+import { useCarrierStore } from "../../stores/carrierStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
@@ -14,6 +15,7 @@ import * as yup from "yup";
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
+const carrierStore = useCarrierStore();
 const lobStore = useLineOfBusinessStore();
 
 // Get Current application & intermediaries data
@@ -27,7 +29,12 @@ const intermediaries = computed(
 const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
+
+const carriers = computed(
+  () => carrierStore.getCarriers
+);
 const checkDirectAppointment = ref(false);
+const confirmationCheckBox = ref(false);
 
 // Get Response application data and Uid
 const applicationResponseUid = computed(
@@ -44,6 +51,10 @@ const onSubmit = async () => {
     checkDirectAppointment.value = true;
     return;
   }
+
+  // Save the confirmation_date
+  currentApplication.value.confirmationDate = new Date().toISOString();
+
   // Save latest data of policies
   applicationStore.savePolicyData(currentApplication.value.policies);
 
@@ -172,7 +183,7 @@ const onSubmit = async () => {
                 <h6 class="card-subtitle">Policy Effective Date</h6>
               </div>
               <div class="striped-row" v-if="policy">
-                {{new Date(policy.effectiveDate).toLocaleDateString("en-US")}}
+                {{new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" })}}
               </div>
             </div>
 
@@ -242,7 +253,7 @@ const onSubmit = async () => {
                 <h6 class="card-subtitle">Insurance Company</h6>
               </div>
               <div class="striped-row" v-if="policy">
-                {{ findCarrier(Carriers, policy.carrierUid) }}
+                {{ findCarrier(carriers, policy.carrierUid) }}
               </div>
             </div>
 
@@ -301,11 +312,20 @@ const onSubmit = async () => {
           </div>
         </div>
       </div>
+      <!-- confirmation checkbox -->
+      <div class="form-check mb-3 d-flex justify-content-center">
+        <input class="form-check-input" type="checkbox" id="confirmationCheck" v-model="confirmationCheckBox"
+          required />
+        <label class="form-check-label mx-2" for="confirmationCheck">
+          I certify that I have reviewed all information provided in this application and confirm that it is complete,
+          accurate, and up to date.
+        </label>
+      </div>
 
       <Form @submit="onSubmit" :validation-schema="validationSchema">
         <!-- Submit button -->
         <div class="col text-center">
-          <button type="submit" class="btn btn-primary mt-2">
+          <button type="submit" class="btn btn-primary mt-2" :disabled="!confirmationCheckBox">
             Save Application and get Quotes
           </button>
         </div>

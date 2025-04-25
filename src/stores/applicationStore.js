@@ -213,6 +213,19 @@ export const useApplicationStore = defineStore("application", {
         })
         .catch((e) => {
           this.checkSessionAndErrors(e);
+          if (e.response && e.response.status === 400 && e.response.data.detail) {
+        const toastStore = useToastStore();
+        toastStore.showToastNotification(
+          "Error",
+          e.response.data.detail || "An error occurred. Please try again."
+        );
+      } else {
+        const toastStore = useToastStore();
+        toastStore.showToastNotification(
+          "Error",
+          "An unexpected error occurred. Please try again."
+        );
+      }
         });
       // Stop the loader
       this.isLoadingApplication = false;
@@ -276,6 +289,81 @@ export const useApplicationStore = defineStore("application", {
             toastStore.showToastNotification(
               "Application Updated",
               "Your application has been updated successfully!"
+            );
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+
+          if (e.response && e.response.status === 400 && e.response.data.detail) {
+        const toastStore = useToastStore();
+        toastStore.showToastNotification(
+          "Error",
+          e.response.data.detail || "An error occurred. Please try again."
+        );
+      } else {
+        const toastStore = useToastStore();
+        toastStore.showToastNotification(
+          "Error",
+          "An unexpected error occurred. Please try again."
+        );
+      }
+        });
+      // Stop the loader
+      this.isLoadingApplication = false;
+      return;
+    },
+
+    // Update Application
+    async updateApplicationInsuredInfo(data) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      this.applicationSchema.agencyUid = authStore.getAuthUser.agencyUid;
+
+      // Start the loader
+      this.isLoadingApplication = true;
+
+      const insuredInfo = {
+        name: data.insured.name,
+        dba: data.insured.dba || null,
+        addresses: {
+          business: {
+            address_uid: data.insured.address.address1 || null,
+            address1: data.insured.address.address1,
+            address2: data.insured.address.address2 || null,
+            city: data.insured.address.city,
+            state: data.insured.address.state,
+            zip: data.insured.address.zip,
+          }
+        },
+        contact: {
+          name: data.insured.contact.name,
+          email: data.insured.contact.email,
+          phone: data.insured.contact.phone,
+      }
+        
+      };
+
+      await axios
+        .patch(
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/applications/details/" +
+            this.applicationDetailsData.insuredUid,
+            insuredInfo,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            console.log(res.data)
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Insured Info updated",
+              "The insured info has been updated successfully!"
             );
           }
         })
@@ -514,7 +602,7 @@ export const useApplicationStore = defineStore("application", {
         .patch(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/files/" + fileID,
           {
-            fileType: fileType
+            file_type: fileType
           },
           {
             headers: {
