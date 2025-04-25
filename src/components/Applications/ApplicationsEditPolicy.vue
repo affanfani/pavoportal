@@ -327,6 +327,14 @@ function onSubmit(formData) {
     openReviewInfo();
   }
 }
+
+function handleFocus(event, idx) {
+  if (event.target.value === '0' || event.target.value === 0) {
+    event.target.value = '';
+    this.$set(this.mepValues, idx, '');
+  }
+}
+
 const intermediaryName = ref([]);
 watch(() => intermediaryName, (newName) => {
   if (newName) {
@@ -878,7 +886,7 @@ watch(
                     <div class="form-floating">
                       <Field type="number" :name="`policies[${idx}].minimumEarnedPercent`"
                         :id="`minimumEarnedPercent_${idx}`" class="form-control" v-model="mepValues[idx]"
-                        @blur="handleEmptyInput(idx)" placeholder />
+                        @blur="handleEmptyInput(idx)" @focus="handleFocus($event, idx)" placeholder />
                       <label :for="`minimumEarnedPercent_${idx}`">Minimum Earned Premium</label>
                     </div>
                     <span class="input-group-text">%</span>
