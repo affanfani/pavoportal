@@ -464,70 +464,76 @@ const handleWidgetCallback = async (result) => {
   }
 };
 
-const submitPaymentData = async (paymentData) => {
-  // Save insured information
-  const paymentResponse = await insuredStore.submitPayment(paymentData);
-  paymentProccessed.value = paymentResponse.success
+const submitPaymentData = async (paymentData, signatureFile) => {
+    const paymentResponse = await insuredStore.submitPayment(paymentData);
+    paymentProccessed.value = paymentResponse.success;
 
-  if ((props.makePayment || props.setupAutoPay) && paymentProccessed.value) {
-    window.location.reload();
-  }
-  if (!paymentProccessed.value || !props.usePaymentLoader) {
-    toastStore.showToastNotification(
-      "Payment Error",
-      `Payment was not processed successfully. ` + paymentResponse.message
-    );
-    paymentErrorMessage.value = paymentResponse.message;
-    showPaymentError.value = true;
-    showPaymentLoader.value = false;
-  }
-  if (paymentResponse.error) {
-    paymentError.value = true;
-  }
+    if (paymentProccessed.value) {
+      if (
+        ((status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed)
+        ||
+        (
+          signaturesFormRef.value
+        )) && props.paidBy === customPaymentData.value.insured.contact.email
+      ) {
+        procesingSignature.value = true;
+        showSignatureLoader.value = true;
 
-  // Set processing to false
-  procesingPayment.value = false;
-}
+        // upload Signature File
+        const signFileName = await fileUpload.uploadFile(signatureFile);
+
+        // attach signature to Insure
+        const signUploaded = await fileUpload.uploadSignInsured(
+          signFileName,
+          route.params.uid,
+          customPaymentData.value.quote_uid_to_sign
+        );
+
+        if (signFileName === null || signUploaded !== true) {
+          toastStore.showToastNotification(
+            "Signature Error",
+            "We are having issues with your Signature. Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+          );
+        }
+
+        procesingSignature.value = false;
+        showSignatureLoader.value = false;
+      }
+
+      if ((props.makePayment || props.setupAutoPay) && paymentProccessed.value) {
+        window.location.reload();
+      }
+    }
+
+    if (!paymentProccessed.value || !props.usePaymentLoader) {
+      toastStore.showToastNotification(
+        "Payment Error",
+        `Payment was not processed successfully. ` + paymentResponse.message
+      );
+      paymentErrorMessage.value = paymentResponse.message;
+      showPaymentError.value = true;
+      showPaymentLoader.value = false;
+    }
+    if (paymentResponse.error) {
+      paymentError.value = true;
+    }
+
+    procesingPayment.value = false;
+  }
 
 const validateSubmission = async () => {
-  if (
-    ((status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed)
-    ||
-    (
-      signaturesFormRef.value
-    )) && props.paidBy === paymentData.value.insured.contact.email
-  ) {
-    // check Required signature
-    if (!(await signaturesFormRef.value.signatureCheck())) {
-      return false;
+    if (
+      ((status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed)
+      ||
+      (
+        signaturesFormRef.value
+      )) && props.paidBy === paymentData.value.insured.contact.email
+    ) {
+      if (!(await signaturesFormRef.value.signatureCheck())) {
+        return false;
+      }
     }
-
-    // Set processing to true
-    procesingSignature.value = true;
-    showSignatureLoader.value = true;
-    // Get Signature File
-    const signatureFile = await signaturesFormRef.value.getSignatureFile();
-
-    // upload Signature File
-    const signFileName = await fileUpload.uploadFile(signatureFile);
-
-    // attach signature to Insure
-    const signUploaded = await fileUpload.uploadSignInsured(
-      signFileName,
-      route.params.uid,
-      customPaymentData.value.quote_uid_to_sign
-    );
-
-    // If Signature File is null, show error
-    if (signFileName === null || signUploaded !== true) {
-      toastStore.showToastNotification(
-        "Signature Error",
-        "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
-      );
-      return false;
-    }
-  }
-  return true
+    return true;
 }
 
 
@@ -537,6 +543,9 @@ const onSubmit = async (formData) => {
   if (!(await validateSubmission())){
     return 
   }
+
+  // Get Signature File
+  const signatureFile = await signaturesFormRef.value.getSignatureFile();
 
   const paymentData = {
     applicationUid: route.params.uid,
@@ -587,7 +596,7 @@ const onSubmit = async (formData) => {
       accountType: "PersonalChecking",
     };
   }
-  await submitPaymentData(paymentData)
+  await submitPaymentData(paymentData, signatureFile)
 };
 
 onBeforeMount(() => {
