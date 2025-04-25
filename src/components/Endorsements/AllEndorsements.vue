@@ -5,15 +5,19 @@ import { useToastStore } from "@/stores/toastStore";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
 import { computed, onMounted, ref, nextTick } from "vue";
+import { useRoute } from "vue-router";
 import { Form, Field } from "vee-validate";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind";
 import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
-
+import signed_pfa from "@/assets/img/signed_pfa.png";
+import axios from "axios";
 const applicationStore = useApplicationStore();
 const lobStore = useLineOfBusinessStore();
 const fileUpload = useFileUploadStore();
 const toastStore = useToastStore();
+const route = useRoute();
+import { useAuthStore } from "@/stores/authStore";
 
 const quotePending = ref(false);
 const signatureRequest = ref(false);
@@ -107,6 +111,52 @@ const handleChangeQuote = () => {
 
 const handleDownloadQuote = (url) => {
   window.open(url, "_blank");
+};
+
+const downloadEndorsementPFA = async (_unused, endorsementUid) => {
+  const applicationUid = route.params.uid;
+  if (!applicationUid) {
+    toastStore.showToastNotification("Error", "Application ID is missing from route. Please try again later.");
+    return;
+  }
+  if (!endorsementUid) {
+    toastStore.showToastNotification("Error", "Endorsement ID is missing. Please try again later.");
+    return;
+  }
+  try {
+    const authStore = useAuthStore();
+    const authToken = authStore.getAuthToken;
+    const response = await axios.get(
+      `${import.meta.env.VITE_PAVO_API_URL}/api/v1/endorsements/applications/${applicationUid}/endorsements/${endorsementUid}/pfa`,
+      {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        },
+        responseType: 'blob'
+      }
+    );
+
+    const blob = new Blob([response.data], { type: response.headers['content-type'] });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    // Optional: set filename from response headers or default
+    const contentDisposition = response.headers['content-disposition'];
+    let fileName = 'endorsement_pfa.pdf';
+    if (contentDisposition) {
+      const fileNameMatch = contentDisposition.match(/filename="?([^"]+)"?/);
+      if (fileNameMatch && fileNameMatch.length > 1) {
+        fileName = fileNameMatch[1];
+      }
+    }
+    link.setAttribute('download', fileName);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (error) {
+    toastStore.showToastNotification("Error", "Unable to download PFA");
+  }
 };
 
 const handleSignQuote = async (endorsementUid) => {
@@ -274,6 +324,14 @@ const handleSignQuote = async (endorsementUid) => {
             <p class="mb-3">
               This endorsement has been activated. 
             </p>
+            <button
+                @click.prevent="downloadEndorsementPFA(applicationData.value?.uid, endorsement?.uid)"
+                class="btn btn-link text-center"
+                style="border: none; background: none; padding: 0; cursor: pointer;"
+              >
+              <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="signed PFA" />
+              <p class="text-center btn-link">Signed PFA</p>
+            </button>
           </div>
         </div>
         
