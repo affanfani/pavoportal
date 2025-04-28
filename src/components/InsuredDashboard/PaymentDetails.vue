@@ -470,7 +470,7 @@ const submitPaymentData = async (paymentData, signatureFile) => {
 
     if (paymentProccessed.value) {
       if (
-        ((status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed)
+        ((status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed && signatureFile)
         ||
         (
           signaturesFormRef.value
@@ -523,7 +523,7 @@ const submitPaymentData = async (paymentData, signatureFile) => {
 
 const validateSubmission = async () => {
     if (
-      ((status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed)
+      ((status.value === 'quoteAccepted' && !customPaymentData.value.pfa_signed && signaturesFormRef.value)
       ||
       (
         signaturesFormRef.value
@@ -544,8 +544,11 @@ const onSubmit = async (formData) => {
     return 
   }
 
+  let signatureFile = null;
   // Get Signature File
-  const signatureFile = await signaturesFormRef.value.getSignatureFile();
+  if (signaturesFormRef.value) {
+    signatureFile = await signaturesFormRef.value.getSignatureFile();
+  }
 
   const paymentData = {
     applicationUid: route.params.uid,
