@@ -15,6 +15,9 @@ export const useApplicationStore = defineStore("application", {
     performanceStats: null,
     applicationFiles: null,
     isFilesLoading: null,
+    // new states for notes
+    applicationNotes: null, 
+    isNotesLoading: false,
 
     applicationSchema: {
       agencyUid: "",
@@ -34,6 +37,104 @@ export const useApplicationStore = defineStore("application", {
     ////////////////////////////////////////
     // Get All Applications
     ////////////////////////////////////////
+
+    async getNotes(appUid) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+    
+      this.isNotesLoading = true;
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL + `/api/v1/applications/notes/${appUid}`,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            // Access the nested notes array correctly
+            this.applicationNotes = res.data.notes?.notes || [];
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      this.isNotesLoading = false;
+      return;
+    },
+  
+    async saveNote(appUid, noteText) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+  
+      // Start the loader
+      this.isNotesLoading = true;
+      
+      await axios
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/notes",
+          {
+            application_uid: appUid,
+            text: noteText
+          },
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Note Added",
+              "Your note has been saved successfully!"
+            );
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      // Stop the loader
+      this.isNotesLoading = false;
+      return;
+    },
+  
+    async deleteNote(noteID) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+  
+      // Start the loader
+      this.isNotesLoading = true;
+      
+      await axios
+        .delete(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/notes/" + noteID,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Note Deleted",
+              "Your note has been deleted successfully!"
+            );
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      // Stop the loader
+      this.isNotesLoading = false;
+      return;
+    },
+    
     async getApplications(offset = 0) {
       // get Auth Variables
       const authStore = useAuthStore();
@@ -720,7 +821,16 @@ export const useApplicationStore = defineStore("application", {
 
     getIsLoadingFiles(state) {
       return state.isFilesLoading;
-    }
+    },
+
+    // new 
+    getApplicationNotes(state) {
+      return state.applicationNotes;
+    },
+    
+    getIsLoadingNotes(state) {
+      return state.isNotesLoading;
+    },
   },
 
   // persist: {
