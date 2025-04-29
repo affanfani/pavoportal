@@ -25,21 +25,21 @@ const gAddressZip = ref("");
 // validation and Form scheme
 const validationSchema = yup.object({
   contact: yup.object({
-    name: yup.string().required().label("Name"),
+    name: yup.string().required("Please enter name").label("Name"),
     phone: yup
       .string()
-      .required()
+      .required("Please enter phone number")
       .test("firstChar", "First character should not be 1", (value) => {
         return value.charAt(0) !== "1" && value.charAt(1) !== "1";
       })
       .label("Phone"),
-    email: yup.string().email().required().label("Email"),
+    email: yup.string().email().required("Please enter email").label("Email"),
   }),
   address: yup.object({
-    address1: yup.string().required("Required"),
-    city: yup.string().required("Required"),
-    state: yup.string().required("Required"),
-    zip: yup.string().required("Required"),
+    address1: yup.string().required("Please enter address"),
+    city: yup.string().required("Please enter city"),
+    state: yup.string().required("Please select state"),
+    zip: yup.string().required("Please enter zip code"),
   }),
 });
 
@@ -61,6 +61,32 @@ const formattedPhoneNumber = computed({
     rawPhoneNumber.value = newValue;
   },
 });
+
+const handlePhonePaste = (event) => {
+  event.preventDefault();
+
+  const pastedText = event.clipboardData.getData("text");
+  const digitsOnly = pastedText.replace(/\D/g, "").slice(0, 10);
+
+  // Format the number
+  let formatted = digitsOnly;
+  if (digitsOnly.length === 10) {
+    const areaCode = digitsOnly.slice(0, 3);
+    const firstPart = digitsOnly.slice(3, 6);
+    const secondPart = digitsOnly.slice(6, 10);
+    formatted = `(${areaCode}) ${firstPart} ${secondPart}`;
+  }
+
+  // Update the input UI
+  rawPhoneNumber.value = digitsOnly;
+
+  // Inject the formatted value into the actual field
+  const input = event.target;
+  input.value = formatted;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+};
+
+
 
 // Open policyInfo on submit
 const openPolicyInfo = () => {
@@ -138,6 +164,7 @@ onMounted(async () => {
                 v-bind="field"
                 maxlength="10"
                 @input="formattedPhoneNumber = $event.target.value"
+                @paste="handlePhonePaste"
                 :value="
                   currentApplication.insured.contact
                     ? currentApplication.insured.contact.phone

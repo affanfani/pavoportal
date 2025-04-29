@@ -73,6 +73,13 @@ export const useAgencyStore = defineStore("agency", {
           }
         );
         if (response.status === 200) {
+          const { logo_url } = response.data;
+          // Check if the logo_url object has a message and its logo_url is null
+          if (logo_url && logo_url.message && logo_url.logo_url === null) {
+            console.log("No logo uploaded, skipping update.");
+            return;
+          }
+    
           this.logo_url = response.data.logo_url;
         }
       } catch (error) {

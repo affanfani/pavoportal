@@ -1,9 +1,9 @@
 <!-- @format -->
-
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
-import { computed, ref, watch } from "vue";
+import { computed, ref, watch, nextTick } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { getAddress } from "../../utils/addressAutocomplete";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import * as yup from "yup";
 
@@ -15,7 +15,13 @@ const currentApplication = computed(
   () => applicationStore.getCurrentApplicationData
 );
 
-// validation and Form scheme
+// GPlaces Autocomplete
+const insuredAddressAutocomplete = ref("");
+const insuredAddressCity = ref("");
+const insuredAddressState = ref("");
+const insuredAddressZip = ref("");
+
+// validation and Form schema
 const validationSchema = yup.object({
   contact: yup.object({
     name: yup.string().required().label("Name"),
@@ -48,6 +54,29 @@ const formattedPhoneNumber = computed({
     rawPhoneNumber.value = newValue;
   },
 });
+const handlePhonePaste = (event) => {
+  event.preventDefault();
+
+  const pastedText = event.clipboardData.getData("text");
+  const digitsOnly = pastedText.replace(/\D/g, "").slice(0, 10);
+
+  // Format the number
+  let formatted = digitsOnly;
+  if (digitsOnly.length === 10) {
+    const areaCode = digitsOnly.slice(0, 3);
+    const firstPart = digitsOnly.slice(3, 6);
+    const secondPart = digitsOnly.slice(6, 10);
+    formatted = `(${areaCode}) ${firstPart} ${secondPart}`;
+  }
+
+  // Update the input UI
+  rawPhoneNumber.value = digitsOnly;
+
+  // Inject the formatted value into the actual field
+  const input = event.target;
+  input.value = formatted;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+};
 
 watch(currentApplication, () => {
   rawPhoneNumber.value = currentApplication.value.insured.contact.phone;
@@ -68,6 +97,21 @@ const onSubmit = (formData) => {
   // after validations and submit open the next option
   openPolicyInfo();
 };
+
+// Watch for changes in currentApplication and update address fields accordingly
+watch(currentApplication, (newValue) => {
+  if (newValue && newValue.insured && newValue.insured.address) {
+    nextTick(() => {
+      insuredAddressAutocomplete.value = newValue.insured.address.address1;
+      insuredAddressCity.value = newValue.insured.address.city;
+      insuredAddressState.value = newValue.insured.address.state;
+      insuredAddressZip.value = newValue.insured.address.zip;
+
+      getAddress(insuredAddressAutocomplete, insuredAddressCity, insuredAddressState, insuredAddressZip, "insuredAddressAutocomplete");
+    });
+  }
+}, { immediate: true });
+
 </script>
 
 <template>
@@ -109,6 +153,7 @@ const onSubmit = (formData) => {
           <div class="form-floating mb-3">
             <Field
               @input="formattedPhoneNumber = $event.target.value"
+              @paste="handlePhonePaste"
               :value="
                 currentApplication.insured.contact
                   ? currentApplication.insured.contact.phone
@@ -130,13 +175,14 @@ const onSubmit = (formData) => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="currentApplication.insured.address.address1"
+              :value="insuredAddressAutocomplete"
               name="address.address1"
               class="form-control"
-              id="insuredAddress1"
+              id="insuredAddressAutocomplete"
               placeholder
+              v-model="insuredAddressAutocomplete"
             />
-            <label for="insuredAddress1">Address</label>
+            <label for="insuredAddressAutocomplete">Address</label>
             <ErrorMessage class="text-danger" name="address.address1" />
           </div>
         </div>
@@ -145,10 +191,11 @@ const onSubmit = (formData) => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="currentApplication.insured.address.city"
+              :value="insuredAddressCity"
               name="address.city"
               class="form-control"
               id="insuredAddressCity"
+              v-model="insuredAddressCity"
               placeholder
             />
             <label for="insuredAddressCity">City</label>
@@ -160,11 +207,12 @@ const onSubmit = (formData) => {
         <div class="col-sm-6 col-lg-2">
           <div class="form-floating mb-3">
             <Field
-              :value="currentApplication.insured.address.state"
+              :value="insuredAddressState"
               name="address.state"
               as="select"
               class="form-select"
               id="insuredAddressState"
+              v-model="insuredAddressState"
             >
               <option
                 v-for="(state, key) in UsaStates"
@@ -183,17 +231,17 @@ const onSubmit = (formData) => {
         <div class="col-sm-6 col-lg-2">
           <div class="form-floating mb-3">
             <Field
-              :value="currentApplication.insured.address.zip"
+              :value="insuredAddressZip"
               name="address.zip"
               class="form-control"
               id="insuredAddressZip"
               placeholder
+              v-model="insuredAddressZip"
             />
             <label for="insuredAddressZip">Zipcode</label>
             <ErrorMessage class="text-danger" name="address.zip" />
           </div>
         </div>
-
         <!-- Submit button -->
         <div class="col text-center">
           <button

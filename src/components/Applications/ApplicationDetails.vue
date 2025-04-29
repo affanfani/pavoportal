@@ -102,7 +102,7 @@ onMounted(async () => {
   if (route.params.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
     paymentHistory.value.push({
       created_at: new Date("11/04/2024"),
-      payment_type: "Down Payment",
+      payment_type: "down_payment",
       payment_amount: 11750.59,
       status: "Declined"
     });
@@ -111,9 +111,30 @@ onMounted(async () => {
   if (route.params.uid === 'app_2oFtM95NCkadsS1U70XoPeHMOKm') {
     paymentHistory.value.push({
       created_at: new Date("11/07/2024"),
-      payment_type: "Down Payment",
+      payment_type: "down_payment",
       payment_amount: 2777.18,
       status: "Refunded"
+    });
+  }
+
+  if (route.params.uid === 'app_2v5pU9FWNZJ54Jb5RoCCY8IIjFz') {
+    paymentHistory.value.push({
+      created_at: new Date("04/02/2025"),
+      payment_type: "down_payment",
+      payment_amount: 525.00,
+      status: "Declined"
+    });
+    paymentHistory.value.push({
+      created_at: new Date("04/02/2025"),
+      payment_type: "down_payment",
+      payment_amount: 525.00,
+      status: "Declined"
+    });
+    paymentHistory.value.push({
+      created_at: new Date("04/03/2025"),
+      payment_type: "down_payment",
+      payment_amount: 525.00,
+      status: "Declined"
     });
   }
 
@@ -252,6 +273,17 @@ const handleMakePayment = () => {
     makePayment.value = !makePayment.value; 
   }
 };
+
+const handleSetupAutoPay = () => {
+  showPaymentDetail.value = !showPaymentDetail.value;
+  if (makePayment.value) {
+    makePayment.value = false;
+  }
+  else {
+    setupAutoPay.value = !setupAutoPay.value;
+  }
+};
+
 watch(
   applicationData,
   async (newValue) => {
@@ -312,6 +344,37 @@ watch(
   },
   { immediate: true }
 );
+
+
+
+    const isEditingEmail = ref(false); 
+    const editedEmail = ref("");
+
+    const startEditingEmail = () => {
+      isEditingEmail.value = true;
+      editedEmail.value = applicationData.value.insured.contact.email;
+    };
+
+    const saveEmail = async () =>  {
+      if (editedEmail.value.trim() !== "") {
+        const applicationDataUpdated = applicationData.value;
+        applicationDataUpdated.insured.contact.email = editedEmail.value.trim();
+        await applicationStore.updateApplicationInsuredInfo(applicationDataUpdated);
+      }
+      isEditingEmail.value = false;
+    };
+
+    const cancelEditingEmail = () => {
+      isEditingEmail.value = false; 
+      editedEmail.value = applicationData.value.insured.contact.email; 
+
+    };
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isEditingEmail.value) {
+        cancelEditingEmail();
+      }
+    });
 </script>
 
 <template>
@@ -369,7 +432,32 @@ watch(
                 <br /><br />
               </p>
               <p>
-                {{ applicationData.insured.contact.email }}
+                <span v-if="!isEditingEmail">
+                  {{ applicationData.insured.contact.email }}
+                  <i 
+                    class="bi bi-pencil text-primary ms-2 hover-effect pointer"
+                    @click="startEditingEmail"
+                    title="Edit Email"
+                  ></i>
+                </span>
+                <span v-else>
+                  <input 
+                    type="email" 
+                    v-model="editedEmail" 
+                    class="form-control d-inline w-auto" 
+                    @keyup.enter="saveEmail"
+                  />
+                  <i 
+                    class="bi bi-check text-success ms-2 hover-effect pointer icon-large"
+                    @click="saveEmail"
+                    title="Save Email"
+                  ></i>
+                  <i 
+                    class="bi bi-x text-danger ms-2 hover-effect pointer icon-large"
+                    @click="cancelEditingEmail"
+                    title="Cancel"
+                  ></i>
+                </span>
               </p>
             </div>
           </div>
@@ -394,7 +482,7 @@ watch(
                     v-for="policy in policiesNonEndorsement"
                     :key="policy.uid"
                   >
-                    <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US")}}</td>
+                    <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" })}}</td>
                     <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
                   </tr>
                 </tbody>
@@ -427,7 +515,7 @@ watch(
                     <u>Insured</u> : {{ applicationData.insuredSignatureEmail }}
                     <br />
                     <u>Agent</u> :
-                    {{ applicationData.brokerSignatureEmail }}
+                    {{ applicationData.brokerEmail }}
                   </p>
                 </div>
                 <div
@@ -495,7 +583,7 @@ watch(
         <div class="row">
 
           <div class="col-lg-3 d-flex" v-if="showPaymentAmount">
-              <PaymentAmountDue :handleMakePayment="handleMakePayment" :showPaymentSign="showPaymentSign"/>
+              <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
           </div>
           
           <div 
@@ -557,7 +645,7 @@ watch(
                             :key="payment_history?.uid"
                           >
                             <td>
-                              {{new Date(payment_history?.created_at).toLocaleDateString("en-US")}}
+                              {{new Date(payment_history?.created_at).toLocaleDateString("en-US", { timeZone: "UTC" })}}
                             </td>
                             <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
                                 v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
@@ -634,8 +722,7 @@ watch(
         </div>
 
         <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay" :paidBy="paidBy" />
-        <PaymentSign v-if="showPaymentSign" />
-
+        
         <h5
           class="bg-pavogreen p-5 my-4"
           v-if="applicationData && applicationData?.status === 'quoteAccepted'"
@@ -686,5 +773,9 @@ table thead th {
 .card-table table thead th {
   color: black !important;
   font-weight: 700;
+}
+
+.icon-large {
+  font-size: 1.5rem;
 }
 </style>
