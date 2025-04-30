@@ -24,9 +24,9 @@ export const useSessionStore = defineStore("session", {
           if (res.status === 200) {
             this.authToken = res.data.sessionToken;
             // get Auth Variables
-
             await authStore.checkSessionAuth();
             router.push({ name: "home" });
+    
           }
         })
         .catch((e) => {
