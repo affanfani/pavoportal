@@ -295,8 +295,8 @@ watch(
     paidBy.value = applicationData.value.brokerEmail;
     await insuredStore.getPaymentdata(route.params.uid);
     showPaymentAmount.value = true;
-    paymentData.value = insuredStore.getApplicationPaymentData;
-    showPaymentAmount.value = paymentData.value?.dp_collected !== true;
+
+    
     if (
       applicationData?.value?.status !== "quoteAccepted" &&
       applicationData?.value?.status !== "created"

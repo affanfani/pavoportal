@@ -443,7 +443,6 @@ export const useApplicationStore = defineStore("application", {
               applicationStatus: applicationStatus,
               pfaSigned: pfaSigned,
               dp_collected:dpCollectedByAgent
-
             },
           {
             headers: {

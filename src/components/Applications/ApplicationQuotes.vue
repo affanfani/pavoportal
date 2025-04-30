@@ -202,7 +202,7 @@ const handleSignQuote = async () => {
     }
     
     if (selectedDownPaymentType.value === 'agency-comfirm') {
-      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true); 
+      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
     }
     else {
       await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);

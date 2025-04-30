@@ -568,8 +568,9 @@ watch(
 
     </div>
 
-    <PaymentDetail v-if="showPaymentDetail"  :makePayment="makePayment" :setupAutoPay="setupAutoPay" :usePaymentLoader="true" :paidBy="paidBy"/>
-    <PaymentSign v-if="paymentData.dp_collected && paymentData.status === 'quoteAccepted'"></PaymentSign>
+    <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay"
+      :usePaymentLoader="true" :paidBy="paidBy" />
+      <PaymentSign v-if="paymentData.dp_collected && paymentData.status === 'quoteAccepted'" />
 
   </div>
 </template>

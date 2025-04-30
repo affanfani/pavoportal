@@ -119,24 +119,50 @@ console.log("-->", paymentData);
                     Make Payment 
                 </button>
             </div>
-            <div class="text-center" v-else-if="paymentData.status === 'pendingApproval'">
-                <!-- <div v-if="props.showPaymentSign">
-                    <h5 class="mb-3 mt-4">Please sign!</h5>
-                    <p class="mb-3">
-                        You have document(s) to sign before your financing can be approved.
-                    </p>
+            
+            <div class="text-center" v-else-if="paymentData.monthlyDownAmount.amount > 0">
+
+                <h2 class="mb-1" v-if="customPaymentData">{{
+                    formatCurrency(customPaymentData.downAmount.amount) }}</h2>
+                <h2 class="mb-1" v-else>{{
+                    formatCurrency(paymentData.downAmount.amount) }}
+                </h2>
+                <div class="mb-2">
+                    <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
                 </div>
-                <div v-else> -->
-                    <h5 class="mb-3 mt-4">Please check back in a couple of days!</h5>
-                    <p class="mb-3">
-                        Your Down Payment has been received and your loan is pending approval.
-                    </p>
-                    <p>
-                        Once approved, you will be able to set up Autopay or make individual payments towards your
-                        monthly amount due.
-                    </p>
-                <!-- </div> -->
+                <p>
+                <div class="mb-2"><b>Due Date: Now</b></div>
+                <span>Monthly payment of {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{
+                    paymentData.monthlyDueDate }}</span>
+                </p>
+                <p></p>
+                <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
+                <button v-else @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
+                    Make Payment 
+                </button>
             </div>
+            
+            <div class="text-center" v-else-if="paymentData.status === 'pendingApproval'">
+                <h5 class="mb-3 mt-4">Please check back in a couple of days!</h5>
+                <p class="mb-3">
+                    Your Down Payment has been received and your loan is pending approval.
+                </p>
+                <p>
+                    Once approved, you will be able to set up Autopay or make individual payments towards your
+                    monthly amount due.
+                </p>
+            </div>
+
+            <div class="text-center" v-else-if="paymentData.status === 'quoteAccepted' && paymentData.dp_collected === true">
+                <h5 class="mb-3 mt-4">Awaiting Signature</h5>
+                <p class="mb-3">
+                    We are waiting for the insured to sign the finance agreement.
+                </p>
+                <p>
+                    Once signed, this will be send to the Finance Company for activation.
+                </p>
+            </div>
+            
             <div class="text-center"
                 v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && !paymentData.payment_details.autopay">
                 <div class="mb-3 heading">
@@ -156,6 +182,7 @@ console.log("-->", paymentData);
                     </button>
                 </div>
             </div>
+            
             <div class="text-center" v-else-if="paymentData.totalAmount.amount > 0">
 
                 <h2 v-if="customPaymentData">{{
