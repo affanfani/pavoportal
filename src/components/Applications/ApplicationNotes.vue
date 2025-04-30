@@ -29,14 +29,10 @@ const addNote = async () => {
 
 onMounted(async () => {
   if (props.appUid) {
-    console.log("here ha ha")
+    // get notes
     await applicationStore.getNotes(props.appUid);
   }
 });
-
-
-
-
 
 // Delete note
 const deleteNote = (note) => {
@@ -157,13 +153,13 @@ const confirmDelete = async () => {
         </div>
         <div class="modal-footer">
           <button
-  type="button"
-  class="btn"
-  style="background-color: #FFCC00; color: black"
-  @click="showDeleteModal = false"
->
-  Cancel
-</button>
+            type="button"
+            class="btn"
+            style="background-color: #FFCC00; color: black"
+            @click="showDeleteModal = false"
+          >
+            Cancel
+          </button>
 
           <button type="button" class="btn btn-primary" @click="confirmDelete">
             Delete
