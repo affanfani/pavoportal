@@ -1,6 +1,7 @@
 <script setup>
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
+import ApplicationNotes from "@/components/Applications/ApplicationNotes.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import PaymentAmountDue from "@/components/InsuredDashboard/PaymentAmountDue.vue"
 import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
@@ -234,7 +235,7 @@ const showQuotes = ref(false);
 const showStepper = ref(false);
 const showWarning = ref(false);
 const openToEdit = ref(false);
-const showFiles = ref(false);
+const showFilesAndNotes = ref(false);
 
 const getImageUrl = (providerShortName) => {
   switch (providerShortName) {
@@ -322,7 +323,7 @@ watch(
         showStepper.value = true;
       }
       if (applicationData.value.status !== "created") {
-        showFiles.value = true
+        showFilesAndNotes.value = true
       }
       if (
         ["latePayment", "intentToCancel", "canceled"].includes(
@@ -754,7 +755,8 @@ watch(
   />
 
   <!-- Files Section -->
-   <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
+   <ApplicationFiles v-if="showFilesAndNotes" :appUid="applicationData.uid"/>
+   <ApplicationNotes v-if="showFilesAndNotes" :appUid="applicationData.uid"/>
 </template>
 
 <style scoped>

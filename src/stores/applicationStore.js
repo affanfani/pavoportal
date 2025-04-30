@@ -15,6 +15,9 @@ export const useApplicationStore = defineStore("application", {
     performanceStats: null,
     applicationFiles: null,
     isFilesLoading: null,
+    // new states for notes
+    applicationNotes: null, 
+    isNotesLoading: false,
 
     applicationSchema: {
       agencyUid: "",
@@ -34,6 +37,8 @@ export const useApplicationStore = defineStore("application", {
     ////////////////////////////////////////
     // Get All Applications
     ////////////////////////////////////////
+
+    
     async getApplications(offset = 0) {
       // get Auth Variables
       const authStore = useAuthStore();
@@ -659,6 +664,108 @@ export const useApplicationStore = defineStore("application", {
       return;
     },
 
+    // get notes
+    async getNotes(appUid) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+    
+      this.isNotesLoading = true;
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/" + appUid + "/notes",
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            this.applicationNotes = res.data.notes?.notes || [];
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      this.isNotesLoading = false;
+      return;
+    },
+    
+    // post a note
+    async saveNote(appUid, noteText) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const authAgencyUid = authStore.getAuthUser.agencyUid;
+      console.log (authAgencyUid, "the agency uid")
+  
+      // Start the loader
+      this.isNotesLoading = true;
+      
+      await axios
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/notes",
+          {
+            application_uid: appUid,
+            text: noteText,
+            agency_uid: authAgencyUid
+          },
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Note Added",
+              "Your note has been saved successfully!"
+            );
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      // Stop the loader
+      this.isNotesLoading = false;
+      return;
+    },
+
+    //delete a note 
+    async deleteNote(noteID) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+  
+      // Start the loader
+      this.isNotesLoading = true;
+      
+      await axios
+        .delete(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/notes/" + noteID,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Note Deleted",
+              "Your note has been deleted successfully!"
+            );
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      // Stop the loader
+      this.isNotesLoading = false;
+      return;
+    },
+
      // Saves agency data
      async saveAgencydData(agencyData) {
       this.applicationSchema.agencyData = agencyData;
@@ -761,7 +868,16 @@ export const useApplicationStore = defineStore("application", {
 
     getIsLoadingFiles(state) {
       return state.isFilesLoading;
-    }
+    },
+
+    // new 
+    getApplicationNotes(state) {
+      return state.applicationNotes;
+    },
+    
+    getIsLoadingNotes(state) {
+      return state.isNotesLoading;
+    },
   },
 
   // persist: {
