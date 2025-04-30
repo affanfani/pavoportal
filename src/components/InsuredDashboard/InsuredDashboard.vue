@@ -570,7 +570,7 @@ watch(
 
     <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay"
       :usePaymentLoader="true" :paidBy="paidBy" />
-    <PaymentSign v-if="showPaymentSign" />
+      <PaymentSign v-if="paymentData.dp_collected && paymentData.status === 'quoteAccepted'" />
 
   </div>
 </template>

@@ -94,6 +94,7 @@ onBeforeMount(async () => {
                     Make Payment 
                 </button>
             </div>
+            
             <div class="text-center" v-else-if="paymentData.monthlyDownAmount.amount > 0">
 
                 <h2 class="mb-1" v-if="customPaymentData">{{
@@ -115,6 +116,7 @@ onBeforeMount(async () => {
                     Make Payment 
                 </button>
             </div>
+            
             <div class="text-center" v-else-if="paymentData.status === 'pendingApproval'">
                 <h5 class="mb-3 mt-4">Please check back in a couple of days!</h5>
                 <p class="mb-3">
@@ -125,6 +127,17 @@ onBeforeMount(async () => {
                     monthly amount due.
                 </p>
             </div>
+
+            <div class="text-center" v-else-if="paymentData.status === 'quoteAccepted' && paymentData.dp_collected === true">
+                <h5 class="mb-3 mt-4">Awaiting Signature</h5>
+                <p class="mb-3">
+                    We are waiting for the insured to sign the finance agreement.
+                </p>
+                <p>
+                    Once signed, this will be send to the Finance Company for activation.
+                </p>
+            </div>
+            
             <div class="text-center"
                 v-else-if="(paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && !paymentData.payment_details.autopay">
                 <div class="mb-3 heading">
@@ -144,6 +157,7 @@ onBeforeMount(async () => {
                     </button>
                 </div>
             </div>
+            
             <div class="text-center" v-else-if="paymentData.totalAmount.amount > 0">
 
                 <h2 v-if="customPaymentData">{{
