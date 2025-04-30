@@ -207,16 +207,18 @@ export const useApplicationStore = defineStore("application", {
           }
         )
         .then((res) => {
-          if (res.status === 200) {
+            if (res.status === 200) {
             this.applicationDetailsData = res.data;
             const toastStore = useToastStore();
             toastStore.showToastNotification(
               "Application Created",
               "Your application has been created successfully!"
             );
-          }
-        })
-        .catch((e) => {
+            // Reset applicationSchema to its original state
+            this.resetApplicationSchema();
+            }
+          })
+          .catch((e) => {
           this.checkSessionAndErrors(e);
           if (e.response && e.response.status === 400 && e.response.data.detail) {
         const toastStore = useToastStore();
@@ -418,7 +420,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // Accept Quote
-    async acceptQuote(applicationUid, quoteUid, applicationStatus, pfaSigned = false) {
+    async acceptQuote(applicationUid, quoteUid, applicationStatus, pfaSigned = false, dpCollectedByAgent=false, callUpdate=false) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -434,7 +436,8 @@ export const useApplicationStore = defineStore("application", {
             "/accept",
             {
               applicationStatus: applicationStatus,
-              pfaSigned: pfaSigned
+              pfaSigned: pfaSigned,
+              dp_collected:dpCollectedByAgent
             },
           {
             headers: {
@@ -455,6 +458,34 @@ export const useApplicationStore = defineStore("application", {
           this.checkSessionAndErrors(e);
         });
       return;
+    },
+
+    // Update status of appliciation
+    async updateStatus(applicationUid, applicationStatus, ) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+
+      // Call endpoint to accept the quote
+      try{
+        const response = await axios
+        .put(
+          import.meta.env.VITE_PAVO_API_URL +
+            "/api/v1/signatures/updatestatus/" ,
+            {
+              applicationUid: applicationUid,
+              applicationStatus: applicationStatus,
+            },
+            // {
+            //   headers: {
+            //     Authorization: "Bearer " + authToken,
+            //   },
+            // }
+        )
+        return response;
+      } catch(e) {
+        this.checkSessionAndErrors(e);
+      }
     },
 
     // create endorsement
@@ -732,6 +763,15 @@ export const useApplicationStore = defineStore("application", {
       // Stop the loader
       this.isNotesLoading = false;
       return;
+    },
+
+     // Saves agency data
+     async saveAgencydData(agencyData) {
+      this.applicationSchema.agencyData = agencyData;
+    },
+
+    async saveCreatedBy(UserId){
+      this.applicationSchema.createdBy = UserId;
     },
 
     // Saves insured data

@@ -10,6 +10,7 @@ import { useIntermediaryStore } from "@/stores/intermediariesStore";
 import { useCarrierStore } from "../../stores/carrierStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Form, Field, ErrorMessage } from "vee-validate";
+import { useAuthStore } from "@/stores/authStore";
 import * as yup from "yup";
 
 // Loading Stores
@@ -17,6 +18,8 @@ const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
 const carrierStore = useCarrierStore();
 const lobStore = useLineOfBusinessStore();
+const authStore = useAuthStore();
+
 
 // Get Current application & intermediaries data
 const currentApplication = computed(
@@ -58,7 +61,11 @@ const onSubmit = async () => {
   // Save latest data of policies
   applicationStore.savePolicyData(currentApplication.value.policies);
 
-  // Create application
+  if (authStore.user.email === 'hello@pavoinsure.com'){
+    applicationStore.saveCreatedBy(authStore.getAuthUser.userId);
+  }
+
+
   await applicationStore.createApplication();
 
   if (applicationResponseUid.value.length > 0) {
@@ -74,14 +81,55 @@ const onSubmit = async () => {
   <div>
     <!-- if no policy or insured information has been completed -->
     <div v-if="
-      !currentApplication.insured.contact ||
-      currentApplication.policies.length == 0
+    authStore.user.email === 'hello@pavoinsure.com' &&
+    (!currentApplication.agencyData || 
+    !currentApplication.insured.contact || 
+    currentApplication.policies.length == 0)
+    ">
+      Please complete Agency, Insured and Policy Information
+    </div>
+    <div v-else-if="
+    authStore.user.email !== 'hello@pavoinsure.com' &&
+    (!currentApplication.insured.contact || 
+    currentApplication.policies.length == 0)
     ">
       Please complete Insured and Policy Information
     </div>
 
     <!-- Policy and insured information -->
     <div v-else>
+
+
+      <!-- Agency Information-->
+      <div class="card text-bg-light mb-4 cardPavo boxShadow" v-if="authStore.user.email === 'hello@pavoinsure.com'">
+        <div class="card-header">Agency Information</div>
+        <div class="card-body pb-4 striped-card">
+          <div class="row">
+            <!-- Insured Name -->
+            <div class="col-sm-6 col-lg-4 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Agency Name</h6>
+              </div>
+              <div class="striped-row" v-if="currentApplication.agencyData.agencyInfo">
+                {{ currentApplication.agencyData.agencyInfo.agency_name }}
+              </div>
+            </div>
+
+            <!-- Insured Email -->
+            <div class="col-sm-6 col-lg-4 p-0 mb-2">
+              <div class="striped-row-title striped-row">
+                <h6 class="card-subtitle">Agent Name</h6>
+              </div>
+              <div class="striped-row" v-if="currentApplication.agencyData.agentInfo">
+                {{ currentApplication.agencyData.agentInfo.agent_name }}
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+
       <!-- Insured Info -->
       <div class="card text-bg-light mb-4 cardPavo boxShadow">
         <div class="card-header">Insured Information</div>
