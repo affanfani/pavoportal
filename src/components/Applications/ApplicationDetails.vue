@@ -291,10 +291,7 @@ watch(
     await insuredStore.getPaymentdata(route.params.uid);
     showPaymentAmount.value = true;
 
-    if(applicationData.dp_collected  == 1 ){
-      showPaymentAmount = false;
-    }
-
+    
     if (
       applicationData?.value?.status !== "quoteAccepted" &&
       applicationData?.value?.status !== "created"
@@ -587,7 +584,7 @@ watch(
 
         <div class="row">
 
-          <div class="col-lg-3 d-flex" v-if="!showPaymentAmount">
+          <div class="col-lg-3 d-flex" v-if="showPaymentAmount">
               <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
           </div>
           
