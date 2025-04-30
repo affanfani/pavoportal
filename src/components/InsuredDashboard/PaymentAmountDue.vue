@@ -2,8 +2,6 @@
 import { defineProps, onBeforeMount, ref } from 'vue';
 import { formatCurrency } from "@/utils/format";
 import { useInsuredStore } from "@/stores/insuredStore";
-import { boolean } from 'yup';
-
 
 const props = defineProps({
     handleMakePayment: {
@@ -21,14 +19,14 @@ const props = defineProps({
 });
 
 const insuredStore = useInsuredStore();
-const paymentData = ref(null);
-const customPaymentData = ref(null);
-onBeforeMount(async () => {
-    paymentData.value = insuredStore.getApplicationPaymentData;
-    customPaymentData.value = insuredStore.getApplicationCustomPaymentData;
-});
 
-console.log("-->", paymentData);
+const paymentData = insuredStore.getApplicationPaymentData;
+const customPaymentData = insuredStore.getApplicationCustomPaymentData;
+// onAfterMount(async () => {
+//     paymentData.value = insuredStore.getApplicationPaymentData;
+//     customPaymentData.value = insuredStore.getApplicationCustomPaymentData;
+// });
+
 
 </script>
 

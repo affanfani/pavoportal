@@ -38,6 +38,7 @@ export const useInsuredStore = defineStore("insured", {
             }else{
               this.paymentData = res.data;
               this.updatePaymentData(calculatedAmountsData);
+              this.updateCustomPaymentData(calculatedAmountsData);
             }
           }
         })
@@ -92,7 +93,7 @@ export const useInsuredStore = defineStore("insured", {
         .then((res) => {
           if (res.status === 200) {
             paymentSuccess = res.data.success;
-            message = res.data.message
+            message = res.data.message;
           }
         })
         .catch((e) => {
@@ -166,7 +167,7 @@ export const useInsuredStore = defineStore("insured", {
           
         }
 
-        if (amountsData.downAmount.amount > 0 && amountsData.monthlyAmount.amount > 0 && amountsData.monthlyDueDate == "due_now") {
+        if (amountsData.downAmount.amount > 0 && amountsData.monthlyAmount.amount > 0) {
           amountsData.monthlyDownAmount.amount = amountsData.downAmount.amount + amountsData.monthlyAmount.amount;
           amountsData.monthlyDownAmount.ccFee = amountsData.downAmount.ccFee + amountsData.monthlyAmount.ccFee;
           amountsData.monthlyDownAmount.achFee = amountsData.downAmount.achFee + amountsData.monthlyAmount.achFee;
