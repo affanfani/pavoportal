@@ -43,6 +43,20 @@ const config = {
   environment: import.meta.env.VITE_HONEYBADGER_ENV
 }
 
+switch (import.meta.env.VITE_HONEYBADGER_ENV) {
+  case "local":
+    document.title = "LOCAL - Portal | Pavo Insure";
+    break;
+  case "staging":
+    document.title = "STAGING - Portal | Pavo Insure";
+    break;
+  case "development":
+    document.title = "SUB2 - Portal | Pavo Insure";
+    break;
+  default:
+    document.title = "Portal | Pavo Insure";
+}
+
 app.use(HoneybadgerVue, config)
 
 app.mount("#app");
