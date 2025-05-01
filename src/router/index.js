@@ -199,6 +199,9 @@ router.beforeEach(async (to) => {
   if (authStore.authToken === null && !openRoutes.includes(to.name)) {
     // If user does not have referral, redirect to login
     if (sessionStorage.getItem("referral") === null) {
+      if (to.name === "insuredDashboard") {
+        return { name: "loginInsured" };
+      }
       return { name: "login" };
     }
     // If user has referral, redirect to login with partner
