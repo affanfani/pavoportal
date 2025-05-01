@@ -17,11 +17,13 @@ import { ref, onBeforeMount, computed, watch, watchEffect } from "vue";
 import { useRoute } from "vue-router";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import { defineProps } from 'vue';
+import { useApplicationStore } from "../../stores/applicationStore";
 
 // Loading Stores
 const insuredStore = useInsuredStore();
 const fileUpload = useFileUploadStore();
 const toastStore = useToastStore();
+const applicationStore = useApplicationStore();
 const props = defineProps({
   useSignatureLoader: {
     type: Boolean,
@@ -116,6 +118,9 @@ const onSubmit = async (formData) => {
     signatureProcessed.value = true;
   }
 
+  processingSignature.value = false;
+  const res = await applicationStore.updateStatus(paymentData.value.application_uid,"pendingApproval")
+
   // Set processing to true
   processingSignature.value = true;
   showSignatureLoader.value = true;
@@ -159,7 +164,7 @@ const onSubmit = async (formData) => {
       <!-- When getting data show -->
       <div class="card-body py-4" v-else>
         
-        <div class="mt-2" style="text-align:center;" v-if="!paymentData.pfa_signed">
+        <div class="mt-2" style="text-align:center;">
           <button @click="handleDownloadQuote(paymentData.pfa_url)" type="button"
             class="btn btn-info me-2 mb-4">
             View Finance Agreement for Signature

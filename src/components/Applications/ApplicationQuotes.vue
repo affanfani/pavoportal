@@ -59,6 +59,13 @@ watch(
   { deep: true }
 );
 
+// Watch for changes to selectedDownPaymentType
+watch(selectedDownPaymentType, (newValue) => {
+  if (!newValue) {
+    selectedDownPaymentType.value = "pavo-provide"; 
+  }
+});
+
 const filteredQuotes = computed(() => {
   return props.applicationData.quotes.filter((quote) => quote.verified);
 });
@@ -171,7 +178,13 @@ const handleSignQuote = async () => {
         return;
       }
     }
-    await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted");
+
+    if (selectedDownPaymentType.value === 'agency-comfirm') {
+      await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false , true);
+    }
+    else {
+      await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false, false);
+    }
   }
   else {
     if (!selectedFile.value) {
@@ -189,10 +202,10 @@ const handleSignQuote = async () => {
     }
     
     if (selectedDownPaymentType.value === 'agency-comfirm') {
-      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true);
+      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
     }
     else {
-      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true);
+      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
     }
   }
 
@@ -259,6 +272,11 @@ const handleSendQuotes = async (formData) => {
           fastest and most convenient way to finance your policies.
         </p>
         <SignaturesForm class="my-4" ref="signaturesFormRef" />
+        <div class="d-flex flew-row align-items-center gap-2 mb-1">
+          <Field type="checkbox" name="down-payment-option" value="agency-comfirm"
+          v-model="selectedDownPaymentType" class=" custom-checkbox" />
+          <p class="mb-0">Down Payment has been collected</p>
+        </div>
         <p>
           By proceeding, I certify that I have reviewed all information provided
           in this finance agreement, and confirm that it is complete, accurate,
@@ -449,6 +467,10 @@ const handleSendQuotes = async (formData) => {
 .disabled-card {
   opacity: 0.5;
   pointer-events: none;
+}
+
+.custom-checkbox {
+  accent-color: var(--main-color);
 }
 
 @media (max-width: 1200px) {

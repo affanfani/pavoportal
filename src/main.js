@@ -13,6 +13,8 @@ import ToastService from "primevue/toastservice";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "bootstrap";
+import "vue-multiselect/dist/vue-multiselect.min.css";
+
 
 // Css Assets
 import "./assets/css/main.css";
@@ -39,6 +41,20 @@ app.use(PrimeVue, {
 const config = {
   apiKey: import.meta.env.VITE_HONEYBADGER_API_KEY,
   environment: import.meta.env.VITE_HONEYBADGER_ENV
+}
+
+switch (import.meta.env.VITE_HONEYBADGER_ENV) {
+  case "local":
+    document.title = "Portal | Pavo Insurance - LOCAL";
+    break;
+  case "staging":
+    document.title = "Portal | Pavo Insurance - STAGING";
+    break;
+  case "development":
+    document.title = "Portal | Pavo Insurance - SUB2";
+    break;
+  default:
+    document.title = "Portal | Pavo Insurance";
 }
 
 app.use(HoneybadgerVue, config)
