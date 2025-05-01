@@ -45,13 +45,13 @@ const config = {
 
 switch (import.meta.env.VITE_HONEYBADGER_ENV) {
   case "local":
-    document.title = "LOCAL - Portal | Pavo Insurance";
+    document.title = "Portal | Pavo Insurance - LOCAL";
     break;
   case "staging":
-    document.title = "STAGING - Portal | Pavo Insurance";
+    document.title = "Portal | Pavo Insurance - STAGING";
     break;
   case "development":
-    document.title = "SUB2 - Portal | Pavo Insurance";
+    document.title = "Portal | Pavo Insurance - SUB2";
     break;
   default:
     document.title = "Portal | Pavo Insurance";
