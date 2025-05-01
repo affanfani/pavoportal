@@ -211,7 +211,7 @@ export const mapDataToCSV = (dataArray) => {
       "Transaction Type": paymentData.endorsement_uid,
       "Premium Finance": paymentData.pf_company ? "Yes" : "No",
       "PF Company": paymentData.pf_company,
-      "Date PFA Signed": paymentData.date_pfa_signed ? paymentData.date_pfa_signed.split(" ")[0] : "None",
+      "Date PFA Signed": paymentData.date_pfa_signed ? new Date(paymentData.date_pfa_signed).toLocaleDateString("en-US") : "Not available",
       "Amount Financed": paymentData.amount_financed,
       "Down Payment": paymentData.down_payment,
       "Installment #": paymentData.number_of_payments,
