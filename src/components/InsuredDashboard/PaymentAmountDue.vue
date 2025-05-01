@@ -80,8 +80,6 @@ console.log("-->", paymentData);
                 <button @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                     Make Payment
                 </button>
-                
-
             </div>
             
 
@@ -112,28 +110,6 @@ console.log("-->", paymentData);
                         <span>Now</span>
                     </b>
                     <br>
-                </p>
-                <p></p>
-                <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
-                <button v-else @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
-                    Make Payment 
-                </button>
-            </div>
-            
-            <div class="text-center" v-else-if="paymentData.monthlyDownAmount.amount > 0">
-
-                <h2 class="mb-1" v-if="customPaymentData">{{
-                    formatCurrency(customPaymentData.downAmount.amount) }}</h2>
-                <h2 class="mb-1" v-else>{{
-                    formatCurrency(paymentData.downAmount.amount) }}
-                </h2>
-                <div class="mb-2">
-                    <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
-                </div>
-                <p>
-                <div class="mb-2"><b>Due Date: Now</b></div>
-                <span>Monthly payment of {{ formatCurrency(paymentData.monthlyAmount.amount) }} is due on {{
-                    paymentData.monthlyDueDate }}</span>
                 </p>
                 <p></p>
                 <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
