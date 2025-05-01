@@ -45,9 +45,6 @@ console.log("-->", paymentData);
                 <h2 class="mb-1" v-else>{{
                     formatCurrency(paymentData.monthlyDownAmount.amount) }}
                 </h2>
-                <!-- <div class="mb-2">
-                <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
-                </div> -->
                 <p>
                 <div class="mb-2"><b>Due Date: Now</b></div>
                 <span>Down payment ({{ formatCurrency(paymentData.downAmount.amount) }}) + First installment ({{
