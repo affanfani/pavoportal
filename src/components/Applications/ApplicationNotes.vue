@@ -83,45 +83,48 @@ const confirmDelete = async () => {
         <!-- Notes Table -->
         <div class="col-lg-8 d-flex">
           <div class="card my-2 flex-fill">
-            <div class="card-body">
-              <GenericLoader
-                v-if="isLoading"
-                loading-text="Loading Notes ..."
-              />
-              <div v-else style="overflow-x: auto; width: 100%">
-                <h5 class="card-title subTitle">Notes</h5>
-                <div v-if="notes.length === 0" class="text-muted">
-                  No notes added
-                </div>
-                <table v-else class="table">
+            <div class="card-body" style="position: relative; ">
+              <GenericLoader v-if="isLoading" loading-text="Loading Notes ..." /> 
+          <div v-else>
+            <h5
+              class="card-title subTitle"
+              style="position: absolute; top: 1rem; left: 1rem; background: white; z-index: 2; padding-right: 1rem;"
+            >
+              Notes
+            </h5>
+            <div
+              v-if="notes.length > 0" style="max-height: 200px; overflow-y: auto; margin-top: 2.5rem; border-top: 1px solid #ccc;">
+                <table class="table" style="width: 100%;">
                   <thead>
                     <tr>
-                      <th scope="col" style="width: 15%">Uploaded</th>
-                      <th scope="col" style="width: 20%">Author</th>
-                      <th scope="col" style="width: 55%">Note Details</th>
-                      <th scope="col" style="width: 10%">Actions</th>
+                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 15%;">Uploaded</th>
+                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 20%;">Author</th>
+                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 55%;">Note Details</th>
+                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 10%;">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr v-for="(note, index) in notes" :key="index">
-                      <td style="width: 15%; white-space: nowrap">
-                        <td>{{ new Date(note.created_at).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</td>
+                      <td style="white-space: nowrap">
+                        {{ new Date(note.created_at).toLocaleDateString("en-US", { timeZone: 'UTC' }) }}
                       </td>
-                      <td style="width: 20%; white-space: nowrap">
+                      <td style="white-space: nowrap">
                         {{ note.created_by }}
                       </td>
-                      <td style="width: 55%">
+                      <td>
                         {{ note.description }}
                       </td>
-                      <td style="width: 10%; white-space: nowrap">
-
+                      <td style="white-space: nowrap">
                         <i class="bi bi-trash" @click="deleteNote(note)"></i>
                       </td>
                     </tr>
                   </tbody>
                 </table>
               </div>
+
+              <div v-else class="text-muted" style="margin-top: 2.5rem;">No notes added</div>
             </div>
+          </div>
           </div>
         </div>
       </div>

@@ -235,7 +235,7 @@ const showQuotes = ref(false);
 const showStepper = ref(false);
 const showWarning = ref(false);
 const openToEdit = ref(false);
-const showFilesAndNotes = ref(false);
+const showFiles = ref(false);
 
 const getImageUrl = (providerShortName) => {
   switch (providerShortName) {
@@ -323,7 +323,7 @@ watch(
         showStepper.value = true;
       }
       if (applicationData.value.status !== "created") {
-        showFilesAndNotes.value = true
+        showFiles.value = true
       }
       if (
         ["latePayment", "intentToCancel", "canceled"].includes(
@@ -755,8 +755,8 @@ watch(
   />
 
   <!-- Files Section -->
-   <ApplicationFiles v-if="showFilesAndNotes" :appUid="applicationData.uid"/>
-   <ApplicationNotes v-if="showFilesAndNotes" :appUid="applicationData.uid"/>
+   <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
+   <ApplicationNotes :appUid="applicationData.uid"/>
 </template>
 
 <style scoped>
