@@ -34,8 +34,11 @@ const allLedgers = computed(() => {
   return data
     .filter(entry => entry.payment_type !== "recurring_scheduled")
     .map((entry) => {
-      const [year, month, day] = payment_date.split("T")[0].split("-");
-      const dateObj = new Date(Number(year), Number(month) - 1, Number(day));
+      let dateObj = null;
+      if (entry.payment_date) {
+        const [year, month, day] = entry.payment_date.split("T")[0].split("-");
+        dateObj = new Date(Number(year), Number(month) - 1, Number(day));
+      }
 
       return {
         ...entry, //retaining orignal data so that it maps correctly after filtration
