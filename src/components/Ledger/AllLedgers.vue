@@ -33,16 +33,7 @@ const allLedgers = computed(() => {
 
   return data
     .filter(entry => entry.payment_type !== "recurring_scheduled")
-    .map(({ 
-      insured_name: insuredName, 
-      coverage_type: policyType, 
-      application_id: account, 
-      total, 
-      payment_type: paymentType, 
-      payment_date, 
-      status, 
-      ...rest 
-    }) => {
+    .map((entry) => {
       let dateObj = null;
       if (entry.payment_date) {
         const [year, month, day] = entry.payment_date.split("T")[0].split("-");
