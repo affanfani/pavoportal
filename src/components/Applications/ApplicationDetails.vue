@@ -1,6 +1,7 @@
 <script setup>
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
+import ApplicationNotes from "@/components/Applications/ApplicationNotes.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import PaymentAmountDue from "@/components/InsuredDashboard/PaymentAmountDue.vue"
 import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
@@ -30,6 +31,7 @@ import input1 from "@/assets/img/input1.png";
 import siuprem from "@/assets/img/siuprem.png";
 import firstlink from "@/assets/img/firstlink.png";
 import signed_pfa from "@/assets/img/signed_pfa.png";
+
 
 // Loading Stores
 const authStore = useAuthStore();
@@ -748,6 +750,7 @@ watch(
 
   <!-- Files Section -->
    <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
+   <ApplicationNotes :appUid="applicationData.uid"/>
 </template>
 
 <style scoped>
