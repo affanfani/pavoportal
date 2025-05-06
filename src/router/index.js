@@ -73,6 +73,19 @@ const router = createRouter({
       name: "dashboard",
       component: DashboardView,
     },
+    // Users views
+    {
+      path: "/portal/users/",
+      name: "usersall",
+      component: UsersView,
+      meta: { agencyAdmin: true },
+    },
+    {
+      path: "/portal/ledgers/",
+      name: "ledgersall",
+      component: AllLedgers,
+      meta: { agencyAdmin: true },
+    },
 
     // Applications views
     {
@@ -134,19 +147,7 @@ const router = createRouter({
       component: InsuredDashboardView,
     },
 
-    // Users views
-    {
-      path: "/portal/users/",
-      name: "usersall",
-      component: UsersView,
-      meta: { agencyAdmin: true },
-    },
-    {
-      path: "/portal/ledgers/",
-      name: "ledgersall",
-      component: AllLedgers,
-      meta: { agencyAdmin: true },
-    },
+    
     {
       // Catch Magic Link Auth redirect
       path: "/auth/magiclink",
@@ -162,6 +163,8 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const authStore = useAuthStore();
   const sessionStore = useSessionStore();
+
+  console.log("to", to);
 
   // check for Token
   if (to.name === "authMagicLink") {
@@ -202,6 +205,11 @@ router.beforeEach(async (to) => {
     };
   }
 
+  console.log("authStore.authToken", authStore.authToken);
+  console.log("authStore.isApproved", authStore.isApproved);
+  console.log("authStore.userRole", authStore.userRole);
+  console.log("waitingRoutes", waitingRoutes.includes(to.name));
+
   // User has clicked on magic link and is pending
   // or if not yet approved
   if (
@@ -223,11 +231,11 @@ router.beforeEach(async (to) => {
 
   // Check if path requires admin
   if (to.matched.some((record) => record.meta.agencyAdmin)) {
-    if (authStore.userRole !== "AGENCY_ADMIN") {
+    if (authStore.userRole !== "AGENCY_ADMIN" && authStore.userRole !== "ADMIN") {
       return { name: "home" };
     }
   }
-
+  console.log("No changes to route")
 });
 
 export default router;
