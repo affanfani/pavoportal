@@ -72,8 +72,7 @@ onMounted(async () => {
                     </tr>
                   </tbody>
                 </table>
-              </div>
-
+               </div>
               <div v-else class="text-muted" style="margin-top: 2.5rem;">No disbursements added</div>
             </div>
           </div>
