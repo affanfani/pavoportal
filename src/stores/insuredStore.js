@@ -28,16 +28,16 @@ export const useInsuredStore = defineStore("insured", {
               this.paymentData = false;
               return;
             }
-            const calculatedAmountsData = this.calculateAmountsData(res.data.payment_details.amounts_due, res.data.status);
+            //const calculatedAmountsData = this.calculateAmountsData(res.data.payment_details.amounts_due, res.data.status);
             if(this.flag===0){
               this.paymentData = res.data;
               this.customPaymentData=res.data
-              this.updateCustomPaymentData(calculatedAmountsData);
-              this.updatePaymentData(calculatedAmountsData);
+              //this.updateCustomPaymentData(calculatedAmountsData);
+              //this.updatePaymentData(calculatedAmountsData);
               this.flag+=1
             }else{
               this.paymentData = res.data;
-              this.updatePaymentData(calculatedAmountsData);
+              //this.updatePaymentData(calculatedAmountsData);
             }
           }
         })

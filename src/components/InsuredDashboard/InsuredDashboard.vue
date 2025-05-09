@@ -13,6 +13,7 @@ import { ref, onBeforeMount, onMounted, computed, watch } from "vue";
 import { formatCurrency } from "@/utils/format";
 import { useRoute } from "vue-router";
 import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
+import PaymentAmountDue from "@/components/InsuredDashboard/PaymentAmountDue.vue"
 import PaymentSign from "@/components/InsuredDashboard/PaymentSign.vue";
 
 // Loading Stores
@@ -91,7 +92,7 @@ onMounted(async () => {
     paymentData.value &&
     paymentData.value.pfa_signed === false &&
     //paymentData.value.status !== "quoteAccepted" &&
-    paymentData.value.downAmount.amount === 0
+    paymentData.value.payment_details.current_amount_due_type != "down_payment"
   ) {
     showPaymentSign.value = true;
   }
@@ -266,21 +267,21 @@ watch(
                   <li>
                     Amount financed :
                     {{
-                    formatCurrency(paymentData.financing_details.amount_financed)
+                    formatCurrency(paymentData.payment_details.financing_details.amount_financed)
                     }}
                   </li>
                   <li>
                     Down Payment :
-                    {{ formatCurrency(paymentData.financing_details.down_payment) }}
+                    {{ formatCurrency(paymentData.payment_details.financing_details.down_payment) }}
                   </li>
                   <li>
                     Number of Payments :
-                    {{ paymentData.financing_details.number_of_payments }}
+                    {{ paymentData.payment_details.financing_details.number_of_payments }}
                   </li>
                   <li>
                     Monthly Payment :
                     {{
-                    formatCurrency(paymentData.financing_details.monthly_payment)
+                    formatCurrency(paymentData.payment_details.financing_details.monthly_payment)
                     }}
                   </li>
                 </ul>
@@ -299,7 +300,8 @@ watch(
     <!-- Payment Details & Payment History -->
     <div class="row">
       <!-- Payment Details section -->
-      <div class="col-lg-4 flex">
+      <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
+      <!-- <div class="col-lg-4 flex">
         <div class="card mt-4 mb-2 boxShadow cardPavo">
           <h5 class="card-header">
             <div class="float-start mt-1">Amount Due</div>
@@ -312,9 +314,6 @@ watch(
               <h2 class="mb-1" v-else>{{
                 formatCurrency(paymentData.monthlyDownAmount.amount) }}
               </h2>
-              <!-- <div class="mb-2">
-                <span v-if="paymentData.downAmount.amount > 0">Down Payment</span>
-              </div> -->
               <p>
               <div class="mb-2"><b>Due Date: Now</b></div>
               <span>Down payment ({{ formatCurrency(paymentData.downAmount.amount) }}) + First installment ({{
@@ -526,7 +525,7 @@ watch(
             </div>
           </div>
         </div>
-      </div>
+      </div>-->
       <!-- Payment History -->
       <div class="col-lg flex">
         <div class="card mt-4 mb-2 boxShadow cardPavo">
