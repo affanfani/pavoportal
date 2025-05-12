@@ -556,7 +556,7 @@ watch(
                       <td>{{
                         formatCurrency(payment_history.payment_amount)
                       }}</td>
-                      <td>{{ (payment_history.status) ? payment_history.status : 'processed' }}</td>
+                      <td>{{ (payment_history.payment_status) ? payment_history.payment_status : 'processed' }}</td>
                     </tr>
                   </tbody>
                 </table>
