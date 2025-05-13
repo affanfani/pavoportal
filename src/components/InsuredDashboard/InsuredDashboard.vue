@@ -45,6 +45,7 @@ const handleDownloadQuote = (url) => {
 
 // This function will be used to navigate to payments page
 const handleMakePayment = () => {
+  
   showPaymentDetail.value = !showPaymentDetail.value;
   if (setupAutoPay.value) {
     setupAutoPay.value = false;
@@ -426,7 +427,7 @@ watch(
                 formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
               <p><b>Due Date:{{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</b></p>
               <div class="d-flex gap-4">
-                <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                <button v-if="paymentData.provider !== 'FIRSTLink'" @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
                 </button>
                 <button v-if="paymentData.provider !== 'FIRSTLink'" @click="handleSetupAutoPay()" type="button"
