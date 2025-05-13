@@ -18,6 +18,9 @@ export const useApplicationStore = defineStore("application", {
     // new states for notes
     applicationNotes: null, 
     isNotesLoading: false,
+    applicationDisbursements: null,
+    isDisbursementsLoading:false,
+
 
     applicationSchema: {
       agencyUid: "",
@@ -695,7 +698,6 @@ export const useApplicationStore = defineStore("application", {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       const authAgencyUid = authStore.getAuthUser.agencyUid;
-      console.log (authAgencyUid, "the agency uid")
   
       // Start the loader
       this.isNotesLoading = true;
@@ -762,6 +764,32 @@ export const useApplicationStore = defineStore("application", {
         });
       // Stop the loader
       this.isNotesLoading = false;
+      return;
+    },
+
+    async getDisbursements(appUid) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+    
+      this.isDisbursementsLoading = true;
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/" + appUid + "/disbursement",
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            this.applicationDisbursements = res.data.disbursement  || [];
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      this.isDisbursementsLoading = false;
       return;
     },
 
@@ -876,6 +904,14 @@ export const useApplicationStore = defineStore("application", {
     
     getIsLoadingNotes(state) {
       return state.isNotesLoading;
+    },
+
+    getApplicationDisbursements(state) {
+      return state.applicationDisbursements;
+    },
+    
+    getIsLoadingDisbursements(state) {
+      return state.isDisbursementsLoading;
     },
   },
 
