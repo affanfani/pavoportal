@@ -394,7 +394,7 @@ watch(
               </p>
               <p></p>
               <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
-              <button v-else @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+              <button v-else-if="paymentData.provider !== 'FIRSTLink'" @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                 Make Payment
               </button>
             </div>
