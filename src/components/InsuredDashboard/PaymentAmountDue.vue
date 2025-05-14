@@ -123,7 +123,7 @@ onBeforeMount(async () => {
                 </p>
             </div>
 
-            <div class="text-center" v-else-if="paymentData.status === 'quoteAccepted' && paymentData.dp_collected === true">
+            <div class="text-center" v-else-if="paymentData.status === 'quoteAccepted' && paymentData.downAmount.amount == 0">
                 <h5 class="mb-3 mt-4">Awaiting Signature</h5>
                 <p class="mb-3">
                     We are waiting for the insured to sign the finance agreement.
