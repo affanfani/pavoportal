@@ -38,6 +38,8 @@ onBeforeMount(async () => {
             </h6>
             <div class="text-center">
 
+                
+                
                 <h2 class="mb-1" v-if="customPaymentData">{{
                     formatCurrency(customPaymentData.payment_details.current_amount_due.amount) }}</h2>
                 <h2 class="mb-1" v-else>{{
