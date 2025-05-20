@@ -2,7 +2,6 @@
 import { defineProps, onBeforeMount, ref } from 'vue';
 import { formatCurrency } from "@/utils/format";
 import { useInsuredStore } from "@/stores/insuredStore";
-import { boolean } from 'yup';
 
 
 const props = defineProps({
@@ -15,7 +14,7 @@ const props = defineProps({
         default: () => {},
     },
     showPaymentSign:{
-        type: boolean,
+        type: Boolean,
         default: false
     }
 });

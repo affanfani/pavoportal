@@ -289,6 +289,8 @@ const handleSetupAutoPay = () => {
 watch(
   applicationData,
   async (newValue) => {
+    if (!newValue) return;
+    
     paidBy.value = applicationData.value.brokerEmail;
     await insuredStore.getPaymentdata(route.params.uid);
     showPaymentAmount.value = true;
@@ -303,7 +305,7 @@ watch(
         paymentData.value.pfa_signed === false &&
         paymentData.value.status !== "quoteAccepted" &&
         paymentData.value.status !== "pendingApproval" &&
-        paymentData.value.downAmount.amount === 0
+        paymentData.value.payment_details.current_amount_due_type != 'down_payment'
       ) {   
         showPaymentSign.value = true;
       }
@@ -481,7 +483,7 @@ watch(
                   </tr>
                 </thead>
 
-                <tbody>
+                <tbody v-if="lineOfBusiness">
                   <tr
                     v-for="policy in policiesNonEndorsement"
                     :key="policy.uid"
@@ -587,7 +589,7 @@ watch(
         <div class="row">
 
           <div class="col-lg-3 d-flex" v-if="showPaymentAmount">
-              <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
+            <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
           </div>
           
           <div 
@@ -749,8 +751,8 @@ watch(
   />
 
   <!-- Files Section -->
-   <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
-   <ApplicationNotes :appUid="applicationData.uid"/>
+   <ApplicationFiles v-if="showFiles && applicationData && applicationData.uid" :appUid="applicationData.uid"/>
+   <ApplicationNotes v-if="applicationData && applicationData.uid" :appUid="applicationData.uid"/>
 </template>
 
 <style scoped>

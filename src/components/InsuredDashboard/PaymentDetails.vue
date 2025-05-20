@@ -151,6 +151,8 @@ watchEffect(() => {
 })
 
 watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
+  console.log("Payment Option:", newPaymentOption);
+  
   if (newPaymentData.provider === "FIRSTLink") {
     props.setupAutoPay = false
   }
@@ -158,7 +160,7 @@ watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
   // Set paymentType based on applicaton status
   status.value = newPaymentData.status;
   
-  if (paymentOption.value === '') {
+  /*if (paymentOption.value === '') {
     if (newPaymentData.monthlyDownAmount.amount > 0) {
       paymentOption.value = 'monthlyDownAmount';
     } else if (newPaymentData.downAmount.amount > 0) {
@@ -223,7 +225,7 @@ watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
       const selectedData = newPaymentData[paymentOptionMap[newPaymentOption]];
       updatePayments(selectedData);
     }
-  }
+  }*/
 }, { immediate: true });
 
 // Validation Schema for Credit Card
@@ -717,7 +719,7 @@ onBeforeMount(() => {
 
         <button 
           v-if="
-            paymentData.downAmount.amount > 0 &&
+            (paymentData.payment_details.current_amount_due_type === 'down_payment' || paymentData.payment_details.current_amount_due_type === 'down_payment_plus') &&
             !paymentData.pfa_signed && (
               paymentOption === 'totalAmount' || paymentOption === 'downAmount' || paymentOption === 'monthlyDownAmount'
             )
@@ -728,14 +730,14 @@ onBeforeMount(() => {
         </button>
 
         <div v-if="props.makePayment">
-          <div v-if="paymentData.monthlyDownAmount.amount > 0 && paymentData.status === 'quoteAccepted'" class="row mt-4">
+          <div v-if="paymentData.payment_details.current_amount_due_type === 'down_payment_plus' && paymentData.status === 'quoteAccepted'" class="row mt-4">
             <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Amount</h6>
             <div class="col-lg-6 offset-lg-3">
-              <div v-if="paymentData.monthlyDownAmount.amount > 0" class="form-check d-flex align-items-center">
+              <div v-if="paymentData.payment_details.current_amount_due_type === 'down_payment_plus'" class="form-check d-flex align-items-center">
                 <label class="form-check-label" for="monthlyDownAmount">
                   <input class="form-check-input" type="radio" value="monthlyDownAmount" v-model="paymentOption"
                     id="monthlyDownAmount" />
-                  Down Payment + First installment: ({{ formatCurrency(paymentData.monthlyDownAmount.amount) }})
+                  Down Payment + First installment: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
                 </label>
                 <br />
               </div>
@@ -752,27 +754,14 @@ onBeforeMount(() => {
               </div>
             </div>
           </div>
-          <div v-else-if="paymentData.downAmount.amount > 0 && paymentData.status === 'quoteAccepted'" class="row mt-4">
+          <div v-else-if="paymentData.payment_details.current_amount_due_type === 'down_payment' && paymentData.status === 'quoteAccepted'" class="row mt-4">
             <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Amount</h6>
             <div class="col-lg-6 offset-lg-3">
-              <!-- <div v-if="paymentData.totalAmount.amount > 0" class="form-check d-flex align-items-center">
-                <label v-if="customPaymentData">
-                  <input class="form-check-input mb-2 me-1" type="radio" value="totalAmount" v-model="paymentOption"
-                    id="totalAmount" />
-                  Total Amount Due: ({{ formatCurrency(customPaymentData.totalAmount.amount) }})
-                </label>
-                <label v-else>
-                  <input class="form-check-input mb-2 me-1" type="radio" value="totalAmount" v-model="paymentOption"
-                    id="totalAmount" />
-                  Total Amount Due: ({{ formatCurrency(paymentData.totalAmount.amount) }})
-                </label>
-                <br />
-              </div> -->
-              <div v-if="paymentData.downAmount.amount > 0" class="form-check d-flex align-items-center">
+              <div v-if="paymentData.payment_details.current_amount_due_type === 'down_payment'" class="form-check d-flex align-items-center">
                 <label class="form-check-label" for="downAmount">
                   <input class="form-check-input" type="radio" value="downAmount" v-model="paymentOption"
                     id="downAmount" />
-                  Down Payment: ({{ formatCurrency(paymentData.downAmount.amount) }})
+                  Down Payment: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
                 </label>
                 <br />
               </div>
