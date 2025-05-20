@@ -546,29 +546,34 @@ watch(
                   </ul>
                   <a
                     v-if="
-                      ['pendingApproval', 'activated', 'latePayment', 'intentToCancel', 'canceled'].includes(
-                        applicationData.status
-                      )
+                      ['pendingApproval', 'activated', 'latePayment', 'intentToCancel', 'canceled'].includes(applicationData.status) &&
+                      applicationData.pfa_signed
                     "
                     :href="applicationData.pfa_signed"
                     class="my-3 w-25 text-center"
                   >
-                    <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="signed PFA" />
+                    <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="Signed PFA" />
                     <p class="text-center btn-link">Signed PFA</p>
                   </a>
-                  <a
-                    v-if="
-                      ['quoteAccepted'].includes(
-                        applicationData.status
+
+                <a
+                  v-if="
+                    (
+                      ['quoteAccepted'].includes(applicationData.status) ||
+                      (
+                        ['pendingApproval', 'activated', 'latePayment', 'intentToCancel', 'canceled'].includes(applicationData.status) &&
+                        !applicationData.pfa_signed
                       )
-                    "
-                    :href="applicationData.quotes[0].pfa"
-                    target="_blank"
-                    class="my-3 w-25 text-center"
-                  >
-                    <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="PFA" />
-                    <p class="text-center btn-link">PFA</p>
-                  </a>
+                    ) &&
+                    applicationData.quotes?.[0]?.pfa
+                  "
+                  :href="applicationData.quotes[0].pfa"
+                  target="_blank"
+                  class="my-3 w-25 text-center"
+                >
+                  <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="PFA" />
+                  <p class="text-center btn-link">PFA</p>
+                </a>
                 </div>
 
                 <h6
