@@ -16,6 +16,7 @@ import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
+import {notifySlack, sendEmailNotification} from "@/utils/notifications";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -289,9 +290,11 @@ const openReviewInfo = () => {
 };
 
 // Gets form data on submit and post
-function onSubmit(formData) {
+async function onSubmit(formData) {
   let isValid = true;
-  formData.policies = formData.policies.map((policy, idx) => {
+  let hasNotFound = false;
+
+  formData.policies = await Promise.all(formData.policies.map(async (policy, idx) => {
     const lob = lineOfBusiness.value.find(
       (lob) => lob.lobUid === policy.lobUid
     );
@@ -304,6 +307,23 @@ function onSubmit(formData) {
         showErrorList.value[idx] = false;
       }
     }
+    // Validates the "Not Found" fields
+    const messages = [];
+
+    if (policy.carrierUid === "Not Found") {
+      hasNotFound = true;
+      messages.push(`⚠️ The "Insurance Company" field has the value "Not Found" in policy #${idx + 1}.`);
+    }
+
+    if (policy.intermediaryUid === "Not Found") {
+      hasNotFound = true;
+      messages.push(`⚠️ The "Wholesaler Or General Agent" field has the value "Not Found" in policy #${idx + 1}.`);
+    }
+    // Sends notifications if aply
+    for (const msg of messages) {
+      await notifySlack(msg);
+      await sendEmailNotification(msg);
+    }
     return {
       ...policy,
       premium: feeState.value[idx].premium,
@@ -313,12 +333,14 @@ function onSubmit(formData) {
       customGuid: "",
       directAppointment: false,
     };
-  });
-  if (isValid) {
+  }));
+  if (isValid && !hasNotFound) {
     // Save insured information
     applicationStore.savePolicyData(formData.policies);
     // after validations and submit open the next option
     openReviewInfo();
+  } else {
+    console.warn('⛔ Validation stopped. There are errors or fields marked "Not Found."');
   }
 }
 
