@@ -291,6 +291,8 @@ const openReviewInfo = () => {
 
 // Gets form data on submit and post
 async function onSubmit(formData) {
+  console.log("📝 FormData received:", JSON.stringify(formData, null, 2));
+
   let isValid = true;
   let hasNotFound = false;
 
@@ -308,21 +310,23 @@ async function onSubmit(formData) {
       }
     }
     // Validates the "Not Found" fields
-    const messages = [];
+    const slackNotifications  = [];
 
-    if (policy.carrierUid === "Not Found") {
+    if (policy.carrier. name  === "Not Found") {
       hasNotFound = true;
-      messages.push(`⚠️ The "Insurance Company" field has the value "Not Found" in policy #${idx + 1}.`);
+      const name = policy.carrier?.displayName || `Carrier ${idx + 1}`;
+      slackNotifications.push({ entryType: "carrier", name });
     }
 
-    if (policy.intermediaryUid === "Not Found") {
+    if (policy.intermediary.name === "Not Found") {
       hasNotFound = true;
-      messages.push(`⚠️ The "Wholesaler Or General Agent" field has the value "Not Found" in policy #${idx + 1}.`);
+      const name = policy.intermediary?.displayName || `Wholesaler ${idx + 1}`;
+      slackNotifications.push({ entryType: "wholesaler", name });
     }
     // Sends notifications if aply
-    for (const msg of messages) {
-      await notifySlack(msg);
-      await sendEmailNotification(msg);
+    for (const { entryType, name } of slackNotifications) {
+      await notifySlack(entryType, name);
+      await sendEmailNotification(entryType, name);
     }
     return {
       ...policy,
