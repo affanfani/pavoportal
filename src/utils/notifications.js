@@ -14,7 +14,7 @@ export async function notifySlack(entryType, name) {
   }
 }
 
-export async function sendEmailNotification(entryType, name) {
+export async function notifyEmail(entryType, name) {
   try {
     console.log('🔔 Sending notifyEmail with:', entryType, name);
     /*await axios.post(`${apiBaseUrl}/api/v1/notifications/email`, {
