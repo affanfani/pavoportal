@@ -79,6 +79,8 @@ export const useInsuredStore = defineStore("insured", {
       let paymentSuccess = false;
       let message = "";
       const userIp = await getUserIP();
+
+      console.log("Payment Data: ", paymentData);
       await axios
         .post(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/payments",

@@ -563,11 +563,13 @@ const onSubmit = async (formData) => {
 
   // Check if there is custom amount
   if (customAmountEntered.value !== null) {
-    paymentData.customAmount = customAmountEntered.value;
+    paymentData.paidAmount = customAmountEntered.value;
+  } else {
+    paymentData.paidAmount = customPaymentData.value.payment_details.current_amount_due.amount;
   }
 
   // Check what payment option is selected
-  if (paymentOption.value === 'downAmount') {
+  /*if (paymentOption.value === 'downAmount') {
     paymentData.customAmount = paymentData.downAmount;
   } else if (paymentOption.value === 'monthlyDownAmount') {
     paymentData.customAmount = paymentData.downAmount;
@@ -577,7 +579,8 @@ const onSubmit = async (formData) => {
     paymentData.customAmount = paymentData.downAmount;
   } else if (paymentOption.value === 'customAmount') {
     paymentData.customAmount = customAmountEntered.value;
-  }
+  }*/
+
   // Set processing to true
   procesingPayment.value = true;
   showPaymentLoader.value = true;
@@ -643,80 +646,6 @@ onBeforeMount(() => {
       
       <!-- When getting data show -->
       <div class="card-body py-4"  style="text-align:center;" v-else>
-        <!-- Selection between Credit Card Payment and ACH -->
-        <div class="row" v-if="!props.makePayment && !props.setupAutoPay">
-          <div class="offset-lg-3 col-sm-6 col-lg-3">
-            <img class="py-5 px-4" :src="getImageUrl(paymentData.provider)" alt="Provider Image"
-              style="max-width: 100%" />
-            <button v-if="paymentData.status === 'quoteAccepted'"
-              @click="handleDownloadQuote(paymentData.financing_details.pfa)" type="button" class="btn btn-primary">
-              View Quote
-            </button>
-          </div>
-          <div class="col-sm-6 col-lg-3">
-            <h5 class="subTitle">Finance Details</h5>
-            <ul class="list-unstyled">
-              <li>
-                <b>Insured :</b>
-                {{ paymentData.insured.name }}
-              </li>
-              <li>
-                <b>Amount financed :</b>
-                {{
-                  formatCurrency(paymentData.financing_details.amount_financed)
-                }}
-              </li>
-              <li>
-                <b>Down Payment :</b>
-                {{ formatCurrency(paymentData.financing_details.down_payment) }}
-              </li>
-              <li>
-                <b>Number of Payments :</b>
-                {{ paymentData.financing_details.number_of_payments }}
-              </li>
-              <li>
-                <b>Monthly Payment :</b>
-                {{
-                  formatCurrency(paymentData.financing_details.monthly_payment)
-                }}
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- Payment Type -->
-        <div v-if="!props.makePayment && !props.setupAutoPay">
-          <div class="row mt-4"
-            v-if="paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel'">
-            <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Type</h6>
-            <div class="offset-lg-3 col-sm-6 col-lg-3">
-              <div class="card clickable" :class="{ activePayment: paymentType == 'recurring_scheduled' }"
-                @click="setPaymentType('recurring_scheduled')">
-                <div class="card-body">
-                  <h5 class="card-title">Recurring Payment</h5>
-                  <hr />
-                  <p>Your chosen Payment Method will be charged each month for the amount of your Monthly Payment plus
-                    fees</p>
-                  <br />
-
-                </div>
-              </div>
-            </div>
-            <div class="col-lg-3 col-sm-6">
-              <div class="card clickable" :class="{ activePayment: paymentType == 'monthly_payment' }"
-                @click="setPaymentType('monthly_payment')">
-                <div class="card-body">
-                  <h5 class="card-title">One Time Payment</h5>
-                  <hr />
-                  <p>
-                    You will make one payment towards your Monthly Payment amount.
-                    You will be required to do this each month untill all payments are completed</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <button 
           v-if="
             (paymentData.payment_details.current_amount_due_type === 'down_payment' || paymentData.payment_details.current_amount_due_type === 'down_payment_plus') &&
@@ -781,35 +710,35 @@ onBeforeMount(() => {
           <div v-else class="row mt-4">
             <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Amount</h6>
             <div class="col-lg-6 offset-lg-3">
-              <div v-if="paymentData.downAmount.amount > 0" class="form-check d-flex align-items-center">
+              <div v-if="paymentData.payment_details.current_amount_due_type === 'down_payment'" class="form-check d-flex align-items-center">
                 <label class="form-check-label" for="downAmount">
                   <input class="form-check-input" type="radio" value="downAmount" v-model="paymentOption"
                     id="downAmount" />
-                  Down Payment: ({{ formatCurrency(paymentData.downAmount.amount) }})
+                  Down Payment: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
                 </label>
                 <br />
               </div>
-              <div v-if="paymentData.monthlyDownAmount.amount > 0" class="form-check d-flex align-items-center">
+              <div v-if="paymentData.payment_details.current_amount_due_type === 'down_payment_plus'" class="form-check d-flex align-items-center">
                 <label class="form-check-label" for="monthlyDownAmount">
                   <input class="form-check-input" type="radio" value="monthlyDownAmount" v-model="paymentOption"
                     id="monthlyDownAmount" />
-                  Monthly Installment + Down Payment: ({{ formatCurrency(paymentData.monthlyDownAmount.amount) }})
+                  Monthly Installment + Down Payment: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
                 </label>
                 <br />
               </div>
-              <div v-if="paymentData.lateAmount.amount > 0" class="form-check d-flex align-items-center">
+              <div v-if="paymentData.payment_details.current_amount_due_type === 'late_payment'" class="form-check d-flex align-items-center">
                 <label class="form-check-label" for="lateAmount">
                   <input class="form-check-input" type="radio" value="lateAmount" v-model="paymentOption"
                     id="lateAmount" />
-                  Late Payment: ({{ formatCurrency(paymentData.lateAmount.amount) }})
+                  Late Payment: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
                 </label>
                 <br />
               </div>
-              <div v-if="paymentData.monthlyAmount.amount > 0" class="form-check d-flex align-items-center">
+              <div v-if="paymentData.payment_details.current_amount_due_type === 'monhtly_payment'" class="form-check d-flex align-items-center">
                 <label class="form-check-label" for="monthlyAmount">
                   <input class="form-check-input" type="radio" value="monthlyAmount" v-model="paymentOption"
                     id="monthlyAmount" />
-                  Monthly Installment: ({{ formatCurrency(paymentData.monthlyAmount.amount) }})
+                  Monthly Installment: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
                 </label>
                 <br />
               </div>
@@ -843,13 +772,13 @@ onBeforeMount(() => {
                   <li>
                     Amount
                     <span class="float-end" v-if="customAmountEntered !== null">
-                      {{ formatCurrency(paymentData.payment_details.amount) }}
+                      {{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }}
                     </span>
                     <span class="float-end" v-else>
                       {{
                         props.setupAutoPay ?
-                          formatCurrency(ccAutopay.amount) :
-                          formatCurrency(ccPayment.amount)
+                          formatCurrency(paymentData.payment_details.amount_due.amount) :
+                          formatCurrency(paymentData.payment_details.current_amount_due.amount)
                       }}
                     </span>
                   </li>
@@ -858,28 +787,28 @@ onBeforeMount(() => {
                     <span class="float-end" v-if="customAmountEntered !== null">
                       {{
                         formatCurrency(
-                          paymentData.payment_details.fees.creditCardPayerFee
+                          paymentData.payment_details.current_amount_due.credit_card_fee
                         )
                       }}
                     </span>
                     <span class="float-end" v-else>
                       {{
                         props.setupAutoPay ?
-                          formatCurrency(ccAutopay.fee) :
-                          formatCurrency(ccPayment.fee)
+                          formatCurrency(paymentData.payment_details.amount_due.credit_card_fee) :
+                          formatCurrency(paymentData.payment_details.current_amount_due.credit_card_fee)
                       }}
                     </span>
                   </li>
                   <li>
                     Total
                     <span class="float-end" v-if="customAmountEntered !== null">
-                      {{ formatCurrency(paymentData.payment_details.total.cc) }}
+                      {{ formatCurrency(paymentData.payment_details.current_amount_due.amount + paymentData.payment_details.current_amount_due.credit_card_fee) }}
                     </span>
                     <span class="float-end" v-else>
                       {{
                         props.setupAutoPay ?
-                          formatCurrency(ccAutopay.total) :
-                          formatCurrency(ccPayment.total)
+                          formatCurrency(paymentData.payment_details.amount_due.amount + paymentData.payment_details.amount_due.credit_card_fee) :
+                          formatCurrency(paymentData.payment_details.current_amount_due.amount + paymentData.payment_details.current_amount_due.credit_card_fee)
                       }}
                     </span>
                   </li>
@@ -899,13 +828,13 @@ onBeforeMount(() => {
                   <li>
                     Amount
                     <span class="float-end" v-if="customAmountEntered !== null">
-                      {{ formatCurrency(paymentData.payment_details.amount) }}
+                      {{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }}
                     </span>
                     <span class="float-end" v-else>
                       {{
                         props.setupAutoPay ?
-                          formatCurrency(achAutopay.amount) :
-                          formatCurrency(achPayment.amount)
+                          formatCurrency(paymentData.payment_details.amount_due.amount) :
+                          formatCurrency(paymentData.payment_details.current_amount_due.amount)
                       }}
                     </span>
                   </li>
@@ -914,15 +843,15 @@ onBeforeMount(() => {
                     <span class="float-end" v-if="customAmountEntered !== null">
                       {{
                         formatCurrency(
-                          paymentData.payment_details.fees.achPayerFee
+                          paymentData.payment_details.current_amount_due.ach_fee
                         )
                       }}
                     </span>
                     <span class="float-end" v-else>
                       {{
                         props.setupAutoPay ?
-                          formatCurrency(achAutopay.fee) :
-                          formatCurrency(achPayment.fee)
+                          formatCurrency(paymentData.payment_details.amount_due.ach_fee) :
+                          formatCurrency(paymentData.payment_details.current_amount_due.ach_fee)
                       }}
                     </span>
                   </li>
@@ -930,14 +859,14 @@ onBeforeMount(() => {
                     Total
                     <span class="float-end" v-if="customAmountEntered !== null">
                       {{
-                        formatCurrency(paymentData.payment_details.total.ach)
+                        formatCurrency(paymentData.payment_details.current_amount_due.amount + paymentData.payment_details.current_amount_due.ach_fee)
                       }}
                     </span>
                     <span class="float-end" v-else>
                       {{
                         props.setupAutoPay ?
-                          formatCurrency(achAutopay.total) :
-                          formatCurrency(achPayment.total)
+                          formatCurrency(paymentData.payment_details.amount_due.amount + paymentData.payment_details.amount_due.ach_fee) :
+                          formatCurrency(paymentData.payment_details.current_amount_due.amount + paymentData.payment_details.current_amount_due.ach_fee)
                       }}
                     </span>
                   </li>
@@ -949,8 +878,7 @@ onBeforeMount(() => {
         
         <div class="mt-4" v-if="payMethod == 'CC'">
           <Form v-if="renderWidget && props.makePayment" @submit="openPaymentWidget">
-            <div class="offset-lg-3 col-lg-6">
-              <!-- Signature -->
+            <!--<div class="offset-lg-3 col-lg-6">
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
                 v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
@@ -973,7 +901,7 @@ onBeforeMount(() => {
               <button class="btn btn-primary" id="autopay_button">
                 Open Autopay Widget
               </button>
-            </div>
+            </div>-->
           </Form>
           <Form v-else @submit="onSubmit" :validation-schema="validationSchemaCard">
             <div class="row">
@@ -1052,7 +980,10 @@ onBeforeMount(() => {
                 v-if="props.paidBy == paymentData.insured.contact.email && paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
 
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
-                v-if="props.paidBy == paymentData.insured.contact.email && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
+                v-if="props.paidBy == paymentData.insured.contact.email 
+                && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') 
+                && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') 
+                && ((paymentOption == 'totalAmount' && paymentData.payment_details.current_amount_due_type === 'down_payment') || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4"
@@ -1137,7 +1068,7 @@ onBeforeMount(() => {
                 v-if="props.paidBy === paymentData.insured.contact.email && paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
 
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
-                v-if="!props.paidBy === paymentData.insured.contact.email && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
+                v-if="!props.paidBy === paymentData.insured.contact.email && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.payment_details.current_amount_due_type === 'down_payment') || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4"
