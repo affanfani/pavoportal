@@ -16,7 +16,7 @@ import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
-import {notifySlack, sendEmailNotification} from "@/utils/notifications";
+import {notifySlack, notifyEmail} from "@/utils/notifications";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -291,10 +291,9 @@ const openReviewInfo = () => {
 
 // Gets form data on submit and post
 async function onSubmit(formData) {
-  console.log("📝 FormData received:", JSON.stringify(formData, null, 2));
-
   let isValid = true;
   let hasNotFound = false;
+  const slackNotifications  = [];
 
   formData.policies = await Promise.all(formData.policies.map(async (policy, idx) => {
     const lob = lineOfBusiness.value.find(
@@ -309,25 +308,19 @@ async function onSubmit(formData) {
         showErrorList.value[idx] = false;
       }
     }
-    // Validates the "Not Found" fields
-    const slackNotifications  = [];
-
-    if (policy.carrier. name  === "Not Found") {
+    
+    if (String(policy.carrierUid) === '1') {      
       hasNotFound = true;
-      const name = policy.carrier?.displayName || `Carrier ${idx + 1}`;
+      const name = policy.carrier?.name || `Carrier ${idx + 1}`;
       slackNotifications.push({ entryType: "carrier", name });
     }
-
-    if (policy.intermediary.name === "Not Found") {
+    
+    if (String(policy.intermediaryUid) ==='1') {      
       hasNotFound = true;
-      const name = policy.intermediary?.displayName || `Wholesaler ${idx + 1}`;
+      const name = policy.intermediary?.name || `Wholesaler ${idx + 1}`;
       slackNotifications.push({ entryType: "wholesaler", name });
     }
-    // Sends notifications if aply
-    for (const { entryType, name } of slackNotifications) {
-      await notifySlack(entryType, name);
-      await sendEmailNotification(entryType, name);
-    }
+
     return {
       ...policy,
       premium: feeState.value[idx].premium,
@@ -337,10 +330,18 @@ async function onSubmit(formData) {
       customGuid: "",
       directAppointment: false,
     };
-  }));
-  if (isValid && !hasNotFound) {
+  })); 
+  
+  if (isValid) {
     // Save insured information
     applicationStore.savePolicyData(formData.policies);
+    // Sends notifications if aply
+    if (slackNotifications.length > 0) {      
+      for (const { entryType, name } of slackNotifications) {
+        await notifySlack(entryType, name);
+        await notifyEmail(entryType, name);
+      }
+    }  
     // after validations and submit open the next option
     openReviewInfo();
   } else {
