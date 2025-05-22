@@ -45,6 +45,7 @@ const handleDownloadQuote = (url) => {
 
 // This function will be used to navigate to payments page
 const handleMakePayment = () => {
+  
   showPaymentDetail.value = !showPaymentDetail.value;
   if (setupAutoPay.value) {
     setupAutoPay.value = false;
@@ -393,7 +394,7 @@ watch(
               </p>
               <p></p>
               <div v-if="showPaymentSign">You have document(s) to sign before you can make a payment</div>
-              <button v-else @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+              <button v-else-if="paymentData.provider !== 'FIRSTLink'" @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                 Make Payment
               </button>
             </div>
@@ -426,7 +427,7 @@ watch(
                 formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
               <p><b>Due Date:{{ new Date(paymentData.monthlyDueDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</b></p>
               <div class="d-flex gap-4">
-                <button @click="handleMakePayment()" type="button" class="btn btn-info me-2">
+                <button v-if="paymentData.provider !== 'FIRSTLink'" @click="handleMakePayment()" type="button" class="btn btn-info me-2">
                   Make Payment
                 </button>
                 <button v-if="paymentData.provider !== 'FIRSTLink'" @click="handleSetupAutoPay()" type="button"
@@ -556,7 +557,7 @@ watch(
                       <td>{{
                         formatCurrency(payment_history.payment_amount)
                       }}</td>
-                      <td>{{ (payment_history.status) ? payment_history.status : 'processed' }}</td>
+                      <td>{{ (payment_history.payment_status) ? payment_history.payment_status : 'processed' }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -570,7 +571,7 @@ watch(
 
     <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay"
       :usePaymentLoader="true" :paidBy="paidBy" />
-      <PaymentSign v-if="paymentData.dp_collected && paymentData.status === 'quoteAccepted'" />
+      <PaymentSign v-if="showPaymentSign" />
 
   </div>
 </template>

@@ -50,7 +50,7 @@ onBeforeMount(async () => {
                 </p>
                 <p></p>
                 <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
-                <button v-else @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
+                <button v-else-if="paymentData.provider !== 'FIRSTLink'" @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                     Make Payment
                 </button>
             </div>
@@ -71,7 +71,7 @@ onBeforeMount(async () => {
                     <br>
                 </p>
                 <p></p>
-                <button @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
+                <button v-if="paymentData.provider !== 'FIRSTLink'" @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                     Make Payment
                 </button>
             </div>
@@ -107,7 +107,7 @@ onBeforeMount(async () => {
                 </p>
                 <p></p>
                 <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
-                <button v-else @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
+                <button v-else-if="paymentData.provider !== 'FIRSTLink'" @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                     Make Payment 
                 </button>
             </div>
@@ -123,7 +123,7 @@ onBeforeMount(async () => {
                 </p>
             </div>
 
-            <div class="text-center" v-else-if="paymentData.status === 'quoteAccepted' && paymentData.dp_collected === true">
+            <div class="text-center" v-else-if="paymentData.status === 'quoteAccepted' && paymentData.downAmount.amount == 0">
                 <h5 class="mb-3 mt-4">Awaiting Signature</h5>
                 <p class="mb-3">
                     We are waiting for the insured to sign the finance agreement.
@@ -143,7 +143,7 @@ onBeforeMount(async () => {
                 <h3 v-else>{{
                     formatCurrency(paymentData.monthlyAmount.amount) }}</h3>
                 <p><b>Due Date: {{ paymentData.monthlyDueDate }}</b></p>
-                <div class="d-flex gap-4">
+                <div v-if="paymentData.provider !== 'FIRSTLink'" class="d-flex gap-4">
                     <button @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                         Make Payment 
                     </button>
@@ -188,7 +188,7 @@ onBeforeMount(async () => {
                 </p>
                 <p></p>
                 <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
-                <button v-else @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
+                <button v-else-if="paymentData.provider !== 'FIRSTLink'" @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                     Make Payment
                 </button>
             </div>
@@ -203,7 +203,7 @@ onBeforeMount(async () => {
                     formatCurrency(customPaymentData.payment_details.amount) }}</h2>
                 <h2 v-else>{{
                     formatCurrency(paymentData.payment_details.amount) }}</h2>
-                <button @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
+                <button v-if="paymentData.provider !== 'FIRSTLink'" @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                     Make Payment
                 </button>
             </div>
@@ -217,7 +217,7 @@ onBeforeMount(async () => {
                 <h2 v-else>{{
                     formatCurrency(paymentData.payment_details.amount) }}</h2>
 
-                <button @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
+                <button v-if="paymentData.provider !== 'FIRSTLink'" @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                     Make Payment
                 </button>
             </div>
@@ -236,7 +236,7 @@ onBeforeMount(async () => {
                 <h3 v-else>{{
                     formatCurrency(paymentData.payment_details.amount) }}</h3>
                 <p><b>Due Date: {{ paymentData.monthlyDueDate }}</b></p>
-                <button v-if="paymentData.payment_details.number_of_monthly_payments_past_due > 1"
+                <button v-if="paymentData.payment_details.number_of_monthly_payments_past_due > 1 && paymentData.provider !== 'FIRSTLink'"
                     @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                     Make Payment 
                 </button>
