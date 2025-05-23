@@ -33,31 +33,26 @@ const allLedgers = computed(() => {
 
   return data
     .filter(entry => entry.payment_type !== "recurring_scheduled")
-    .map(({ 
-      insured_name: insuredName, 
-      coverage_type: policyType, 
-      application_id: account, 
-      total, 
-      payment_type: paymentType, 
-      payment_date, 
-      status, 
-      ...rest 
-    }) => {
-      const dateObj = payment_date ? new Date(payment_date.split("T")[0]) : null;
+    .map((entry) => {
+      let dateObj = null;
+      if (entry.payment_date) {
+        const [year, month, day] = entry.payment_date.split("T")[0].split("-");
+        dateObj = new Date(Number(year), Number(month) - 1, Number(day));
+      }
 
       return {
-        insuredName,
-        policyType,
-        account,
-        debit: formatCurrency(total),
-        paymentType,
-        date: payment_date ? new Date(payment_date).toLocaleDateString("en-US") : "",
-        paymentDateObj: dateObj, 
-        status,
-        ...rest, // Spread all remaining fields dynamically
+        ...entry, //retaining orignal data so that it maps correctly after filtration
+        insuredName: entry.insured_name,
+        policyType: entry.coverage_type,
+        account: entry.application_id,
+        debit: formatCurrency(entry.total),
+        paymentType: entry.payment_type,
+        date: entry.payment_date ? new Date(entry.payment_date).toLocaleDateString("en-US") : "",
+        paymentDateObj: dateObj,
       };
     });
 });
+
 
 const formatCurrency = (value) => {
   return new Intl.NumberFormat("en-US", {
