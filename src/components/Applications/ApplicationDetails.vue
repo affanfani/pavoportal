@@ -2,6 +2,7 @@
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
 import ApplicationNotes from "@/components/Applications/ApplicationNotes.vue";
+import ApplicationPolicies from "@/components/Applications/ApplicationPolicies.vue";
 import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import PaymentAmountDue from "@/components/InsuredDashboard/PaymentAmountDue.vue"
 import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
@@ -751,6 +752,7 @@ watch(
   <!-- Files Section -->
    <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
    <ApplicationNotes :appUid="applicationData.uid"/>
+   <ApplicationPolicies :appUid="applicationData.uid" />
 </template>
 
 <style scoped>
