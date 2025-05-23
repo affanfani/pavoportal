@@ -63,7 +63,7 @@ onMounted(async () => {
                   <tbody>
                     <tr v-for="(disbursement, index) in disbursements" :key="index">
                       <td style="white-space: nowrap">
-                        {{ new Date(disbursement.created_at).toLocaleDateString("en-US", { timeZone: "UTC" }) }}
+                        {{ new Date(disbursement.payment_date).toLocaleDateString("en-US") }}
                       </td>
                       <td style="white-space: nowrap">${{ Number(disbursement.amount).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}</td>
                       <td>{{ disbursement.pay_to }}</td>
