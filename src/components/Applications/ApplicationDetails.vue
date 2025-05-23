@@ -750,8 +750,8 @@ watch(
   />
 
   <!-- Files Section -->
-   <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
    <ApplicationNotes :appUid="applicationData.uid"/>
+   <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
    <ApplicationDisbursements :appUid="applicationData.uid"/>
 </template>
 
