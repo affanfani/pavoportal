@@ -339,7 +339,6 @@ async function onSubmit(formData) {
     if (slackNotifications.length > 0) {      
       for (const { entryType, name } of slackNotifications) {
         await notifySlack(entryType, name);
-        await notifyEmail(entryType, name);
       }
     }  
     // after validations and submit open the next option
