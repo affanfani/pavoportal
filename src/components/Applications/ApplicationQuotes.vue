@@ -273,9 +273,19 @@ const handleSendQuotes = async (formData) => {
         </p>
         <SignaturesForm class="my-4" ref="signaturesFormRef" />
         <div class="d-flex flew-row align-items-center gap-2 mb-1">
-          <Field type="checkbox" name="down-payment-option" value="agency-comfirm"
-          v-model="selectedDownPaymentType" class=" custom-checkbox" />
+          <p>
+          Select Down Payment Option:
+          </p>
+        </div>
+        <div class="d-flex flew-row align-items-center gap-2 mb-1">
+            <Field type="radio" name="down-payment-option" value="agency-comfirm"
+            v-model="selectedDownPaymentType" class="form-check-input"/>
           <p class="mb-0">Down Payment has been collected</p>
+        </div>
+        <div class="d-flex flew-row align-items-center gap-2 mb-4">
+            <Field type="radio" name="down-payment-option" value="pavo-provide"
+            class="form-check-input"/>
+          <p class="mb-0">PAVO to provide payment link</p>
         </div>
         <p>
           By proceeding, I certify that I have reviewed all information provided
