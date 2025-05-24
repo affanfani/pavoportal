@@ -4,10 +4,10 @@ import { useAuthStore } from "@/stores/authStore";
 const apiBaseUrl = import.meta.env.VITE_PAVO_API_URL;
 
 export async function notifySlack(entryType, name) {
-  try {
-    console.log('🔔 Sending notifySlack with:', entryType, name);
+  try {    
     const authStore = useAuthStore();
     const authToken = authStore.getAuthToken;
+    console.log("API base URL:", apiBaseUrl);
     await axios.post(`${apiBaseUrl}/api/v1/notifications/slack`, 
       {
         entry_type: entryType,
