@@ -16,7 +16,7 @@ import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
-import {notifySlack, notifyEmail} from "@/utils/notifications";
+import {notifySlack} from "@/utils/notifications";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
