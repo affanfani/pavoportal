@@ -67,7 +67,11 @@ onMounted(async () => {
                       </td>
                       <td style="white-space: nowrap">${{ Number(disbursement.amount).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}</td>
                       <td>{{ disbursement.pay_to }}</td>
-                      <td>{{ disbursement.coverage_type || "Not Available" }}</td>
+                      <td>
+                        {{ disbursement.endorsement_uid
+                        ? `${disbursement.coverage_type} (Endorsement)`
+                        : (disbursement.coverage_type || "Not Available")}}
+                      </td>
                       <td>{{ disbursement.notes }}</td>
                     </tr>
                   </tbody>
