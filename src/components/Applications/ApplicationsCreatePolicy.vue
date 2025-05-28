@@ -740,7 +740,7 @@ const handleDateInput = (event, idx) => {
                     </div>
                     <!-- Display filtered carriers in dropdown -->
                     <div v-show="isFocused[idx] && filteredCarriers?.length" class="dropdown-menu show mt-2 ">
-                      <div v-for="carrier in filteredCarriers" :key="carrier.uid" class="dropdown-item"
+                      <div v-for="carrier in filteredCarriers" :key="carrier.uid" class="dropdown-item"                        
                         @click="(e) => selectCarrier(e, carrier, idx)">
                         {{ carrier.name }}
                       </div>
