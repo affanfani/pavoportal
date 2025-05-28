@@ -31,7 +31,7 @@ const quoteSend = ref(false);
 const selectedQuote = ref("");
 const emailQuotesSelected = ref(false);
 const activeQuote = ref(null);
-const selectedDownPaymentType = ref('pavo-provide');
+const selectedDownPaymentType = ref('');
 const fileRequired = ref(false);
 const selectedFile = ref(null);
 
@@ -59,12 +59,7 @@ watch(
   { deep: true }
 );
 
-// Watch for changes to selectedDownPaymentType
-watch(selectedDownPaymentType, (newValue) => {
-  if (!newValue) {
-    selectedDownPaymentType.value = "pavo-provide"; 
-  }
-});
+
 
 const filteredQuotes = computed(() => {
   return props.applicationData.quotes.filter((quote) => quote.verified);
@@ -233,7 +228,7 @@ const handleChangeQuote = () => {
   quoteSend.value = false;
   signatureRequest.value = false;
   fileRequired.value = false;
-  selectedDownPaymentType.value = "pavo-provide";
+  selectedDownPaymentType.value = "";
   selectedFile.value = null;
 };
 
@@ -273,9 +268,19 @@ const handleSendQuotes = async (formData) => {
         </p>
         <SignaturesForm class="my-4" ref="signaturesFormRef" />
         <div class="d-flex flew-row align-items-center gap-2 mb-1">
-          <Field type="checkbox" name="down-payment-option" value="agency-comfirm"
-          v-model="selectedDownPaymentType" class=" custom-checkbox" />
+          <p>
+          Select Down Payment Option:
+          </p>
+        </div>
+        <div class="d-flex flew-row align-items-center gap-2 mb-1">
+            <Field type="radio" name="down-payment-option" value="agency-comfirm"
+            v-model="selectedDownPaymentType" class="form-check-input"/>
           <p class="mb-0">Down Payment has been collected</p>
+        </div>
+        <div class="d-flex flew-row align-items-center gap-2 mb-4">
+            <Field type="radio" name="down-payment-option" value="pavo-provide"
+            v-model="selectedDownPaymentType" class="form-check-input"/>
+          <p class="mb-0">PAVO to provide payment link</p>
         </div>
         <p>
           By proceeding, I certify that I have reviewed all information provided
@@ -287,7 +292,11 @@ const handleSendQuotes = async (formData) => {
         <button @click="handleChangeQuote()" type="button" class="btn btn-secondary me-5">
           Cancel
         </button>
-        <button @click="handleSignQuote()" type="button" class="btn btn-primary ms-5">
+        <button 
+          @click="handleSignQuote()" 
+          type="button" 
+          class="btn btn-primary ms-5" 
+            :disabled="!selectedDownPaymentType">
           Sign Now
         </button>
       </div>
