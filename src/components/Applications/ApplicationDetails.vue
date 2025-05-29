@@ -7,6 +7,7 @@ import PaymentAmountDue from "@/components/InsuredDashboard/PaymentAmountDue.vue
 import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
 import PaymentSign from "@/components/InsuredDashboard/PaymentSign.vue";
 import ApplicationDisbursements from "./ApplicationDisbursements.vue";
+import ApplicationPolicies from "./ApplicationPolicies.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { useEmailStore } from "@/stores/emailStore";
@@ -752,6 +753,7 @@ watch(
   <!-- Files Section -->
    <ApplicationNotes :appUid="applicationData.uid"/>
    <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
+   <ApplicationPolicies :appUid="applicationData.uid"/>
    <ApplicationDisbursements :appUid="applicationData.uid"/>
 </template>
 
