@@ -551,6 +551,7 @@ watch(
                     <tr v-for="payment_history in paymentData.payment_histories" :key="payment_history.uid">
                       <td>{{ new Date(payment_history.created_at).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</td>
                       <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
+                      <td v-else-if="payment_history.payment_type == 'late_payment'">Late Payment</td>
                       <td v-else>Monthly Payment</td>
                       <td>{{
                         formatCurrency(payment_history.payment_amount)

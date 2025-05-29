@@ -157,75 +157,19 @@ watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
     props.setupAutoPay = false
   }
   
-  // Set paymentType based on applicaton status
-  status.value = newPaymentData.status;
+  paymentType.value = newPaymentData.payment_details.current_amount_due_type;
   
-  /*if (paymentOption.value === '') {
-    if (newPaymentData.monthlyDownAmount.amount > 0) {
-      paymentOption.value = 'monthlyDownAmount';
-    } else if (newPaymentData.downAmount.amount > 0) {
-      paymentOption.value = 'downAmount';
-    } else if (newPaymentData.lateAmount.amount > 0) {
-      paymentOption.value = 'lateAmount';
-    } else if (newPaymentData.monthlyAmount.amount > 0) {
+  if (paymentOption.value === '') {
+    if ((paymentType.value === 'down_payment' || paymentType.value === 'down_payment_plus') && newPaymentData.status === 'activated') {
       paymentOption.value = 'monthlyAmount';
-    }
+    } else if (paymentType.value === 'down_payment' || paymentType.value === 'down_payment_plus' || paymentType.value === 'endorsement_down_payment') {
+      paymentOption.value = 'downAmount';
+    } else if (paymentType.value === 'late_payment') {
+      paymentOption.value = 'lateAmount';
+    } else if (paymentType.value === 'monthly_payment') {
+      paymentOption.value = 'monthlyAmountDue';
+    } 
   }
-  
-  if ((status.value === 'activated' || status.value === 'latePayment' || status.value === 'intentToCancel') && newPaymentData.downAmount.amount == 0) {
-    paymentType.value = 'recurring_scheduled';
-  } else {
-    paymentType.value = 'down_payment';
-  }
-  if (props.makePayment && paymentType.value !== 'down_payment') {
-    paymentType.value = 'monthly_payment';
-  }
-  if (status.value === 'pendingApproval' && newPaymentData.payment_details.number_of_monthly_payments_due > 0) {
-    paymentType.value = 'monthly_payment';
-  }
-  if (newPaymentOption != 'customAmount') {
-    customAmountEntered.value = null;
-  }
-  if (props.setupAutoPay) {
-    paymentType.value = 'recurring_scheduled';
-    ccAutopay.value.amount = newPaymentData.monthlyAmount.amount;
-    ccAutopay.value.fee = newPaymentData.monthlyAmount.ccFee;
-    ccAutopay.value.total = newPaymentData.monthlyAmount.amount + newPaymentData.monthlyAmount.ccFee;
-    achAutopay.value.amount = newPaymentData.monthlyAmount.amount;
-    achAutopay.value.fee = newPaymentData.monthlyAmount.achFee;
-    achAutopay.value.total = newPaymentData.monthlyAmount.amount + newPaymentData.monthlyAmount.achFee;
-  }
-
-  if (props.makePayment) {
-    switch (paymentOption.value) {
-      case 'downAmount':
-        paymentType.value = 'down_payment';
-        break;
-      case 'monthlyDownAmount':
-        paymentType.value = 'monthly_down_payment';
-        break;
-      case 'lateAmount':
-        paymentType.value = 'late_payment';
-        break;
-      case 'monthlyAmount':
-        paymentType.value = 'monthly_payment';
-        break;
-      case 'totalAmount':
-        paymentType.value = 'total_payment';
-        break;
-      case 'customAmount':
-        paymentType.value = 'custom_payment';
-        break;
-      default:
-        paymentType.value = 'custom_payment';
-        break;
-    }
-
-    if (paymentOptionMap[newPaymentOption] && newPaymentData[paymentOptionMap[newPaymentOption]]) {
-      const selectedData = newPaymentData[paymentOptionMap[newPaymentOption]];
-      updatePayments(selectedData);
-    }
-  }*/
 }, { immediate: true });
 
 // Validation Schema for Credit Card
@@ -554,6 +498,7 @@ const onSubmit = async (formData) => {
 
   const paymentData = {
     applicationUid: route.params.uid,
+    quoteUid: customPaymentData.value.payment_details.quote_uid,
     paymentType: paymentType.value,
     paymentMethod: payMethod.value,
     notes: formData.paymentData.notes,
@@ -562,24 +507,16 @@ const onSubmit = async (formData) => {
   };
 
   // Check if there is custom amount
-  if (customAmountEntered.value !== null) {
+  if (paymentOption.value === 'customAmount') {
     paymentData.paidAmount = customAmountEntered.value;
-  } else {
-    paymentData.paidAmount = customPaymentData.value.payment_details.current_amount_due.amount;
-  }
-
-  // Check what payment option is selected
-  /*if (paymentOption.value === 'downAmount') {
-    paymentData.customAmount = paymentData.downAmount;
-  } else if (paymentOption.value === 'monthlyDownAmount') {
-    paymentData.customAmount = paymentData.downAmount;
-  } else if (paymentOption.value === 'lateAmount') {
-    paymentData.customAmount = paymentData.downAmount;
   } else if (paymentOption.value === 'monthlyAmount') {
-    paymentData.customAmount = paymentData.downAmount;
-  } else if (paymentOption.value === 'customAmount') {
-    paymentData.customAmount = customAmountEntered.value;
-  }*/
+    // Set payment type to monthly_payment if monthlyAmount is selected as option
+    // In other cases, we just use the paymentType from paymentData
+    paymentData.paymentType = 'monthly_payment';
+    paymentData.paidAmount = customPaymentData.value.payment_details.amount_due.amount; // This is the monthly payment due
+  } else {
+    paymentData.paidAmount = customPaymentData.value.payment_details.current_amount_due.amount; // This is the current amount due, which can be different from the monthly payment due
+  }
 
   // Set processing to true
   procesingPayment.value = true;
@@ -648,9 +585,9 @@ onBeforeMount(() => {
       <div class="card-body py-4"  style="text-align:center;" v-else>
         <button 
           v-if="
-            (paymentData.payment_details.current_amount_due_type === 'down_payment' || paymentData.payment_details.current_amount_due_type === 'down_payment_plus') &&
+            (paymentData.payment_details.current_amount_due_type === 'down_payment' || paymentData.payment_details.current_amount_due_type === 'down_payment_plus' || paymentData.payment_details.current_amount_due_type === 'endorsement_down_payment') &&
             !paymentData.pfa_signed && (
-              paymentOption === 'totalAmount' || paymentOption === 'downAmount' || paymentOption === 'monthlyDownAmount'
+              paymentOption === 'lateAmount' || paymentOption === 'downAmount' || paymentOption === 'monthlyAmountDue' || paymentOption === 'monthlyAmount'
             )
           " 
           @click="handleDownloadQuote(paymentData.pfa_url)" type="button"
@@ -658,103 +595,56 @@ onBeforeMount(() => {
           View Finance Agreement for Signature
         </button>
 
-        <div v-if="props.makePayment">
-          <div v-if="paymentData.payment_details.current_amount_due_type === 'down_payment_plus' && paymentData.status === 'quoteAccepted'" class="row mt-4">
-            <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Amount</h6>
-            <div class="col-lg-6 offset-lg-3">
-              <div v-if="paymentData.payment_details.current_amount_due_type === 'down_payment_plus'" class="form-check d-flex align-items-center">
-                <label class="form-check-label" for="monthlyDownAmount">
-                  <input class="form-check-input" type="radio" value="monthlyDownAmount" v-model="paymentOption"
-                    id="monthlyDownAmount" />
-                  Down Payment + First installment: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
-                </label>
-                <br />
-              </div>
-              
-              <div v-if="paymentData.custom_amount" class="form-check d-flex align-items-center">
-                <label class="form-check-label" for="customAmount">
-                  <input class="form-check-input" type="radio" value="customAmount" v-model="paymentOption"
-                    id="customAmount" />
-                  Custom Amount
-                </label>
-                <input v-if="paymentOption === 'customAmount'" class="form-control ms-2" type="number"
-                  placeholder="Enter amount" style="width: auto;" v-model="customAmountEntered"
-                  @input="debounceHandleinput" id="customAmountInput" />
-              </div>
+        <div v-if="props.makePayment" class="mt-3">
+          <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Amount</h6>
+          <div class="col-lg-6 offset-lg-3">
+            <div v-if="paymentData.payment_details.current_amount_due_type === 'down_payment' || paymentData.payment_details.current_amount_due_type === 'down_payment_plus' || paymentData.payment_details.current_amount_due_type === 'endorsement_down_payment'" class="form-check d-flex align-items-center">
+              <label class="form-check-label" for="downAmount">
+                <input class="form-check-input" type="radio" value="downAmount" v-model="paymentOption"
+                  id="downAmount" />
+                Down Payment<span v-if="paymentData.payment_details.current_amount_due_type === 'down_payment_plus'"> + First installment</span>: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
+              </label>
+              <br />
+            </div>
+            <div v-if="paymentData.payment_details.current_amount_due_type === 'late_payment'" class="form-check d-flex align-items-center">
+              <label class="form-check-label" for="lateAmount">
+                <input class="form-check-input" type="radio" value="lateAmount" v-model="paymentOption"
+                  id="lateAmount" />
+                Late Payment: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
+              </label>
+              <br />
+            </div>
+            <div v-else-if="paymentData.payment_details.current_amount_due_type === 'monthly_payment'" class="form-check d-flex align-items-center">
+              <label class="form-check-label" for="monthlyAmount">
+                <input class="form-check-input" type="radio" value="monthlyAmountDue" v-model="paymentOption"
+                  id="monthlyAmount" />
+                Monthly Installment: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
+              </label>
+              <br />
+            </div>
+            <div v-else-if="paymentData.payment_details.current_amount_due_type === 'endorsement_down_payment'" class="form-check d-flex align-items-center">
+              <label class="form-check-label" for="monthlyAmount">
+                <input class="form-check-input" type="radio" value="monthlyAmount" v-model="paymentOption"
+                  id="monthlyAmount" />
+                Monthly Installment: ({{ formatCurrency(paymentData.payment_details.amount_due.amount) }})
+              </label>
+              <br />
             </div>
           </div>
-          <div v-else-if="paymentData.payment_details.current_amount_due_type === 'down_payment' && paymentData.status === 'quoteAccepted'" class="row mt-4">
-            <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Amount</h6>
-            <div class="col-lg-6 offset-lg-3">
-              <div v-if="paymentData.payment_details.current_amount_due_type === 'down_payment'" class="form-check d-flex align-items-center">
-                <label class="form-check-label" for="downAmount">
-                  <input class="form-check-input" type="radio" value="downAmount" v-model="paymentOption"
-                    id="downAmount" />
-                  Down Payment: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
-                </label>
-                <br />
-              </div>
-              
-              <div v-if="paymentData.custom_amount" class="form-check d-flex align-items-center">
-                <label class="form-check-label" for="customAmount">
-                  <input class="form-check-input" type="radio" value="customAmount" v-model="paymentOption"
-                    id="customAmount" />
-                  Custom Amount
-                </label>
-                <input v-if="paymentOption === 'customAmount'" class="form-control ms-2" type="number"
-                  placeholder="Enter amount" style="width: auto;" v-model="customAmountEntered"
-                  @input="debounceHandleinput" id="customAmountInput" />
-              </div>
-            </div>
-          </div>
-          <div v-else class="row mt-4">
-            <h6 class="offset-lg-3 col-lg-6 subTitle">Payment Amount</h6>
-            <div class="col-lg-6 offset-lg-3">
-              <div v-if="paymentData.payment_details.current_amount_due_type === 'down_payment'" class="form-check d-flex align-items-center">
-                <label class="form-check-label" for="downAmount">
-                  <input class="form-check-input" type="radio" value="downAmount" v-model="paymentOption"
-                    id="downAmount" />
-                  Down Payment: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
-                </label>
-                <br />
-              </div>
-              <div v-if="paymentData.payment_details.current_amount_due_type === 'down_payment_plus'" class="form-check d-flex align-items-center">
-                <label class="form-check-label" for="monthlyDownAmount">
-                  <input class="form-check-input" type="radio" value="monthlyDownAmount" v-model="paymentOption"
-                    id="monthlyDownAmount" />
-                  Monthly Installment + Down Payment: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
-                </label>
-                <br />
-              </div>
-              <div v-if="paymentData.payment_details.current_amount_due_type === 'late_payment'" class="form-check d-flex align-items-center">
-                <label class="form-check-label" for="lateAmount">
-                  <input class="form-check-input" type="radio" value="lateAmount" v-model="paymentOption"
-                    id="lateAmount" />
-                  Late Payment: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
-                </label>
-                <br />
-              </div>
-              <div v-if="paymentData.payment_details.current_amount_due_type === 'monhtly_payment'" class="form-check d-flex align-items-center">
-                <label class="form-check-label" for="monthlyAmount">
-                  <input class="form-check-input" type="radio" value="monthlyAmount" v-model="paymentOption"
-                    id="monthlyAmount" />
-                  Monthly Installment: ({{ formatCurrency(paymentData.payment_details.current_amount_due.amount) }})
-                </label>
-                <br />
-              </div>
 
-              <div v-if="paymentData.custom_amount" class="form-check d-flex align-items-center">
-                <label class="form-check-label" for="customAmount">
-                  <input class="form-check-input" type="radio" value="customAmount" v-model="paymentOption"
-                    id="customAmount" />
-                  Custom Amount
-                </label>
-                <input v-if="paymentOption === 'customAmount'" class="form-control ms-2" type="number"
-                  placeholder="Enter amount" style="width: auto;" v-model="customAmountEntered"
-                  @input="debounceHandleinput" id="customAmountInput" />
-              </div>
+          <div v-if="paymentData.custom_amount" class="col-lg-6 offset-lg-3">
+            <div class="form-check d-flex align-items-center">
+              <label class="form-check-label" for="customAmount">
+                <input class="form-check-input" type="radio" value="customAmount" v-model="paymentOption"
+                  id="customAmount" />
+                Custom Amount
+              </label>
+              <input v-if="paymentOption === 'customAmount'" class="form-control ms-2" type="number"
+                placeholder="Enter amount" style="width: auto;" v-model="customAmountEntered"
+                @input="debounceHandleinput" id="customAmountInput" />
             </div>
           </div>
+
         </div>
 
         <!-- Payment Methods -->
