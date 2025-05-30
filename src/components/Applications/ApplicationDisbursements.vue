@@ -53,7 +53,7 @@ onMounted(async () => {
                         Paid to
                       </th>
                       <th style="position: sticky; top: 0; background: white; z-index: 1; width: 20%;">
-                        Memo
+                        Coverage Type
                       </th>
                       <th style="position: sticky; top: 0; background: white; z-index: 1; width: 40%;">
                         Notes
@@ -67,7 +67,11 @@ onMounted(async () => {
                       </td>
                       <td style="white-space: nowrap">${{ Number(disbursement.amount).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}</td>
                       <td>{{ disbursement.pay_to }}</td>
-                      <td>{{ disbursement.memo }}</td>
+                      <td>
+                        {{ disbursement.endorsement_uid
+                        ? `${disbursement.coverage_type} (Endorsement)`
+                        : (disbursement.coverage_type || "Not Available")}}
+                      </td>
                       <td>{{ disbursement.notes }}</td>
                     </tr>
                   </tbody>

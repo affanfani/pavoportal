@@ -7,6 +7,7 @@ import PaymentAmountDue from "@/components/InsuredDashboard/PaymentAmountDue.vue
 import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
 import PaymentSign from "@/components/InsuredDashboard/PaymentSign.vue";
 import ApplicationDisbursements from "./ApplicationDisbursements.vue";
+import ApplicationPolicies from "./ApplicationPolicies.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { useEmailStore } from "@/stores/emailStore";
@@ -649,8 +650,8 @@ watch(
                             v-for="payment_history in paymentHistory"
                             :key="payment_history?.uid"
                           >
-                            <td>
-                              {{new Date(payment_history?.created_at).toLocaleDateString("en-US", { timeZone: "UTC" })}}
+                            <td>                              
+                              {{ new Date(payment_history.created_at + 'Z').toISOString().split("T")[0] }}
                             </td>
                             <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
                                 v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
@@ -752,6 +753,7 @@ watch(
   <!-- Files Section -->
    <ApplicationNotes :appUid="applicationData.uid"/>
    <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
+   <ApplicationPolicies :appUid="applicationData.uid"/>
    <ApplicationDisbursements :appUid="applicationData.uid"/>
 </template>
 

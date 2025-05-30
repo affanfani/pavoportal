@@ -7,7 +7,6 @@ export async function notifySlack(entryType, name) {
   try {    
     const authStore = useAuthStore();
     const authToken = authStore.getAuthToken;
-    
     await axios.post(`${apiBaseUrl}/api/v1/notifications/slack`, 
       {
         entry_type: entryType,
