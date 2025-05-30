@@ -650,8 +650,8 @@ watch(
                             v-for="payment_history in paymentHistory"
                             :key="payment_history?.uid"
                           >
-                            <td>
-                              {{new Date(payment_history?.created_at).toLocaleDateString("en-US", { timeZone: "UTC" })}}
+                            <td>                              
+                              {{ new Date(payment_history.created_at + 'Z').toISOString().split("T")[0] }}
                             </td>
                             <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
                                 v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
