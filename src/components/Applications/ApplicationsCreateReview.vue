@@ -71,9 +71,7 @@ const onSubmit = async () => {
   carrierStore.localCarrierName = [];
   intermediariesStore.localIntermediaryName = [];
 
-  if (applicationResponseUid.value.length > 0) {
-    console.log("policy values", currentApplication.value.policies);
-    console.log("carrierStore", carrierStore.localCarrierName);
+  if (applicationResponseUid.value.length > 0) {    
     router.push({
       name: "applicationdetails",
       params: { uid: applicationResponseUid.value },
