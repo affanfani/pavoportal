@@ -27,6 +27,7 @@ export async function notifyEmail(entryType, name) {
   try {    
     const authStore = useAuthStore();
     const authToken = authStore.getAuthToken;
+    
     await axios.post(`${apiBaseUrl}/api/v1/notifications/email`, 
       {
       entry_type: entryType,
