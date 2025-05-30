@@ -68,7 +68,10 @@ const onSubmit = async () => {
 
   await applicationStore.createApplication();
 
-  if (applicationResponseUid.value.length > 0) {
+  carrierStore.localCarrierName = [];
+  intermediariesStore.localIntermediaryName = [];
+
+  if (applicationResponseUid.value.length > 0) {    
     router.push({
       name: "applicationdetails",
       params: { uid: applicationResponseUid.value },
