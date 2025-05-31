@@ -6,6 +6,7 @@ import axios from "axios";
 export const useApplicationStore = defineStore("application", {
   state: () => ({
     isLoadingApplication: false,
+    isLoadingFilterStatus: false,
     allApplicationsData: null,
     allApplicationsSearch: null,
     allApplicationsStats: null,
@@ -90,6 +91,7 @@ export const useApplicationStore = defineStore("application", {
       count = false
     ) {
       // get Auth Variables
+      this.isLoadingFilterStatus = true;
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       const authAgencyUid = authStore.getAuthUser.agencyUid;
@@ -113,6 +115,7 @@ export const useApplicationStore = defineStore("application", {
         .then((res) => {
           if (res.status === 200) {
             this.allApplicationsSearch = res.data.applications;
+            this.isLoadingFilterStatus = false;
           }
         })
         .catch((e) => {
@@ -895,6 +898,10 @@ export const useApplicationStore = defineStore("application", {
 
     getIsLoadingFiles(state) {
       return state.isFilesLoading;
+    },
+
+    getIsLoadingFilterStatus(state) {
+      return state.isLoadingFilterStatus;
     },
 
     // new 
