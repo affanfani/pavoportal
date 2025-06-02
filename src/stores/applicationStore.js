@@ -6,6 +6,7 @@ import axios from "axios";
 export const useApplicationStore = defineStore("application", {
   state: () => ({
     isLoadingApplication: false,
+    isLoadingFilterStatus: false,
     allApplicationsData: null,
     allApplicationsSearch: null,
     allApplicationsStats: null,
@@ -20,6 +21,7 @@ export const useApplicationStore = defineStore("application", {
     isNotesLoading: false,
     applicationDisbursements: null,
     isDisbursementsLoading:false,
+    isPoliciesLoading: false,
 
 
     applicationSchema: {
@@ -90,6 +92,7 @@ export const useApplicationStore = defineStore("application", {
       count = false
     ) {
       // get Auth Variables
+      this.isLoadingFilterStatus = true;
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       const authAgencyUid = authStore.getAuthUser.agencyUid;
@@ -113,6 +116,7 @@ export const useApplicationStore = defineStore("application", {
         .then((res) => {
           if (res.status === 200) {
             this.allApplicationsSearch = res.data.applications;
+            this.isLoadingFilterStatus = false;
           }
         })
         .catch((e) => {
@@ -820,7 +824,7 @@ export const useApplicationStore = defineStore("application", {
         type: "Commercial",
         insured: this.applicationDetailsData.insured,
         policies: this.applicationDetailsData.policies,
-        uid: this.applicationDetailsData.uid,
+        uid: this.applicationDetailsData.uid,        
       };
     },
 
@@ -862,6 +866,33 @@ export const useApplicationStore = defineStore("application", {
       }
       console.log(e);
     },
+
+    // get policies
+    async getPolicies(appUid) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+    
+      this.isPoliciesLoading = true;
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/" + appUid,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            this.applicationSchema.policies = res.data.policies;
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      this.isPoliciesLoading = false;
+      return;
+    },
   },
 
   getters: {
@@ -897,6 +928,10 @@ export const useApplicationStore = defineStore("application", {
       return state.isFilesLoading;
     },
 
+    getIsLoadingFilterStatus(state) {
+      return state.isLoadingFilterStatus;
+    },
+
     // new 
     getApplicationNotes(state) {
       return state.applicationNotes;
@@ -913,6 +948,14 @@ export const useApplicationStore = defineStore("application", {
     getIsLoadingDisbursements(state) {
       return state.isDisbursementsLoading;
     },
+
+    getApplicationPolicies(state) {
+      return state.applicationSchema.policies || [];
+    },
+
+    getIsLoadingPolicies(state) {
+     return state.isPoliciesLoading;
+    }, 
   },
 
   // persist: {

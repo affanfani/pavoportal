@@ -19,6 +19,8 @@ const includeVoided = ref(false);
 const allApplicationsSearch = computed(
   () => applicationStore.getApplicationsSearch
 );
+const isLoadingFilterStatus = computed(() => applicationStore.getIsLoadingFilterStatus);
+
 
 
 // Get Applications
@@ -111,7 +113,7 @@ onBeforeMount(async () => {
       <ApplicationsSearch :status-text="statusText" :include-voided="includeVoided"
         @updateIncludeVoided="handleUpdateIncludeVoided" />
 
-      <div v-if="loading">
+      <div v-if="loading || isLoadingFilterStatus">
         <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
       </div>
 

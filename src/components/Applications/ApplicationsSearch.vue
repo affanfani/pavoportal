@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 
+
 // Loading Stores
 const applicationStore = useApplicationStore();
 
@@ -10,6 +11,7 @@ const allApplications = computed(() => applicationStore.getAllApplicationsData);
 
 // Search Term empty
 const searchTerm = ref("");
+
 
 // Debounce Timeout
 let debounceTimeout = null;
@@ -59,6 +61,21 @@ const filterApplications = () => {
   }, 1600); // 1.6 seconds delay
 };
 
+
+// Filter Applications by search term
+const filterStatus = () => {
+  const filters = {};
+
+  console.log("Selected Status: ", selectedStatus.value);
+
+  // If search term is less than 2 and status is empty
+  if (selectedStatus.value !== "") {
+    filters.status = selectedStatus.value
+  }
+
+  applicationStore.getFilteredApplications(0, filters)
+};
+
 // Unique Status Text
 const uniqueStatusText = computed(() => {
   const uniqueLabels = new Set(); // Use a Set to store unique labels
@@ -98,13 +115,15 @@ onMounted(() => {
 </script>
 
 <template>
+
+
   <div class="row mt-2">
     <div class="col-md-6">
       <input class="form-control mb-4" @input="filterApplications()" type="text" v-model="searchTerm"
         placeholder="Search Insured..." />
     </div>
     <div class="col-md-4">
-      <select class="form-select" @change="filterApplications()" v-model="selectedStatus">
+      <select class="form-select" @change="filterStatus()" v-model="selectedStatus">
         <option value="">Status</option>
         <option v-for="(label, status, index) in uniqueStatusText" :key="index" :value="status">
           {{ label }}
@@ -119,4 +138,5 @@ onMounted(() => {
       </label>
     </div>
   </div>
+  
 </template>
