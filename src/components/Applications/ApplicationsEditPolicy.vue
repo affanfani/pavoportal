@@ -405,7 +405,7 @@ const carrierHandleInput = (idx, selectedCarrier) => {
   console.log("🚀 Carrier seleccionado:", selectedCarrier);
 };*/
 const carrierHandleInput = (idx, value) => {
-  carrierUid.value[idx] = value
+  carrierUid.value[idx] = String(value?.carrier_uid || value)
 
   if (!cAddressRefs.value[idx]) {
     cAddressRefs.value[idx] = {
@@ -806,7 +806,8 @@ watch(intermediaryName, (newName) => {
                   <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.brokerFee`" />
                 </div>
 
-                <!-- Additional carriers Fields -->
+                <!-- Additional carriers Fields -->                
+                <p>carrierUid[{{ idx }}] = {{ carrierUid[idx] }}</p>
                 <div v-if="carrierUid[idx] === '1'" class="row">
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
@@ -866,6 +867,8 @@ watch(intermediaryName, (newName) => {
                 </div>
 
                 <!-- Additional Wholesaler Fields -->
+                <div>{{ typeof wholeSalerUid[idx] }}</div>
+                <p>wholeSalerUid[{{ idx }}] = {{ wholeSalerUid[idx] }}</p>
                 <div v-if="wholeSalerUid[idx] === '1'" class="row">
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
