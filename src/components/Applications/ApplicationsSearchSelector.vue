@@ -94,21 +94,7 @@ const hideDropdown = () => {
     setValue("");
   }
 };
-/*watch(
-  [() => props.value, () => props.array],
-  ([newValue, newArray]) => {
-    console.log("🧪 props.value:", newValue);
-    console.log("🧪 props.array:", newArray);
-    if (!isProgrammaticChange && newArray.length > 0) {
-      const matchingOption = newArray.find(
-        (option) => option[props.emitKey] === newValue
-      );
-      searchText.value = matchingOption ? matchingOption[props.displayKey] : "";
-      isProgrammaticChange = true;
-    }
-  },
-  { immediate: true }
-);*/
+
 watch(
   [() => props.value, () => props.array],
   ([newValue, newArray]) => {    
