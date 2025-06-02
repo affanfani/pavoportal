@@ -16,7 +16,8 @@ import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
-import {notifySlack} from "@/utils/notifications";
+import {notifySlack,  notifyEmail} from "@/utils/notifications";
+
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -339,6 +340,7 @@ async function onSubmit(formData) {
     if (slackNotifications.length > 0) {      
       for (const { entryType, name } of slackNotifications) {
         await notifySlack(entryType, name);
+        await notifyEmail(entryType, name);
       }
     }  
     // after validations and submit open the next option
@@ -739,7 +741,7 @@ const handleDateInput = (event, idx) => {
                     </div>
                     <!-- Display filtered carriers in dropdown -->
                     <div v-show="isFocused[idx] && filteredCarriers?.length" class="dropdown-menu show mt-2 ">
-                      <div v-for="carrier in filteredCarriers" :key="carrier.uid" class="dropdown-item"
+                      <div v-for="carrier in filteredCarriers" :key="carrier.uid" class="dropdown-item"                        
                         @click="(e) => selectCarrier(e, carrier, idx)">
                         {{ carrier.name }}
                       </div>
