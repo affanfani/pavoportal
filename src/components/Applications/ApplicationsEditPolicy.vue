@@ -361,15 +361,8 @@ function handleFocus(event, idx) {
   }
 }
 
-/*const intermediaryName = ref([]);
-watch(() => intermediaryName, (newName) => {
-  if (newName) {
-    intermediariesStore.localIntermediaryName = newName;
-  }
-});*/
-
 const handleInput = (idx, value) => {
-  wholeSalerUid.value[idx] = value
+  wholeSalerUid.value[idx] = String(value?.intermediary_uid || value)
 
   if (!gAddressRefs.value[idx]) {
     gAddressRefs.value[idx] = {
@@ -388,22 +381,6 @@ const handleInput = (idx, value) => {
   intermediariesStore.addIntermediary(null, idx);
 }
 
-/*const carrierName = ref([]);
-watch(() => carrierName, (newName) => {
-  if (newName) {
-    carrierStore.localCarrierName = newName;
-  }
-});*/
-/*const selectedCarriers = ref([]);
-const carrierHandleInput = (idx, selectedCarrier) => {
-  // Asegúrate de que el array esté listo
-  selectedCarriers.value[idx] = selectedCarrier;
-
-  // Si también necesitas guardar solo el UID para el modelo de formulario:
-  currentApplication.policies[idx].carrierUid = selectedCarrier?.carrier_uid || "";
-
-  console.log("🚀 Carrier seleccionado:", selectedCarrier);
-};*/
 const carrierHandleInput = (idx, value) => {
   carrierUid.value[idx] = String(value?.carrier_uid || value)
 
@@ -806,8 +783,7 @@ watch(intermediaryName, (newName) => {
                   <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.brokerFee`" />
                 </div>
 
-                <!-- Additional carriers Fields -->                
-                <p>carrierUid[{{ idx }}] = {{ carrierUid[idx] }}</p>
+                <!-- Additional carriers Fields --> 
                 <div v-if="carrierUid[idx] === '1'" class="row">
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
@@ -867,8 +843,6 @@ watch(intermediaryName, (newName) => {
                 </div>
 
                 <!-- Additional Wholesaler Fields -->
-                <div>{{ typeof wholeSalerUid[idx] }}</div>
-                <p>wholeSalerUid[{{ idx }}] = {{ wholeSalerUid[idx] }}</p>
                 <div v-if="wholeSalerUid[idx] === '1'" class="row">
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
