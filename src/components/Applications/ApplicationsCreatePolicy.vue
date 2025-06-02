@@ -344,6 +344,8 @@ async function onSubmit(formData) {
     }  
     // after validations and submit open the next option
     openReviewInfo();
+  } else {
+    console.warn('⛔ Validation stopped. There are errors or fields marked "Not Found."');
   }
 }
 
