@@ -56,7 +56,7 @@ const selectOption = (option) => {
   searchText.value = option[props.displayKey];
   showDropdown.value = false;
   setValue(option[props.emitKey]);
-  //props.onChange(option[props.emitKey]);
+  props.onChange(option[props.emitKey]);
   props.onChange(option);
 };
 const filterOptions = () => {
@@ -116,11 +116,9 @@ watch(
       const match = newArray.find(item => item[props.emitKey] === newValue);
       if (match) {
         searchText.value = match[props.displayKey];
-        console.log('Found match:', match);
         isProgrammaticChange = true;
       } else {
         searchText.value = '';
-        console.log('No match found');
       }
     }
   },
