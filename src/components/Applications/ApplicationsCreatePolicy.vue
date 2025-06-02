@@ -16,6 +16,7 @@ import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
+import {notifySlack} from "@/utils/notifications";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -289,9 +290,12 @@ const openReviewInfo = () => {
 };
 
 // Gets form data on submit and post
-function onSubmit(formData) {
+async function onSubmit(formData) {
   let isValid = true;
-  formData.policies = formData.policies.map((policy, idx) => {
+  let hasNotFound = false;
+  const slackNotifications  = [];
+
+  formData.policies = await Promise.all(formData.policies.map(async (policy, idx) => {
     const lob = lineOfBusiness.value.find(
       (lob) => lob.lobUid === policy.lobUid
     );
@@ -304,6 +308,19 @@ function onSubmit(formData) {
         showErrorList.value[idx] = false;
       }
     }
+    
+    if (String(policy.carrierUid) === '1') {      
+      hasNotFound = true;
+      const name = policy.carrier?.name || `Carrier ${idx + 1}`;
+      slackNotifications.push({ entryType: "carrier", name });
+    }
+    
+    if (String(policy.intermediaryUid) ==='1') {      
+      hasNotFound = true;
+      const name = policy.intermediary?.name || `Wholesaler ${idx + 1}`;
+      slackNotifications.push({ entryType: "wholesaler", name });
+    }
+
     return {
       ...policy,
       premium: feeState.value[idx].premium,
@@ -313,12 +330,21 @@ function onSubmit(formData) {
       customGuid: "",
       directAppointment: false,
     };
-  });
+  })); 
+  
   if (isValid) {
     // Save insured information
     applicationStore.savePolicyData(formData.policies);
+    // Sends notifications if aply
+    if (slackNotifications.length > 0) {      
+      for (const { entryType, name } of slackNotifications) {
+        await notifySlack(entryType, name);
+      }
+    }  
     // after validations and submit open the next option
     openReviewInfo();
+  } else {
+    console.warn('⛔ Validation stopped. There are errors or fields marked "Not Found."');
   }
 }
 
