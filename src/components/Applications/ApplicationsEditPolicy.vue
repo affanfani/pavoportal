@@ -6,6 +6,8 @@ import UsaStates from "@/assets/json/US-states.json";
 import {
   sortLOBs,
   sortCarriers,
+  findCarrier,
+  findIntermediary
 } from "@/utils/arraySortFind";
 import { computed, onMounted, ref, watch } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
@@ -29,16 +31,17 @@ const lobStore = useLineOfBusinessStore();
 onMounted(() => {
   intermediariesStore.fetchIntermediaries();
   carrierStore.fetchCarriers();
-  lobStore.fetchLobs();
+  lobStore.fetchLobs();  
 });
 
 // Get application & intermediaries data
 const currentApplication = computed(
   () => applicationStore.getCurrentApplicationData
 );
+
 const intermediaries = computed(
   () => intermediariesStore.getIntermediaries
-);
+)
 
 const lineOfBusiness = computed(
   () => lobStore.getLobs
@@ -358,12 +361,12 @@ function handleFocus(event, idx) {
   }
 }
 
-const intermediaryName = ref([]);
+/*const intermediaryName = ref([]);
 watch(() => intermediaryName, (newName) => {
   if (newName) {
     intermediariesStore.localIntermediaryName = newName;
   }
-});
+});*/
 
 const handleInput = (idx, value) => {
   wholeSalerUid.value[idx] = value
@@ -385,13 +388,22 @@ const handleInput = (idx, value) => {
   intermediariesStore.addIntermediary(null, idx);
 }
 
-const carrierName = ref([]);
+/*const carrierName = ref([]);
 watch(() => carrierName, (newName) => {
   if (newName) {
     carrierStore.localCarrierName = newName;
   }
-});
+});*/
+/*const selectedCarriers = ref([]);
+const carrierHandleInput = (idx, selectedCarrier) => {
+  // Asegúrate de que el array esté listo
+  selectedCarriers.value[idx] = selectedCarrier;
 
+  // Si también necesitas guardar solo el UID para el modelo de formulario:
+  currentApplication.policies[idx].carrierUid = selectedCarrier?.carrier_uid || "";
+
+  console.log("🚀 Carrier seleccionado:", selectedCarrier);
+};*/
 const carrierHandleInput = (idx, value) => {
   carrierUid.value[idx] = value
 
@@ -577,16 +589,18 @@ const handleDateInput = (event, idx) => {
 };
 
 const initialData = ref({});
-const wholeSalerUid = ref([])
-const carrierUid = ref([])
+const wholeSalerUid = ref([]);
+const carrierUid = ref([]);
+
 // Watch for changes in policies
 watch(
   () => currentApplication.value?.policies,
   (newPolicies) => {
     if (newPolicies && Array.isArray(newPolicies)) {
       initialData.value = {
-        policies: newPolicies
+        policies: newPolicies      
       }
+            
       feeDisplayValues.value = []
       wholeSalerUid.value = []
       carrierUid.value = []
@@ -628,6 +642,34 @@ watch(
   { deep: true, immediate: true }
 );
 
+const intermediaryName = ref([]);
+const carrierName = ref([]);
+
+watch(() => policiesStore.getPolicies, (newPolicies) => {
+  if (newPolicies && newPolicies.length) {
+    currentApplication.value.policies = newPolicies;
+
+    intermediaryName.value = newPolicies.map(policy =>
+      findIntermediary(intermediariesStore.getIntermediaries || [], policy.intermediaryUid) || { name: "N/A" }
+    );
+
+    carrierName.value = newPolicies.map(policy =>
+      findCarrier(carrierStore.getCarriers || [], policy.carrierUid) || { name: "N/A" }
+    );
+  }
+}, { immediate: true });
+
+watch(carrierName, (newName) => {
+  if (newName) {
+    carrierStore.localCarrierName = newName;
+  }
+});
+
+watch(intermediaryName, (newName) => {
+  if (newName) {
+    intermediariesStore.localIntermediaryName = newName;
+  }
+});
 </script>
 
 <template>
@@ -772,7 +814,7 @@ watch(
                         class="form-control" placeholder="Insurance Company"
                         v-model="carrierStore.localCarrierName[idx]" @input="filterCarriers(idx)" @focus="onFocus(idx)"
                         @blur="onBlur(idx)" autocomplete="off" />
-                      <label :for="`carrierName_${idx}`" class="custom-floating-label">Insurance Company</label>
+                      <label :for="`carrierName_${idx}`" class="custom-floating-label">Insurance Company</label>                      
                     </div>
                     <!-- Display filtered carriers in dropdown -->
                     <div v-show="isFocused[idx] && filteredCarriers?.length" class="dropdown-menu show mt-2 ">
