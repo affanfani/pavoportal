@@ -32,11 +32,11 @@ onBeforeMount(async () => {
 <template>
     <div class="card my-2 flex-fill">
         <div class="card-body">
-            <h6 class="subTitle mb-3">
+            <h5 class="subTitle mb-3">
                 Amount Due
-            </h6>
+            </h5>
             <!-- Down payment made but waiting for insured to sign -->
-            <div v-if="paymentData.status === 'quoteAccepted' && paymentData.payment_details.current_amount_due.amount == 0">
+            <div v-if="paymentData.status === 'quoteAccepted' && paymentData.payment_details.current_amount_due.amount == 0 && !paymentData.pfa_signed">
                 <h5 class="mb-3 mt-4">Awaiting Signature</h5>
                 <p class="mb-3">
                     We are waiting for the insured to sign the finance agreement.
