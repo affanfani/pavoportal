@@ -339,12 +339,14 @@ async function onSubmit(formData) {
   if (isValid) {
     // Save insured information
     applicationStore.savePolicyData(formData.policies);
+
     if (slackNotifications.length > 0) {      
       for (const { entryType, name } of slackNotifications) {
         await notifySlack(entryType, name);
         await notifyEmail(entryType, name);
       }
-    }
+    }  
+
     // after validations and submit open the next option
     openReviewInfo();
   }
