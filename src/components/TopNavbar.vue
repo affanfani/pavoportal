@@ -51,6 +51,10 @@ const handleNewQuote = () => {
 const handleMakePayment = () => {
   router.push({ name: "makePayment" });
 }
+
+const handleAssistance = () => {
+  router.push({ name: "service" });
+}
 </script>
 
 <template>
@@ -141,8 +145,13 @@ const handleMakePayment = () => {
           <div class="d-flex">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
               <li v-if="userEmail && userEmail.includes('@pavoinsure.com')" class="nav-item">
-                <button @click="handleMakePayment" class="btn btn-outline-dark me-4 mb-2 mb-lg-0">
+                <button @click="handleMakePayment" class="btn btn-outline-dark btn-outline-dark-text me-4 mb-2 mb-lg-0">
                   Make Payment
+                </button>
+              </li>
+              <li class="nav-item">
+                <button @click="handleAssistance" class="btn btn-assistance me-4">
+                  Get Assistance
                 </button>
               </li>
               <li class="nav-item">
