@@ -156,7 +156,7 @@ const router = createRouter({
       name: "service",
       component: Services,
     },
-
+    
     {
       // Catch Magic Link Auth redirect
       path: "/auth/magiclink",
