@@ -16,7 +16,7 @@ import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import * as yup from "yup";
 import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
-import {notifySlack} from "@/utils/notifications";
+import {notifySlack, notifyEmail} from "@/utils/notifications";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -339,6 +339,7 @@ async function onSubmit(formData) {
     if (slackNotifications.length > 0) {      
       for (const { entryType, name } of slackNotifications) {
         await notifySlack(entryType, name);
+        await notifyEmail(entryType, name);
       }
     }  
     // after validations and submit open the next option
