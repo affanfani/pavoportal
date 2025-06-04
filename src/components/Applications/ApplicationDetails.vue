@@ -6,6 +6,8 @@ import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import PaymentAmountDue from "@/components/InsuredDashboard/PaymentAmountDue.vue"
 import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
 import PaymentSign from "@/components/InsuredDashboard/PaymentSign.vue";
+import ApplicationDisbursements from "./ApplicationDisbursements.vue";
+import ApplicationPolicies from "./ApplicationPolicies.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
 import { useEmailStore } from "@/stores/emailStore";
@@ -650,8 +652,8 @@ watch(
                             v-for="payment_history in paymentHistory"
                             :key="payment_history?.uid"
                           >
-                            <td>
-                              {{new Date(payment_history?.created_at).toLocaleDateString("en-US", { timeZone: "UTC" })}}
+                            <td>                              
+                              {{ new Date(payment_history.created_at + 'Z').toISOString().split("T")[0] }}
                             </td>
                             <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
                                 v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
@@ -662,7 +664,7 @@ watch(
                                 formatCurrency(payment_history?.payment_amount)
                               }}
                             </td>
-                            <td>{{ (payment_history.status) ? payment_history.status : 'processed' }}</td>
+                            <td>{{ (payment_history.payment_status) ? payment_history.payment_status : 'processed' }}</td>
                           </tr>
                         </tbody>
                       </table>
@@ -752,8 +754,10 @@ watch(
   />
 
   <!-- Files Section -->
+   <ApplicationNotes :appUid="applicationData.uid"/>
    <ApplicationFiles v-if="showFiles && applicationData && applicationData.uid" :appUid="applicationData.uid"/>
-   <ApplicationNotes v-if="applicationData && applicationData.uid" :appUid="applicationData.uid"/>
+   <ApplicationPolicies v-if="applicationData && applicationData.uid" :appUid="applicationData.uid"/>
+   <ApplicationDisbursements :appUid="applicationData.uid"/>
 </template>
 
 <style scoped>

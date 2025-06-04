@@ -46,6 +46,7 @@ const handleDownloadQuote = (url) => {
 
 // This function will be used to navigate to payments page
 const handleMakePayment = () => {
+  
   showPaymentDetail.value = !showPaymentDetail.value;
   if (setupAutoPay.value) {
     setupAutoPay.value = false;

@@ -51,6 +51,12 @@ const confirmDelete = async () => {
     await applicationStore.getNotes(props.appUid);
   }
 };
+
+const formatDate = (dateString) => {
+  if (!dateString) return "";
+  return new Date(dateString).toLocaleDateString("en-US");
+};
+
 </script>
 
 
@@ -106,7 +112,7 @@ const confirmDelete = async () => {
                   <tbody>
                     <tr v-for="(note, index) in notes" :key="index">
                       <td style="white-space: nowrap">
-                        {{ new Date(note.created_at).toLocaleDateString("en-US", { timeZone: 'UTC' }) }}
+                        {{ formatDate(note.created_at) }}
                       </td>
                       <td style="white-space: nowrap">
                         {{ note.created_by }}
