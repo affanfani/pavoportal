@@ -402,7 +402,7 @@ const handleSendQuotes = async (formData) => {
                       </button>
                     </li>
                     <li class="list-inline-item mt-2">
-                      <button type="button" class="btn btn-primary" @click="handleSignQuote()">
+                      <button :disabled="!selectedDownPaymentType" type="button" class="btn btn-primary" @click="handleSignQuote() ">
                         Update
                       </button>
                     </li>
