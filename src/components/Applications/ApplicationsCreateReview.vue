@@ -66,6 +66,8 @@ const onSubmit = async () => {
   }
 
   await applicationStore.createApplication();
+  carrierStore.localCarrierName = [];
+  intermediariesStore.localIntermediaryName = [];
 
   carrierStore.localCarrierName = [];
   intermediariesStore.localIntermediaryName = [];

@@ -31,8 +31,8 @@ export async function notifyEmail(entryType, name) {
     
     await axios.post(`${apiBaseUrl}/api/v1/notifications/email`, 
       {
-      entry_type: entryType,
-      name: name
+        entry_type: entryType,
+        name: name
       },
       {
         headers: {
@@ -41,6 +41,6 @@ export async function notifyEmail(entryType, name) {
       }
     );
   } catch (error) {
-    console.error('Error sending email notification:', error);
+    console.error('Error sending Email notification:', error);
   }
 }

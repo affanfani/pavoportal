@@ -345,7 +345,7 @@ async function onSubmit(formData) {
         await notifySlack(entryType, name);
         await notifyEmail(entryType, name);
       }
-    }  
+    }
     // after validations and submit open the next option
     openReviewInfo();
   }
