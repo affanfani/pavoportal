@@ -57,6 +57,7 @@ const selectOption = (option) => {
   showDropdown.value = false;
   setValue(option[props.emitKey]);
   props.onChange(option[props.emitKey]);
+  props.onChange(option);
 };
 const filterOptions = () => {
   filteredOptions.value = props.array.filter((option) =>
@@ -93,19 +94,23 @@ const hideDropdown = () => {
     setValue("");
   }
 };
+
 watch(
   [() => props.value, () => props.array],
-  ([newValue, newArray]) => {
-    if (!isProgrammaticChange && newArray.length > 0) {
-      const matchingOption = newArray.find(
-        (option) => option[props.emitKey] === newValue
-      );
-      searchText.value = matchingOption ? matchingOption[props.displayKey] : "";
-      isProgrammaticChange = true;
+  ([newValue, newArray]) => {    
+    if (newValue && Array.isArray(newArray) && newArray.length > 0) {
+      const match = newArray.find(item => item[props.emitKey] === newValue);
+      if (match) {
+        searchText.value = match[props.displayKey];
+        isProgrammaticChange = true;
+      } else {
+        searchText.value = '';
+      }
     }
   },
   { immediate: true }
 );
+
 </script>
 
 <template>
