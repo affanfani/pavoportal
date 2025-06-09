@@ -6,7 +6,9 @@
   --main-color: #006269;
   --main-color-light: #00a0ae;
   --secundary-color: #ffe281;
+  --third-color: #FA8072;
   --text-dark: #333;
+  --text-white: #fff;
   --main-font-size: 14px;
   --s-font-size: 12px;
   --xs-font-size: 10px;
@@ -135,6 +137,7 @@ body {
   color: var(var(--text-dark));
   border: none;
   outline: none;
+  font-size: 0.9rem !important;
 }
 
 .btn-light,
@@ -166,6 +169,23 @@ body {
 .btn-link.text-white:active,
 .btn-link.text-white:disabled {
   color: #fff !important;
+}
+
+.btn-assistance,
+.btn-assistance:hover,
+.btn-assistance:focus,
+.btn-assistance:active,
+.btn-assistance:disabled {
+  background-color: var(--third-color) !important;
+  border-color: var(--third-color) !important;
+  color: var(--text-white);
+  border: none;
+  outline: none;
+  font-size: 0.9rem !important;
+}
+
+.btn-outline-dark-text {
+  font-size: 0.9rem !important;  
 }
 
 .spinner-grow.text-success {

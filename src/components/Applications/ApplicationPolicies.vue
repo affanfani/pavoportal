@@ -60,22 +60,22 @@ onMounted(async () => {
                 <table class="table" style="width: 100%;">
                   <thead>
                     <tr>
-                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 10%;">
+                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 13%;">
                         Effective Date
                       </th>
-                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 10%;">
+                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 15%;">
                         Coverage
                       </th>
-                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 20%;">
+                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 22%;">
                         Insurance Company
                       </th>
-                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 20%;">
+                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 22%;">
                         Wholesaler/GA
                       </th>
-                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 20%;">
+                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 10%;">
                         Premium
                       </th>
-                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 20%;">
+                      <th style="position: sticky; top: 0; background: white; z-index: 1; width: 23%;">
                         Taxes/Fees
                       </th>
                     </tr>
@@ -83,7 +83,7 @@ onMounted(async () => {
                   <tbody>
                     <tr v-for="(policy, index) in policies" :key="index">
                       <td style="white-space: nowrap">
-                        {{ policy.effectiveDate }}
+                        {{ policy.effectiveDate?.replaceAll('-', '/') }}
                       </td>
                       <td style="white-space: nowrap">{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
                       <td>{{ findCarrier(carriers, policy.carrierUid) }}</td>

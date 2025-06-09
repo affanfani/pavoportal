@@ -19,6 +19,7 @@ import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import { formatCurrency } from "@/utils/format";
 import * as yup from "yup";
 import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
+import {notifySlack, notifyEmail} from "@/utils/notifications";
 import { useRoute } from 'vue-router';
 
 const route = useRoute();
@@ -302,9 +303,12 @@ const handleAmountInput = (event, idx, feeType) => {
 };
 
 // Gets form data on submit and post
-function onSubmit(formData) {
+async function onSubmit(formData) {
   let isValid = true;
-  formData.policies = formData.policies.map((policy, idx) => {
+  let hasNotFound = false;
+  const slackNotifications  = [];
+
+  formData.policies = await Promise.all(formData.policies.map(async (policy, idx) => {
     const lob = lineOfBusiness.value.find(
       (lob) => lob.lobUid === policy.lobUid
     );
@@ -316,6 +320,20 @@ function onSubmit(formData) {
       } else {
         showErrorList.value[idx] = false;
       }
+    }
+
+    if (String(policy.carrierUid) === '1') {      
+      hasNotFound = true;
+      const name = policy.carrier?.name || `Carrier ${idx + 1}`;
+      slackNotifications.push({ entryType: "carrier", name });
+    }
+    
+    if (String(policy.intermediaryUid) ==='1') {      
+      hasNotFound = true;
+      const name = policy.intermediary?.name || `Wholesaler ${idx + 1}`;
+      slackNotifications.push({ entryType: "wholesaler", name });
+    }
+
     }    
     return {
       ...policy,
@@ -325,12 +343,18 @@ function onSubmit(formData) {
       expirationDate: "",
       customGuid: "",
     };
-  });
+  }));
 
   if (isValid) {
     // Save insured information
     applicationStore.savePolicyData(formData.policies);
-
+    // Sends notifications if aply
+    if (slackNotifications.length > 0) {      
+      for (const { entryType, name } of slackNotifications) {
+        await notifySlack(entryType, name);
+        await notifyEmail(entryType, name);
+      }
+    }
     // after validations and submit open the next option
     openReviewInfo();
   }
