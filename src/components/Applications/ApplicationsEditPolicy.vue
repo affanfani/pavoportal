@@ -36,7 +36,8 @@ onMounted(async () => {
   carrierStore.fetchAllCarriers();
   lobStore.fetchLobs();
   await applicationStore.getPolicies(appUid);
-  console.log(JSON.parse(JSON.stringify(applicationStore.applicationSchema.policies)));
+  //console.log(JSON.parse(JSON.stringify(applicationStore.applicationSchema.policies)));
+  //console.log(JSON.parse(JSON.stringify(applicationStore.applicationSchema.policies)));
 });
 
 // Get application & intermediaries data

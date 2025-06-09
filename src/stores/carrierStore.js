@@ -74,15 +74,18 @@ export const useCarrierStore = defineStore("carrier", {
       const authToken = authStore.getAuthToken;
 
       axios
-        .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/carrier/activeinactivecarriers", {
-          params: {
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/carrier/activeinactivecarriers",
+          {
             limit: 100000,
             offset: 0,
           },
-          headers: {
-            Authorization: `Bearer ${authToken}`,
-          },
-        })
+          {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          }
+        )
         .then((response) => {
           this.carriers = response.data;
         })
@@ -90,7 +93,8 @@ export const useCarrierStore = defineStore("carrier", {
           this.carriers = [];
           this.error = error.message;
         });
-    },
+    }
+
   },
 
   getters: {
