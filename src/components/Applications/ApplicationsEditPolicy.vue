@@ -32,12 +32,13 @@ const lobStore = useLineOfBusinessStore();
 
 // Fetch intermediaries, carriers and LOBs on component mount
 onMounted(async () => {
-  intermediariesStore.fetchIntermediaries();
-  carrierStore.fetchAllCarriers();
-  lobStore.fetchLobs();
-  await applicationStore.getPolicies(appUid);
-  //console.log(JSON.parse(JSON.stringify(applicationStore.applicationSchema.policies)));
-  //console.log(JSON.parse(JSON.stringify(applicationStore.applicationSchema.policies)));
+  await Promise.all([
+    intermediariesStore.fetchAllIntermediaries(),
+    carrierStore.fetchAllCarriers(),
+    lobStore.fetchLobs(),
+    applicationStore.getPolicies(appUid),    
+  ]);
+  console.log('Intermediarios cargados:', JSON.parse(JSON.stringify(intermediariesStore.getIntermediaries)));
 });
 
 // Get application & intermediaries data
@@ -614,7 +615,7 @@ watch(
           }
         });
       }
-
+    
       feeDisplayValues.value = []
       wholeSalerUid.value = []
       carrierUid.value = []
@@ -656,40 +657,24 @@ watch(
   { deep: true, immediate: true }
 );
 
-
 const intermediaryName = ref([]);
 const carrierName = ref([]);
 
-watch(() => applicationStore.applicationSchema.policies, (newPolicies) => {
-  console.log('Carriers disponibles:', carrierStore.getCarriers);
+watch(() => applicationStore.applicationSchema.policies, (newPolicies) => {  
   if (newPolicies && newPolicies.length) {
     currentApplication.value.policies = newPolicies;
 
-    intermediaryName.value = newPolicies.map(policy =>
-      findIntermediary(intermediariesStore.getIntermediaries || [], policy.intermediaryUid) || { name: "N/A" }
-    );
-
-    carrierName.value = newPolicies.map(policy => {
-      //findCarrier(carrierStore.getCarriers || [], policy.carrierUid) || { name: "N/A" }
-      console.log('Buscando carrier para UID:', policy.carrierUid);
-      const carrierFound = findCarrier(carrierStore.getCarriers || [], policy.carrierUid);
-      console.log('Carrier encontrado:', carrierFound);
-      return carrierFound || { name: "N/A" };
+    intermediaryName.value = newPolicies.map(policy => {
+      console.log('intermediaries cargados:', intermediariesStore.getIntermediaries);
+      const intermediaryFound = findIntermediary(intermediariesStore.getIntermediaries || [], policy.intermediaryUid)
+      console.log('Intermediary encontrado:', intermediaryFound);
+      return intermediaryFound || { name: "N/A" };
     });
-    /*carrierName.value = newPolicies.map((policy, idx) => {
-      // Si carrierUid no está en la lista oficial
-      if (!carrierStore.getCarriers.some(c => c.carrier_uid === policy.carrierUid)) {
-        // Usa el nombre guardado localmente para ese índice, si existe
-        const customName = carrierStore.localCarrierName[idx] || "N/A";
-        return { name: customName };
-      } else {
-        // Carrier oficial, busca nombre
-        const found = findCarrier(carrierStore.getCarriers, policy.carrierUid) || { name: "N/A" };
-        // Actualiza localCarrierName para ese índice
-        carrierStore.localCarrierName[idx] = found.name;
-        return found;
-      }
-    });*/
+
+    carrierName.value = newPolicies.map(policy => {  
+      const carrierFound = findCarrier(carrierStore.getCarriers || [], policy.carrierUid);
+      return carrierFound || { name: "N/A" };
+    });    
   }
 }, { immediate: true });
 
