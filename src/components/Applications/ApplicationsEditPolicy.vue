@@ -333,7 +333,7 @@ async function onSubmit(formData) {
       const name = policy.intermediary?.name || `Wholesaler ${idx + 1}`;
       slackNotifications.push({ entryType: "wholesaler", name });
     }
-
+     
     return {
       ...policy,
       premium: feeState.value[idx].premium,
