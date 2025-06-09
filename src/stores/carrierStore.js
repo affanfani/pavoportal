@@ -69,6 +69,28 @@ export const useCarrierStore = defineStore("carrier", {
       this.localCarrier.splice(index, 1);
       this.localCarrierName.splice(index, 1);
     },
+    fetchAllCarriers() {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+
+      axios
+        .get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/carrier/activeinactivecarriers", {
+          params: {
+            limit: 100000,
+            offset: 0,
+          },
+          headers: {
+            Authorization: `Bearer ${authToken}`,
+          },
+        })
+        .then((response) => {
+          this.carriers = response.data;
+        })
+        .catch((error) => {
+          this.carriers = [];
+          this.error = error.message;
+        });
+    },
   },
 
   getters: {

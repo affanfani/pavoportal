@@ -19,7 +19,10 @@ import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
 import { formatCurrency } from "@/utils/format";
 import * as yup from "yup";
 import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
+import { useRoute } from 'vue-router';
 
+const route = useRoute();
+const appUid = route.params.uid;
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
@@ -27,10 +30,12 @@ const carrierStore = useCarrierStore();
 const lobStore = useLineOfBusinessStore();
 
 // Fetch intermediaries, carriers and LOBs on component mount
-onMounted(() => {
+onMounted(async () => {
   intermediariesStore.fetchIntermediaries();
-  carrierStore.fetchCarriers();
-  lobStore.fetchLobs();  
+  carrierStore.fetchAllCarriers();
+  lobStore.fetchLobs();
+  await applicationStore.getPolicies(appUid);
+  console.log(JSON.parse(JSON.stringify(applicationStore.applicationSchema.policies)));
 });
 
 // Get application & intermediaries data
@@ -311,7 +316,7 @@ function onSubmit(formData) {
       } else {
         showErrorList.value[idx] = false;
       }
-    }
+    }    
     return {
       ...policy,
       premium: feeState.value[idx].premium,
@@ -542,6 +547,16 @@ const handleDateInput = (event, idx) => {
   }
 };
 
+function getCarrierName(carrierUid) {
+  return findCarrier(carriers, carrierUid) || '';
+}
+
+function isInventedCarrier(carrierUid, carriers) {
+  if (carrierUid === '1') return true;
+
+  return !carriers.some(carrier => carrier.uid === carrierUid);
+}
+
 const initialData = ref({});
 const wholeSalerUid = ref([]);
 const carrierUid = ref([]);
@@ -549,12 +564,33 @@ const carrierUid = ref([]);
 // Watch for changes in policies
 watch(
   () => currentApplication.value?.policies,
-  (newPolicies) => {
+  (newPolicies) => {    
     if (newPolicies && Array.isArray(newPolicies)) {
       initialData.value = {
         policies: newPolicies      
       }
-            
+ 
+      if (Array.isArray(carriers) && Array.isArray(newPolicies)) {
+        const existingCarrierUids = new Set(carriers.map(c => c?.carrier_uid));
+
+        newPolicies.forEach((policy) => {
+          const carrierUid = policy?.carrierUid;
+          const carrierName = policy?.carrier?.name;
+
+          if (
+            carrierUid &&
+            carrierName &&
+            !existingCarrierUids.has(carrierUid)
+          ) {
+            carriers.push({
+              carrier_uid: carrierUid,
+              name: carrierName,
+            });
+            existingCarrierUids.add(carrierUid);
+          }
+        });
+      }
+
       feeDisplayValues.value = []
       wholeSalerUid.value = []
       carrierUid.value = []
@@ -596,10 +632,12 @@ watch(
   { deep: true, immediate: true }
 );
 
+
 const intermediaryName = ref([]);
 const carrierName = ref([]);
 
-watch(() => policiesStore.getPolicies, (newPolicies) => {
+watch(() => applicationStore.applicationSchema.policies, (newPolicies) => {
+  console.log('Carriers disponibles:', carrierStore.getCarriers);
   if (newPolicies && newPolicies.length) {
     currentApplication.value.policies = newPolicies;
 
@@ -607,9 +645,27 @@ watch(() => policiesStore.getPolicies, (newPolicies) => {
       findIntermediary(intermediariesStore.getIntermediaries || [], policy.intermediaryUid) || { name: "N/A" }
     );
 
-    carrierName.value = newPolicies.map(policy =>
-      findCarrier(carrierStore.getCarriers || [], policy.carrierUid) || { name: "N/A" }
-    );
+    carrierName.value = newPolicies.map(policy => {
+      //findCarrier(carrierStore.getCarriers || [], policy.carrierUid) || { name: "N/A" }
+      console.log('Buscando carrier para UID:', policy.carrierUid);
+      const carrierFound = findCarrier(carrierStore.getCarriers || [], policy.carrierUid);
+      console.log('Carrier encontrado:', carrierFound);
+      return carrierFound || { name: "N/A" };
+    });
+    /*carrierName.value = newPolicies.map((policy, idx) => {
+      // Si carrierUid no está en la lista oficial
+      if (!carrierStore.getCarriers.some(c => c.carrier_uid === policy.carrierUid)) {
+        // Usa el nombre guardado localmente para ese índice, si existe
+        const customName = carrierStore.localCarrierName[idx] || "N/A";
+        return { name: customName };
+      } else {
+        // Carrier oficial, busca nombre
+        const found = findCarrier(carrierStore.getCarriers, policy.carrierUid) || { name: "N/A" };
+        // Actualiza localCarrierName para ese índice
+        carrierStore.localCarrierName[idx] = found.name;
+        return found;
+      }
+    });*/
   }
 }, { immediate: true });
 
