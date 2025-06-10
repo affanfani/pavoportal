@@ -9,7 +9,7 @@ import {
   findCarrier,
   findIntermediary
 } from "@/utils/arraySortFind";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch, nextTick } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
 import { useCarrierStore } from "@/stores/carrierStore";
@@ -38,7 +38,6 @@ onMounted(async () => {
     lobStore.fetchLobs(),
     applicationStore.getPolicies(appUid),    
   ]);
-  console.log('Intermediarios cargados:', JSON.parse(JSON.stringify(intermediariesStore.getIntermediaries)));
 });
 
 // Get application & intermediaries data
@@ -368,8 +367,18 @@ function handleFocus(event, idx) {
   }
 }
 
-const handleInput = (idx, value) => {
-  wholeSalerUid.value[idx] = String(value?.intermediary_uid || value)
+const wholeSalerUid = ref([]);
+const handleInput = (idx, value) => {   
+  wholeSalerUid.value[idx] = typeof value === "object" && value !== null
+  ? String(value.intermediary_uid)
+  : String(value);
+
+  console.log('wholeSalerUid at index', idx, 'is', wholeSalerUid.value[idx]);
+
+  if (wholeSalerUid.value[idx] === "1" || value?.name === "Not Found") {
+    intermediariesStore.localIntermediaryName[idx] = "";
+  }
+
 
   if (!gAddressRefs.value[idx]) {
     gAddressRefs.value[idx] = {
@@ -388,8 +397,15 @@ const handleInput = (idx, value) => {
   intermediariesStore.addIntermediary(null, idx);
 }
 
-const carrierHandleInput = (idx, value) => {
-  carrierUid.value[idx] = String(value?.carrier_uid || value)
+const carrierUid = ref([]);
+const carrierHandleInput = async (idx, value) => {
+  carrierUid.value[idx] = typeof value === "object" && value !== null
+  ? String(value.carrier_uid)
+  : String(value);
+ 
+  if (carrierUid.value[idx] === "1" || value?.name === "Not Found") {
+    carrierStore.localCarrierName[idx] = "";
+  }
 
   if (!cAddressRefs.value[idx]) {
     cAddressRefs.value[idx] = {
@@ -406,7 +422,7 @@ const carrierHandleInput = (idx, value) => {
     carrierStore,
     idx
   );
-  carrierStore.addCarrier(null, idx);
+  carrierStore.addCarrier(null, idx);  
 }
 
 // Reactive array to store filtered carriers
@@ -583,8 +599,7 @@ function isInventedCarrier(carrierUid, carriers) {
 }
 
 const initialData = ref({});
-const wholeSalerUid = ref([]);
-const carrierUid = ref([]);
+//const wholeSalerUid = ref([]);
 
 // Watch for changes in policies
 watch(
@@ -664,10 +679,8 @@ watch(() => applicationStore.applicationSchema.policies, (newPolicies) => {
   if (newPolicies && newPolicies.length) {
     currentApplication.value.policies = newPolicies;
 
-    intermediaryName.value = newPolicies.map(policy => {
-      console.log('intermediaries cargados:', intermediariesStore.getIntermediaries);
+    intermediaryName.value = newPolicies.map(policy => {      
       const intermediaryFound = findIntermediary(intermediariesStore.getIntermediaries || [], policy.intermediaryUid)
-      console.log('Intermediary encontrado:', intermediaryFound);
       return intermediaryFound || { name: "N/A" };
     });
 
@@ -825,7 +838,7 @@ watch(intermediaryName, (newName) => {
                   <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.brokerFee`" />
                 </div>
 
-                <!-- Additional carriers Fields --> 
+                <!-- Additional carriers Fields -->
                 <div v-if="carrierUid[idx] === '1'" class="row">
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">
