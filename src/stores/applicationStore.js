@@ -893,6 +893,36 @@ export const useApplicationStore = defineStore("application", {
       this.isPoliciesLoading = false;
       return;
     },
+
+    // Get presigned URL for a file
+    async getFilePresignedUrl(appUid, fileId) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/applications/${appUid}/files/${fileId}/presigned-url`,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        );
+        
+        if (response.status === 200) {
+          return response.data.url;
+        }
+      } catch (e) {
+        this.checkSessionAndErrors(e);
+        const toastStore = useToastStore();
+        toastStore.showToastNotification(
+          "Error",
+          "Could not generate URL for file viewing. Please try again."
+        );
+      }
+      return null;
+    },
   },
 
   getters: {
