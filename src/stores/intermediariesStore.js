@@ -72,6 +72,32 @@ export const useIntermediaryStore = defineStore("intermediary", {
       this.localIntermediaries.splice(index, 1);
       this.localIntermediaryName.splice(index, 1);
     },
+    fetchAllIntermediaries() {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+
+      axios
+        .post(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/intermediary/activeinactiveintermediaries",
+          {
+            limit: 100000,
+            offset: 0,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          }
+        )
+        .then((response) => {
+          this.intermediaries = response.data;
+        })
+        .catch((error) => {
+          this.intermediaries = [];
+          this.error = error.message;
+        });
+    }
+    
   },
 
   getters: {
