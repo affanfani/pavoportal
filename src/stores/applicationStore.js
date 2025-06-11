@@ -867,32 +867,7 @@ export const useApplicationStore = defineStore("application", {
       console.log(e);
     },
 
-    // get policies
-    /*async getPolicies(appUid) {
-      const authStore = useAuthStore();
-      const authToken = authStore.getAuthToken;
-    
-      this.isPoliciesLoading = true;
-      await axios
-        .get(
-          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/" + appUid,
-          {
-            headers: {
-              Authorization: "Bearer " + authToken,
-            },
-          }
-        )
-        .then((res) => {
-          if (res.status === 200) {
-            this.applicationSchema.policies = res.data.policies;
-          }
-        })
-        .catch((e) => {
-          this.checkSessionAndErrors(e);
-        });
-      this.isPoliciesLoading = false;
-      return;
-    },*/
+    // get policies    
     async getPolicies(appUid) {      
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;

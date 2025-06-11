@@ -599,7 +599,6 @@ function isInventedCarrier(carrierUid, carriers) {
 }
 
 const initialData = ref({});
-//const wholeSalerUid = ref([]);
 
 // Watch for changes in policies
 watch(
