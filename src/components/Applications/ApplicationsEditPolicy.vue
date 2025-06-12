@@ -33,14 +33,14 @@ const lobStore = useLineOfBusinessStore();
 
 // Fetch intermediaries, carriers and LOBs on component mount
 onMounted(async () => {  
-  await Promise.all([    
-    intermediariesStore.fetchAllIntermediaries(),    
+  await Promise.all([ 
     lobStore.fetchLobs(),    
   ]);
   const policies = await applicationStore.getPolicies(appUid); 
   const policyUids = policies.map(policy => policy.uid);
-  console.log('policyUids en onMounted:', policyUids);
+  
   carrierStore.fetchAllCarriers(policyUids);
+  intermediariesStore.fetchAllIntermediaries(policyUids);
 });
 
 // Get application & intermediaries data
