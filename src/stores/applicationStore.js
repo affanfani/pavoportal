@@ -888,14 +888,15 @@ export const useApplicationStore = defineStore("application", {
         );
 
         if (res.status === 200) {          
-          this.applicationSchema.policies = res.data.policies;          
+          this.applicationSchema.policies = res.data.policies;
+          return res.data.policies;  
         }
       } catch (e) {       
         this.checkSessionAndErrors(e);
       } finally {
         this.isPoliciesLoading = false;
       }
-      return;
+      return [];
     }
 
   },
