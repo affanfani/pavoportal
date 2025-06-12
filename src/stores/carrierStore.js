@@ -69,7 +69,7 @@ export const useCarrierStore = defineStore("carrier", {
       this.localCarrier.splice(index, 1);
       this.localCarrierName.splice(index, 1);
     },
-    fetchAllCarriers() {
+    fetchAllCarriers(policyUids = []) {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
 
@@ -79,14 +79,15 @@ export const useCarrierStore = defineStore("carrier", {
           {
             limit: 100000,
             offset: 0,
+            policy_uids: policyUids,
           },
           {
             headers: {
               Authorization: `Bearer ${authToken}`,
             },
           }
-        )
-        .then((response) => {
+        )        
+        .then((response) => {          
           this.carriers = response.data;
         })
         .catch((error) => {
