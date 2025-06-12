@@ -72,7 +72,7 @@ export const useIntermediaryStore = defineStore("intermediary", {
       this.localIntermediaries.splice(index, 1);
       this.localIntermediaryName.splice(index, 1);
     },
-    fetchAllIntermediaries() {
+    fetchAllIntermediaries(policyUids = []) {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
 
@@ -82,6 +82,7 @@ export const useIntermediaryStore = defineStore("intermediary", {
           {
             limit: 100000,
             offset: 0,
+            policy_uids: policyUids,
           },
           {
             headers: {
