@@ -867,32 +867,38 @@ export const useApplicationStore = defineStore("application", {
       console.log(e);
     },
 
-    // get policies
-    async getPolicies(appUid) {
+    // get policies    
+    async getPolicies(appUid) {      
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-    
+
       this.isPoliciesLoading = true;
-      await axios
-        .get(
+      const axiosInstance = axios.create({
+        timeout: 10000, 
+      });
+
+      try {        
+        const res = await axios.get(
           import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/" + appUid,
           {
             headers: {
               Authorization: "Bearer " + authToken,
             },
           }
-        )
-        .then((res) => {
-          if (res.status === 200) {
-            this.applicationSchema.policies = res.data.policies;
-          }
-        })
-        .catch((e) => {
-          this.checkSessionAndErrors(e);
-        });
-      this.isPoliciesLoading = false;
-      return;
-    },
+        );
+
+        if (res.status === 200) {          
+          this.applicationSchema.policies = res.data.policies;
+          return res.data.policies;  
+        }
+      } catch (e) {       
+        this.checkSessionAndErrors(e);
+      } finally {
+        this.isPoliciesLoading = false;
+      }
+      return [];
+    }
+
   },
 
   getters: {
