@@ -86,8 +86,11 @@ const deleteFile = async (fileID) => {
 };
 
 // View file
-const viewFile = (fileUrl) => {
-  window.open(fileUrl, "_blank");
+const viewFile = async (fileId) => {
+  const url = await applicationStore.getFilePresignedUrl(props.appUid, fileId);
+  if (url) {
+    window.open(url, "_blank");
+  }
 };
 </script>
 
@@ -183,7 +186,7 @@ const viewFile = (fileUrl) => {
                         <a
                           href="#"
                           class="me-2"
-                          @click.prevent="viewFile(file.url)"
+                          @click.prevent="viewFile(file.id)"
                           style="color: black"
                           >View</a
                         >

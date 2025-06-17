@@ -34,6 +34,9 @@ import AllLedgers from "@/views/Portal/Ledgers/index.vue";
 // Users views
 import UsersView from "@/views/Portal/Users/index.vue";
 
+// Services view
+import Services from "@/views/Portal/Service/index.vue";
+
 // laoders
 import MainLoading from "@/components/Loaders/MainLoading.vue";
 import Payments from "../views/Portal/Payments.vue";
@@ -147,6 +150,12 @@ const router = createRouter({
       component: InsuredDashboardView,
     },
 
+    // Get Assitance
+    {
+      path: "/portal/service",
+      name: "service",
+      component: Services,
+    },
     
     {
       // Catch Magic Link Auth redirect

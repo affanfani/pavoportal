@@ -870,7 +870,7 @@ onBeforeMount(() => {
                 v-if="props.paidBy == paymentData.insured.contact.email && paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
 
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
-                v-if="props.paidBy == paymentData.insured.contact.email 
+                v-if="!props.paidBy == paymentData.insured.contact.email 
                 && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') 
                 && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') 
                 && ((paymentOption == 'totalAmount' && paymentData.payment_details.current_amount_due_type === 'down_payment') || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
