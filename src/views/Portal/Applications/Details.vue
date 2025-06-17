@@ -1,6 +1,5 @@
 <script setup>
 import ApplicationDetails from "@/components/Applications/ApplicationDetails.vue";
-import AllEndorsements from "@/components/Endorsements/AllEndorsements.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { onBeforeMount } from "vue";
 import { useRoute } from "vue-router";
@@ -28,11 +27,6 @@ onBeforeMount(async () => {
       <div class="col">
         <ApplicationDetails />
       </div>
-    </div>
-    <div class="row">
-      <div class="col">
-        <AllEndorsements />
-      </div>
-    </div>
+    </div>    
   </div>
 </template>

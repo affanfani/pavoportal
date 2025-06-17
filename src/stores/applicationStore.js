@@ -886,7 +886,6 @@ export const useApplicationStore = defineStore("application", {
             },
           }
         );
-
         if (res.status === 200) {          
           this.applicationSchema.policies = res.data.policies;
           return res.data.policies;  
@@ -898,7 +897,7 @@ export const useApplicationStore = defineStore("application", {
       }
       return [];
     },
-
+    
     // Get presigned URL for a file
     async getFilePresignedUrl(appUid, fileId) {
       // get Auth Variables
@@ -914,7 +913,7 @@ export const useApplicationStore = defineStore("application", {
             },
           }
         );
-        
+
         if (response.status === 200) {
           return response.data.url;
         }
@@ -928,6 +927,7 @@ export const useApplicationStore = defineStore("application", {
       }
       return null;
     },
+
   },
 
   getters: {
