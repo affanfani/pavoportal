@@ -6,6 +6,7 @@ import HorizontalStepper from "@/components/HorizontalStepper.vue";
 import PaymentAmountDue from "@/components/InsuredDashboard/PaymentAmountDue.vue"
 import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
 import PaymentSign from "@/components/InsuredDashboard/PaymentSign.vue";
+import AllEndorsements from "@/components/Endorsements/AllEndorsements.vue";
 import ApplicationDisbursements from "./ApplicationDisbursements.vue";
 import ApplicationPolicies from "./ApplicationPolicies.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
@@ -752,9 +753,10 @@ watch(
 
   <!-- Files Section -->
    <ApplicationNotes :appUid="applicationData.uid"/>
-   <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
    <ApplicationPolicies :appUid="applicationData.uid"/>
+   <AllEndorsements />
    <ApplicationDisbursements :appUid="applicationData.uid"/>
+   <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
 </template>
 
 <style scoped>
