@@ -136,10 +136,8 @@ const setActiveQuote = (quoteUid) => {
 };
 
 const processSelectedFile = (file) => {
-  if (file) {
-    const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + file.name.slice(file.name.lastIndexOf('.'));
-    const renamedFile = new File([file], newFileName, { type: file.type });
-    selectedFile.value = renamedFile;    
+  if (file) {    
+    selectedFile.value = file;    
   }
 }
 const onFileUpload = async (event) => {
@@ -190,7 +188,11 @@ const handleSignQuote = async () => {
       fileRequired.value = true;
       return
     }
-    const signedPfaName = await fileUpload.uploadFile(selectedFile.value);
+
+    const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
+    const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
+
+    const signedPfaName = await fileUpload.uploadFile(renamedFile);
     
     if (signedPfaName === null) {
         toastStore.showToastNotification(
