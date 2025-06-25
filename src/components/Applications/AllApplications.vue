@@ -14,26 +14,25 @@ import GenericLoader from "../Loaders/GenericLoader.vue";
 const applicationStore = useApplicationStore();
 const loading = ref(true);
 const includeVoided = ref(false);
+const filter = ref({});
 
-// Get Applications Search
-const allApplicationsSearch = computed(
-  () => applicationStore.getApplicationsSearch
-);
+// Get Applications Search modificado por lina
+
 const isLoadingFilterStatus = computed(() => applicationStore.getIsLoadingFilterStatus);
-
-
 
 // Get Applications
 const allApplications = computed(() => {
-  let applications = allApplicationsSearch.value !== null
-    ? allApplicationsSearch.value
-    : applicationStore.getAllApplicationsData;
+  const apps = applicationStore.getAllApplicationsData || [];
+  return includeVoided.value ? apps : apps.filter(app => app.status !== 'voided');
+  //let applications = allApplicationsSearch.value !== null
+  //  ? allApplicationsSearch.value
+  //  : applicationStore.getAllApplicationsData;
 
   // Filter out voided applications if checkbox is unchecked
-  if (!includeVoided.value) {
-    applications = applications.filter((app) => app.status !== "voided");
-  }
-  return applications;
+  //if (!includeVoided.value) {
+  //  applications = applications.filter((app) => app.status !== "voided");
+  //}
+  //return applications;
 });
 
 // Update includeVoided from child component
@@ -46,13 +45,9 @@ const limit = ref(25);
 
 // Load more and Increase Limit by 25
 const handleIncreaseLimit = () => {
-  // Value increase by 25
-  limit.value = limit.value + 25;
-
-  // If limit is equal to all applications length - 25 then get more applications
-  if (limit.value == allApplications.value.length - 25) {
-    applicationStore.getApplications(allApplications.value.length);
-  }
+  const offset = allApplications.value.length;  
+  const limitToLoad = 25;
+  applicationStore.getApplicationsPortal(offset, filter.value, limitToLoad);
 };
 
 // When Clicking New Quote
@@ -92,7 +87,8 @@ const carrierNames = Carriers.reduce((acc, carrier) => {
 // When loading methods to Run :
 onBeforeMount(async () => {
   try {
-      await applicationStore.getApplications();
+      //await applicationStore.getApplications();
+      await applicationStore.getApplicationsPortal(0, {}, 25, true)
   } finally {
     loading.value = false;
   }
@@ -179,7 +175,8 @@ onBeforeMount(async () => {
         </DataTable>
 
         <!-- Show more applications if limit is less than applications length-->
-        <div v-if="allApplications.length > limit">
+        <p>Mostrando: {{ allApplications.length }} de {{ applicationStore.totalApplications }}</p>
+        <div v-if="allApplications.length < applicationStore.totalApplications">
           <button class="btn btn-link w-100" @click="handleIncreaseLimit()">
             Load more..
           </button>

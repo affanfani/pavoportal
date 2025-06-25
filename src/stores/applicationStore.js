@@ -928,6 +928,48 @@ export const useApplicationStore = defineStore("application", {
       return null;
     },
 
+    async getApplicationsPortal(offset = 0, filters = {}, limit = 25, count = true) { console.log("Into getApplicationsPortal");
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const authAgencyUid = authStore.getAuthUser.agencyUid;
+
+      try {
+        const res = await axios.get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications", {
+          params: {
+            agency_uid: authAgencyUid,
+            offset,
+            search: filters.search || "",
+            status: filters.hasOwnProperty("status") ? filters.status : "",
+            provider: filters.provider || "",
+            limit,
+            count,
+          },
+          headers: {
+            Authorization: "Bearer " + authToken,
+          },
+        });
+
+        if (res.status === 200) {
+          const newApps = res.data.applications;
+          
+          if (offset === 0) {
+            this.allApplicationsData = newApps;
+          } else {
+            this.allApplicationsData = [...this.allApplicationsData, ...newApps];
+          }
+
+          this.performanceStats = res.data.performanceStats;
+          this.allApplicationsStats = res.data.applicationsStatusStats;
+          this.allFinanceCompaniesStats = res.data.financeCompaniesStats;
+          
+          if (res.data.count !== undefined) {
+            this.totalApplications = res.data.count;
+          }
+        }
+      } catch (e) {
+        this.checkSessionAndErrors(e);
+      }
+    } 
   },
 
   getters: {
@@ -939,9 +981,9 @@ export const useApplicationStore = defineStore("application", {
       return state.applicationSchema;
     },
 
-    getApplicationsSearch(state) {
+    /*getApplicationsSearch(state) {
       return state.allApplicationsSearch;
-    },
+    },*/
 
     getApplicationDetailsData(state) {
       return state.applicationDetailsData;
