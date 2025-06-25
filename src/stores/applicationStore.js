@@ -928,7 +928,7 @@ export const useApplicationStore = defineStore("application", {
       return null;
     },
 
-    async getApplicationsPortal(offset = 0, filters = {}, limit = 25, count = true) { console.log("Into getApplicationsPortal");
+    async getApplicationsPortal(offset = 0, filters = {}, limit = 25, count = true, ensureVisibleCount = false) { console.log("Into getApplicationsPortal");
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       const authAgencyUid = authStore.getAuthUser.agencyUid;
@@ -954,8 +954,10 @@ export const useApplicationStore = defineStore("application", {
           
           if (offset === 0) {
             this.allApplicationsData = newApps;
+            this.voidedCount = newApps.filter(app => app.status === 'voided').length;
           } else {
             this.allApplicationsData = [...this.allApplicationsData, ...newApps];
+            this.voidedCount += newApps.filter(app => app.status === 'voided').length;
           }
 
           this.performanceStats = res.data.performanceStats;
@@ -964,6 +966,16 @@ export const useApplicationStore = defineStore("application", {
           
           if (res.data.count !== undefined) {
             this.totalApplications = res.data.count;
+          }
+
+          if (ensureVisibleCount && !filters.includeVoided) {
+            const visibleCount = this.allApplicationsData.filter(app => app.status !== 'voided') .length;
+            const totalFetched = this.allApplicationsData.length;
+
+            if (visibleCount < 25 && totalFetched < this.totalApplications) {
+              const newOffset = totalFetched;
+              await this.getApplicationsPortal(newOffset, filters, limit, count, true);
+            }
           }
         }
       } catch (e) {

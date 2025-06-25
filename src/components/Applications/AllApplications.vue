@@ -20,10 +20,9 @@ const limit = ref(25);
 const isLoadingFilterStatus = computed(() => applicationStore.getIsLoadingFilterStatus);
 
 // Get Applications
-const allApplications = computed(() => {
-  const apps = applicationStore.getAllApplicationsData || [];
-  return includeVoided.value ? apps : apps.filter(app => app.status !== 'voided');  
-});
+const allApplications = computed(() => 
+  applicationStore.getAllApplicationsData || []
+);
 
 // Update includeVoided from child component
 const handleUpdateIncludeVoided = (value) => {
@@ -80,13 +79,20 @@ const carrierNames = Carriers.reduce((acc, carrier) => {
 
 // When loading methods to Run :
 onBeforeMount(async () => {
-  try {
-      //await applicationStore.getApplications();
-      await applicationStore.getApplicationsPortal(0, {}, 25, true)
+  try {      
+      await applicationStore.getApplicationsPortal(0, {}, 25, true, true)
   } finally {
     loading.value = false;
   }
 });
+
+const visibleApplications = computed(() =>
+  includeVoided.value 
+    ? allApplications.value
+    : allApplications.value.filter(app => app.status !== 'voided')
+);
+
+const totalLoaded = computed(() => visibleApplications.value.slice(0, limit.value).length);
 </script>
 
 <template>
@@ -108,7 +114,11 @@ onBeforeMount(async () => {
       </div>
 
       <div v-else-if="allApplications && allApplications.length > 0">
-        <DataTable :value="allApplications.slice(0, limit)" stripedRows removableSort tableStyle="min-width: 100%">
+        <DataTable 
+          :value="(visibleApplications.slice(0, limit))" 
+          stripedRows 
+          removableSort 
+          tableStyle="min-width: 100%">
           <Column field="insuredName" header="Insured" :sortable="true" style="width: 25%">
             <template #body="slotProps">
               {{ slotProps.data.insuredName }}
@@ -169,7 +179,9 @@ onBeforeMount(async () => {
         </DataTable>
 
         <!-- Show more applications if limit is less than applications length-->
-        <p>Mostrando: {{ allApplications.length }} de {{ applicationStore.totalApplications }}</p>
+        <p>Showing: {{ totalLoaded }} of {{ applicationStore.totalApplications }}
+          <span v-if="!includeVoided">without voided</span>
+        </p>  
         <div v-if="allApplications.length < applicationStore.totalApplications">
           <button class="btn btn-link w-100" @click="handleIncreaseLimit()">
             Load more..
