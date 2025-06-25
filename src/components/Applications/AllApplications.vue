@@ -2,7 +2,7 @@
 import router from "@/router";
 import ApplicationsSearch from "@/components/Applications/ApplicationsSearch.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
-import { computed, onBeforeMount, ref } from "vue";
+import { computed, onBeforeMount, ref, nextTick } from "vue";
 import DataTable from "primevue/datatable";
 import Column from "primevue/column";
 import LOBs from "@/assets/json/lob.json";
@@ -15,24 +15,14 @@ const applicationStore = useApplicationStore();
 const loading = ref(true);
 const includeVoided = ref(false);
 const filter = ref({});
-
-// Get Applications Search modificado por lina
+const limit = ref(25);
 
 const isLoadingFilterStatus = computed(() => applicationStore.getIsLoadingFilterStatus);
 
 // Get Applications
 const allApplications = computed(() => {
   const apps = applicationStore.getAllApplicationsData || [];
-  return includeVoided.value ? apps : apps.filter(app => app.status !== 'voided');
-  //let applications = allApplicationsSearch.value !== null
-  //  ? allApplicationsSearch.value
-  //  : applicationStore.getAllApplicationsData;
-
-  // Filter out voided applications if checkbox is unchecked
-  //if (!includeVoided.value) {
-  //  applications = applications.filter((app) => app.status !== "voided");
-  //}
-  //return applications;
+  return includeVoided.value ? apps : apps.filter(app => app.status !== 'voided');  
 });
 
 // Update includeVoided from child component
@@ -40,14 +30,18 @@ const handleUpdateIncludeVoided = (value) => {
   includeVoided.value = value;
 };
 
-// Limit of applications to be displayed
-const limit = ref(25);
-
 // Load more and Increase Limit by 25
-const handleIncreaseLimit = () => {
+const handleIncreaseLimit = async () => {
   const offset = allApplications.value.length;  
   const limitToLoad = 25;
-  applicationStore.getApplicationsPortal(offset, filter.value, limitToLoad);
+  await applicationStore.getApplicationsPortal(offset, filter.value, limitToLoad);
+  limit.value += limitToLoad;
+
+  await nextTick();
+  const container = document.querySelector('.card-body');
+  if (container) {
+    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+  }
 };
 
 // When Clicking New Quote
