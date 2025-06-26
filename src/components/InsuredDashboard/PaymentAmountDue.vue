@@ -94,7 +94,7 @@ onBeforeMount(async () => {
                 </p>
                 <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
                 <div v-else-if="paymentData.payment_details.payment_active">
-                    <button @click="props.handleMakePayment()" type="button" class="btn btn-info me-2 mb-2">
+                    <button @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
                         Make Payment
                     </button>
                     <button v-if="paymentData.payment_details.current_amount_due_type === 'monthly_payment' && !paymentData.autopay" 
