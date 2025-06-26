@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
 import { useToastStore } from "@/stores/toastStore";
 import axios from "axios";
+import { APPLICATIONS_PAGE_SIZE } from "@/constants/app";
 
 export const useApplicationStore = defineStore("application", {
   state: () => ({
@@ -928,8 +929,8 @@ export const useApplicationStore = defineStore("application", {
       }
       return null;
     },
-
-    async getApplicationsPortal(offset = 0, filters = {}, limit = 25, count = true, ensureVisibleCount = false, reset = false) { 
+    // Fetches application data from an API, supporting pagination, filtering and managing the local state of loaded applications
+    async getApplicationsPortal(offset = 0, filters = {}, limit = APPLICATIONS_PAGE_SIZE, count = true, ensureVisibleCount = false, reset = false) { 
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       const authAgencyUid = authStore.getAuthUser.agencyUid;
@@ -978,7 +979,7 @@ export const useApplicationStore = defineStore("application", {
             const visibleCount = this.allApplicationsData.filter(app => app.status !== 'voided');
             const totalFetched = this.allApplicationsData.length;
 
-            if (visibleCount < 25 && totalFetched < this.totalApplications && newApps.length === limit) {
+            if (visibleCount < APPLICATIONS_PAGE_SIZE && totalFetched < this.totalApplications && newApps.length === limit) {
               const newOffset = totalFetched;
               await this.getApplicationsPortal(newOffset, filters, limit, count, true, false);
             }

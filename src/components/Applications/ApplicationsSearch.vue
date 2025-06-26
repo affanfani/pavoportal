@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
-
+import { APPLICATIONS_PAGE_SIZE, SEARCH_DEBOUNCE_DELAY } from "@/constants/app";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -43,8 +43,8 @@ const filterApplications = () => {
     }
 
     emit("updateFilters", filters);
-    emit('updateLimit', 25);
-  }, 600);
+    emit('updateLimit', APPLICATIONS_PAGE_SIZE);
+  }, SEARCH_DEBOUNCE_DELAY);
 };
 
 // Filter Applications by search term
@@ -60,7 +60,7 @@ const filterStatus = () => {
   }
   
   emit("updateFilters", filters);
-  emit('updateLimit', 25);
+  emit('updateLimit', APPLICATIONS_PAGE_SIZE);
 };
 
 // Unique Status Text
@@ -97,9 +97,9 @@ const toggleIncludeVoided = () => {
 
   emit("updateIncludeVoided", includeVoided.value);
   emit("updateFilters", filters);
-  emit('updateLimit', 25);
+  emit('updateLimit', APPLICATIONS_PAGE_SIZE);
 
-  applicationStore.getApplicationsPortal(0, filters, 25, true, true);
+  applicationStore.getApplicationsPortal(0, filters, APPLICATIONS_PAGE_SIZE, true, true);
 };
 
 // Clear search term on mounted

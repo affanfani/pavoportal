@@ -9,6 +9,7 @@ import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
 import { formatCurrency } from '../../utils/format';
 import GenericLoader from "../Loaders/GenericLoader.vue";
+import { APPLICATIONS_PAGE_SIZE } from "@/constants/app";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -16,7 +17,7 @@ const applicationStore = useApplicationStore();
 const allApplications = computed(() => applicationStore.getAllApplicationsData || []);
 const activeFilters = ref({});
 const loading = ref(true);
-const limit = ref(25);
+const limit = ref(APPLICATIONS_PAGE_SIZE);
 const includeVoided = ref(false);
 const filter = ref({});
 const isLoadingFilterStatus = computed(() => applicationStore.getIsLoadingFilterStatus);
@@ -30,7 +31,7 @@ const handleUpdateIncludeVoided = (value) => {
 // Load more and Increase Limit by 25
 const handleIncreaseLimit = async () => {
   const offset = allApplications.value.length;  
-  const limitToLoad = 25;
+  const limitToLoad = APPLICATIONS_PAGE_SIZE;
   isLoadingMore.value = true;
 
   try {
@@ -84,32 +85,36 @@ const carrierNames = Carriers.reduce((acc, carrier) => {
 // When loading methods to Run :
 onBeforeMount(async () => {
   try {      
-      await applicationStore.getApplicationsPortal(0, {}, 25, true, true, false)
+      await applicationStore.getApplicationsPortal(0, {}, APPLICATIONS_PAGE_SIZE, true, true, false)
   } finally {
     loading.value = false;
   }
 });
 
+// It determines which applications should be displayed based on wheter the user has chosen to include voided.
 const visibleApplications = computed(() =>
   includeVoided.value 
     ? allApplications.value
     : allApplications.value.filter(app => app.status !== 'voided')
 );
 
+// Calculates how many applications are currently loaded and visible, respecting the pagination limit.
 const totalLoaded = computed(() => visibleApplications.value.slice(0, limit.value).length);
 
+// Updates the filters used to fetch application data and reload the data accordingly.
 const handleUpdateFilters = async (newFilters) => {
   activeFilters.value = newFilters;
-  limit.value = 25;
+  limit.value = APPLICATIONS_PAGE_SIZE;
   loading.value = true;
 
   try {      
-      await applicationStore.getApplicationsPortal(0, newFilters, 25, true, false, true)
+      await applicationStore.getApplicationsPortal(0, newFilters, APPLICATIONS_PAGE_SIZE, true, false, true)
   } finally {
     loading.value = false;
   }
 };
 
+// Updates the values of the limit varibale with a new value
 const handleUpdateLimit = (newLimit) => {
   limit.value = newLimit;  
 };
@@ -205,9 +210,6 @@ const handleUpdateLimit = (newLimit) => {
         </DataTable>
 
         <!-- Show more applications if limit is less than applications length-->
-        <p class="btn-link">Showing: {{ totalLoaded }} of {{ applicationStore.totalApplications }}
-          <span v-if="!includeVoided">without voided</span>
-        </p>  
         <div v-if="allApplications.length < applicationStore.totalApplications">
           <button class="btn btn-link w-100" @click="handleIncreaseLimit()" :disabled="isLoadingMore">
             <span v-if="!isLoadingMore">Load more..</span>
