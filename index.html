@@ -26,8 +26,43 @@
   <body>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
-    <script src="https://embed-staging.insurepay.com/runtime.b4724aaa13d35ded6f11.js" defer></script>
-    <script src="https://embed-staging.insurepay.com/polyfills.06ef99bf54b777bceeaa.js" defer></script>
-    <script src="https://embed-staging.insurepay.com/main.6d2e48a27b2f82792952.js" defer></script>
+    <script>
+      const scripts = {
+        production: [
+          "https://embed.insurepay.com/runtime.js",
+          "https://embed.insurepay.com/polyfills.js",
+          "https://embed.insurepay.com/main.js"
+        ],
+        development: [
+          "https://embed-staging.insurepay.com/runtime.b4724aaa13d35ded6f11.js",
+          "https://embed-staging.insurepay.com/polyfills.06ef99bf54b777bceeaa.js",
+          "https://embed-staging.insurepay.com/main.6d2e48a27b2f82792952.js"
+        ],
+        staging: [
+          "https://embed-staging.insurepay.com/runtime.b4724aaa13d35ded6f11.js",
+          "https://embed-staging.insurepay.com/polyfills.06ef99bf54b777bceeaa.js",
+          "https://embed-staging.insurepay.com/main.6d2e48a27b2f82792952.js"
+        ]
+      };
+
+      // Environment detection
+      let env;
+      if (location.hostname === "portal.pavoinsure.com") {
+        env = "production";
+      } else if (location.hostname === "stg.portal.pavoinsure.com") {
+        env = "staging";
+      } else if (location.hostname === "sub2.portal.pavoinsure.com") {
+        env = "development";
+      } else {
+        env = "production"; // default fallback
+      }
+
+      scripts[env].forEach(src => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.defer = true;
+        document.body.appendChild(s);
+      });
+    </script>
   </body>
 </html>
