@@ -12,17 +12,14 @@ import GenericLoader from "../Loaders/GenericLoader.vue";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
+// Get Applications
+const allApplications = computed(() => applicationStore.getAllApplicationsData || []);
+const activeFilters = ref({});
 const loading = ref(true);
+const limit = ref(25);
 const includeVoided = ref(false);
 const filter = ref({});
-const limit = ref(25);
-
 const isLoadingFilterStatus = computed(() => applicationStore.getIsLoadingFilterStatus);
-
-// Get Applications
-const allApplications = computed(() => 
-  applicationStore.getAllApplicationsData || []
-);
 
 // Update includeVoided from child component
 const handleUpdateIncludeVoided = (value) => {
@@ -33,7 +30,10 @@ const handleUpdateIncludeVoided = (value) => {
 const handleIncreaseLimit = async () => {
   const offset = allApplications.value.length;  
   const limitToLoad = 25;
-  await applicationStore.getApplicationsPortal(offset, filter.value, limitToLoad);
+
+  console.log('Last filter applied: ', activeFilters.value);
+
+  await applicationStore.getApplicationsPortal(offset, applicationStore.lastUsedFilters || {}, limitToLoad, true, false, false);
   limit.value += limitToLoad;
 
   await nextTick();
@@ -80,7 +80,7 @@ const carrierNames = Carriers.reduce((acc, carrier) => {
 // When loading methods to Run :
 onBeforeMount(async () => {
   try {      
-      await applicationStore.getApplicationsPortal(0, {}, 25, true, true)
+      await applicationStore.getApplicationsPortal(0, {}, 25, true, true, false)
   } finally {
     loading.value = false;
   }
@@ -93,6 +93,23 @@ const visibleApplications = computed(() =>
 );
 
 const totalLoaded = computed(() => visibleApplications.value.slice(0, limit.value).length);
+
+const handleUpdateFilters = async (newFilters) => {
+  activeFilters.value = newFilters;
+  limit.value = 25;
+  loading.value = true;
+
+  try {      
+      await applicationStore.getApplicationsPortal(0, newFilters, 25, true, false, true)
+  } finally {
+    loading.value = false;
+  }
+};
+
+const handleUpdateLimit = (newLimit) => {
+  limit.value = newLimit;  
+};
+
 </script>
 
 <template>
@@ -106,8 +123,13 @@ const totalLoaded = computed(() => visibleApplications.value.slice(0, limit.valu
       </div>
     </h5>
     <div class="card-body">
-      <ApplicationsSearch :status-text="statusText" :include-voided="includeVoided"
-        @updateIncludeVoided="handleUpdateIncludeVoided" />
+      <ApplicationsSearch 
+        :status-text="statusText" 
+        :include-voided="includeVoided"
+        @updateIncludeVoided="handleUpdateIncludeVoided"
+        @updateFilters="handleUpdateFilters"
+        @updateLimit="handleUpdateLimit"
+      />
 
       <div v-if="loading || isLoadingFilterStatus">
         <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />

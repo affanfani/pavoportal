@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 
 
@@ -12,7 +12,6 @@ const allApplications = computed(() => applicationStore.getAllApplicationsData);
 // Search Term empty
 const searchTerm = ref("");
 
-
 // Debounce Timeout
 let debounceTimeout = null;
 
@@ -22,58 +21,47 @@ const props = defineProps(["statusText", "includeVoided"]);
 // Selected status to filter
 const selectedStatus = ref("");
 
+watch(selectedStatus, () => {
+  filterStatus();
+});
+
 // Include voided applications
 const includeVoided = ref(props.includeVoided);
 
 // Filter Applications by search term
 const filterApplications = () => {
-  const filters = {};
-
-  // If search term is empty return Null for all applications
-  if (!searchTerm.value.length === 0) {
-    return null;
-  }
-
-  // Filter applications by search term
-  applicationStore.allApplicationsSearch = allApplications.value.filter(
-    (application) =>
-      application.insuredName
-        .toLowerCase()
-        .includes(searchTerm.value.toLowerCase()) &&
-      (includeVoided.value || !application.status.includes('void')) &&
-      (selectedStatus.value ? application.status.includes(selectedStatus.value) : true) 
-  );
-
-  // If search term is less than 2 and status is empty
-  if (searchTerm.value.length <= 2 && selectedStatus.value === "") {
-    return null;
-  }
-
   clearTimeout(debounceTimeout);
   debounceTimeout = setTimeout(() => {
-    // Get search term and status for filtering
-    searchTerm.value.length > 2 &&
-      (filters.search = searchTerm.value.toLowerCase());
-    // Get selected status for filtering
-    selectedStatus.value != "" && (filters.status = selectedStatus.value);
+    const filters = {}
 
-    applicationStore.getFilteredApplications(0, filters);
-  }, 1600); // 1.6 seconds delay
+    if (searchTerm.value.length > 2) {
+      filters.search = searchTerm.value.toLowerCase();
+    }
+
+    if (selectedStatus.value) {
+      filters.status = selectedStatus.value;
+    }
+
+    activeFilters.value = filters;
+    applicationStore.getApplicationsPortal(0, filters, 25, true, false, true);
+    limit.value = 25;
+  }, 600);
 };
 
-
 // Filter Applications by search term
-const filterStatus = () => {
+const filterStatus = () => { 
   const filters = {};
 
-  console.log("Selected Status: ", selectedStatus.value);
-
-  // If search term is less than 2 and status is empty
-  if (selectedStatus.value !== "") {
-    filters.status = selectedStatus.value
+  if (searchTerm.value.length > 2) {
+    filters.search = searchTerm.value.toLowerCase();
   }
 
-  applicationStore.getFilteredApplications(0, filters)
+  if (selectedStatus.value) {
+      filters.status = selectedStatus.value;
+  }
+  
+  emit("updateFilters", filters);
+  emit('updateLimit', 25);
 };
 
 // Unique Status Text
@@ -100,9 +88,24 @@ const uniqueStatusText = computed(() => {
 });
 
 // Emit includeVoided change
-const emit = defineEmits(["updateIncludeVoided"]);
+const emit = defineEmits(['updateLimit', 'updateFilters', "updateIncludeVoided"]);
+
 const toggleIncludeVoided = () => {
+  const filters = {};
+
+  if (searchTerm.value.length > 2) {
+    filters.search = searchTerm.value.toLowerCase();
+  }
+
+  if (selectedStatus.value) {
+      filters.status = selectedStatus.value;
+  }
+
   emit("updateIncludeVoided", includeVoided.value);
+  emit("updateFilters", filters);
+  emit('updateLimit', 25);
+
+  applicationStore.getApplicationsPortal(0, filters, 25, true, true);
 };
 
 // Clear search term on mounted
@@ -115,15 +118,13 @@ onMounted(() => {
 </script>
 
 <template>
-
-
   <div class="row mt-2">
     <div class="col-md-6">
       <input class="form-control mb-4" @input="filterApplications()" type="text" v-model="searchTerm"
         placeholder="Search Insured..." />
     </div>
     <div class="col-md-4">
-      <select class="form-select" @change="filterStatus()" v-model="selectedStatus">
+      <select class="form-select" v-model="selectedStatus">
         <option value="">Status</option>
         <option v-for="(label, status, index) in uniqueStatusText" :key="index" :value="status">
           {{ label }}
