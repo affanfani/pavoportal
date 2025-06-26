@@ -22,7 +22,6 @@ const signatureRequest = ref(false);
 const quoteSend = ref(false);
 const selectedQuote = ref("");
 const activeQuote = ref(null);
-// Cambiar selectedDownPaymentType a objeto para manejar múltiples endorsements
 const selectedDownPaymentType = ref({});
 const fileRequired = ref(false);
 const selectedFile = ref(null);
@@ -102,7 +101,6 @@ const onFileUpload = async (event) => {
   processSelectedFile(event.target.files[0]);  
 };
 
-// Recibe el quoteUid para limpiar solo ese valor
 const cancelChangeQuoteSign = (quoteUid) => {
   selectedQuote.value = null;
   quoteSend.value = false;
