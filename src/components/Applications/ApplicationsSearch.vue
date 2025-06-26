@@ -42,9 +42,8 @@ const filterApplications = () => {
       filters.status = selectedStatus.value;
     }
 
-    activeFilters.value = filters;
-    applicationStore.getApplicationsPortal(0, filters, 25, true, false, true);
-    limit.value = 25;
+    emit("updateFilters", filters);
+    emit('updateLimit', 25);
   }, 600);
 };
 
@@ -71,11 +70,6 @@ const uniqueStatusText = computed(() => {
 
   Object.keys(props.statusText).forEach((status) => {
     const label = props.statusText[status];
-
-    // Remove Select Quote from the list
-    if (label === "Select Quote") {
-      return;
-    }
 
     // Remove duplicate labels
     if (!uniqueLabels.has(label)) {

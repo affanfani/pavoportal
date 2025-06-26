@@ -20,6 +20,7 @@ const limit = ref(25);
 const includeVoided = ref(false);
 const filter = ref({});
 const isLoadingFilterStatus = computed(() => applicationStore.getIsLoadingFilterStatus);
+const isLoadingMore = ref(false);
 
 // Update includeVoided from child component
 const handleUpdateIncludeVoided = (value) => {
@@ -30,16 +31,19 @@ const handleUpdateIncludeVoided = (value) => {
 const handleIncreaseLimit = async () => {
   const offset = allApplications.value.length;  
   const limitToLoad = 25;
+  isLoadingMore.value = true;
 
-  console.log('Last filter applied: ', activeFilters.value);
+  try {
+    await applicationStore.getApplicationsPortal(offset, applicationStore.lastUsedFilters || {}, limitToLoad, true, false, false);
+    limit.value += limitToLoad;
 
-  await applicationStore.getApplicationsPortal(offset, applicationStore.lastUsedFilters || {}, limitToLoad, true, false, false);
-  limit.value += limitToLoad;
-
-  await nextTick();
-  const container = document.querySelector('.card-body');
-  if (container) {
-    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+    await nextTick();
+    const container = document.querySelector('.card-body');
+    if (container) {
+      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+    }
+  } finally {
+    isLoadingMore.value = false;
   }
 };
 
@@ -201,12 +205,16 @@ const handleUpdateLimit = (newLimit) => {
         </DataTable>
 
         <!-- Show more applications if limit is less than applications length-->
-        <p>Showing: {{ totalLoaded }} of {{ applicationStore.totalApplications }}
+        <p class="btn-link">Showing: {{ totalLoaded }} of {{ applicationStore.totalApplications }}
           <span v-if="!includeVoided">without voided</span>
         </p>  
         <div v-if="allApplications.length < applicationStore.totalApplications">
-          <button class="btn btn-link w-100" @click="handleIncreaseLimit()">
-            Load more..
+          <button class="btn btn-link w-100" @click="handleIncreaseLimit()" :disabled="isLoadingMore">
+            <span v-if="!isLoadingMore">Load more..</span>
+            <span v-else>
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              Loading...
+            </span>
           </button>
         </div>
       </div>
