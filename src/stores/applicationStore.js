@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
 import { useToastStore } from "@/stores/toastStore";
 import axios from "axios";
+import { APPLICATIONS_PAGE_SIZE } from "@/constants/app";
 
 export const useApplicationStore = defineStore("application", {
   state: () => ({
@@ -22,6 +23,7 @@ export const useApplicationStore = defineStore("application", {
     applicationDisbursements: null,
     isDisbursementsLoading:false,
     isPoliciesLoading: false,
+    lastUsedFilters: {},
 
 
     applicationSchema: {
@@ -927,7 +929,66 @@ export const useApplicationStore = defineStore("application", {
       }
       return null;
     },
+    // Fetches application data from an API, supporting pagination, filtering and managing the local state of loaded applications
+    async getApplicationsPortal(offset = 0, filters = {}, limit = APPLICATIONS_PAGE_SIZE, count = true, ensureVisibleCount = false, reset = false) { 
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      const authAgencyUid = authStore.getAuthUser.agencyUid;
 
+      try {
+        const res = await axios.get(import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications", {
+          params: {
+            agency_uid: authAgencyUid,
+            offset,
+            search: filters.search || "",
+            status: filters.hasOwnProperty("status") ? filters.status : "",
+            provider: filters.provider || "",
+            limit,
+            count,
+          },
+          headers: {
+            Authorization: "Bearer " + authToken,
+          },
+        });
+
+        if (res.status === 200) {
+          const newApps = res.data.applications;
+          
+          if (offset === 0 || reset) {
+            this.allApplicationsData = newApps;
+            this.voidedCount = newApps.filter(app => app.status === 'voided').length;
+          } else {
+            const beforeCount = this.allApplicationsData.length;
+            const existingUIDs = new Set(this.allApplicationsData.map(app => app.uid));
+            const uniqueApps = newApps.filter(app => !existingUIDs.has(app.uid));
+
+            this.allApplicationsData = [...this.allApplicationsData, ...uniqueApps];            
+            this.voidedCount += newApps.filter(app => app.status === 'voided').length;
+          }
+
+          this.lastUsedFilters = filters;
+          this.performanceStats = res.data.performanceStats;
+          this.allApplicationsStats = res.data.applicationsStatusStats;
+          this.allFinanceCompaniesStats = res.data.financeCompaniesStats;
+          
+          if (res.data.count !== undefined) {
+            this.totalApplications = res.data.count;
+          }
+
+          if (ensureVisibleCount && !filters.includeVoided) {
+            const visibleCount = this.allApplicationsData.filter(app => app.status !== 'voided');
+            const totalFetched = this.allApplicationsData.length;
+
+            if (visibleCount < APPLICATIONS_PAGE_SIZE && totalFetched < this.totalApplications && newApps.length === limit) {
+              const newOffset = totalFetched;
+              await this.getApplicationsPortal(newOffset, filters, limit, count, true, false);
+            }
+          }
+        }
+      } catch (e) {
+        this.checkSessionAndErrors(e);
+      }
+    } 
   },
 
   getters: {
@@ -937,10 +998,6 @@ export const useApplicationStore = defineStore("application", {
 
     getCurrentApplicationData(state) {
       return state.applicationSchema;
-    },
-
-    getApplicationsSearch(state) {
-      return state.allApplicationsSearch;
     },
 
     getApplicationDetailsData(state) {
