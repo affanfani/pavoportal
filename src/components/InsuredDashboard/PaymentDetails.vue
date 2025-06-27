@@ -23,7 +23,7 @@ import cardValidator from "card-validator";
 import * as yup from "yup";
 import { defineProps } from 'vue';
 import GenericLoader from "@/components/Loaders/GenericLoader.vue";
-
+import PayemntFirstLink from './PaymentFirstLink.vue'
 // Loading Stores
 const insuredStore = useInsuredStore();
 const applicationStore = useApplicationStore();
@@ -580,7 +580,11 @@ onBeforeMount(() => {
 
       <!-- Payment Issue  -->
       <PaymentIssue v-else-if="paymentError" />
-      
+
+      <div v-else-if="paymentData.provider === 'FIRSTLink'">
+        <PayemntFirstLink/>
+      </div>
+
       <!-- When getting data show -->
       <div class="card-body py-4"  style="text-align:center;" v-else>
         <button 
@@ -990,6 +994,7 @@ onBeforeMount(() => {
           </Form>
         </div>
       </div>
+
     </div>
   </div>
   <!-- place the actual embed-id -->
