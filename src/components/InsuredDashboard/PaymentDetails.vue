@@ -289,12 +289,12 @@ const openPaymentWidget = async () => {
   let pmt = "";
 
   if (paymentOption.value === 'monthlyDownAmount') {
-    amount = (customAmountEntered.value || paymentData.value?.monthlyDownAmount?.amount || 0).toFixed(2);
-    dp = (paymentData.value?.downAmount?.amount || 0).toFixed(2);
-    pmt = (paymentData.value?.monthlyAmount?.amount || 0).toFixed(2);
+    amount = (customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount || 0).toFixed(2);
+    dp = (paymentData.value?.payment_details?.financing_details.down_payment || 0).toFixed(2);
+    pmt = (paymentData.value?.payment_details?.financing_details.monthly_payment || 0).toFixed(2);
   } else if (paymentOption.value === 'downAmount') {
-    amount = (customAmountEntered.value || paymentData.value?.downAmount?.amount || 0).toFixed(2);
-    dp = (paymentData.value?.downAmount?.amount || 0).toFixed(2);
+    amount = (customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount || 0).toFixed(2);
+    dp = (paymentData.value?.payment_details.current_amount_due.amount || 0).toFixed(2);
   }
   
   const options = {
