@@ -130,6 +130,14 @@ const paymentOption = ref("")
 const customAmountEntered = ref(null);
 const cardloader = ref(false);
 
+const embedIdFIRST = ref(
+  import.meta.env.VITE_HONEYBADGER_ENV === "production"
+    ? "6798fecfe8f142ac18eca223"
+    : import.meta.env.VITE_HONEYBADGER_ENV === "staging"
+      ? "6862e9a4919f6f39ef52d863"
+      : "6798fecfe8f142ac18eca223"
+);
+
 const debouncedInput = ref('')
 let debounceTimer = null;
 const debounceHandleinput = () => {
@@ -994,7 +1002,7 @@ onBeforeMount(() => {
   </div>
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
-    <accord-tokenization v-if="props.setupAutoPay" embed-id="6798fecfe8f142ac18eca223" render-target="autopay_button"></accord-tokenization>
+    <accord-tokenization v-if="props.setupAutoPay" embed-id={{ props.embed_id_first }} render-target="autopay_button"></accord-tokenization>
     <acord-payment v-else embed-id="6798fecfe8f142ac18eca223" render-target="payment_button"></acord-payment>
   </div>
 </template>
