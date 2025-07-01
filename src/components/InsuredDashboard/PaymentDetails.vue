@@ -388,15 +388,15 @@ const openAutopayWidget = async () => {
 const handleWidgetCallback = async (result) => {
   if (result.status === "SUCCESS") {
     console.log("Payment Successful!", result);
+    const paidAmount = customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount;
     const paymentData = {
       applicationUid: route.params.uid,
       paymentType: paymentType.value,
       paymentMethod: payMethod.value,
+      paidAmount: paidAmount,
       autopay: props.setupAutoPay
     };
-    if (customAmountEntered.value !== null) {
-      paymentData.customAmount = customAmountEntered.value;
-    }
+    
     if (props.setupAutoPay) {
       paymentData["firstCcRecurring"] = true
     } else {
