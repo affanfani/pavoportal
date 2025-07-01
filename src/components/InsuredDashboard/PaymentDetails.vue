@@ -304,7 +304,8 @@ const openPaymentWidget = async () => {
     amount = (customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount || 0).toFixed(2);
     dp = (paymentData.value?.payment_details.current_amount_due.amount || 0).toFixed(2);
   } else if (paymentOption.value === 'monthlyAmount') {
-
+    amount = (customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount || 0).toFixed(2);
+    pmt = (paymentData.value?.payment_details?.financing_details.monthly_payment || 0).toFixed(2);
   }
   
   const options = {
