@@ -714,7 +714,7 @@ onBeforeMount(() => {
               </div>
             </div>
           </div>
-          <div v-if="(paymentData.agency.uid != 'agcy_2l1RE42AGSp1FgOdS9hOuG5b6eJ') || (paymentData.agency.uid === 'agcy_2l1RE42AGSp1FgOdS9hOuG5b6eJ' && (paymentData.payment_details.current_amount_due_type === 'monthly_payment' || paymentData.payment_details.current_amount_due_type === 'late_payment'))"  class="col-lg-3 col-sm-6">
+          <div v-if="(paymentData.agency.uid != 'agcy_2l1RE42AGSp1FgOdS9hOuG5b6eJ') || (paymentData.agency.uid === 'agcy_2l1RE42AGSp1FgOdS9hOuG5b6eJ' && ['monthly_payment','late_payment'].includes(paymentData.payment_details.current_amount_due_type))"  class="col-lg-3 col-sm-6">
             <div class="card clickable" :class="{ activePayment: payMethod == 'ACH' }" @click="payMethod = 'ACH'">
               <div v-if="cardloader">
                 <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
@@ -776,11 +776,16 @@ onBeforeMount(() => {
         
         <div class="mt-4" v-if="payMethod == 'CC'">
           <Form v-if="renderWidget && props.makePayment" @submit="openPaymentWidget">
-            <!--<div class="offset-lg-3 col-lg-6">
+            <div class="offset-lg-3 col-lg-6">
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
                 v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
-                v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
+                v-if="(['activated', 'latePayment','intentToCancel'].includes(paymentData.status)
+                  && (
+                    (paymentOption == 'totalAmount' && ['down_payment', 'down_payment_plus', 'endorsement_down_payment'].includes(paymentData.payment_details.current_amount_due_type)) 
+                    || ['downAmount', 'monthlyDownAmount'].includes(paymentOption)
+                    )
+              )" />
               
               <div v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" class="text-center mb-2">
                 <strong>By signing</strong> you are <strong>agreeing</strong> to the <strong>terms and conditions</strong>, <br>of the premium finance agreement.
@@ -799,7 +804,7 @@ onBeforeMount(() => {
               <button class="btn btn-primary" id="autopay_button">
                 Open Autopay Widget
               </button>
-            </div>-->
+            </div>
           </Form>
           <Form v-else @submit="onSubmit" :validation-schema="validationSchemaCard">
             <div class="row">
@@ -1002,8 +1007,8 @@ onBeforeMount(() => {
   </div>
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
-    <accord-tokenization v-if="props.setupAutoPay" embed-id={{ props.embed_id_first }} render-target="autopay_button"></accord-tokenization>
-    <acord-payment v-else embed-id="6798fecfe8f142ac18eca223" render-target="payment_button"></acord-payment>
+    <accord-tokenization v-if="props.setupAutoPay" embed-id={{ embedIdFIRST }} render-target="autopay_button"></accord-tokenization>
+    <acord-payment v-else embed-id={{ embedIdFIRST }} render-target="payment_button"></acord-payment>
   </div>
 </template>
 
