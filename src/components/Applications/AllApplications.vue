@@ -2,56 +2,49 @@
 import router from "@/router";
 import ApplicationsSearch from "@/components/Applications/ApplicationsSearch.vue";
 import { useApplicationStore } from "@/stores/applicationStore";
-import { computed, onBeforeMount, ref } from "vue";
+import { computed, onBeforeMount, ref, nextTick } from "vue";
 import DataTable from "primevue/datatable";
 import Column from "primevue/column";
 import LOBs from "@/assets/json/lob.json";
 import Carriers from "@/assets/json/carriers.json";
 import { formatCurrency } from '../../utils/format';
 import GenericLoader from "../Loaders/GenericLoader.vue";
+import { APPLICATIONS_PAGE_SIZE } from "@/constants/app";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
-const loading = ref(true);
-const includeVoided = ref(false);
-
-// Get Applications Search
-const allApplicationsSearch = computed(
-  () => applicationStore.getApplicationsSearch
-);
-const isLoadingFilterStatus = computed(() => applicationStore.getIsLoadingFilterStatus);
-
-
-
 // Get Applications
-const allApplications = computed(() => {
-  let applications = allApplicationsSearch.value !== null
-    ? allApplicationsSearch.value
-    : applicationStore.getAllApplicationsData;
-
-  // Filter out voided applications if checkbox is unchecked
-  if (!includeVoided.value) {
-    applications = applications.filter((app) => app.status !== "voided");
-  }
-  return applications;
-});
+const allApplications = computed(() => applicationStore.getAllApplicationsData || []);
+const activeFilters = ref({});
+const loading = ref(true);
+const limit = ref(APPLICATIONS_PAGE_SIZE);
+const includeVoided = ref(false);
+const filter = ref({});
+const isLoadingFilterStatus = computed(() => applicationStore.getIsLoadingFilterStatus);
+const isLoadingMore = ref(false);
 
 // Update includeVoided from child component
 const handleUpdateIncludeVoided = (value) => {
   includeVoided.value = value;
 };
 
-// Limit of applications to be displayed
-const limit = ref(25);
-
 // Load more and Increase Limit by 25
-const handleIncreaseLimit = () => {
-  // Value increase by 25
-  limit.value = limit.value + 25;
+const handleIncreaseLimit = async () => {
+  const offset = allApplications.value.length;  
+  const limitToLoad = APPLICATIONS_PAGE_SIZE;
+  isLoadingMore.value = true;
 
-  // If limit is equal to all applications length - 25 then get more applications
-  if (limit.value == allApplications.value.length - 25) {
-    applicationStore.getApplications(allApplications.value.length);
+  try {
+    await applicationStore.getApplicationsPortal(offset, applicationStore.lastUsedFilters || {}, limitToLoad, true, false, false);
+    limit.value += limitToLoad;
+
+    await nextTick();
+    const container = document.querySelector('.card-body');
+    if (container) {
+      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+    }
+  } finally {
+    isLoadingMore.value = false;
   }
 };
 
@@ -91,12 +84,41 @@ const carrierNames = Carriers.reduce((acc, carrier) => {
 
 // When loading methods to Run :
 onBeforeMount(async () => {
-  try {
-      await applicationStore.getApplications();
+  try {      
+      await applicationStore.getApplicationsPortal(0, {}, APPLICATIONS_PAGE_SIZE, true, true, false)
   } finally {
     loading.value = false;
   }
 });
+
+// It determines which applications should be displayed based on wheter the user has chosen to include voided.
+const visibleApplications = computed(() =>
+  includeVoided.value 
+    ? allApplications.value
+    : allApplications.value.filter(app => app.status !== 'voided')
+);
+
+// Calculates how many applications are currently loaded and visible, respecting the pagination limit.
+const totalLoaded = computed(() => visibleApplications.value.slice(0, limit.value).length);
+
+// Updates the filters used to fetch application data and reload the data accordingly.
+const handleUpdateFilters = async (newFilters) => {
+  activeFilters.value = newFilters;
+  limit.value = APPLICATIONS_PAGE_SIZE;
+  loading.value = true;
+
+  try {      
+      await applicationStore.getApplicationsPortal(0, newFilters, APPLICATIONS_PAGE_SIZE, true, false, true)
+  } finally {
+    loading.value = false;
+  }
+};
+
+// Updates the values of the limit varibale with a new value
+const handleUpdateLimit = (newLimit) => {
+  limit.value = newLimit;  
+};
+
 </script>
 
 <template>
@@ -110,15 +132,24 @@ onBeforeMount(async () => {
       </div>
     </h5>
     <div class="card-body">
-      <ApplicationsSearch :status-text="statusText" :include-voided="includeVoided"
-        @updateIncludeVoided="handleUpdateIncludeVoided" />
+      <ApplicationsSearch 
+        :status-text="statusText" 
+        :include-voided="includeVoided"
+        @updateIncludeVoided="handleUpdateIncludeVoided"
+        @updateFilters="handleUpdateFilters"
+        @updateLimit="handleUpdateLimit"
+      />
 
       <div v-if="loading || isLoadingFilterStatus">
         <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
       </div>
 
       <div v-else-if="allApplications && allApplications.length > 0">
-        <DataTable :value="allApplications.slice(0, limit)" stripedRows removableSort tableStyle="min-width: 100%">
+        <DataTable 
+          :value="(visibleApplications.slice(0, limit))" 
+          stripedRows 
+          removableSort 
+          tableStyle="min-width: 100%">
           <Column field="insuredName" header="Insured" :sortable="true" style="width: 25%">
             <template #body="slotProps">
               {{ slotProps.data.insuredName }}
@@ -179,9 +210,13 @@ onBeforeMount(async () => {
         </DataTable>
 
         <!-- Show more applications if limit is less than applications length-->
-        <div v-if="allApplications.length > limit">
-          <button class="btn btn-link w-100" @click="handleIncreaseLimit()">
-            Load more..
+        <div v-if="allApplications.length < applicationStore.totalApplications">
+          <button class="btn btn-link w-100" @click="handleIncreaseLimit()" :disabled="isLoadingMore">
+            <span v-if="!isLoadingMore">Load more..</span>
+            <span v-else>
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              Loading...
+            </span>
           </button>
         </div>
       </div>
