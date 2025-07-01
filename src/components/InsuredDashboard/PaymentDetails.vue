@@ -280,16 +280,16 @@ const openPaymentWidget = async () => {
   console.log("Payment Data:", paymentData.value);
   
   let policyId = "";
-  for (const quote of paymentData.value.payment_details.quotes_info) {
-    //if (paymentOption.value === 'downAmount') {
-    //  if (quote.downPaymentOpen > 0) {
-        policyId = quote.quoteNumber;
+  if (['monthlyAmount', 'lateAmount'].includes(paymentOption.value)) {
+    policyId = paymentData.value.payment_details.account_number;
+  } else {
+    for (const quote of paymentData.value.payment_details.quotes) {
+      if (paymentData.value.payment_details.quote_uid === quote.quote_uid) {
+        policyId = quote.quote_number;
         break;
-    //  }
-    //}
+      }
+    }
   }
-  
-  //const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
   
   let amount = 0;
   let pif = 0;
@@ -303,6 +303,8 @@ const openPaymentWidget = async () => {
   } else if (paymentOption.value === 'downAmount') {
     amount = (customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount || 0).toFixed(2);
     dp = (paymentData.value?.payment_details.current_amount_due.amount || 0).toFixed(2);
+  } else if (paymentOption.value === 'monthlyAmount') {
+
   }
   
   const options = {
