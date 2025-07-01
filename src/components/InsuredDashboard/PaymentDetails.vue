@@ -714,7 +714,7 @@ onBeforeMount(() => {
               </div>
             </div>
           </div>
-          <div v-if="paymentData.agency.uid != 'agcy_2l1RE42AGSp1FgOdS9hOuG5b6eJ' || (paymentData.monthlyDownAmount.amount == 0 && paymentData.downAmount.amount == 0)"  class="col-lg-3 col-sm-6">
+          <div v-if="(paymentData.agency.uid != 'agcy_2l1RE42AGSp1FgOdS9hOuG5b6eJ') || (paymentData.agency.uid === 'agcy_2l1RE42AGSp1FgOdS9hOuG5b6eJ' && (paymentData.payment_details.current_amount_due_type === 'monthly_payment' || paymentData.payment_details.current_amount_due_type === 'late_payment'))"  class="col-lg-3 col-sm-6">
             <div class="card clickable" :class="{ activePayment: payMethod == 'ACH' }" @click="payMethod = 'ACH'">
               <div v-if="cardloader">
                 <GenericLoader logoHeight="50vh" loadingText="Getting Data ..." />
