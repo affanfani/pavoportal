@@ -168,14 +168,14 @@ watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
   paymentType.value = newPaymentData.payment_details.current_amount_due_type;
   
   if (paymentOption.value === '') {
-    if ((paymentType.value === 'down_payment' || paymentType.value === 'down_payment_plus') && newPaymentData.status === 'activated') {
-      paymentOption.value = 'monthlyAmount';
-    } else if (paymentType.value === 'down_payment' || paymentType.value === 'down_payment_plus' || paymentType.value === 'endorsement_down_payment') {
+    if (paymentType.value === 'down_payment_plus'){
+      paymentOption.value = 'monthlyDownAmount';
+    } else if (paymentType.value === 'down_payment' || paymentType.value === 'endorsement_down_payment') {
       paymentOption.value = 'downAmount';
     } else if (paymentType.value === 'late_payment') {
       paymentOption.value = 'lateAmount';
     } else if (paymentType.value === 'monthly_payment') {
-      paymentOption.value = 'monthlyAmountDue';
+      paymentOption.value = 'monthlyAmount';
     } 
   }
 }, { immediate: true });
