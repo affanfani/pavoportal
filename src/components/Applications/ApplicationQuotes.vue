@@ -35,6 +35,8 @@ const selectedDownPaymentType = ref('');
 const fileRequired = ref(false);
 const selectedFile = ref(null);
 
+const selectedFileName = computed(() => selectedFile.value?.name || "");
+
 // validation and Form scheme
 const validationSchema = yup.object({
   EmailQuotesEmail: yup.string().email().required().label("Email for Quotes"),
@@ -133,13 +135,13 @@ const setActiveQuote = (quoteUid) => {
   activeQuote.value = quoteUid;
 };
 
-const onFileUpload = async (event) => {
-  const file = event.target.files[0];
-  if (file) {
-    const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + file.name.slice(file.name.lastIndexOf('.'));
-    const renamedFile = new File([file], newFileName, { type: file.type });
-    selectedFile.value = renamedFile;
+const processSelectedFile = (file) => {
+  if (file) {    
+    selectedFile.value = file;    
   }
+}
+const onFileUpload = async (event) => {
+  processSelectedFile(event.target.files[0]);  
 };
 
 const handleSignQuote = async () => {
@@ -186,7 +188,11 @@ const handleSignQuote = async () => {
       fileRequired.value = true;
       return
     }
-    const signedPfaName = await fileUpload.uploadFile(selectedFile.value);
+
+    const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
+    const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
+
+    const signedPfaName = await fileUpload.uploadFile(renamedFile);
     
     if (signedPfaName === null) {
         toastStore.showToastNotification(
@@ -249,6 +255,12 @@ const handleSendQuotes = async (formData) => {
   );
   emailQuotesSelected.value = false;
 };
+
+const handleFileDrop = async (event) => {
+  event.preventDefault();
+  processSelectedFile(event.dataTransfer.files[0]);
+};
+
 </script>
 
 <template>
@@ -371,11 +383,16 @@ const handleSendQuotes = async (formData) => {
                   </h5>
                   <ul class="list-unstyled mt-3">
                     <li :class="fileRequired? 'mb-2' : 'mb-4'">
-                      <div class="upload-signed-pfa d-flex justify-content-center align-items-center py-3 px-2">
+                      <div class="upload-signed-pfa d-flex flex-column align-items-center py-3 px-2" 
+                        @dragover.prevent
+                        @drop.prevent="handleFileDrop">
                         <input type="file" ref="fileInput" @change="onFileUpload" class="d-none" />
                         <button @click="() => $refs.fileInput[0].click()" class="btn btn-sm btn-secondary">
                           Drag Signed PFA or Select file from device
                         </button>
+                        <div v-if="selectedFileName" class="mt-2 text-center text-success file-name-truncate">
+                          {{ selectedFileName }}
+                        </div>
                       </div>
                       <h6 class="text-danger text-start" v-if="fileRequired">*File is required</h6>
                     </li>
@@ -480,6 +497,18 @@ const handleSendQuotes = async (formData) => {
 
 .custom-checkbox {
   accent-color: var(--main-color);
+}
+
+.text-success {
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.file-name-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 @media (max-width: 1200px) {
