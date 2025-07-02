@@ -165,6 +165,8 @@ onBeforeMount(() => {
   } else {
     embedIdFIRST.value = loan_embed_Ids[import.meta.env.VITE_HONEYBADGER_ENV];
   }
+
+  console.log("Embed ID for FIRSTLink:", embedIdFIRST.value);
 })
 
 watchEffect(() => {
