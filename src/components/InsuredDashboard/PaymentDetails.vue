@@ -1063,7 +1063,7 @@ onBeforeMount(() => {
                 v-if="props.paidBy == paymentData.insured.contact.email && paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
 
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
-                v-if="props.paidBy == paymentData.insured.contact.email && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
+                v-if="!props.paidBy == paymentData.insured.contact.email && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && paymentData.downAmount.amount > 0 && (paymentOption == 'totalAmount' || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4"
@@ -1148,7 +1148,7 @@ onBeforeMount(() => {
                 v-if="props.paidBy === paymentData.insured.contact.email && paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
 
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
-                v-if="!props.paidBy === paymentData.insured.contact.email && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
+                v-if="!props.paidBy === paymentData.insured.contact.email && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && paymentData.downAmount.amount > 0 && (paymentOption == 'totalAmount' || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4"

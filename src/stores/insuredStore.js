@@ -152,7 +152,13 @@ export const useInsuredStore = defineStore("insured", {
             amountsData.monthlyAmount.amount += data[i].amount;
             amountsData.monthlyAmount.ccFee += data[i].fees.creditCardPayerFee;
             amountsData.monthlyAmount.achFee += data[i].fees.achPayerFee;
-            amountsData.monthlyDueDate = data[i].due_date;
+            if (
+              data[i].due_date === "due_now" ||
+              amountsData.monthlyDueDate === null ||
+              (data[i].due_date !== "due_now" && amountsData.monthlyDueDate !== "due_now" && data[i].due_date < amountsData.monthlyDueDate)
+            ) {
+              amountsData.monthlyDueDate = data[i].due_date;
+            }
           }
           if (status === "quoteAccepted") {
             amountsData.totalAmount.amount = amountsData.downAmount.amount;

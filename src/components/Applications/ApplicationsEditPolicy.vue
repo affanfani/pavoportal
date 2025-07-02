@@ -9,7 +9,7 @@ import {
   findCarrier,
   findIntermediary
 } from "@/utils/arraySortFind";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch, nextTick } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
 import { useCarrierStore } from "@/stores/carrierStore";
@@ -20,18 +20,27 @@ import { formatCurrency } from "@/utils/format";
 import * as yup from "yup";
 import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
 import {notifySlack, notifyEmail} from "@/utils/notifications";
+import { useRoute } from 'vue-router';
 
+const route = useRoute();
+const appUid = route.params.uid;
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
 const carrierStore = useCarrierStore();
 const lobStore = useLineOfBusinessStore();
 
+
 // Fetch intermediaries, carriers and LOBs on component mount
-onMounted(() => {
-  intermediariesStore.fetchIntermediaries();
-  carrierStore.fetchCarriers();
-  lobStore.fetchLobs();  
+onMounted(async () => {  
+  await Promise.all([ 
+    lobStore.fetchLobs(),    
+  ]);
+  const policies = await applicationStore.getPolicies(appUid); 
+  const policyUids = policies.map(policy => policy.uid);
+  
+  carrierStore.fetchAllCarriers(policyUids);
+  intermediariesStore.fetchAllIntermediaries(policyUids);
 });
 
 // Get application & intermediaries data
@@ -328,7 +337,7 @@ async function onSubmit(formData) {
       const name = policy.intermediary?.name || `Wholesaler ${idx + 1}`;
       slackNotifications.push({ entryType: "wholesaler", name });
     }
-
+     
     return {
       ...policy,
       premium: feeState.value[idx].premium,
@@ -361,8 +370,18 @@ function handleFocus(event, idx) {
   }
 }
 
-const handleInput = (idx, value) => {
-  wholeSalerUid.value[idx] = String(value?.intermediary_uid || value)
+const wholeSalerUid = ref([]);
+const handleInput = (idx, value) => {   
+  wholeSalerUid.value[idx] = typeof value === "object" && value !== null
+  ? String(value.intermediary_uid)
+  : String(value);
+
+  console.log('wholeSalerUid at index', idx, 'is', wholeSalerUid.value[idx]);
+
+  if (wholeSalerUid.value[idx] === "1" || value?.name === "Not Found") {
+    intermediariesStore.localIntermediaryName[idx] = "";
+  }
+
 
   if (!gAddressRefs.value[idx]) {
     gAddressRefs.value[idx] = {
@@ -381,8 +400,15 @@ const handleInput = (idx, value) => {
   intermediariesStore.addIntermediary(null, idx);
 }
 
-const carrierHandleInput = (idx, value) => {
-  carrierUid.value[idx] = String(value?.carrier_uid || value)
+const carrierUid = ref([]);
+const carrierHandleInput = async (idx, value) => {
+  carrierUid.value[idx] = typeof value === "object" && value !== null
+  ? String(value.carrier_uid)
+  : String(value);
+ 
+  if (carrierUid.value[idx] === "1" || value?.name === "Not Found") {
+    carrierStore.localCarrierName[idx] = "";
+  }
 
   if (!cAddressRefs.value[idx]) {
     cAddressRefs.value[idx] = {
@@ -399,7 +425,7 @@ const carrierHandleInput = (idx, value) => {
     carrierStore,
     idx
   );
-  carrierStore.addCarrier(null, idx);
+  carrierStore.addCarrier(null, idx);  
 }
 
 // Reactive array to store filtered carriers
@@ -565,19 +591,48 @@ const handleDateInput = (event, idx) => {
   }
 };
 
+function getCarrierName(carrierUid) {
+  return findCarrier(carriers, carrierUid) || '';
+}
+
+function isInventedCarrier(carrierUid, carriers) {
+  if (carrierUid === '1') return true;
+
+  return !carriers.some(carrier => carrier.uid === carrierUid);
+}
+
 const initialData = ref({});
-const wholeSalerUid = ref([]);
-const carrierUid = ref([]);
 
 // Watch for changes in policies
 watch(
   () => currentApplication.value?.policies,
-  (newPolicies) => {
+  (newPolicies) => {    
     if (newPolicies && Array.isArray(newPolicies)) {
       initialData.value = {
         policies: newPolicies      
       }
-            
+ 
+      if (Array.isArray(carriers) && Array.isArray(newPolicies)) {
+        const existingCarrierUids = new Set(carriers.map(c => c?.carrier_uid));
+
+        newPolicies.forEach((policy) => {
+          const carrierUid = policy?.carrierUid;
+          const carrierName = policy?.carrier?.name;
+
+          if (
+            carrierUid &&
+            carrierName &&
+            !existingCarrierUids.has(carrierUid)
+          ) {
+            carriers.push({
+              carrier_uid: carrierUid,
+              name: carrierName,
+            });
+            existingCarrierUids.add(carrierUid);
+          }
+        });
+      }
+    
       feeDisplayValues.value = []
       wholeSalerUid.value = []
       carrierUid.value = []
@@ -622,17 +677,19 @@ watch(
 const intermediaryName = ref([]);
 const carrierName = ref([]);
 
-watch(() => policiesStore.getPolicies, (newPolicies) => {
+watch(() => applicationStore.applicationSchema.policies, (newPolicies) => {  
   if (newPolicies && newPolicies.length) {
     currentApplication.value.policies = newPolicies;
 
-    intermediaryName.value = newPolicies.map(policy =>
-      findIntermediary(intermediariesStore.getIntermediaries || [], policy.intermediaryUid) || { name: "N/A" }
-    );
+    intermediaryName.value = newPolicies.map(policy => {      
+      const intermediaryFound = findIntermediary(intermediariesStore.getIntermediaries || [], policy.intermediaryUid)
+      return intermediaryFound || { name: "N/A" };
+    });
 
-    carrierName.value = newPolicies.map(policy =>
-      findCarrier(carrierStore.getCarriers || [], policy.carrierUid) || { name: "N/A" }
-    );
+    carrierName.value = newPolicies.map(policy => {  
+      const carrierFound = findCarrier(carrierStore.getCarriers || [], policy.carrierUid);
+      return carrierFound || { name: "N/A" };
+    });    
   }
 }, { immediate: true });
 
@@ -783,7 +840,7 @@ watch(intermediaryName, (newName) => {
                   <ErrorMessage class="text-danger" :name="`policies[${idx}].fees.brokerFee`" />
                 </div>
 
-                <!-- Additional carriers Fields --> 
+                <!-- Additional carriers Fields -->
                 <div v-if="carrierUid[idx] === '1'" class="row">
                   <div class="col-lg-3 mb-3">
                     <div class="form-floating">

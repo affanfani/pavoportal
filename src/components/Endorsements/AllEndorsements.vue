@@ -6,8 +6,7 @@ import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
 import { computed, onMounted, ref, nextTick } from "vue";
 import { useRoute } from "vue-router";
-import { Form, Field } from "vee-validate";
-import LOBs from "@/assets/json/lob.json";
+import { Field } from "vee-validate";
 import { findLOB } from "@/utils/arraySortFind";
 import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import signed_pfa from "@/assets/img/signed_pfa.png";
@@ -19,15 +18,15 @@ const toastStore = useToastStore();
 const route = useRoute();
 import { useAuthStore } from "@/stores/authStore";
 
-const quotePending = ref(false);
 const signatureRequest = ref(false);
-const signaturesFormRef = ref(null);
 const quoteSend = ref(false);
 const selectedQuote = ref("");
 const activeQuote = ref(null);
-const selectedDownPaymentType = ref('pavo-provide');
+const selectedDownPaymentType = ref({});
 const fileRequired = ref(false);
 const selectedFile = ref(null);
+
+const selectedFileName = computed(() => selectedFile.value?.name || "");
 
 const signaturesFormRefs = ref({});
 
@@ -81,6 +80,7 @@ const isSending = (quoteUid) => {
 };
 
 const handleSelectQuote = async (quoteUid) => {
+  selectedDownPaymentType.value[quoteUid] = '';
   selectedQuote.value = quoteUid;
   signatureRequest.value = true;
   await nextTick();
@@ -88,24 +88,33 @@ const handleSelectQuote = async (quoteUid) => {
 
 const setActiveQuote = (quoteUid) => {
   activeQuote.value = quoteUid;
+  selectedDownPaymentType.value[quoteUid] = '';
 };
 
-const onFileUpload = async (event) => {
-  const file = event.target.files[0];
-  if (file) {
-    const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + file.name.slice(file.name.lastIndexOf('.'));
-    const renamedFile = new File([file], newFileName, { type: file.type });
-    selectedFile.value = renamedFile;
+
+const processSelectedFile = (file) => {
+  if (file) {    
+    selectedFile.value = file;    
   }
+}
+const onFileUpload = async (event) => {
+  processSelectedFile(event.target.files[0]);  
 };
 
-const handleChangeQuote = () => {
-  selectedQuote.value = "";
-  activeQuote.value = null;
+const cancelChangeQuoteSign = (quoteUid) => {
+  selectedQuote.value = null;
   quoteSend.value = false;
   signatureRequest.value = false;
   fileRequired.value = false;
-  selectedDownPaymentType.value = "pavo-provide";
+  delete selectedDownPaymentType.value[quoteUid];
+  selectedFile.value = null;
+};
+
+const cancelChangeQuoteUpload = (quoteUid) => {
+  activeQuote.value = null;
+  quoteSend.value = false;
+  fileRequired.value = false;
+  delete selectedDownPaymentType.value[quoteUid];
   selectedFile.value = null;
 };
 
@@ -161,6 +170,7 @@ const downloadEndorsementPFA = async (_unused, endorsementUid) => {
 
 const handleSignQuote = async (endorsementUid) => {
   const signaturesFormComponent = signaturesFormRefs.value[endorsementUid];
+  quoteSend.value = true;
   
   // check Required signature
   if (!activeQuote.value) {
@@ -171,8 +181,6 @@ const handleSignQuote = async (endorsementUid) => {
     if (!(await signaturesFormComponent.signatureCheck())) {
       return;
     }
-
-    quoteSend.value = true;
 
     // Go back to prev view
     signatureRequest.value = false;
@@ -196,15 +204,21 @@ const handleSignQuote = async (endorsementUid) => {
         return;
       }
     }
-    await applicationStore.acceptQuote(applicationData.value.uid, selectedQuote.value, "quoteAccepted");
-    quotePending.value = true;
+
+    if (selectedDownPaymentType.value[selectedQuote.value] === 'agency-comfirm') {
+      await applicationStore.acceptQuote(applicationData.value.uid, selectedQuote.value, "quoteAccepted", false , true);
+    }
+    else {
+      await applicationStore.acceptQuote(applicationData.value.uid, selectedQuote.value, "quoteAccepted", false, false);
+    }
+
   }
   else {
-    if (!selectedFile.value) {
-      fileRequired.value = true;
-      return
-    }
-    const signedPfaName = await fileUpload.uploadFile(selectedFile.value);
+
+    const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
+    const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
+
+    const signedPfaName = await fileUpload.uploadFile(renamedFile);
     
     if (signedPfaName === null) {
         toastStore.showToastNotification(
@@ -214,11 +228,11 @@ const handleSignQuote = async (endorsementUid) => {
         return;
     }
     
-    if (selectedDownPaymentType.value === 'agency-comfirm') {
-      await applicationStore.acceptQuote(applicationData.value.uid, activeQuote.value, "pendingApproval", true);
+    if (selectedDownPaymentType.value[activeQuote.value] === 'agency-comfirm') {
+      await applicationStore.acceptQuote(applicationData.value.uid, activeQuote.value, "pendingApproval", true, true);
     }
     else {
-      await applicationStore.acceptQuote(applicationData.value.uid, activeQuote.value, "quoteAccepted", true);
+       await applicationStore.acceptQuote(applicationData.value.uid, activeQuote.value, "quoteAccepted", true, false);
     }
   }
 
@@ -228,7 +242,7 @@ const handleSignQuote = async (endorsementUid) => {
       localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
       localFinanceDetails.numberOfPayments = quote.quoteTerms.numberOfPayments;
       localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
-      if (selectedDownPaymentType.value === 'agency-comfirm'){
+      if (selectedDownPaymentType.value[quote.uid] === 'agency-comfirm'){
         localFinanceDetails.pendingApproval = true;
       }
       else{localFinanceDetails.quoteAccepted = true; }
@@ -334,30 +348,7 @@ const handleSignQuote = async (endorsementUid) => {
             </button>
           </div>
         </div>
-        
-        <div v-else-if="endorsement.quotes[0] && signatureRequest" class="col-lg-4 col-sm-12">
-          <div :class="'card my-2 text-center position-relative card-height'">
-            <SignaturesForm
-              :ref="setSignatureFormRef(endorsement.quotes[0].uid)"
-              :small="true"
-            />
-            <p>
-              By clicking " Sign Now " you are submiting this Finance Agreement to
-              us for processing and acceptance.
-            </p>
-            <ul class="list-inline p-0 my-0 mb-2">
-              <li class="list-inline-item">
-                <button @click="handleChangeQuote()" type="button" class="btn btn-secondary me-5">
-                  Cancel
-                </button>
-                <button @click="handleSignQuote(endorsement.quotes[0].uid)" type="button" class="btn btn-primary ms-5">
-                  Sign Now
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-
+       
         <!-- Quote Info Card -->
         <div v-else-if="endorsement.quotes[0]" class="col-lg-4">
           <div :class="'card my-2 text-center position-relative card-height'">
@@ -372,7 +363,7 @@ const handleSignQuote = async (endorsementUid) => {
             <div class="card-body">
               <h5 class="card-title subTitle">Endorsement Quote</h5>
               <!-- The main information about quotes is here -->
-              <div v-if="activeQuote !== endorsement.quotes[0].uid">
+              <div v-if="activeQuote !== endorsement.quotes[0].uid && selectedQuote !== endorsement.quotes[0].uid">
                 <ul class="list-unstyled mt-3">
                   <li>
                     Down Payment :
@@ -392,16 +383,17 @@ const handleSignQuote = async (endorsementUid) => {
                   </li>
                 </ul>
                 <ul class="list-inline p-0 my-0 mb-2">
-                  <li class="list-inline-item">
+                  <li  v-if="endorsement.quotes[0].providerShortName !== 'FIRSTLink'"
+                       class="list-inline-item">
                     <button @click="handleSelectQuote(endorsement.quotes[0].uid)" type="button" class="btn btn-primary"
                       :id="'selectQuoteButton_' + endorsement.quotes[0].uid">
                       Sign in PAVO
                     </button>
                   </li>
-                  <!-- <li class="list-inline-item mt-2">
-                    <button type="button" class="btn btn-primary" @click="setActiveQuote(endorsement.quotes[0].uid)">Upload
-                      Signed</button>
-                  </li> -->
+                 <li class="list-inline-item mt-2">
+                      <button type="button" class="btn btn-primary" @click="setActiveQuote(endorsement.quotes[0].uid)">Upload
+                        Signed</button>
+                </li>
                 </ul>
                 <button @click="handleDownloadQuote(endorsement.quotes[0].pfa)" type="button" class="btn btn-link"
                   :id="'DownloadQuoteButton_' + endorsement.quotes[0].uid">
@@ -409,15 +401,60 @@ const handleSignQuote = async (endorsementUid) => {
                 </button>
               </div>
 
-              <!-- To upload signed pfa document -->
+
+              <div v-if=" selectedQuote === endorsement.quotes[0].uid && signatureRequest">
+                <div>
+                  <SignaturesForm
+                    :ref="setSignatureFormRef(endorsement.quotes[0].uid)"
+                    :small="true"
+                  />  
+                  <div class="ms-4">
+                    <div class="d-flex flex-row align-items-center gap-2 mb-2">
+                      <p>
+                        Select Down Payment Option:
+                      </p>
+                    </div>
+                    <div class="d-flex flex-row align-items-center gap-2 mb-1">
+                      <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="agency-comfirm"
+                        v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input"/>
+                      <p class="mb-0">Down Payment has been collected</p>
+                    </div>
+                    <div class="d-flex flex-row align-items-center gap-2 mb-4">
+                      <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="pavo-provide"
+                        v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input"/>
+                      <p class="mb-0">PAVO to provide payment link</p>
+                    </div>
+                  </div>
+                  <p>
+                    By clicking " Sign Now " you are submiting this Finance Agreement to
+                    us for processing and acceptance.
+                  </p>
+                  <ul class="list-inline p-0 my-0 mb-2">
+                    <li class="list-inline-item">
+                      <button @click="cancelChangeQuoteSign(endorsement.quotes[0].uid)" type="button" class="btn btn-secondary me-5">
+                        Cancel
+                      </button>
+                      <button @click="handleSignQuote(endorsement.quotes[0].uid)" type="button" class="btn btn-primary ms-5" :disabled="!selectedDownPaymentType[endorsement.quotes[0].uid]">
+                        Sign Now
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+                            <!-- To upload signed pfa document -->
               <div v-if="activeQuote === endorsement.quotes[0].uid">
                 <ul class="list-unstyled mt-3">
                   <li :class="fileRequired? 'mb-2' : 'mb-4'">
-                    <div class="upload-signed-pfa d-flex justify-content-center align-items-center py-3 px-2">
+                    <div class="upload-signed-pfa d-flex flex-column align-items-center py-3 px-2" 
+                      @dragover.prevent
+                      @drop.prevent="handleFileDrop">
                       <input type="file" ref="fileInput" @change="onFileUpload" class="d-none" />
                       <button @click="() => $refs.fileInput[0].click()" class="btn btn-sm btn-secondary">
                         Drag Signed PFA or Select file from device
                       </button>
+                      <div v-if="selectedFileName" class="mt-2 text-center text-success file-name-truncate">
+                        {{ selectedFileName }}
+                      </div>
                     </div>
                     <h6 class="text-danger text-start" v-if="fileRequired">*File is required</h6>
                   </li>
@@ -425,13 +462,13 @@ const handleSignQuote = async (endorsementUid) => {
                     <div class="text-start">
                       Select Down Payment Option:
                       <label>
-                        <Field type="radio" name="down-payment-option" value="agency-comfirm"
-                          v-model="selectedDownPaymentType" class="form-check-input" />
+                        <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="agency-comfirm"
+                          v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input" />
                         Agency confirms down payment was collected
                       </label>
                       <label>
-                        <Field type="radio" name="down-payment-option" value="pavo-provide"
-                          v-model="selectedDownPaymentType" class="form-check-input" />
+                        <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="pavo-provide"
+                          v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input" />
                         PAVO to provide payment link
                       </label>
                     </div>
@@ -439,13 +476,13 @@ const handleSignQuote = async (endorsementUid) => {
                 </ul>
                 <ul class="list-inline p-0 my-0 mb-2">
                   <li class="list-inline-item">
-                    <button type="button" class="btn btn-secondary" @click="handleChangeQuote">
+                    <button type="button" class="btn btn-secondary" @click="cancelChangeQuoteUpload(endorsement.quotes[0].uid)">
                       Cancel
                     </button>
                   </li>
                   <li class="list-inline-item mt-2">
-                    <button type="button" class="btn btn-primary" @click="handleSignQuote()">
-                      Upload
+                    <button :disabled="!selectedDownPaymentType[endorsement.quotes[0].uid] || !selectedFile" type="button" class="btn btn-primary" @click="handleSignQuote(endorsement.quotes[0].uid) ">
+                      Update
                     </button>
                   </li>
                 </ul>
