@@ -437,15 +437,19 @@ const handleWidgetCallback = async (result) => {
 
     let signatureFile = null;
     
+    console.log("Validating Submission for Signature...");
     if ((await validateSubmission())){
+      console.log("Signature validation passed.");
+      console.log("Signature Form Ref:", signaturesFormRef.value);
       // Get Signature File
       if (signaturesFormRef.value) {
         signatureFile = await signaturesFormRef.value.getSignatureFile();
+        console.log("Signature File:", signatureFile);
       } 
     }
 
     console.log("Submitting Payment Data:", paymentSubmitData);
-    await submitPaymentData(paymentSubmitData);
+    await submitPaymentData(paymentSubmitData, signatureFile);
 
   } else if (result.status === "ERROR") {
     console.error("Payment failed:", result.message);
