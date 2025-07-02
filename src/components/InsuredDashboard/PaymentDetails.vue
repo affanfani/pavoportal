@@ -314,7 +314,7 @@ const openPaymentWidget = async () => {
   // UPDATE toFixed back to 2 BEFORE MERGING TO PRODUCTION
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   amount = (customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount || 0).toFixed(0);
-  amount = 370.00;
+  amount = 360.00;
   
   if (paymentOption.value === 'monthlyDownAmount') {
     dp = (paymentData.value?.payment_details?.financing_details.down_payment || 0).toFixed(0);
@@ -417,7 +417,7 @@ const handleWidgetCallback = async (result) => {
     console.log("paymentData:", paymentData.value);
     const paidAmount = paymentData.value?.payment_details?.current_amount_due?.amount ?? 0;
     console.log("Paid Amount:", paidAmount);
-    const paymentData = {
+    const paymentSubmitData = {
       applicationUid: route.params.uid,
       paymentType: paymentType.value,
       paymentMethod: payMethod.value,
@@ -425,17 +425,17 @@ const handleWidgetCallback = async (result) => {
       autopay: props.setupAutoPay
     };
 
-    console.log("Payment Data to submit:", paymentData);
+    console.log("Payment Data to submit:", paymentSubmitData);
     
     if (props.setupAutoPay) {
-      paymentData["firstCcRecurring"] = true
+      paymentSubmitData["firstCcRecurring"] = true
     } else {
-      paymentData["firstCc"] = true
-      paymentData["transactionId"] = result.transactionId;
+      paymentSubmitData["firstCc"] = true
+      paymentSubmitData["transactionId"] = result.transactionId;
     }
 
-    console.log("Submitting Payment Data:", paymentData);
-    await submitPaymentData(paymentData);
+    console.log("Submitting Payment Data:", paymentSubmitData);
+    await submitPaymentData(paymentSubmitData);
 
   } else if (result.status === "ERROR") {
     console.error("Payment failed:", result.message);
