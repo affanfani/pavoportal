@@ -218,7 +218,6 @@ router.beforeEach(async (to) => {
   console.log("authStore.isApproved", authStore.isApproved);
   console.log("authStore.userRole", authStore.userRole);
   console.log("waitingRoutes", waitingRoutes.includes(to.name));
-  console.log("authStore.user.email", authStore.user.email);
   // User has clicked on magic link and is pending
   // or if not yet approved
   if (
