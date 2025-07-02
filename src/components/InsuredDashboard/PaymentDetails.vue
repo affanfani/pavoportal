@@ -330,15 +330,15 @@ const openPaymentWidget = async () => {
   let customFields = {};
   if (['monthlyAmount', 'lateAmount'].includes(paymentOption.value)) {
     customFields = {
+      balancedue: `${paymentData.value.payment_details.account_balance}`
+    };
+  } else {
+    customFields = {
       programcode: "G03306", // Add program code from FIRST
       pif: `${pif}`,
       dp: `${dp}`,
       pmt: `${pmt}`
     }
-  } else {
-    customFields = {
-      balancedue: `${paymentData.value.payment_details.account_balance}`
-    };
   }
 
   options.custom = customFields;
