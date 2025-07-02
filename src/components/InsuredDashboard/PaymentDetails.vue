@@ -294,7 +294,7 @@ const openPaymentWidget = async () => {
   
   let policyId = "";
   if (['monthlyAmount', 'lateAmount'].includes(paymentOption.value)) {
-    policyId = paymentData.value.payment_details.account_number;
+    policyId = "900-" + paymentData.value.payment_details.account_number;
   } else {
     for (const quote of paymentData.value.payment_details.quotes) {
       if (paymentData.value.payment_details.quote_uid === quote.quote_uid) {
