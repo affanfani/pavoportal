@@ -383,7 +383,8 @@ const handleSignQuote = async (endorsementUid) => {
                   </li>
                 </ul>
                 <ul class="list-inline p-0 my-0 mb-2">
-                  <li class="list-inline-item">
+                  <li  v-if="endorsement.quotes[0].providerShortName !== 'FIRSTLink'"
+                       class="list-inline-item">
                     <button @click="handleSelectQuote(endorsement.quotes[0].uid)" type="button" class="btn btn-primary"
                       :id="'selectQuoteButton_' + endorsement.quotes[0].uid">
                       Sign in PAVO
