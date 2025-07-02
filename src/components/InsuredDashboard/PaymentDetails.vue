@@ -314,7 +314,7 @@ const openPaymentWidget = async () => {
   // UPDATE toFixed back to 2 BEFORE MERGING TO PRODUCTION
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   amount = (customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount || 0).toFixed(0);
-  amount = 360.00;
+  //amount = 360.00;
   
   if (paymentOption.value === 'monthlyDownAmount') {
     dp = (paymentData.value?.payment_details?.financing_details.down_payment || 0).toFixed(0);
