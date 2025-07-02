@@ -419,6 +419,7 @@ const handleWidgetCallback = async (result) => {
     console.log("Paid Amount:", paidAmount);
     const paymentSubmitData = {
       applicationUid: route.params.uid,
+      quoteUid: paymentData.value?.payment_details?.quote_uid,
       paymentType: paymentType.value,
       paymentMethod: payMethod.value,
       paidAmount: paidAmount,
