@@ -414,6 +414,7 @@ const openAutopayWidget = async () => {
 const handleWidgetCallback = async (result) => {
   if (result.status === "SUCCESS") {
     console.log("Payment Successful!", result);
+    console.log("paymentData:", paymentData.value);
     const paidAmount = paymentData.value?.payment_details?.current_amount_due?.amount ?? 0;
     console.log("Paid Amount:", paidAmount);
     const paymentData = {
