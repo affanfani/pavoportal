@@ -435,6 +435,15 @@ const handleWidgetCallback = async (result) => {
       paymentSubmitData["transactionId"] = result.transactionId;
     }
 
+    let signatureFile = null;
+    
+    if ((await validateSubmission())){
+      // Get Signature File
+      if (signaturesFormRef.value) {
+        signatureFile = await signaturesFormRef.value.getSignatureFile();
+      } 
+    }
+
     console.log("Submitting Payment Data:", paymentSubmitData);
     await submitPaymentData(paymentSubmitData);
 
