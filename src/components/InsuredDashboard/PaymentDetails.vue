@@ -148,13 +148,13 @@ const debounceHandleinput = () => {
 }
 
 onBeforeMount(() => {
-  quote_embed_Ids = {
+  const quote_embed_Ids = {
     development: "development",
     staging: "6862e9a4919f6f39ef52d863",
     production: "production",
   };
 
-  loan_embed_Ids = {
+  const loan_embed_Ids = {
     development: "development",
     staging: "68652437919f6f39ef52f2d3",
     production: "production",
