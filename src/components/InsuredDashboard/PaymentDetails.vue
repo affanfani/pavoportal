@@ -16,12 +16,11 @@ import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import { useToastStore } from "@/stores/toastStore";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
-import { ref, onBeforeMount, computed, watch, watchEffect } from "vue";
+import { ref, onBeforeMount, computed, watch, watchEffect, onMounted, defineProps } from "vue";
 import { useRoute } from "vue-router";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import cardValidator from "card-validator";
 import * as yup from "yup";
-import { defineProps } from 'vue';
 import GenericLoader from "@/components/Loaders/GenericLoader.vue";
 
 // Loading Stores
@@ -130,13 +129,7 @@ const paymentOption = ref("")
 const customAmountEntered = ref(null);
 const cardloader = ref(false);
 
-const embedIdFIRST = ref(
-  import.meta.env.VITE_HONEYBADGER_ENV === "production"
-    ? "6798fecfe8f142ac18eca223"
-    : import.meta.env.VITE_HONEYBADGER_ENV === "staging"
-      ? "6862e9a4919f6f39ef52d863"
-      : "6798fecfe8f142ac18eca223"
-);
+const embedIdFIRST = ref("")
 
 const debouncedInput = ref('')
 let debounceTimer = null;
@@ -153,6 +146,26 @@ const debounceHandleinput = () => {
     }
   }, 3000)
 }
+
+onBeforeMount(() => {
+  quote_embed_Ids = {
+    development: "development",
+    staging: "6862e9a4919f6f39ef52d863",
+    production: "production",
+  };
+
+  loan_embed_Ids = {
+    development: "development",
+    staging: "68652437919f6f39ef52f2d3",
+    production: "production",
+  };
+  
+  if (paymentData.value.status === 'quoteAccepted') {
+    embedIdFIRST.value = quote_embed_Ids[import.meta.env.VITE_HONEYBADGER_ENV];
+  } else {
+    embedIdFIRST.value = loan_embed_Ids[import.meta.env.VITE_HONEYBADGER_ENV];
+  }
+})
 
 watchEffect(() => {
   return () => clearTimeout(debounceTimer)
@@ -296,16 +309,13 @@ const openPaymentWidget = async () => {
   let dp = "";
   let pmt = "";
 
+  amount = (customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount || 0).toFixed(2);
+  
   if (paymentOption.value === 'monthlyDownAmount') {
-    amount = (customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount || 0).toFixed(2);
     dp = (paymentData.value?.payment_details?.financing_details.down_payment || 0).toFixed(2);
     pmt = (paymentData.value?.payment_details?.financing_details.monthly_payment || 0).toFixed(2);
   } else if (paymentOption.value === 'downAmount') {
-    amount = (customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount || 0).toFixed(2);
     dp = (paymentData.value?.payment_details.current_amount_due.amount || 0).toFixed(2);
-  } else if (paymentOption.value === 'monthlyAmount') {
-    amount = (customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount || 0).toFixed(2);
-    pmt = (paymentData.value?.payment_details?.financing_details.monthly_payment || 0).toFixed(2);
   }
   
   const options = {
@@ -314,13 +324,24 @@ const openPaymentWidget = async () => {
     clientInformation: {
       email: "",
     },
-    custom: {
+    custom: {},
+  };
+
+  let customFields = {};
+  if (['monthlyAmount', 'lateAmount'].includes(paymentOption.value)) {
+    customFields = {
       programcode: "G03306", // Add program code from FIRST
       pif: `${pif}`,
       dp: `${dp}`,
       pmt: `${pmt}`
-    },
-  };
+    }
+  } else {
+    customFields = {
+      balancedue: `${paymentData.value.payment_details.account_balance}`
+    };
+  }
+
+  options.custom = customFields;
 
   console.log(JSON.stringify(options));
 
