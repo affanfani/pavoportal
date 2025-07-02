@@ -446,7 +446,7 @@ const handleWidgetCallback = async (result) => {
   }
 };
 
-const submitPaymentData = async (paymentData, signatureFile) => {
+const submitPaymentData = async (paymentData, signatureFile="") => {
     const paymentResponse = await insuredStore.submitPayment(paymentData);
     paymentProccessed.value = paymentResponse.success;
 
