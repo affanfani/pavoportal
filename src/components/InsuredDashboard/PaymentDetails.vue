@@ -503,8 +503,8 @@ const submitPaymentData = async (paymentData, signatureFile="") => {
           );
         }
 
-        procesingSignature.value = false;
-        showSignatureLoader.value = false;
+        //procesingSignature.value = false;
+        //showSignatureLoader.value = false;
       }
 
       if ((props.makePayment || props.setupAutoPay) && paymentProccessed.value) {
