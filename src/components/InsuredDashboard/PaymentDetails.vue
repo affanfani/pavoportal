@@ -309,7 +309,7 @@ const openPaymentWidget = async () => {
   let amount = 0;
   let pif = 0;
   let dp = "";
-  let pmt = "";
+  let pmt = 0;
 
   // UPDATE toFixed back to 2 BEFORE MERGING TO PRODUCTION
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
