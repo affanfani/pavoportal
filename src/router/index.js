@@ -213,12 +213,6 @@ router.beforeEach(async (to) => {
       params: { partner: sessionStorage.getItem("referral") },
     };
   }
-
-  console.log("authStore.authToken", authStore.authToken);
-  console.log("authStore.isApproved", authStore.isApproved);
-  console.log("authStore.userRole", authStore.userRole);
-  console.log("waitingRoutes", waitingRoutes.includes(to.name));
-
   // User has clicked on magic link and is pending
   // or if not yet approved
   if (
@@ -244,7 +238,6 @@ router.beforeEach(async (to) => {
       return { name: "home" };
     }
   }
-  console.log("No changes to route")
 });
 
 export default router;
