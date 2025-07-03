@@ -93,7 +93,7 @@ onMounted(async () => {
     paymentData.value &&
     paymentData.value.pfa_signed === false &&
     //paymentData.value.status !== "quoteAccepted" &&
-    paymentData.value.payment_details.current_amount_due_type != "down_payment"
+    (!["down_payment", "down_payment_plus"].includes(paymentData.value.payment_details.current_amount_due_type))
   ) {
     showPaymentSign.value = true;
   }
