@@ -177,48 +177,4 @@ const formatDate = (dateString) => {
       </div>
     </div>
   </div>
-
-  <!-- Edit Note Modal -->
-  <div
-    class="modal fade"
-    :class="{ show: showEditModal }"
-    style="display: block"
-    tabindex="-1"
-    role="dialog"
-    v-if="showEditModal"
-  >
-    <div class="modal-dialog" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Edit Note</h5>
-          <button
-            type="button"
-            class="btn-close"
-            @click="showEditModal = false"
-            aria-label="Close"
-          ></button>
-        </div>
-        <div class="modal-body">
-          <div class="form-group">
-            <textarea 
-              class="form-control" 
-              v-model="editNoteText" 
-              rows="5"></textarea>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button
-            type="button"
-            class="btn btn-secondary"
-            @click="showEditModal = false"
-          >
-            Cancel
-          </button>
-          <button type="button" class="btn btn-primary" @click="confirmEdit">
-            Update
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
 </template>
