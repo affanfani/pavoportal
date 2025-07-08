@@ -758,9 +758,10 @@ watch(
       <CTabPane :visible="tabPaneActiveKey === 6">
         <ApplicationNotes :appUid="applicationData.uid" />
       </CTabPane>
-    </CTabContent>
+    </CTabContent>    
   </div>
 
+  <div></div>
   <!-- Quotes component -->
   <ApplicationQuotes
     v-if="showQuotes && applicationData.quotes"
@@ -855,5 +856,6 @@ table thead th {
     background-clip: border-box;
     border: var(--cui-card-border-width) solid var(--cui-card-border-color);
     border-radius: var(--cui-card-border-radius);
+    margin-bottom: 3rem;
 }
 </style>
