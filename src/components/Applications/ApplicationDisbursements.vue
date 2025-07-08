@@ -18,10 +18,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="card cardPavo boxShadow">
-    <h5 class="card-header">
-      <div class="float-start">Disbursements</div>
-    </h5>
+  <div class="card cardPavo boxShadow">    
     <div>
       <!-- Disbursements Table -->
       <div>
