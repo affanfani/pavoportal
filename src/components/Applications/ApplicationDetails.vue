@@ -42,6 +42,7 @@ const applicationStore = useApplicationStore();
 const emailStore = useEmailStore();
 const insuredStore = useInsuredStore();
 const lobStore = useLineOfBusinessStore();
+const tabPaneActiveKey = ref(1);
 
 // load route data
 const route = useRoute();
@@ -60,6 +61,15 @@ const isSendingEmail = ref(false);
 const paymentData = ref(null);
 const paidBy = ref(null); 
 const paymentHistory = ref(null);
+
+const tabs = [
+  { id: 1, name: 'Policies' },
+  { id: 2, name: 'Endorsements' },
+  { id: 3, name: 'Payments' },
+  { id: 4, name: 'Disbursements' },
+  { id: 5, name: 'Files' },
+  { id: 6, name: 'Notes' },
+]
 
 // Get application data
 const applicationData = computed(
@@ -638,6 +648,119 @@ watch(
     </div>
   </div>
 
+  <div class="card-tabs mt-5 cardPavo boxShadow">
+    <!-- Nav Tabs -->
+    <CNav variant="tabs" role="tablist">
+      <CNavItem v-for="tab in tabs" :key="tab.id">
+        <CNavLink
+          href="javascript:void(0);"
+          :active="tabPaneActiveKey === tab.id"
+          @click="tabPaneActiveKey = tab.id"
+          :class="tabPaneActiveKey === tab.id ? 'tab-active' : 'tab-inactive'"
+        >
+          {{ tab.name }}
+        </CNavLink>
+      </CNavItem>
+    </CNav>
+
+    <!-- Tab Contents -->
+    <CTabContent class="mt-3">
+      <CTabPane :visible="tabPaneActiveKey === 1">
+        <ApplicationPolicies :appUid="applicationData.uid" />
+      </CTabPane>
+
+      <CTabPane :visible="tabPaneActiveKey === 2">
+        <AllEndorsements />
+      </CTabPane>
+
+      <CTabPane :visible="tabPaneActiveKey === 3">
+        <div class="my-2 mb-2 cardPavo flex-fill">
+          <div class="cardbody">
+            <div class="row align-items-center">
+              <div class="d-flex justify-content-between w-100">
+                <h5 class="subTitle mt-3 ms-3 mb-0">Payment History</h5>                
+                <h6
+                  class="mt-3 me-3 mb-0"
+                  v-if="authStore.isAdmin"
+                  @click="downloadExcelSheet()"
+                  style="
+                    cursor: pointer;
+                    font-size: 14px;
+                    text-decoration: underline;
+                  "
+                >
+                  <img
+                    src="/download-icon.png"
+                    alt="Download Icon"
+                    style="
+                      width: 20px;
+                      height: 20px;
+                      margin-right: 5px;
+                      margin-top: -4px;
+                    "
+                  />
+                  Export Ledger
+                </h6>
+              </div>
+            </div>
+
+            <div class="card-body card-table">
+              <div v-if="paymentHistory?.length === 0">
+                No payments have been made yet
+              </div>
+              <div v-else>
+                <div class="table-container">
+                  <table class="table">
+                    <thead>
+                      <tr class="custom-row">
+                        <th scope="col">Date</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        v-for="payment_history in paymentHistory"
+                        :key="payment_history?.uid"
+                      >
+                        <td>                              
+                          {{ new Date(payment_history.created_at + 'Z').toISOString().split("T")[0] }}
+                        </td>
+                        <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
+                            v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
+                        <td v-else-if="payment_history.payment_type == 'late_payment'">Late Payment</td>
+                        <td v-else>Monthly Payment</td>
+                        <td>
+                          {{
+                            formatCurrency(payment_history?.payment_amount)
+                          }}
+                        </td>
+                        <td>{{ (payment_history.payment_status) ? payment_history.payment_status : 'processed' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>  
+          </div>
+        </div>  
+      </CTabPane>
+
+      <CTabPane :visible="tabPaneActiveKey === 4">
+        <ApplicationDisbursements :appUid="applicationData.uid" />
+      </CTabPane>
+
+      <CTabPane :visible="tabPaneActiveKey === 5">
+        <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid" />
+      </CTabPane>
+
+      <CTabPane :visible="tabPaneActiveKey === 6">
+        <ApplicationNotes :appUid="applicationData.uid" />
+      </CTabPane>
+    </CTabContent>
+  </div>
+
   <!-- Quotes component -->
   <ApplicationQuotes
     v-if="showQuotes && applicationData.quotes"
@@ -645,13 +768,6 @@ watch(
     :financeDetails="financeDetails"
     @update-finance="handleUpdateFinanceDetails"
   />
-
-  <!-- Files Section -->
-   <ApplicationNotes :appUid="applicationData.uid"/>
-   <ApplicationPolicies :appUid="applicationData.uid"/>
-   <AllEndorsements />
-   <ApplicationDisbursements :appUid="applicationData.uid"/>
-   <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
 </template>
 
 <style scoped>
@@ -688,5 +804,56 @@ table thead th {
 .next-steps {
   flex: 0 0 auto;
   width: 68.1% !important;
+}
+.tab-active {
+  background-color: #006269 !important;
+  color: white !important;
+  font-weight: 500;
+  /*font-family: var(--secondary-font) "Urbanist", sans-serif;*/
+  font-size: 20px;
+  border-color: #006269 !important;
+}
+
+.tab-inactive {
+  background-color: white !important;
+  color: #006269 !important;
+  font-weight: 500;
+  /*font-family: var(--secondary-font) "Urbanist", sans-serif;*/
+  font-size: 1.25rem;
+  border-color: #dee2e6 !important;
+}
+
+.card-tabs {
+    --cui-card-spacer-y: 1rem;
+    --cui-card-spacer-x: 1rem;
+    --cui-card-title-spacer-y: 0.5rem;
+    --cui-card-title-color: ;
+    --cui-card-subtitle-color: ;
+    /* --cui-card-border-width: var(--cui-border-width); */
+    /* --cui-card-border-color: var(--cui-border-color-translucent); */
+    --cui-card-border-radius: var(--cui-border-radius);
+    --cui-card-box-shadow: ;
+    /* --cui-card-inner-border-radius: calc(var(--cui-border-radius) - (var(--cui-border-width))); */
+    --cui-card-cap-padding-y: 0.5rem;
+    --cui-card-cap-padding-x: 1rem;
+    /* --cui-card-cap-bg: rgba(var(--cui-body-color-rgb), 0.03); */
+    --cui-card-cap-color: ;
+    --cui-card-height: ;
+    --cui-card-color: ;
+    --cui-card-bg: var(--cui-body-bg);
+    --cui-card-img-overlay-padding: 1rem;
+    --cui-card-group-margin: 0.75rem;
+    position: relative;
+    display: flex
+;
+    flex-direction: column;
+    min-width: 0;
+    height: var(--cui-card-height);
+    color: var(--cui-body-color);
+    word-wrap: break-word;
+    background-color: var(--cui-card-bg);
+    background-clip: border-box;
+    border: var(--cui-card-border-width) solid var(--cui-card-border-color);
+    border-radius: var(--cui-card-border-radius);
 }
 </style>

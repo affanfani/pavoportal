@@ -2,6 +2,7 @@ import HoneybadgerVue from "@honeybadger-io/vue";
 import { createApp } from "vue";
 import { createPinia } from "pinia";
 import App from "./App.vue";
+import CoreuiVue from "@coreui/vue-pro";
 import router from "./router";
 
 // PrimeVue
@@ -14,7 +15,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "bootstrap";
 import "vue-multiselect/dist/vue-multiselect.min.css";
-
+import "@coreui/coreui/dist/css/coreui.min.css";
 
 // Css Assets
 import "./assets/css/main.css";
@@ -27,6 +28,8 @@ pinia.use(piniaPluginPersistedstate);
 const app = createApp(App);
 app.use(pinia);
 app.use(router);
+
+app.use(CoreuiVue);
 
 app.use(ToastService);
 app.use(PrimeVue, {

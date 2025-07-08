@@ -266,7 +266,7 @@ const handleSignQuote = async (endorsementUid) => {
 
 <template>
   <div
-    class="card my-4 cardPavo boxShadow"
+    class="card cardPavo boxShadow"
     v-if="applicationData && showEndorsements"
   >
     <h5 class="card-header">
