@@ -61,7 +61,7 @@ const formatDate = (dateString) => {
 
 
 <template>
-  <div class="card my-4 cardPavo boxShadow">
+  <div class="card cardPavo boxShadow">
     <h5 class="card-header">
       <div class="float-start">Notes</div>
     </h5>

@@ -95,7 +95,7 @@ const viewFile = async (fileId) => {
 </script>
 
 <template>
-  <div class="card my-4 cardPavo boxShadow">
+  <div class="card cardPavo boxShadow">
     <h5 class="card-header">
       <div class="float-start">Files</div>
     </h5>
