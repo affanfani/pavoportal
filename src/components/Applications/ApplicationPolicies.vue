@@ -35,10 +35,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div>
-    <!--<h5 class="card-header">
-      <div class="float-start">Policies</div>
-    </h5>-->
+  <div>    
     <div>
       <!-- Policies Table -->
       <div>

@@ -648,7 +648,7 @@ watch(
     </div>
   </div>
 
-  <div class="card-tabs mt-5 cardPavo boxShadow">
+  <div class="card-tabs mt-5 cardPavo boxShadow" v-if="applicationData">
     <!-- Nav Tabs -->
     <CNav variant="tabs" role="tablist">
       <CNavItem v-for="tab in tabs" :key="tab.id">
@@ -810,8 +810,8 @@ table thead th {
   background-color: #006269 !important;
   color: white !important;
   font-weight: 500;
-  /*font-family: var(--secondary-font) "Urbanist", sans-serif;*/
-  font-size: 20px;
+  font-family: var(--secondary-font); /*"Urbanist", sans-serif;*/
+  font-size: 1.25rem;
   border-color: #006269 !important;
 }
 
@@ -819,7 +819,7 @@ table thead th {
   background-color: white !important;
   color: #006269 !important;
   font-weight: 500;
-  /*font-family: var(--secondary-font) "Urbanist", sans-serif;*/
+  font-family: var(--secondary-font);
   font-size: 1.25rem;
   border-color: #dee2e6 !important;
 }
@@ -829,15 +829,11 @@ table thead th {
     --cui-card-spacer-x: 1rem;
     --cui-card-title-spacer-y: 0.5rem;
     --cui-card-title-color: ;
-    --cui-card-subtitle-color: ;
-    /* --cui-card-border-width: var(--cui-border-width); */
-    /* --cui-card-border-color: var(--cui-border-color-translucent); */
+    --cui-card-subtitle-color: ;  
     --cui-card-border-radius: var(--cui-border-radius);
-    --cui-card-box-shadow: ;
-    /* --cui-card-inner-border-radius: calc(var(--cui-border-radius) - (var(--cui-border-width))); */
+    --cui-card-box-shadow: ;    
     --cui-card-cap-padding-y: 0.5rem;
-    --cui-card-cap-padding-x: 1rem;
-    /* --cui-card-cap-bg: rgba(var(--cui-body-color-rgb), 0.03); */
+    --cui-card-cap-padding-x: 1rem;    
     --cui-card-cap-color: ;
     --cui-card-height: ;
     --cui-card-color: ;
@@ -845,8 +841,7 @@ table thead th {
     --cui-card-img-overlay-padding: 1rem;
     --cui-card-group-margin: 0.75rem;
     position: relative;
-    display: flex
-;
+    display: flex;
     flex-direction: column;
     min-width: 0;
     height: var(--cui-card-height);
