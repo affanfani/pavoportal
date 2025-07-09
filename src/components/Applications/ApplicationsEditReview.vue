@@ -17,7 +17,7 @@ const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
 const carrierStore = useCarrierStore();
 const lobStore = useLineOfBusinessStore();
-const originalApplication = ref(null);
+const applicationCopy = ref(null);
 
 // Get Current application & intermediaries data
 const currentApplication = computed(
@@ -28,16 +28,8 @@ const carriers = computed(() => carrierStore.getCarriers);
 const lineOfBusiness = computed(() => lobStore.getLobs);
 const checkDirectAppointment = ref(false);
 const confirmationCheckBox = ref(false)
+const newChanges = ref(false);
 
-function normalizeApp(app) {
-  const copy = JSON.parse(JSON.stringify(app));
-  delete copy.confirmationDate;
-  delete copy.createdAt;
-  delete copy.updatedAt;
-  delete copy.__v_isRef;
-  delete copy.__ob__;
-  return copy;
-}
 
 function getRelevantFields(app) {
   return {
@@ -89,11 +81,24 @@ watch(
   () => currentApplication.value,
   (newVal) => {
     if (newVal && newVal.uid) {
-      originalApplication.value = getRelevantFields(toRaw(newVal));
+      applicationCopy.value = getRelevantFields(toRaw(newVal));
     }
   },
   { immediate: true }
 );
+
+watch(
+  () => currentApplication,
+  (newVal) => {
+    if (hasApplicationChanged()) {
+      newChanges.value = false;
+    } else {
+      newChanges.value = true;
+    }
+  },
+  { deep: true }
+);
+
 function onlyEmailChanged(current, original) {
   const emailChanged = current.insured?.contact?.email !== original.insured?.contact?.email;
 
@@ -104,14 +109,15 @@ function onlyEmailChanged(current, original) {
     }
     return copy;
   };
+  const current_new = getRelevantFields(toRaw(current));
 
-  const restEqual = JSON.stringify(clean(current)) === JSON.stringify(clean(original));
+  const restEqual = JSON.stringify(clean(current_new)) === JSON.stringify(clean(original));
 
   return emailChanged && restEqual;
 }
 const hasApplicationChanged = () => {
   const current = getRelevantFields(toRaw(currentApplication.value));
-  const original = originalApplication.value;
+  const original = applicationCopy.value;
   return JSON.stringify(current) !== JSON.stringify(original);
 };
 // Gets form data on submit and post
@@ -123,35 +129,20 @@ const onSubmit = async () => {
     checkDirectAppointment.value = true;
     return;
   }
-  console.log("Diff", {
-      current: normalizeApp(toRaw(currentApplication.value)),
-      original: originalApplication.value,
-    });
 
   if (hasApplicationChanged()) {
-      // Save the confirmation_date
-    console.log("Application has changed, proceeding with update.");
+      const result = onlyEmailChanged(currentApplication.value, applicationCopy.value);
+      if (result) {
+        await applicationStore.updateApplicationInsuredInfo(currentApplication.value);
+        newChanges.value = true;
+      } else{
+        currentApplication.value.confirmationDate = new Date().toISOString();
+        applicationStore.savePolicyData(currentApplication.value.policies);
+        await applicationStore.updateApplication();
+        newChanges.value = true;
+      }
+    } 
 
-    const result = onlyEmailChanged(currentApplication.value, originalApplication.value);
-
-    if (result) {
-      console.log("Only email has changed, updating insured info only.");
-      await applicationStore.updateApplicationInsuredInfo(currentApplication.value);
-    } else{
-      currentApplication.value.confirmationDate = new Date().toISOString();
-      applicationStore.savePolicyData(currentApplication.value.policies);
-      await applicationStore.updateApplication();
-
-    }
-  
-    } else {
-    console.log("No changes detected in the application, skipping update.");
-
-    }
-
-
-
-    // Go back to Application View
     router.push({
       name: "applicationdetails",
       params: { uid: currentApplication.value.uid },
@@ -421,6 +412,9 @@ const onSubmit = async () => {
       <Form @submit="onSubmit">
         <!-- Submit button -->
         <div class="col text-center">
+          <div v-if="newChanges" class="text-danger mb-2">
+            You haven’t made any changes to this application.
+          </div>
           <button type="submit" class="btn btn-primary mt-2" :disabled="!confirmationCheckBox">
             Save Application and get Quotes
           </button>
