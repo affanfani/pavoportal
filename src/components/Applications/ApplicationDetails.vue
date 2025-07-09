@@ -1,4 +1,5 @@
 <script setup>
+import ApplicationPaymentsHistory from "@/components/Applications/ApplicationPaymentsHistory.vue";
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
 import ApplicationNotes from "@/components/Applications/ApplicationNotes.vue";
@@ -23,7 +24,7 @@ import { formatCurrency } from "@/utils/format";
 import { downloadSheet } from "@/utils/sheetMap";
 import { getUserIP } from '@/utils/ipUtil';
 
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
 
@@ -63,14 +64,23 @@ const paidBy = ref(null);
 const paymentHistory = ref(null);
 
 const tabs = [
-  { id: 1, name: 'Policies' },
-  { id: 2, name: 'Endorsements' },
-  { id: 3, name: 'Payments' },
-  { id: 4, name: 'Disbursements' },
-  { id: 5, name: 'Files' },
-  { id: 6, name: 'Notes' },
-]
+  { id: 1, name: 'Policies', component: ApplicationPolicies },
+  { id: 2, name: 'Endorsements', component: AllEndorsements },
+  { id: 3, name: 'Payments', component: ApplicationPaymentsHistory },
+  { id: 4, name: 'Disbursements', component: ApplicationDisbursements },
+  { id: 5, name: 'Files', component: ApplicationFiles },
+  { id: 6, name: 'Notes', component: ApplicationNotes },
+];
 
+const isMobile = ref(window.innerWidth < 768);
+const checkMobile = () => {
+  isMobile = window.innerWidth < 768;
+}
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', checkMobile);
+});
+        
 // Get application data
 const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
@@ -111,6 +121,7 @@ const warningText = computed(() => ({
 }));
 
 onMounted(async () => {
+  window.addEventListener('resize', checkMobile);
   lobStore.fetchLobs();
   await insuredStore.getPaymentHistory(route.params.uid);
   paymentHistory.value = insuredStore.getPaymentHistoryData;
@@ -394,6 +405,7 @@ watch(
         cancelEditingEmail();
       }
     });
+
 </script>
 
 <template>
@@ -649,116 +661,75 @@ watch(
   </div>
 
   <div class="card-tabs mt-5 cardPavo boxShadow" v-if="applicationData">
-    <!-- Nav Tabs -->
-    <CNav variant="tabs" role="tablist">
-      <CNavItem v-for="tab in tabs" :key="tab.id">
-        <CNavLink
-          href="javascript:void(0);"
-          :active="tabPaneActiveKey === tab.id"
-          @click="tabPaneActiveKey = tab.id"
-          :class="tabPaneActiveKey === tab.id ? 'tab-active' : 'tab-inactive'"
+    <div v-if="!isMobile">
+      <!-- Nav Tabs -->
+      <CNav variant="tabs" role="tablist">
+        <CNavItem v-for="tab in tabs" :key="tab.id">
+          <CNavLink
+            href="javascript:void(0);"
+            :active="tabPaneActiveKey === tab.id"
+            @click="tabPaneActiveKey = tab.id"
+            :class="tabPaneActiveKey === tab.id ? 'tab-active' : 'tab-inactive'"
+          >
+            {{ tab.name }}
+          </CNavLink>
+        </CNavItem>
+      </CNav>
+
+      <!-- Tab Contents -->
+      <CTabContent class="mt-3">
+        <CTabPane :visible="tabPaneActiveKey === 1">
+          <ApplicationPolicies :appUid="applicationData.uid" />
+        </CTabPane>
+
+        <CTabPane :visible="tabPaneActiveKey === 2">
+          <AllEndorsements />
+        </CTabPane>
+
+        <CTabPane :visible="tabPaneActiveKey === 3">
+          <ApplicationPaymentsHistory :appUid="applicationData.uid" />          
+        </CTabPane>
+
+        <CTabPane :visible="tabPaneActiveKey === 4">
+          <ApplicationDisbursements :appUid="applicationData.uid" />
+        </CTabPane>
+
+        <CTabPane :visible="tabPaneActiveKey === 5">
+          <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid" />
+        </CTabPane>
+
+        <CTabPane :visible="tabPaneActiveKey === 6">
+          <ApplicationNotes :appUid="applicationData.uid" />
+        </CTabPane>
+      </CTabContent>
+    </div> 
+    
+    <!-- Acordeón en móvil -->
+    <div v-else class="accordion mt-3" id="accordionMobileTabs">
+      <div class="accordion-item" v-for="tab in tabs" :key="tab.id">
+        <h2 class="accordion-header">
+          <button
+            class="accordion-button collapsed"
+            type="button"
+            data-bs-toggle="collapse"
+            :data-bs-target="'#collapse' + tab.id"
+            :aria-expanded="false"
+            :aria-controls="'collapse' + tab.id"
+          >
+            {{ tab.name }}
+          </button>
+        </h2>
+        <div
+          :id="'collapse' + tab.id"
+          class="accordion-collapse collapse"
+          :data-bs-parent="'#accordionMobileTabs'"
         >
-          {{ tab.name }}
-        </CNavLink>
-      </CNavItem>
-    </CNav>
-
-    <!-- Tab Contents -->
-    <CTabContent class="mt-3">
-      <CTabPane :visible="tabPaneActiveKey === 1">
-        <ApplicationPolicies :appUid="applicationData.uid" />
-      </CTabPane>
-
-      <CTabPane :visible="tabPaneActiveKey === 2">
-        <AllEndorsements />
-      </CTabPane>
-
-      <CTabPane :visible="tabPaneActiveKey === 3">
-        <div class="my-2 mb-2 cardPavo flex-fill">
-          <div class="cardbody">
-            <div class="row align-items-center">
-              <div class="d-flex justify-content-between w-100">
-                <h5 class="subTitle mt-3 ms-3 mb-0">Payment History</h5>                
-                <h6
-                  class="mt-3 me-3 mb-0"
-                  v-if="authStore.isAdmin"
-                  @click="downloadExcelSheet()"
-                  style="
-                    cursor: pointer;
-                    font-size: 14px;
-                    text-decoration: underline;
-                  "
-                >
-                  <img
-                    src="/download-icon.png"
-                    alt="Download Icon"
-                    style="
-                      width: 20px;
-                      height: 20px;
-                      margin-right: 5px;
-                      margin-top: -4px;
-                    "
-                  />
-                  Export Ledger
-                </h6>
-              </div>
-            </div>
-
-            <div class="card-body card-table">
-              <div v-if="paymentHistory?.length === 0">
-                No payments have been made yet
-              </div>
-              <div v-else>
-                <div class="table-container">
-                  <table class="table">
-                    <thead>
-                      <tr class="custom-row">
-                        <th scope="col">Date</th>
-                        <th scope="col">Type</th>
-                        <th scope="col">Amount</th>
-                        <th scope="col">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr
-                        v-for="payment_history in paymentHistory"
-                        :key="payment_history?.uid"
-                      >
-                        <td>                              
-                          {{ new Date(payment_history.created_at + 'Z').toISOString().split("T")[0] }}
-                        </td>
-                        <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
-                            v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
-                        <td v-else-if="payment_history.payment_type == 'late_payment'">Late Payment</td>
-                        <td v-else>Monthly Payment</td>
-                        <td>
-                          {{
-                            formatCurrency(payment_history?.payment_amount)
-                          }}
-                        </td>
-                        <td>{{ (payment_history.payment_status) ? payment_history.payment_status : 'processed' }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>  
+          <div class="accordion-body">
+            <component :is="tab.component" :appUid="applicationData?.uid" />
           </div>
-        </div>  
-      </CTabPane>
-
-      <CTabPane :visible="tabPaneActiveKey === 4">
-        <ApplicationDisbursements :appUid="applicationData.uid" />
-      </CTabPane>
-
-      <CTabPane :visible="tabPaneActiveKey === 5">
-        <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid" />
-      </CTabPane>
-
-      <CTabPane :visible="tabPaneActiveKey === 6">
-        <ApplicationNotes :appUid="applicationData.uid" />
-      </CTabPane>
-    </CTabContent>    
+        </div>
+      </div>
+    </div>      
   </div>
 
   <div></div>

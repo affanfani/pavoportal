@@ -276,7 +276,7 @@ const handleSignQuote = async (endorsementUid) => {
         <button class="btn btn-info btn-sm">Create Endorsement</button>
       </router-link>
     </div>
-    
+    <div class="clearfix"></div>
     <div class="card-body">      
       <!-- show No endorsements -->
       <div v-if="applicationEndorsements.length == 0">
