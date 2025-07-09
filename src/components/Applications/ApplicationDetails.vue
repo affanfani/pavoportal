@@ -24,9 +24,10 @@ import { formatCurrency } from "@/utils/format";
 import { downloadSheet } from "@/utils/sheetMap";
 import { getUserIP } from '@/utils/ipUtil';
 
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
+import GenericLoader from "../Loaders/GenericLoader.vue";
 
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
@@ -35,6 +36,7 @@ import input1 from "@/assets/img/input1.png";
 import siuprem from "@/assets/img/siuprem.png";
 import firstlink from "@/assets/img/firstlink.png";
 import signed_pfa from "@/assets/img/signed_pfa.png";
+import { resolve } from "chart.js/helpers";
 
 
 // Loading Stores
@@ -44,6 +46,8 @@ const emailStore = useEmailStore();
 const insuredStore = useInsuredStore();
 const lobStore = useLineOfBusinessStore();
 const tabPaneActiveKey = ref(1);
+const loadedTabs = ref(new Set());
+const loadingTab = ref(null);
 
 // load route data
 const route = useRoute();
@@ -56,9 +60,7 @@ const copyLinktext = ref("Click to Copy Link");
 
 // Send Email to Insured text
 const sendEmailText = ref("Send Email to Insured");
-
 const isSendingEmail = ref(false);
-
 const paymentData = ref(null);
 const paidBy = ref(null); 
 const paymentHistory = ref(null);
@@ -80,6 +82,18 @@ const checkMobile = () => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', checkMobile);
 });
+
+const handleTabClick = async (tabId) => {
+  if (!loadedTabs.value.has(tabId)) {
+    loadingTab.value = tabId;
+
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    loadedTabs.value.add(tabId);
+    loadingTab.value = null;
+  }
+
+  tabPaneActiveKey.value = tabId;
+};
         
 // Get application data
 const applicationData = computed(
@@ -181,6 +195,11 @@ onMounted(async () => {
   console.log("Payment History:", paymentHistory.value);
   const ip = await getUserIP();
   console.log("User IP:", ip);
+
+  await nextTick();
+  if (!isMobile.value) {
+    await handleTabClick(1);
+  }
 });
 
 // Handle Edit Application
@@ -776,7 +795,7 @@ watch(
           <CNavLink
             href="javascript:void(0);"
             :active="tabPaneActiveKey === tab.id"
-            @click="tabPaneActiveKey = tab.id"
+            @click="handleTabClick(tab.id)"
             :class="tabPaneActiveKey === tab.id ? 'tab-active' : 'tab-inactive'"
           >
             {{ tab.name }}
@@ -787,27 +806,45 @@ watch(
       <!-- Tab Contents -->
       <CTabContent class="mt-3">
         <CTabPane :visible="tabPaneActiveKey === 1">
-          <ApplicationPolicies :appUid="applicationData.uid" />
+          <div v-if="loadingTab === 1">
+            <GenericLoader loading-text="Getting Data..." />
+          </div>          
+          <ApplicationPolicies v-else-if="loadedTabs.has(1)" :appUid="applicationData.uid" />
         </CTabPane>
 
         <CTabPane :visible="tabPaneActiveKey === 2">
-          <AllEndorsements />
+          <div v-if="loadingTab === 2">
+            <GenericLoader loading-text="Getting Data..." />
+          </div>          
+          <AllEndorsements v-else-if="loadedTabs.has(2)" />
         </CTabPane>
 
         <CTabPane :visible="tabPaneActiveKey === 3">
-          <ApplicationPaymentsHistory :appUid="applicationData.uid" />          
+          <div v-if="loadingTab === 3">
+            <GenericLoader loading-text="Getting Data..." />
+          </div>          
+          <ApplicationPaymentsHistory v-else-if="loadedTabs.has(3)" :appUid="applicationData.uid" />          
         </CTabPane>
 
         <CTabPane :visible="tabPaneActiveKey === 4">
-          <ApplicationDisbursements :appUid="applicationData.uid" />
+          <div v-if="loadingTab === 4">
+            <GenericLoader loading-text="Getting Data..." />
+          </div>          
+          <ApplicationDisbursements v-else-if="loadedTabs.has(4)" :appUid="applicationData.uid" />
         </CTabPane>
 
         <CTabPane :visible="tabPaneActiveKey === 5">
+          <div v-if="loadingTab === 5">
+            <GenericLoader loading-text="Getting Data..." />    
+          </div>          
           <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid" />
         </CTabPane>
 
         <CTabPane :visible="tabPaneActiveKey === 6">
-          <ApplicationNotes :appUid="applicationData.uid" />
+          <div v-if="loadingTab === 6">
+            <GenericLoader loading-text="Getting Data..." />
+          </div>          
+          <ApplicationNotes v-else-if="loadedTabs.has(6)" :appUid="applicationData.uid" />
         </CTabPane>
       </CTabContent>
     </div> 
@@ -823,6 +860,7 @@ watch(
             :data-bs-target="'#collapse' + tab.id"
             :aria-expanded="false"
             :aria-controls="'collapse' + tab.id"
+            @click="handleTabClick(tab.id)"
           >
             {{ tab.name }}
           </button>
@@ -832,15 +870,20 @@ watch(
           class="accordion-collapse collapse"
           :data-bs-parent="'#accordionMobileTabs'"
         >
-          <div class="accordion-body">
-            <component :is="tab.component" :appUid="applicationData?.uid" />
+          <div 
+            class="accordion-body"
+            :style="loadingTab === tab.id ? 'min-height: 120px; padding-top: 1rem; padding-bottom: 1rem;' : ''"
+          >
+            <div  v-if="loadingTab === tab.id">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>            
+            <component v-else-if="loadedTabs.has(tab.id)" :is="tab.component" :appUid="applicationData?.uid" />
           </div>
         </div>
       </div>
     </div>      
   </div>
-
-  <div></div>
+  
   <!-- Quotes component -->
   <ApplicationQuotes
     v-if="showQuotes && applicationData.quotes"
