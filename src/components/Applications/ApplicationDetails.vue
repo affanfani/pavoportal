@@ -781,7 +781,7 @@ table thead th {
   background-color: #006269 !important;
   color: white !important;
   font-weight: 500;
-  font-family: var(--secondary-font); /*"Urbanist", sans-serif;*/
+  font-family: var(--secondary-font);
   font-size: 1.25rem;
   border-color: #006269 !important;
 }

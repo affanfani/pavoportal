@@ -33,8 +33,7 @@ onMounted(async () => {
   if (props.appUid) {
     await insuredStore.getPaymentHistory(props.appUid);
     paymentHistory.value = insuredStore.getPaymentHistoryData;
-    console.log("Payments History: ", insuredStore.getPaymentHistory);
-
+    
     if (props.appUid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
       paymentHistory.value.push({
         created_at: new Date("11/04/2024"),
@@ -175,8 +174,14 @@ onMounted(async () => {
 
 <style scoped>
 .table-container {
+  width: 100%;
   max-height: 250px;
   overflow-y: auto;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-container table {
+  min-width: 600px;
 }
 </style>

@@ -293,28 +293,29 @@ const handleSignQuote = async (endorsementUid) => {
           <div class="card my-2 flex-fill">
             <div class="card-body">
               <h5 class="card-title subTitle">Endorsement Policies</h5>
+              <div class="table-container">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Effective Date</th>
+                      <th scope="col">Coverage</th>
+                      <th scope="col">Premium</th>
+                      <th scope="col">Taxes/Fees</th>
+                    </tr>
+                  </thead>
 
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th scope="col">Effective Date</th>
-                    <th scope="col">Coverage</th>
-                    <th scope="col">Premium</th>
-                    <th scope="col">Taxes/Fees</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  <tr
-                    v-for="policy in endorsement.policies"
-                  >
-                    <td>{{ new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</td>
-                    <td>{{ findLOB( lineOfBusiness, policy.lobUid) }}</td>
-                    <td>{{ formatCurrency(policy.premium) }}</td>
-                    <td>{{ formatCurrency(policy.fees.brokerFee.amount + policy.fees.policyFee.amount + policy.fees.taxStampFee.amount) }}</td>
-                  </tr>
-                </tbody>
-              </table>
+                  <tbody>
+                    <tr
+                      v-for="policy in endorsement.policies"
+                    >
+                      <td>{{ new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</td>
+                      <td>{{ findLOB( lineOfBusiness, policy.lobUid) }}</td>
+                      <td>{{ formatCurrency(policy.premium) }}</td>
+                      <td>{{ formatCurrency(policy.fees.brokerFee.amount + policy.fees.policyFee.amount + policy.fees.taxStampFee.amount) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>  
             </div>
           </div>
         </div>
@@ -515,5 +516,11 @@ const handleSignQuote = async (endorsementUid) => {
 
 .btn-create-endorsement {
   margin-right: 1rem !important;
+}
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 </style>
