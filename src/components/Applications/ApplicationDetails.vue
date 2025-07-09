@@ -74,7 +74,7 @@ const tabs = [
 
 const isMobile = ref(window.innerWidth < 768);
 const checkMobile = () => {
-  isMobile = window.innerWidth < 768;
+  isMobile.value = window.innerWidth < 768;
 }
 
 onBeforeUnmount(() => {
