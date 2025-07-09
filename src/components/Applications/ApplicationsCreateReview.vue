@@ -61,7 +61,7 @@ const onSubmit = async () => {
   // Save latest data of policies
   applicationStore.savePolicyData(currentApplication.value.policies);
 
-  if (authStore.user.email === 'hello@pavoinsure.com'){
+  if (authStore.userRole === 'ADMIN'){
     applicationStore.saveCreatedBy(authStore.getAuthUser.userId);
   }
 
@@ -83,7 +83,7 @@ const onSubmit = async () => {
   <div>
     <!-- if no policy or insured information has been completed -->
     <div v-if="
-    authStore.user.email === 'hello@pavoinsure.com' &&
+    authStore.userRole === 'ADMIN' &&
     (!currentApplication.agencyData || 
     !currentApplication.insured.contact || 
     currentApplication.policies.length == 0)
@@ -91,7 +91,7 @@ const onSubmit = async () => {
       Please complete Agency, Insured and Policy Information
     </div>
     <div v-else-if="
-    authStore.user.email !== 'hello@pavoinsure.com' &&
+    authStore.userRole !== 'ADMIN' &&
     (!currentApplication.insured.contact || 
     currentApplication.policies.length == 0)
     ">
@@ -103,7 +103,7 @@ const onSubmit = async () => {
 
 
       <!-- Agency Information-->
-      <div class="card text-bg-light mb-4 cardPavo boxShadow" v-if="authStore.user.email === 'hello@pavoinsure.com'">
+      <div class="card text-bg-light mb-4 cardPavo boxShadow" v-if="authStore.userRole === 'ADMIN'">
         <div class="card-header">Agency Information</div>
         <div class="card-body pb-4 striped-card">
           <div class="row">
