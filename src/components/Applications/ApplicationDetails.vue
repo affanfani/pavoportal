@@ -473,14 +473,14 @@ watch(
         </div>
 
         <!-- Policy Info -->
-        <div class="col-lg-4 d-flex">
-          <div class="card my-2 flex-fill" v-if="showPaymentAmount">
+        <div v-if="showPaymentAmount && insuredStore.getApplicationPaymentData" class="col-lg-4 d-flex">
+          <div class="card my-2 flex-fill">            
             <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
           </div>          
         </div>
 
         <!-- Financing Info -->
-        <div class="col-lg-4 d-flex">
+        <div :class="['d-flex', showPaymentAmount && insuredStore.getApplicationPaymentData ? 'col-lg-4': 'col-lg-8']">
           <div class="card my-2 flex-fill">
             <div class="card-body">
               <div class="row">
