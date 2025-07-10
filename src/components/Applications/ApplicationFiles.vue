@@ -95,7 +95,7 @@ const viewFile = async (fileId) => {
 </script>
 
 <template>
-  <div>    
+  <div>
     <div class="card-body">
       <div class="row">
         <!-- Upload Section -->

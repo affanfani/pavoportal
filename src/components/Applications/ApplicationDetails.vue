@@ -49,6 +49,7 @@ const tabPaneActiveKey = ref(1);
 const loadedTabs = ref(new Set());
 const loadingTab = ref(null);
 
+
 // load route data
 const route = useRoute();
 
@@ -93,8 +94,8 @@ const handleTabClick = async (tabId) => {
   }
 
   tabPaneActiveKey.value = tabId;
-};
-        
+};     
+
 // Get application data
 const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
@@ -515,30 +516,9 @@ watch(
 
         <!-- Policy Info -->
         <div class="col-lg-4 d-flex">
-          <div class="card my-2 flex-fill">
-            <div class="card-body">
-              <h5 class="card-title subTitle">Policy Info</h5>
-
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th scope="col">Effective Date</th>
-                    <th scope="col">Coverage</th>
-                  </tr>
-                </thead>
-
-                <tbody v-if="lineOfBusiness">
-                  <tr
-                    v-for="policy in policiesNonEndorsement"
-                    :key="policy.uid"
-                  >
-                    <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" })}}</td>
-                    <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <div class="card my-2 flex-fill" v-if="showPaymentAmount">
+            <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
+          </div>          
         </div>
 
         <!-- Financing Info -->
@@ -629,144 +609,57 @@ watch(
         </div>
 
         <!-- Public URL link to Payment Application -->
-
         <div class="row">
-
-          <div class="col-lg-3 d-flex" v-if="showPaymentAmount">
-            <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
-          </div>
-          
-          <div 
-            class="col-lg-6 d-flex"
+          <div
+            :class="
+              applicationData && applicationData.status !== 'quoteAccepted'
+                ? 'next-steps d-flex'
+                : 'next-steps d-flex'
+            "
             v-if="
               applicationData &&
-              !excludedStatuses.includes(applicationData.status)
+              ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel'].includes(
+                applicationData.status
+              ) &&
+            applicationData.paymentUrl
             "
           >
-            <div
-              class="card my-2   mb-2 cardPavo flex-fill">
-              <div class="cardbody">
-                <div class="row align-items-center">
-                  <div class="d-flex justify-content-between w-100">
-                    <h6 class="subTitle mt-3 ms-3 mb-0">Payment History</h6>
-                    <h6
-                      class="mt-3 me-3 mb-0"
-                      v-if="authStore.isAdmin"
-                      @click="downloadExcelSheet()"
-                      style="
-                        cursor: pointer;
-                        font-size: 14px;
-                        text-decoration: underline;
-                      "
-                    >
-                      <img
-                        src="/download-icon.png"
-                        alt="Download Icon"
-                        style="
-                          width: 20px;
-                          height: 20px;
-                          margin-right: 5px;
-                          margin-top: -4px;
-                        "
-                      />
-                      Export Ledger
-                    </h6>
-                  </div>
+            <div class="card my-2 flex-fill">
+              <div class="card-body">
+                <h6 class="subTitle">
+                  {{
+                    applicationData &&
+                    !excludedStatuses.includes(applicationData.status)
+                      ? "Payment Link"
+                      : "Next Steps"
+                  }}
+                </h6>
+                <p>
+                  Click one of the links below so the insured may complete the
+                  {{
+                    applicationData &&
+                    !excludedStatuses.includes(applicationData.status)
+                      ? "payments or set up Autopay."
+                      : "finance agreement and down payment."
+                  }}
+                </p>
+                <div class="d-flex justify-content-start">
+                  <button
+                    type="button"
+                    class="btn btn-primary me-2"
+                    @click="handleEmailFinanceAgreement"
+                  >
+                    <i class="bi bi-send-check-fill"></i> {{ sendEmailText }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn-light"
+                    @click="handleCopyToClipboard"
+                  >
+                    <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
+                  </button>
                 </div>
-
-                <div class="card-body card-table">
-                  <div v-if="paymentHistory?.length === 0">
-                    No payments have been made yet
-                  </div>
-                  <div v-else>
-                    <div class="table-container">
-                      <table class="table">
-                        <thead>
-                          <tr class="custom-row">
-                            <th scope="col">Date</th>
-                            <th scope="col">Type</th>
-                            <th scope="col">Amount</th>
-                            <th scope="col">Status</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr
-                            v-for="payment_history in paymentHistory"
-                            :key="payment_history?.uid"
-                          >
-                            <td>                              
-                              {{ new Date(payment_history.created_at + 'Z').toISOString().split("T")[0] }}
-                            </td>
-                            <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
-                                v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
-                            <td v-else-if="payment_history.payment_type == 'late_payment'">Late Payment</td>
-                            <td v-else>Monthly Payment</td>
-                            <td>
-                              {{
-                                formatCurrency(payment_history?.payment_amount)
-                              }}
-                            </td>
-                            <td>{{ (payment_history.payment_status) ? payment_history.payment_status : 'processed' }}</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-            <div
-              :class="
-                applicationData && applicationData.status !== 'quoteAccepted'
-                  ? 'col-lg-3 d-flex'
-                  : 'col-lg-9 d-flex'
-              "
-              v-if="
-                applicationData &&
-                ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel'].includes(
-                  applicationData.status
-                ) &&
-              applicationData.paymentUrl
-              "
-            >
-              <div class="card my-2 flex-fill">
-                <div class="card-body">
-                  <h6 class="subTitle">
-                    {{
-                      applicationData &&
-                      !excludedStatuses.includes(applicationData.status)
-                        ? "Payment Link"
-                        : "Next Steps"
-                    }}
-                  </h6>
-                  <p>
-                    Click one of the links below so the insured may complete the
-                    {{
-                      applicationData &&
-                      !excludedStatuses.includes(applicationData.status)
-                        ? "payments or set up Autopay."
-                        : "finance agreement and down payment."
-                    }}
-                  </p>
-                  <div class="d-flex justify-content-start">
-                    <button
-                      type="button"
-                      class="btn btn-primary me-2"
-                      @click="handleEmailFinanceAgreement"
-                    >
-                      <i class="bi bi-send-check-fill"></i> {{ sendEmailText }}
-                    </button>
-
-                    <button
-                      type="button"
-                      class="btn btn-light"
-                      @click="handleCopyToClipboard"
-                    >
-                      <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
-                    </button>
-                  </div>
               </div>
             </div>
           </div>
@@ -849,7 +742,7 @@ watch(
       </CTabContent>
     </div> 
     
-    <!-- Acordeón en móvil -->
+    <!-- Accordion on mobile -->
     <div v-else class="accordion mt-3" id="accordionMobileTabs">
       <div class="accordion-item" v-for="tab in tabs" :key="tab.id">
         <h2 class="accordion-header">
@@ -882,8 +775,8 @@ watch(
         </div>
       </div>
     </div>      
-  </div>
-  
+  </div>    
+
   <!-- Quotes component -->
   <ApplicationQuotes
     v-if="showQuotes && applicationData.quotes"
