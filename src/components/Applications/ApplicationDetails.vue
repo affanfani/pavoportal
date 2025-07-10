@@ -1,4 +1,5 @@
 <script setup>
+import ApplicationPaymentsHistory from "@/components/Applications/ApplicationPaymentsHistory.vue";
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
 import ApplicationNotes from "@/components/Applications/ApplicationNotes.vue";
@@ -23,9 +24,10 @@ import { formatCurrency } from "@/utils/format";
 import { downloadSheet } from "@/utils/sheetMap";
 import { getUserIP } from '@/utils/ipUtil';
 
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
+import GenericLoader from "../Loaders/GenericLoader.vue";
 
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
@@ -34,6 +36,7 @@ import input1 from "@/assets/img/input1.png";
 import siuprem from "@/assets/img/siuprem.png";
 import firstlink from "@/assets/img/firstlink.png";
 import signed_pfa from "@/assets/img/signed_pfa.png";
+import { resolve } from "chart.js/helpers";
 
 
 // Loading Stores
@@ -43,6 +46,9 @@ const emailStore = useEmailStore();
 const insuredStore = useInsuredStore();
 const lobStore = useLineOfBusinessStore();
 const tabPaneActiveKey = ref(1);
+const loadedTabs = ref(new Set());
+const loadingTab = ref(null);
+
 
 // load route data
 const route = useRoute();
@@ -55,21 +61,40 @@ const copyLinktext = ref("Click to Copy Link");
 
 // Send Email to Insured text
 const sendEmailText = ref("Send Email to Insured");
-
 const isSendingEmail = ref(false);
-
 const paymentData = ref(null);
 const paidBy = ref(null); 
 const paymentHistory = ref(null);
 
 const tabs = [
-  { id: 1, name: 'Policies' },
-  { id: 2, name: 'Endorsements' },
-  { id: 3, name: 'Payments' },
-  { id: 4, name: 'Disbursements' },
-  { id: 5, name: 'Files' },
-  { id: 6, name: 'Notes' },
-]
+  { id: 1, name: 'Policies', component: ApplicationPolicies },
+  { id: 2, name: 'Endorsements', component: AllEndorsements },
+  { id: 3, name: 'Payments', component: ApplicationPaymentsHistory },
+  { id: 4, name: 'Disbursements', component: ApplicationDisbursements },
+  { id: 5, name: 'Files', component: ApplicationFiles },
+  { id: 6, name: 'Notes', component: ApplicationNotes },
+];
+
+const isMobile = ref(window.innerWidth < 768);
+const checkMobile = () => {
+  isMobile.value = window.innerWidth < 768;
+}
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', checkMobile);
+});
+
+const handleTabClick = async (tabId) => {
+  if (!loadedTabs.value.has(tabId)) {
+    loadingTab.value = tabId;
+
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    loadedTabs.value.add(tabId);
+    loadingTab.value = null;
+  }
+
+  tabPaneActiveKey.value = tabId;
+};     
 
 // Get application data
 const applicationData = computed(
@@ -111,6 +136,7 @@ const warningText = computed(() => ({
 }));
 
 onMounted(async () => {
+  window.addEventListener('resize', checkMobile);
   lobStore.fetchLobs();
   await insuredStore.getPaymentHistory(route.params.uid);
   paymentHistory.value = insuredStore.getPaymentHistoryData;
@@ -170,6 +196,11 @@ onMounted(async () => {
   console.log("Payment History:", paymentHistory.value);
   const ip = await getUserIP();
   console.log("User IP:", ip);
+
+  await nextTick();
+  if (!isMobile.value) {
+    await handleTabClick(1);
+  }
 });
 
 // Handle Edit Application
@@ -394,6 +425,7 @@ watch(
         cancelEditingEmail();
       }
     });
+
 </script>
 
 <template>
@@ -649,119 +681,102 @@ watch(
   </div>
 
   <div class="card-tabs mt-5 cardPavo boxShadow" v-if="applicationData">
-    <!-- Nav Tabs -->
-    <CNav variant="tabs" role="tablist">
-      <CNavItem v-for="tab in tabs" :key="tab.id">
-        <CNavLink
-          href="javascript:void(0);"
-          :active="tabPaneActiveKey === tab.id"
-          @click="tabPaneActiveKey = tab.id"
-          :class="tabPaneActiveKey === tab.id ? 'tab-active' : 'tab-inactive'"
+    <div v-if="!isMobile">
+      <!-- Nav Tabs -->
+      <CNav variant="tabs" role="tablist">
+        <CNavItem v-for="tab in tabs" :key="tab.id">
+          <CNavLink
+            href="javascript:void(0);"
+            :active="tabPaneActiveKey === tab.id"
+            @click="handleTabClick(tab.id)"
+            :class="tabPaneActiveKey === tab.id ? 'tab-active' : 'tab-inactive'"
+          >
+            {{ tab.name }}
+          </CNavLink>
+        </CNavItem>
+      </CNav>
+
+      <!-- Tab Contents -->
+      <CTabContent class="mt-3">
+        <CTabPane :visible="tabPaneActiveKey === 1">
+          <div v-if="loadingTab === 1">
+            <GenericLoader loading-text="Getting Data..." />
+          </div>          
+          <ApplicationPolicies v-else-if="loadedTabs.has(1)" :appUid="applicationData.uid" />
+        </CTabPane>
+
+        <CTabPane :visible="tabPaneActiveKey === 2">
+          <div v-if="loadingTab === 2">
+            <GenericLoader loading-text="Getting Data..." />
+          </div>          
+          <AllEndorsements v-else-if="loadedTabs.has(2)" />
+        </CTabPane>
+
+        <CTabPane :visible="tabPaneActiveKey === 3">
+          <div v-if="loadingTab === 3">
+            <GenericLoader loading-text="Getting Data..." />
+          </div>          
+          <ApplicationPaymentsHistory v-else-if="loadedTabs.has(3)" :appUid="applicationData.uid" />          
+        </CTabPane>
+
+        <CTabPane :visible="tabPaneActiveKey === 4">
+          <div v-if="loadingTab === 4">
+            <GenericLoader loading-text="Getting Data..." />
+          </div>          
+          <ApplicationDisbursements v-else-if="loadedTabs.has(4)" :appUid="applicationData.uid" />
+        </CTabPane>
+
+        <CTabPane :visible="tabPaneActiveKey === 5">
+          <div v-if="loadingTab === 5">
+            <GenericLoader loading-text="Getting Data..." />    
+          </div>          
+          <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid" />
+        </CTabPane>
+
+        <CTabPane :visible="tabPaneActiveKey === 6">
+          <div v-if="loadingTab === 6">
+            <GenericLoader loading-text="Getting Data..." />
+          </div>          
+          <ApplicationNotes v-else-if="loadedTabs.has(6)" :appUid="applicationData.uid" />
+        </CTabPane>
+      </CTabContent>
+    </div> 
+    
+    <!-- Accordion on mobile -->
+    <div v-else class="accordion mt-3" id="accordionMobileTabs">
+      <div class="accordion-item" v-for="tab in tabs" :key="tab.id">
+        <h2 class="accordion-header">
+          <button
+            class="accordion-button collapsed"
+            type="button"
+            data-bs-toggle="collapse"
+            :data-bs-target="'#collapse' + tab.id"
+            :aria-expanded="false"
+            :aria-controls="'collapse' + tab.id"
+            @click="handleTabClick(tab.id)"
+          >
+            {{ tab.name }}
+          </button>
+        </h2>
+        <div
+          :id="'collapse' + tab.id"
+          class="accordion-collapse collapse"
+          :data-bs-parent="'#accordionMobileTabs'"
         >
-          {{ tab.name }}
-        </CNavLink>
-      </CNavItem>
-    </CNav>
-
-    <!-- Tab Contents -->
-    <CTabContent class="mt-3">
-      <CTabPane :visible="tabPaneActiveKey === 1">
-        <ApplicationPolicies :appUid="applicationData.uid" />
-      </CTabPane>
-
-      <CTabPane :visible="tabPaneActiveKey === 2">
-        <AllEndorsements />
-      </CTabPane>
-
-      <CTabPane :visible="tabPaneActiveKey === 3">
-        <div class="my-2 mb-2 cardPavo flex-fill">
-          <div class="cardbody">
-            <div class="row align-items-center">
-              <div class="d-flex justify-content-between w-100">
-                <h5 class="subTitle mt-3 ms-3 mb-0">Payment History</h5>                
-                <h6
-                  class="mt-3 me-3 mb-0"
-                  v-if="authStore.isAdmin"
-                  @click="downloadExcelSheet()"
-                  style="
-                    cursor: pointer;
-                    font-size: 14px;
-                    text-decoration: underline;
-                  "
-                >
-                  <img
-                    src="/download-icon.png"
-                    alt="Download Icon"
-                    style="
-                      width: 20px;
-                      height: 20px;
-                      margin-right: 5px;
-                      margin-top: -4px;
-                    "
-                  />
-                  Export Ledger
-                </h6>
-              </div>
-            </div>
-
-            <div class="card-body card-table">
-              <div v-if="paymentHistory?.length === 0">
-                No payments have been made yet
-              </div>
-              <div v-else>
-                <div class="table-container">
-                  <table class="table">
-                    <thead>
-                      <tr class="custom-row">
-                        <th scope="col">Date</th>
-                        <th scope="col">Type</th>
-                        <th scope="col">Amount</th>
-                        <th scope="col">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr
-                        v-for="payment_history in paymentHistory"
-                        :key="payment_history?.uid"
-                      >
-                        <td>                              
-                          {{ new Date(payment_history.created_at + 'Z').toISOString().split("T")[0] }}
-                        </td>
-                        <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
-                            v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
-                        <td v-else-if="payment_history.payment_type == 'late_payment'">Late Payment</td>
-                        <td v-else>Monthly Payment</td>
-                        <td>
-                          {{
-                            formatCurrency(payment_history?.payment_amount)
-                          }}
-                        </td>
-                        <td>{{ (payment_history.payment_status) ? payment_history.payment_status : 'processed' }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>  
+          <div 
+            class="accordion-body"
+            :style="loadingTab === tab.id ? 'min-height: 120px; padding-top: 1rem; padding-bottom: 1rem;' : ''"
+          >
+            <div  v-if="loadingTab === tab.id">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>            
+            <component v-else-if="loadedTabs.has(tab.id)" :is="tab.component" :appUid="applicationData?.uid" />
           </div>
-        </div>  
-      </CTabPane>
+        </div>
+      </div>
+    </div>      
+  </div>    
 
-      <CTabPane :visible="tabPaneActiveKey === 4">
-        <ApplicationDisbursements :appUid="applicationData.uid" />
-      </CTabPane>
-
-      <CTabPane :visible="tabPaneActiveKey === 5">
-        <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid" />
-      </CTabPane>
-
-      <CTabPane :visible="tabPaneActiveKey === 6">
-        <ApplicationNotes :appUid="applicationData.uid" />
-      </CTabPane>
-    </CTabContent>    
-  </div>
-
-  <div></div>
   <!-- Quotes component -->
   <ApplicationQuotes
     v-if="showQuotes && applicationData.quotes"
@@ -806,7 +821,7 @@ table thead th {
   background-color: #006269 !important;
   color: white !important;
   font-weight: 500;
-  font-family: var(--secondary-font); /*"Urbanist", sans-serif;*/
+  font-family: var(--secondary-font);
   font-size: 1.25rem;
   border-color: #006269 !important;
 }
