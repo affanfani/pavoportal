@@ -18,14 +18,11 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="card my-4 cardPavo boxShadow">
-    <h5 class="card-header">
-      <div class="float-start">Disbursements</div>
-    </h5>
-    <div class="card-body">
+  <div class="card cardPavo boxShadow">    
+    <div>
       <!-- Disbursements Table -->
-      <div class="">
-        <div class="card my-2 flex-fill">
+      <div>
+        <div class="my-2 flex-fill">
           <div class="card-body" style="position: relative;">
             <GenericLoader v-if="isLoading" loading-text="Loading Disbursements ..." />
             <div v-else>

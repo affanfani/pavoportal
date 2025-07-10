@@ -264,22 +264,20 @@ const handleSignQuote = async (endorsementUid) => {
 };
 </script>
 
-<template>
+<template>  
   <div
-    class="card my-4 cardPavo boxShadow"
-    v-if="applicationData && showEndorsements"
+    class="cardPavo boxShadow"
+    v-if="applicationData"
   >
-    <h5 class="card-header">
-      <div class="float-start">Endorsements</div>
-      <div class="float-end">
-        <router-link
-          :to="{ name: 'endorsementcreate', uid: applicationData.uid }"
-        >
-          <button class="btn btn-info btn-sm">Create Endorsement</button>
-        </router-link>
-      </div>
-    </h5>
-    <div class="card-body">
+    <div class="float-end btn-create-endorsement" v-if="applicationData && showEndorsements">
+      <router-link
+        :to="{ name: 'endorsementcreate', uid: applicationData.uid }"
+      >
+        <button class="btn btn-info btn-sm">Create Endorsement</button>
+      </router-link>
+    </div>
+    
+    <div class="card-body">      
       <!-- show No endorsements -->
       <div v-if="applicationEndorsements.length == 0">
         No endorsements has been created yet.
@@ -505,13 +503,8 @@ const handleSignQuote = async (endorsementUid) => {
   </div>
 </template>
 
-<style scoped>
-
-.file-name-truncate {
-  max-width: 100%; 
-  display: inline-block;  
-  white-space: nowrap;    
-  overflow: hidden;        
-  text-overflow: ellipsis; 
+<style>
+.btn-create-endorsement {
+  margin-right: 1rem !important;
 }
 </style>
