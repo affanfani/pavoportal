@@ -24,7 +24,7 @@ import { formatCurrency } from "@/utils/format";
 import { downloadSheet } from "@/utils/sheetMap";
 import { getUserIP } from '@/utils/ipUtil';
 
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
 import GenericLoader from "../Loaders/GenericLoader.vue";
@@ -424,6 +424,45 @@ watch(
         cancelEditingEmail();
       }
     });
+  
+  const visibleTabs =  computed(() => {
+    const status = applicationData.value.status;
+
+    return tabs. filter(tab => {
+      if (tab.id === 2) {
+        return !['created', 'quoteAccepted', 'pendingApproval'].includes(status);
+      }
+
+      if (tab.id === 3) {
+        return !['created', 'quoteAccepted'].includes(status);
+      }
+
+      if (tab.id === 5) {
+        return status !== 'created';
+      }
+      return true;
+    })
+  });
+
+  const showTab2 = computed(() =>
+    !['created', 'quoteAccepted', 'pendingApproval'].includes(applicationData.value.status)
+  );
+
+  const showTab3 = computed(() =>
+    !['created', 'quoteAccepted'].includes(applicationData.value.status)
+  );
+
+  const showTab5 = computed(() =>
+    applicationData.value.status !== 'created'
+  );
+
+  watchEffect(() => {
+    if (applicationData.value && visibleTabs.value.length) {
+      if (!visibleTabs.value.some(t => t.id === tabPaneActiveKey.value)) {
+        tabPaneActiveKey.value = newTabs[0]?.id || 1;
+      }
+    }      
+  });
 
 </script>
 
@@ -791,7 +830,7 @@ watch(
     <div v-if="!isMobile">
       <!-- Nav Tabs -->
       <CNav variant="tabs" role="tablist">
-        <CNavItem v-for="tab in tabs" :key="tab.id">
+        <CNavItem v-for="tab in visibleTabs" :key="tab.id">
           <CNavLink
             href="javascript:void(0);"
             :active="tabPaneActiveKey === tab.id"
@@ -812,14 +851,14 @@ watch(
           <ApplicationPolicies v-else-if="loadedTabs.has(1)" :appUid="applicationData.uid" />
         </CTabPane>
 
-        <CTabPane :visible="tabPaneActiveKey === 2">
+        <CTabPane v-if="showTab2" :visible="tabPaneActiveKey === 2">
           <div v-if="loadingTab === 2">
             <GenericLoader loading-text="Getting Data..." />
           </div>          
           <AllEndorsements v-else-if="loadedTabs.has(2)" />
         </CTabPane>
 
-        <CTabPane :visible="tabPaneActiveKey === 3">
+        <CTabPane v-if="showTab3" :visible="tabPaneActiveKey === 3">
           <div v-if="loadingTab === 3">
             <GenericLoader loading-text="Getting Data..." />
           </div>          
@@ -833,7 +872,7 @@ watch(
           <ApplicationDisbursements v-else-if="loadedTabs.has(4)" :appUid="applicationData.uid" />
         </CTabPane>
 
-        <CTabPane :visible="tabPaneActiveKey === 5">
+        <CTabPane v-if="showTab5" :visible="tabPaneActiveKey === 5">
           <div v-if="loadingTab === 5">
             <GenericLoader loading-text="Getting Data..." />    
           </div>          
@@ -849,9 +888,9 @@ watch(
       </CTabContent>
     </div> 
     
-    <!-- Acordeón en móvil -->
+    <!-- Accordion on mobile -->
     <div v-else class="accordion mt-3" id="accordionMobileTabs">
-      <div class="accordion-item" v-for="tab in tabs" :key="tab.id">
+      <div class="accordion-item" v-for="tab in visibleTabs" :key="tab.id">
         <h2 class="accordion-header">
           <button
             class="accordion-button collapsed"
@@ -874,7 +913,7 @@ watch(
             class="accordion-body"
             :style="loadingTab === tab.id ? 'min-height: 120px; padding-top: 1rem; padding-bottom: 1rem;' : ''"
           >
-            <div  v-if="loadingTab === tab.id">
+            <div v-if="loadingTab === tab.id">
               <GenericLoader loading-text="Getting Data..." />
             </div>            
             <component v-else-if="loadedTabs.has(tab.id)" :is="tab.component" :appUid="applicationData?.uid" />
