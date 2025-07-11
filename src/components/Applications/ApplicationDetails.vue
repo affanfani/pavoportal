@@ -48,6 +48,7 @@ const lobStore = useLineOfBusinessStore();
 const tabPaneActiveKey = ref(1);
 const loadedTabs = ref(new Set());
 const loadingTab = ref(null);
+const tabSectionRef = ref(null);
 
 // load route data
 const route = useRoute();
@@ -86,12 +87,10 @@ onBeforeUnmount(() => {
 const handleTabClick = async (tabId) => {
   if (!loadedTabs.value.has(tabId)) {
     loadingTab.value = tabId;
-
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    await new Promise(resolve => setTimeout(resolve, 0));
     loadedTabs.value.add(tabId);
     loadingTab.value = null;
   }
-
   tabPaneActiveKey.value = tabId;
 };
         
@@ -135,6 +134,7 @@ const warningText = computed(() => ({
 }));
 
 onMounted(async () => {
+  loadedTabs.value.add(tabPaneActiveKey.value);
   window.addEventListener('resize', checkMobile);
   lobStore.fetchLobs();
   await insuredStore.getPaymentHistory(route.params.uid);
@@ -462,6 +462,13 @@ watch(
         tabPaneActiveKey.value = newTabs[0]?.id || 1;
       }
     }      
+  });
+
+  watch(() => tabPaneActiveKey, () => {
+    nextTick(() => {
+      const container = document.querySelector('.tabs-scroll-container');
+      if (container) container.scrollTop = 0;
+    });
   });
 
 </script>
@@ -832,9 +839,10 @@ watch(
       <CNav variant="tabs" role="tablist">
         <CNavItem v-for="tab in visibleTabs" :key="tab.id">
           <CNavLink
-            href="javascript:void(0);"
-            :active="tabPaneActiveKey === tab.id"
+            role="button"
+            tabindex="0"
             @click="handleTabClick(tab.id)"
+            :active="tabPaneActiveKey === tab.id"            
             :class="tabPaneActiveKey === tab.id ? 'tab-active' : 'tab-inactive'"
           >
             {{ tab.name }}
@@ -844,47 +852,49 @@ watch(
 
       <!-- Tab Contents -->
       <CTabContent class="mt-3">
-        <CTabPane :visible="tabPaneActiveKey === 1">
-          <div v-if="loadingTab === 1">
-            <GenericLoader loading-text="Getting Data..." />
-          </div>          
-          <ApplicationPolicies v-else-if="loadedTabs.has(1)" :appUid="applicationData.uid" />
-        </CTabPane>
+        <div class="tabs-scroll-container">
+          <CTabPane :visible="tabPaneActiveKey === 1">
+            <div v-if="loadingTab === 1">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <ApplicationPolicies v-else-if="loadedTabs.has(1)" :appUid="applicationData.uid" />
+          </CTabPane>
 
-        <CTabPane v-if="showTab2" :visible="tabPaneActiveKey === 2">
-          <div v-if="loadingTab === 2">
-            <GenericLoader loading-text="Getting Data..." />
-          </div>          
-          <AllEndorsements v-else-if="loadedTabs.has(2)" />
-        </CTabPane>
+          <CTabPane v-show="showTab2" :visible="tabPaneActiveKey === 2">
+            <div v-if="loadingTab === 2">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <AllEndorsements v-else-if="loadedTabs.has(2)" />
+          </CTabPane>
 
-        <CTabPane v-if="showTab3" :visible="tabPaneActiveKey === 3">
-          <div v-if="loadingTab === 3">
-            <GenericLoader loading-text="Getting Data..." />
-          </div>          
-          <ApplicationPaymentsHistory v-else-if="loadedTabs.has(3)" :appUid="applicationData.uid" />          
-        </CTabPane>
+          <CTabPane v-show="showTab3" :visible="tabPaneActiveKey === 3">
+            <div v-if="loadingTab === 3">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <ApplicationPaymentsHistory v-else-if="loadedTabs.has(3)" :appUid="applicationData.uid" />          
+          </CTabPane>
 
-        <CTabPane :visible="tabPaneActiveKey === 4">
-          <div v-if="loadingTab === 4">
-            <GenericLoader loading-text="Getting Data..." />
-          </div>          
-          <ApplicationDisbursements v-else-if="loadedTabs.has(4)" :appUid="applicationData.uid" />
-        </CTabPane>
+          <CTabPane :visible="tabPaneActiveKey === 4">
+            <div v-if="loadingTab === 4">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <ApplicationDisbursements v-else-if="loadedTabs.has(4)" :appUid="applicationData.uid" />
+          </CTabPane>
 
-        <CTabPane v-if="showTab5" :visible="tabPaneActiveKey === 5">
-          <div v-if="loadingTab === 5">
-            <GenericLoader loading-text="Getting Data..." />    
-          </div>          
-          <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid" />
-        </CTabPane>
+          <CTabPane v-show="showTab5" :visible="tabPaneActiveKey === 5">
+            <div v-if="loadingTab === 5">
+              <GenericLoader loading-text="Getting Data..." />    
+            </div>          
+            <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid" />
+          </CTabPane>
 
-        <CTabPane :visible="tabPaneActiveKey === 6">
-          <div v-if="loadingTab === 6">
-            <GenericLoader loading-text="Getting Data..." />
-          </div>          
-          <ApplicationNotes v-else-if="loadedTabs.has(6)" :appUid="applicationData.uid" />
-        </CTabPane>
+          <CTabPane :visible="tabPaneActiveKey === 6">
+            <div v-if="loadingTab === 6">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <ApplicationNotes v-else-if="loadedTabs.has(6)" :appUid="applicationData.uid" />
+          </CTabPane>
+        </div>  
       </CTabContent>
     </div> 
     
@@ -1010,4 +1020,12 @@ table thead th {
     border-radius: var(--cui-card-border-radius);
     margin-bottom: 3rem;
 }
+
+.tabs-scroll-container {
+  min-height: 500px; 
+  max-height: 700px; 
+  overflow-y: auto;
+  padding-right: 1rem;
+}
+
 </style>
