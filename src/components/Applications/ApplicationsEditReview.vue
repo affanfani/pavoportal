@@ -2,23 +2,22 @@
 
 <script setup>
 import router from "@/router";
-import { computed, ref } from "vue";
-import LOBs from "@/assets/json/lob.json";
-import Carriers from "@/assets/json/carriers.json";
+import { computed, ref, onMounted, toRaw, watch } from "vue";
 import { findLOB, findCarrier, findIntermediary } from "@/utils/arraySortFind";
 import { formatCurrency } from "@/utils/format";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
 import { useCarrierStore } from "../../stores/carrierStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
-import { Form, Field, ErrorMessage } from "vee-validate";
-import * as yup from "yup";
+import { Form } from "vee-validate";
+
 
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
 const carrierStore = useCarrierStore();
 const lobStore = useLineOfBusinessStore();
+const applicationCopy = ref(null);
 
 // Get Current application & intermediaries data
 const currentApplication = computed(
@@ -29,7 +28,98 @@ const carriers = computed(() => carrierStore.getCarriers);
 const lineOfBusiness = computed(() => lobStore.getLobs);
 const checkDirectAppointment = ref(false);
 const confirmationCheckBox = ref(false)
+const newChanges = ref(false);
 
+
+function getRelevantFields(app) {
+  return {
+    agencyUid: app.agencyUid,
+    type: app.type,
+    insured: {
+      name: app.insured?.name,
+      contact: {
+        name: app.insured?.contact?.name,
+        email: app.insured?.contact?.email,
+        phone: app.insured?.contact?.phone,
+      },
+      address: {
+        address1: app.insured?.address?.address1,
+        city: app.insured?.address?.city,
+        state: app.insured?.address?.state,
+        zip: app.insured?.address?.zip,
+      }
+    },
+    policies: app.policies?.map(policy => ({
+      uid: policy.uid,
+      policyNumber: policy.policyNumber,
+      isEndorsement: policy.isEndorsement,
+      isCancellation: policy.isCancellation,
+      effectiveDate: policy.effectiveDate,
+      policyTerm: policy.policyTerm,
+      policyTermUnit: policy.policyTermUnit,
+      carrierUid: policy.carrierUid,
+      carrierSameAsApplication: policy.carrierSameAsApplication,
+      lobUid: policy.lobUid,
+      premium: policy.premium,
+      fees: {
+        policyFee: policy.fees?.policyFee,
+        taxStampFee: policy.fees?.taxStampFee,
+        brokerFee: policy.fees?.brokerFee,
+      },
+      minimumEarnedPercent: policy.minimumEarnedPercent,
+      daysToCancel: policy.daysToCancel,
+      hasShortRateTerms: policy.hasShortRateTerms,
+      hasFilings: policy.hasFilings,
+      auditablePolicy: policy.auditablePolicy,
+      customGuid: policy.customGuid,
+      intermediaryUid: policy.intermediaryUid
+    })) || []
+  };
+}
+
+watch(
+  () => currentApplication.value,
+  (newVal) => {
+    if (newVal && newVal.uid) {
+      applicationCopy.value = getRelevantFields(toRaw(newVal));
+    }
+  },
+  { immediate: true }
+);
+
+watch(
+  () => currentApplication,
+  (newVal) => {
+    if (hasApplicationChanged()) {
+      newChanges.value = false;
+    } else {
+      newChanges.value = true;
+    }
+  },
+  { deep: true }
+);
+
+function onlyEmailChanged(current, original) {
+  const emailChanged = current.insured?.contact?.email !== original.insured?.contact?.email;
+
+  const clean = obj => {
+    const copy = JSON.parse(JSON.stringify(obj));
+    if (copy.insured && copy.insured.contact) {
+      delete copy.insured.contact.email;
+    }
+    return copy;
+  };
+  const current_new = getRelevantFields(toRaw(current));
+
+  const restEqual = JSON.stringify(clean(current_new)) === JSON.stringify(clean(original));
+
+  return emailChanged && restEqual;
+}
+const hasApplicationChanged = () => {
+  const current = getRelevantFields(toRaw(currentApplication.value));
+  const original = applicationCopy.value;
+  return JSON.stringify(current) !== JSON.stringify(original);
+};
 // Gets form data on submit and post
 const onSubmit = async () => {
   const allChecked = currentApplication.value.policies.every((policy) => {
@@ -40,20 +130,25 @@ const onSubmit = async () => {
     return;
   }
 
-  // Save the confirmation_date
-  currentApplication.value.confirmationDate = new Date().toISOString();
+  if (hasApplicationChanged()) {
+      const result = onlyEmailChanged(currentApplication.value, applicationCopy.value);
+      if (result) {
+        await applicationStore.updateApplicationInsuredInfo(currentApplication.value);
+        newChanges.value = true;
+      } else{
+        currentApplication.value.confirmationDate = new Date().toISOString();
+        applicationStore.savePolicyData(currentApplication.value.policies);
+        await applicationStore.updateApplication();
+        newChanges.value = true;
+      }
+    } 
 
-  // Save latest data of policies
-  applicationStore.savePolicyData(currentApplication.value.policies);
+    router.push({
+      name: "applicationdetails",
+      params: { uid: currentApplication.value.uid },
+      query: { reload: Date.now() }
+    })
 
-  // Update application
-  await applicationStore.updateApplication();
-
-  // Go back to Application View
-  router.push({
-    name: "applicationdetails",
-    params: { uid: currentApplication.value.uid },
-  });
 };
 </script>
 
@@ -314,9 +409,12 @@ const onSubmit = async () => {
         </label>
       </div>
 
-      <Form @submit="onSubmit" :validation-schema="validationSchema">
+      <Form @submit="onSubmit">
         <!-- Submit button -->
         <div class="col text-center">
+          <div v-if="newChanges" class="text-danger mb-2">
+            You haven’t made any changes to this application.
+          </div>
           <button type="submit" class="btn btn-primary mt-2" :disabled="!confirmationCheckBox">
             Save Application and get Quotes
           </button>

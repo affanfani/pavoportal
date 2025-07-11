@@ -33,7 +33,7 @@ onBeforeMount(() => {
         <h5 class="card-header">Start New Application</h5>
         <div class="">
           <div class="accordion accordion-flush" id="accordionApplication">
-            <div class="accordion-item"  v-if="authStore.user.email === 'hello@pavoinsure.com'">
+            <div class="accordion-item"  v-if="authStore.userRole === 'ADMIN'">
               <h2 class="accordion-header">
                 <button
                   class="accordion-button"
@@ -59,7 +59,7 @@ onBeforeMount(() => {
             <div class="accordion-item">
               <h2 class="accordion-header">
                 <button
-                  :class="authStore.user.email === 'hello@pavoinsure.com' ? 'accordion-button collapsed' : 'accordion-button'"
+                  :class="authStore.userRole === 'ADMIN' ? 'accordion-button collapsed' : 'accordion-button'"
                   id="InsuredInfoBtn"
                   type="button"
                   data-bs-toggle="collapse"
@@ -72,7 +72,7 @@ onBeforeMount(() => {
               </h2>
               <div
                 id="collapseTwo"
-                :class="authStore.user.email === 'hello@pavoinsure.com' ? 'accordion-collapse collapse' : 'accordion-collapse collapse show'"
+                :class="authStore.userRole === 'ADMIN' ? 'accordion-collapse collapse' : 'accordion-collapse collapse show'"
                 data-bs-parent="#accordionApplication"
               >
                 <div class="accordion-body">

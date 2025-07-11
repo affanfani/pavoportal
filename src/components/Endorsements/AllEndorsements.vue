@@ -122,6 +122,15 @@ const handleDownloadQuote = (url) => {
   window.open(url, "_blank");
 };
 
+const handleFileDrop = (event) => {
+  event.preventDefault();
+  const droppedFiles = event.dataTransfer.files;
+  if (droppedFiles && droppedFiles.length > 0) {
+    processSelectedFile(droppedFiles[0]);
+  }
+};
+
+
 const downloadEndorsementPFA = async (_unused, endorsementUid) => {
   const applicationUid = route.params.uid;
   if (!applicationUid) {
@@ -317,7 +326,7 @@ const handleSignQuote = async (endorsementUid) => {
           <div :class="'card my-2 text-center position-relative card-height'">
             <h5 class="mb-3 mt-4">You are all set!</h5>
             <p class="mb-3">
-              Waiting on the insured now to make the Down Payment. 
+              Down Payment has been received and this endorsement is pending approval.
             </p>
           </div>
         </div>
@@ -465,7 +474,7 @@ const handleSignQuote = async (endorsementUid) => {
                           v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input" />
                         Agency confirms down payment was collected
                       </label>
-                      <label>
+                      <label v-if="endorsement.quotes[0].providerShortName !== 'FIRSTLink'">
                         <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="pavo-provide"
                           v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input" />
                         PAVO to provide payment link
@@ -495,7 +504,7 @@ const handleSignQuote = async (endorsementUid) => {
   </div>
 </template>
 
-<style>
+<style scoped>
 .btn-create-endorsement {
   margin-right: 1rem !important;
 }
@@ -504,5 +513,13 @@ const handleSignQuote = async (endorsementUid) => {
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+}
+
+.file-name-truncate {
+  max-width: 100%; 
+  display: inline-block;  
+  white-space: nowrap;    
+  overflow: hidden;        
+  text-overflow: ellipsis; 
 }
 </style>
