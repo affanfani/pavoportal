@@ -733,6 +733,14 @@ watch(
     </div>
   </div>
 
+  <!-- Quotes component -->
+  <ApplicationQuotes
+    v-if="showQuotes && applicationData.quotes"
+    :applicationData="applicationData"
+    :financeDetails="financeDetails"
+    @update-finance="handleUpdateFinanceDetails"
+  />
+
   <div class="card-tabs mt-5 cardPavo boxShadow" v-if="applicationData">
     <div v-if="!isMobile">
       <!-- Nav Tabs -->
@@ -749,7 +757,7 @@ watch(
           </CNavLink>
         </CNavItem>
       </CNav>
-
+      
       <!-- Tab Contents -->
       <CTabContent class="mt-3">
         <div ref="tabContentRef" class="min-h-[500px] max-h-[none] overflow-visible">
@@ -832,14 +840,6 @@ watch(
       </div>
     </div>      
   </div>
-  
-  <!-- Quotes component -->
-  <ApplicationQuotes
-    v-if="showQuotes && applicationData.quotes"
-    :applicationData="applicationData"
-    :financeDetails="financeDetails"
-    @update-finance="handleUpdateFinanceDetails"
-  />
 </template>
 
 <style scoped>
