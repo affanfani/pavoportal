@@ -48,7 +48,7 @@ const lobStore = useLineOfBusinessStore();
 const tabPaneActiveKey = ref(1);
 const loadedTabs = ref(new Set());
 const loadingTab = ref(null);
-const tabSectionRef = ref(null);
+const tabContentRef = ref(null);
 
 
 // load route data
@@ -465,11 +465,19 @@ watch(
     }      
   });
 
-  watch(() => tabPaneActiveKey, () => {
-    nextTick(() => {
-      const container = document.querySelector('.tabs-scroll-container');
-      if (container) container.scrollTop = 0;
-    });
+  watch([tabPaneActiveKey, loadingTab], async () => {
+    await nextTick();
+    
+    setTimeout(() => {
+      if (tabContentRef.value) {
+        const tabBottom = tabContentRef.value.getBoundingClientRect().bottom;
+        const viewportBottom = window.innerHeight;
+        
+        if (tabBottom > viewportBottom) {
+          tabContentRef.value.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+      }
+    }, 200); 
   });
 
 </script>
@@ -745,7 +753,7 @@ watch(
 
       <!-- Tab Contents -->
       <CTabContent class="mt-3">
-        <div class="tabs-scroll-container">
+        <div ref="tabContentRef" class="min-h-[500px] max-h-[none] overflow-visible">
           <CTabPane :visible="tabPaneActiveKey === 1">
             <div v-if="loadingTab === 1">
               <GenericLoader loading-text="Getting Data..." />
@@ -915,7 +923,7 @@ table thead th {
 }
 
 .tabs-scroll-container {
-  min-height: 500px; 
+  min-height: 400px; 
   max-height: 700px; 
   overflow-y: auto;
   padding-right: 1rem;
