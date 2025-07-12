@@ -1,6 +1,8 @@
 <script setup>
 import { useInsuredStore } from "@/stores/insuredStore";
+import { useApplicationStore } from "@/stores/applicationStore";
 import MainLoading from "@/components/Loaders/MainLoading.vue";
+import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind"
 import capital from "@/assets/img/capital.png";
@@ -15,14 +17,15 @@ import { useRoute } from "vue-router";
 import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
 import PaymentAmountDue from "@/components/InsuredDashboard/PaymentAmountDue.vue"
 import PaymentSign from "@/components/InsuredDashboard/PaymentSign.vue";
+import InsuredDashboardFiles from "./InsuredDashboardFiles.vue";
 
 // Loading Stores
 const insuredStore = useInsuredStore();
-
+const applicationStore = useApplicationStore();
 
 // load route data
 const route = useRoute();
-
+const appUid = route.params.uid;
 // Get application Payment data
 const paymentData = computed(() => insuredStore.getApplicationPaymentData);
 const customPaymentData = computed(() => insuredStore.getApplicationCustomPaymentData);
@@ -36,6 +39,7 @@ const policiesNonEndorsement = computed(() => {
 
 const showPaymentDetail = ref(false);
 const showPaymentSign = ref(false);
+const showFiles = ref(false);
 const makePayment = ref(false);
 const setupAutoPay = ref(false);
 const paidBy = ref(null);
@@ -87,8 +91,9 @@ const getImageUrl = (providerShortName) => {
 };
 
 onMounted(async () => {
+  console.log('Route UID:', route.params.uid);
   await insuredStore.getPaymentdata(route.params.uid);
-
+  
   if (
     paymentData.value &&
     paymentData.value.pfa_signed === false &&
@@ -150,15 +155,14 @@ onMounted(async () => {
       payment_amount: 61.85,
       status: "Declined"
     });
-  }
+  }  
 });
 watch(
   paymentData,
   async (newValue) => {
-    paidBy.value = newValue.insured.contact.email;
+    paidBy.value = newValue.insured.contact.email;    
   }
 );
-
 </script>
 
 <template>
@@ -359,8 +363,10 @@ watch(
     <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay"
       :usePaymentLoader="true" :paidBy="paidBy" />
       <PaymentSign v-if="showPaymentSign" />
-
   </div>
+
+  <!-- Files details --> 
+  <InsuredDashboardFiles :appUid="appUid"/>
 </template>
 
 <style scoped>
