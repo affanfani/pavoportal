@@ -379,6 +379,8 @@ const openAutopayWidget = async () => {
 
   console.log("Opening Autopay Widget with options:", options);
 
+  paymentType.value = 'recurring_payment';
+
   // Check if widget is ready
   if (window.acordEmbed) {
     window.acordEmbed.open(options, handleWidgetCallback);
