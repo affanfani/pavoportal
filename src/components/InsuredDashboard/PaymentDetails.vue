@@ -176,9 +176,9 @@ watchEffect(() => {
 watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
   console.log("Payment Option:", newPaymentOption);
   
-  if (newPaymentData.provider === "FIRSTLink") {
-    props.setupAutoPay = false
-  }
+  //if (newPaymentData.provider === "FIRSTLink") {
+  //  props.setupAutoPay = false
+  //}
   
   paymentType.value = newPaymentData.payment_details.current_amount_due_type;
   
