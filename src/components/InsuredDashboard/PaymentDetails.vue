@@ -368,7 +368,7 @@ const openAutopayWidget = async () => {
   console.log("Opening Autopay Widget...");
   console.log("Payment Data:", paymentData.value);
 
-  policyId = "900-" + paymentData.value.payment_details.account_number;
+  const policyId = "900-" + paymentData.value.payment_details.account_number;
 
   //const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
   amount = (customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount || 0).toFixed(0);
