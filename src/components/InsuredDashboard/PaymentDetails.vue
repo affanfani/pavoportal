@@ -368,32 +368,16 @@ const openAutopayWidget = async () => {
   console.log("Opening Autopay Widget...");
   console.log("Payment Data:", paymentData.value);
 
-  let policyId = "";
-  for (const quote of paymentData.value.payment_details.quotes_info) {
-    //if (paymentOption.value === 'downAmount') {
-    //  if (quote.downPaymentOpen > 0) {
-        policyId = quote.accountNumber;
-        break;
-    //  }
-    //}
-  }
+  policyId = "900-" + paymentData.value.payment_details.account_number;
 
   //const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
-  const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
+  amount = (customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount || 0).toFixed(0);
 
   const options = {
-    amount: amount,
     policyId: policyId,
     clientInformation: {
-      email: "",
-    },
-    custom: {
-      programcode: "G03306", // Add program code from FIRST
-      pif: customAmountEntered.value || 0,
-      dp: paymentData.value?.downAmount?.amount || 0,
-      pmt: paymentData.value?.monthlyAmount?.amount || 0,
-      balancedue: amount,
-    },
+      email: ""
+    }
   };
 
   console.log("Opening Autopay Widget with options:", options);
@@ -414,6 +398,63 @@ const openAutopayWidget = async () => {
 const handleWidgetCallback = async (result) => {
   if (result.status === "SUCCESS") {
     console.log("Payment Successful!", result);
+    console.log("paymentData:", paymentData.value);
+    const paidAmount = paymentData.value?.payment_details?.current_amount_due?.amount ?? 0;
+    console.log("Paid Amount:", paidAmount);
+    const paymentSubmitData = {
+      applicationUid: route.params.uid,
+      quoteUid: paymentData.value?.payment_details?.quote_uid,
+      paymentType: paymentType.value,
+      paymentMethod: payMethod.value,
+      paidAmount: paidAmount,
+      autopay: props.setupAutoPay
+    };
+
+    console.log("Payment Data to submit:", paymentSubmitData);
+    
+    if (props.setupAutoPay) {
+      paymentSubmitData["firstCcRecurring"] = true
+    } else {
+      paymentSubmitData["firstCc"] = true
+      paymentSubmitData["transactionId"] = result.transactionId;
+    }
+
+    let signatureFile = null;
+    
+    console.log("Validating Submission for Signature...");
+    if ((await validateSubmission())){
+      console.log("Signature validation passed.");
+      console.log("Signature Form Ref:", signaturesFormRef.value);
+      // Get Signature File
+      if (signaturesFormRef.value) {
+        signatureFile = await signaturesFormRef.value.getSignatureFile();
+        console.log("Signature File:", signatureFile);
+      } 
+    }
+
+    console.log("Submitting Payment Data:", paymentSubmitData);
+    await submitPaymentData(paymentSubmitData, signatureFile);
+
+  } else if (result.status === "ERROR") {
+    console.error("Payment failed:", result.message);
+    toastStore.showToastNotification(
+      "Payment Error",
+      `Payment failed: ${result.message}`
+    );
+
+  } else if (result.status === "CANCEL") {
+    console.log("Payment was cancelled.");
+    toastStore.showToastNotification(
+      "Payment Error",
+      `Payment Canceled: ${result.message}`
+    );
+  }
+};
+
+// Callback function to handle widget result
+const handleAutoWidgetCallback = async (result) => {
+  if (result.status === "SUCCESS") {
+    console.log("Autopay Successful!", result);
     console.log("paymentData:", paymentData.value);
     const paidAmount = paymentData.value?.payment_details?.current_amount_due?.amount ?? 0;
     console.log("Paid Amount:", paidAmount);
