@@ -370,9 +370,6 @@ const openAutopayWidget = async () => {
 
   const policyId = "900-" + paymentData.value.payment_details.account_number;
 
-  //const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
-  amount = (customAmountEntered.value || paymentData.value.payment_details.current_amount_due.amount || 0).toFixed(0);
-
   const options = {
     policyId: policyId,
     clientInformation: {
