@@ -8,6 +8,16 @@ export const useInsuredStore = defineStore("insured", {
     paymentData: null,
     paymentHistory: null,
     customPaymentData:null,
+    applicationFiles: null,
+    isFilesLoading: null,
+
+    getIsLoadingApplication(state) {
+      return state.isLoadingApplication;
+    },
+
+    getIsLoadingFiles(state) {
+      return state.isFilesLoading;
+    },
     flag:0
   }),
 
@@ -196,6 +206,11 @@ export const useInsuredStore = defineStore("insured", {
     getPaymentStatus(state) {
       return state.paymentProcessed;
     },
-    
+    getApplicationFiles(state) {
+      return state.applicationFiles;
+    },
+    getIsLoadingFiles(state) {
+      return state.isFilesLoading;
+    },
   },
 });
