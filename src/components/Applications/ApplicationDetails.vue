@@ -1,4 +1,5 @@
 <script setup>
+import ApplicationPaymentsHistory from "@/components/Applications/ApplicationPaymentsHistory.vue";
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
 import ApplicationNotes from "@/components/Applications/ApplicationNotes.vue";
@@ -23,9 +24,10 @@ import { formatCurrency } from "@/utils/format";
 import { downloadSheet } from "@/utils/sheetMap";
 import { getUserIP } from '@/utils/ipUtil';
 
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
+import GenericLoader from "../Loaders/GenericLoader.vue";
 
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
@@ -34,6 +36,7 @@ import input1 from "@/assets/img/input1.png";
 import siuprem from "@/assets/img/siuprem.png";
 import firstlink from "@/assets/img/firstlink.png";
 import signed_pfa from "@/assets/img/signed_pfa.png";
+import { resolve } from "chart.js/helpers";
 
 
 // Loading Stores
@@ -42,6 +45,11 @@ const applicationStore = useApplicationStore();
 const emailStore = useEmailStore();
 const insuredStore = useInsuredStore();
 const lobStore = useLineOfBusinessStore();
+const tabPaneActiveKey = ref(1);
+const loadedTabs = ref(new Set());
+const loadingTab = ref(null);
+const tabContentRef = ref(null);
+
 
 // load route data
 const route = useRoute();
@@ -54,12 +62,38 @@ const copyLinktext = ref("Click to Copy Link");
 
 // Send Email to Insured text
 const sendEmailText = ref("Send Email to Insured");
-
 const isSendingEmail = ref(false);
-
 const paymentData = ref(null);
 const paidBy = ref(null); 
 const paymentHistory = ref(null);
+
+const tabs = [
+  { id: 1, name: 'Policies', component: ApplicationPolicies },
+  { id: 2, name: 'Endorsements', component: AllEndorsements },
+  { id: 3, name: 'Payments', component: ApplicationPaymentsHistory },
+  { id: 4, name: 'Disbursements', component: ApplicationDisbursements },
+  { id: 5, name: 'Files', component: ApplicationFiles },
+  { id: 6, name: 'Notes', component: ApplicationNotes },
+];
+
+const isMobile = ref(window.innerWidth < 768);
+const checkMobile = () => {
+  isMobile.value = window.innerWidth < 768;
+}
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', checkMobile);
+});
+
+const handleTabClick = async (tabId) => {
+  if (!loadedTabs.value.has(tabId)) {
+    loadingTab.value = tabId;
+    await new Promise(resolve => setTimeout(resolve, 0));
+    loadedTabs.value.add(tabId);
+    loadingTab.value = null;
+  }
+  tabPaneActiveKey.value = tabId;
+};     
 
 // Get application data
 const applicationData = computed(
@@ -101,6 +135,8 @@ const warningText = computed(() => ({
 }));
 
 onMounted(async () => {
+  loadedTabs.value.add(tabPaneActiveKey.value);
+  window.addEventListener('resize', checkMobile);
   lobStore.fetchLobs();
   await insuredStore.getPaymentHistory(route.params.uid);
   paymentHistory.value = insuredStore.getPaymentHistoryData;
@@ -160,6 +196,11 @@ onMounted(async () => {
   console.log("Payment History:", paymentHistory.value);
   const ip = await getUserIP();
   console.log("User IP:", ip);
+
+  await nextTick();
+  if (!isMobile.value) {
+    await handleTabClick(1);
+  }
 });
 
 // Handle Edit Application
@@ -384,6 +425,61 @@ watch(
         cancelEditingEmail();
       }
     });
+  
+  const visibleTabs =  computed(() => {
+    const status = applicationData.value.status;
+
+    return tabs. filter(tab => {
+      if (tab.id === 2) {
+        return !['created', 'quoteAccepted', 'pendingApproval'].includes(status);
+      }
+
+      if (tab.id === 3) {
+        return !['created', 'quoteAccepted'].includes(status);
+      }
+
+      if (tab.id === 5) {
+        return status !== 'created';
+      }
+      return true;
+    })
+  });
+
+  const showTab2 = computed(() =>
+    !['created', 'quoteAccepted', 'pendingApproval'].includes(applicationData.value.status)
+  );
+
+  const showTab3 = computed(() =>
+    !['created', 'quoteAccepted'].includes(applicationData.value.status)
+  );
+
+  const showTab5 = computed(() =>
+    applicationData.value.status !== 'created'
+  );
+
+  watchEffect(() => {
+    if (applicationData.value && visibleTabs.value.length) {
+      if (!visibleTabs.value.some(t => t.id === tabPaneActiveKey.value)) {
+        tabPaneActiveKey.value = newTabs[0]?.id || 1;
+      }
+    }      
+  });
+
+  watch([tabPaneActiveKey, loadingTab], async () => {
+    await nextTick();
+    
+    setTimeout(() => {
+      if (tabContentRef.value) {
+        const tabBottom = tabContentRef.value.getBoundingClientRect().bottom;
+        const viewportBottom = window.innerHeight;
+        
+        if (tabBottom > viewportBottom) {
+          tabContentRef.value.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+      }
+    }, 200); 
+  });
+
 </script>
 
 <template>
@@ -473,35 +569,14 @@ watch(
         </div>
 
         <!-- Policy Info -->
-        <div class="col-lg-4 d-flex">
-          <div class="card my-2 flex-fill">
-            <div class="card-body">
-              <h5 class="card-title subTitle">Policy Info</h5>
-
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th scope="col">Effective Date</th>
-                    <th scope="col">Coverage</th>
-                  </tr>
-                </thead>
-
-                <tbody v-if="lineOfBusiness">
-                  <tr
-                    v-for="policy in policiesNonEndorsement"
-                    :key="policy.uid"
-                  >
-                    <td>{{new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" })}}</td>
-                    <td>{{ findLOB(lineOfBusiness, policy.lobUid) }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+        <div v-if="showPaymentAmount && insuredStore.getApplicationPaymentData" class="col-lg-4 d-flex">
+          <div class="card my-2 flex-fill">            
+            <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
+          </div>          
         </div>
 
         <!-- Financing Info -->
-        <div class="col-lg-4 d-flex">
+        <div :class="['d-flex', showPaymentAmount && insuredStore.getApplicationPaymentData ? 'col-lg-4': 'col-lg-8']">
           <div class="card my-2 flex-fill">
             <div class="card-body">
               <div class="row">
@@ -588,94 +663,60 @@ watch(
         </div>
 
         <!-- Public URL link to Payment Application -->
-
         <div class="row">
-
-          <div class="col-lg-3 d-flex" v-if="showPaymentAmount">
-            <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
-          </div>
-          
-          <div 
-            class="col-lg-6 d-flex"
+          <div
+            :class="
+              applicationData && applicationData.status !== 'quoteAccepted'
+                ? 'next-steps d-flex'
+                : 'next-steps d-flex'
+            "
             v-if="
               applicationData &&
-              !excludedStatuses.includes(applicationData.status)
+              ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel'].includes(
+                applicationData.status
+              ) &&
+            applicationData.paymentUrl
             "
           >
-            <div
-              class="card my-2   mb-2 cardPavo flex-fill">
-              <div class="cardbody">
-                <div class="row align-items-center">
-                  <div class="d-flex justify-content-between w-100">
-                    <h6 class="subTitle mt-3 ms-3 mb-0">Payment History</h6>
-                    <h6
-                      class="mt-3 me-3 mb-0"
-                      v-if="authStore.isAdmin"
-                      @click="downloadExcelSheet()"
-                      style="
-                        cursor: pointer;
-                        font-size: 14px;
-                        text-decoration: underline;
-                      "
-                    >
-                      <img
-                        src="/download-icon.png"
-                        alt="Download Icon"
-                        style="
-                          width: 20px;
-                          height: 20px;
-                          margin-right: 5px;
-                          margin-top: -4px;
-                        "
-                      />
-                      Export Ledger
-                    </h6>
-                  </div>
-                </div>
+            <div class="card my-2 flex-fill">
+              <div class="card-body">
+                <h6 class="subTitle">
+                  {{
+                    applicationData &&
+                    !excludedStatuses.includes(applicationData.status)
+                      ? "Payment Link"
+                      : "Next Steps"
+                  }}
+                </h6>
+                <p>
+                  Click one of the links below so the insured may complete the
+                  {{
+                    applicationData &&
+                    !excludedStatuses.includes(applicationData.status)
+                      ? "payments or set up Autopay."
+                      : "finance agreement and down payment."
+                  }}
+                </p>
+                <div class="d-flex justify-content-start">
+                  <button
+                    type="button"
+                    class="btn btn-primary me-2"
+                    @click="handleEmailFinanceAgreement"
+                  >
+                    <i class="bi bi-send-check-fill"></i> {{ sendEmailText }}
+                  </button>
 
-                <div class="card-body card-table">
-                  <div v-if="paymentHistory?.length === 0">
-                    No payments have been made yet
-                  </div>
-                  <div v-else>
-                    <div class="table-container">
-                      <table class="table">
-                        <thead>
-                          <tr class="custom-row">
-                            <th scope="col">Date</th>
-                            <th scope="col">Type</th>
-                            <th scope="col">Amount</th>
-                            <th scope="col">Status</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr
-                            v-for="payment_history in paymentHistory"
-                            :key="payment_history?.uid"
-                          >
-                            <td>                              
-                              {{ new Date(payment_history.created_at + 'Z').toISOString().split("T")[0] }}
-                            </td>
-                            <td v-if="payment_history.payment_type == 'down_payment'">Down Payment <span
-                                v-if="payment_history.endorsement_uid">{{ '(Endorsement)' }}</span></td>
-                            <td v-else-if="payment_history.payment_type == 'late_payment'">Late Payment</td>
-                            <td v-else>Monthly Payment</td>
-                            <td>
-                              {{
-                                formatCurrency(payment_history?.payment_amount)
-                              }}
-                            </td>
-                            <td>{{ (payment_history.payment_status) ? payment_history.payment_status : 'processed' }}</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-light"
+                    @click="handleCopyToClipboard"
+                  >
+                    <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
+                  </button>
                 </div>
               </div>
             </div>
           </div>
-
             <div
               :class="
                 applicationData && applicationData.status !== 'quoteAccepted'
@@ -754,12 +795,105 @@ watch(
     @update-finance="handleUpdateFinanceDetails"
   />
 
-  <!-- Files Section -->
-   <ApplicationNotes :appUid="applicationData.uid"/>
-   <ApplicationPolicies :appUid="applicationData.uid"/>
-   <AllEndorsements />
-   <ApplicationDisbursements :appUid="applicationData.uid"/>
-   <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid"/>
+  <div class="card-tabs mt-5 cardPavo boxShadow" v-if="applicationData">
+    <div v-if="!isMobile">
+      <!-- Nav Tabs -->
+      <CNav variant="tabs" role="tablist">
+        <CNavItem v-for="tab in visibleTabs" :key="tab.id">
+          <CNavLink
+            role="button"
+            tabindex="0"
+            @click="handleTabClick(tab.id)"
+            :active="tabPaneActiveKey === tab.id"            
+            :class="tabPaneActiveKey === tab.id ? 'tab-active' : 'tab-inactive'"
+          >
+            {{ tab.name }}
+          </CNavLink>
+        </CNavItem>
+      </CNav>
+      
+      <!-- Tab Contents -->
+      <CTabContent class="mt-3">
+        <div ref="tabContentRef" class="min-h-[500px] max-h-[none] overflow-visible">
+          <CTabPane :visible="tabPaneActiveKey === 1">
+            <div v-if="loadingTab === 1">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <ApplicationPolicies v-else-if="loadedTabs.has(1)" :appUid="applicationData.uid" />
+          </CTabPane>
+
+          <CTabPane v-show="showTab2" :visible="tabPaneActiveKey === 2">
+            <div v-if="loadingTab === 2">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <AllEndorsements v-else-if="loadedTabs.has(2)" />
+          </CTabPane>
+
+          <CTabPane v-show="showTab3" :visible="tabPaneActiveKey === 3">
+            <div v-if="loadingTab === 3">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <ApplicationPaymentsHistory v-else-if="loadedTabs.has(3)" :appUid="applicationData.uid" />          
+          </CTabPane>
+
+          <CTabPane :visible="tabPaneActiveKey === 4">
+            <div v-if="loadingTab === 4">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <ApplicationDisbursements v-else-if="loadedTabs.has(4)" :appUid="applicationData.uid" />
+          </CTabPane>
+
+          <CTabPane v-show="showTab5" :visible="tabPaneActiveKey === 5">
+            <div v-if="loadingTab === 5">
+              <GenericLoader loading-text="Getting Data..." />    
+            </div>          
+            <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid" />
+          </CTabPane>
+
+          <CTabPane :visible="tabPaneActiveKey === 6">
+            <div v-if="loadingTab === 6">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <ApplicationNotes v-else-if="loadedTabs.has(6)" :appUid="applicationData.uid" />
+          </CTabPane>
+        </div>  
+      </CTabContent>
+    </div> 
+    
+    <!-- Accordion on mobile -->
+    <div v-else class="accordion mt-3" id="accordionMobileTabs">
+      <div class="accordion-item" v-for="tab in visibleTabs" :key="tab.id">
+        <h2 class="accordion-header">
+          <button
+            class="accordion-button collapsed"
+            type="button"
+            data-bs-toggle="collapse"
+            :data-bs-target="'#collapse' + tab.id"
+            :aria-expanded="false"
+            :aria-controls="'collapse' + tab.id"
+            @click="handleTabClick(tab.id)"
+          >
+            {{ tab.name }}
+          </button>
+        </h2>
+        <div
+          :id="'collapse' + tab.id"
+          class="accordion-collapse collapse"
+          :data-bs-parent="'#accordionMobileTabs'"
+        >
+          <div 
+            class="accordion-body"
+            :style="loadingTab === tab.id ? 'min-height: 120px; padding-top: 1rem; padding-bottom: 1rem;' : ''"
+          >
+            <div v-if="loadingTab === tab.id">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>            
+            <component v-else-if="loadedTabs.has(tab.id)" :is="tab.component" :appUid="applicationData?.uid" />
+          </div>
+        </div>
+      </div>
+    </div>      
+  </div>
 </template>
 
 <style scoped>
@@ -792,4 +926,60 @@ table thead th {
 .icon-large {
   font-size: 1.5rem;
 }
+
+.tab-active {
+  background-color: #006269 !important;
+  color: white !important;
+  font-weight: 500;
+  font-family: var(--secondary-font);
+  font-size: 1.25rem;
+  border-color: #006269 !important;
+}
+
+.tab-inactive {
+  background-color: white !important;
+  color: #006269 !important;
+  font-weight: 500;
+  font-family: var(--secondary-font);
+  font-size: 1.25rem;
+  border-color: #dee2e6 !important;
+}
+
+.card-tabs {
+    --cui-card-spacer-y: 1rem;
+    --cui-card-spacer-x: 1rem;
+    --cui-card-title-spacer-y: 0.5rem;
+    --cui-card-title-color: ;
+    --cui-card-subtitle-color: ;  
+    --cui-card-border-radius: var(--cui-border-radius);
+    --cui-card-box-shadow: ;    
+    --cui-card-cap-padding-y: 0.5rem;
+    --cui-card-cap-padding-x: 1rem;    
+    --cui-card-cap-color: ;
+    --cui-card-height: ;
+    --cui-card-color: ;
+    --cui-card-bg: var(--cui-body-bg);
+    --cui-card-img-overlay-padding: 1rem;
+    --cui-card-group-margin: 0.75rem;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: var(--cui-card-height);
+    color: var(--cui-body-color);
+    word-wrap: break-word;
+    background-color: var(--cui-card-bg);
+    background-clip: border-box;
+    border: var(--cui-card-border-width) solid var(--cui-card-border-color);
+    border-radius: var(--cui-card-border-radius);
+    margin-bottom: 3rem;
+}
+
+.tabs-scroll-container {
+  min-height: 400px; 
+  max-height: 700px; 
+  overflow-y: auto;
+  padding-right: 1rem;
+}
+
 </style>

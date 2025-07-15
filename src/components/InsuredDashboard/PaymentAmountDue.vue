@@ -30,7 +30,7 @@ onBeforeMount(async () => {
 </script>
 
 <template>
-    <div class="card my-2 flex-fill">
+    <div>
         <div class="card-body">
             <h5 class="subTitle mb-3">
                 Amount Due
