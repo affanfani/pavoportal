@@ -129,6 +129,7 @@ export const useInsuredStore = defineStore("insured", {
       
       this.customPaymentData = {...this.customPaymentData, ...newData};
     },
+    // Get files by appUid
     async getFiles(appUid) {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -145,7 +146,7 @@ export const useInsuredStore = defineStore("insured", {
             
       try {        
         const res = await axios.get(
-          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/files/applications/${appUid}/files`, config
+          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/public-files/applications/${appUid}/files`, config
         );
 
         if (res.status === 200) {
@@ -157,7 +158,7 @@ export const useInsuredStore = defineStore("insured", {
       }      
       this.isFilesLoading = false;
     },
-     // Get presigned URL for a file
+    // Get presigned URL for a file
     async getFilePresignedUrl(appUid, fileId) {
       // get Auth Variables
       const authStore = useAuthStore();
@@ -173,7 +174,7 @@ export const useInsuredStore = defineStore("insured", {
       
       try {
         const response = await axios.get(
-          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/files/applications/${appUid}/files/${fileId}/presigned-url`, config
+          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/public-files/applications/${appUid}/files/${fileId}/presigned-url`, config
           );
 
         if (response.status === 200) {
@@ -190,7 +191,6 @@ export const useInsuredStore = defineStore("insured", {
       return null;
     },
   },
-
   getters: {
     getApplicationPaymentData(state) {
       // console.log(state)
