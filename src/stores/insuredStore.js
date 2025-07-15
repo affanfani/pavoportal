@@ -119,8 +119,68 @@ export const useInsuredStore = defineStore("insured", {
       
       this.customPaymentData = {...this.customPaymentData, ...newData};
     },
-  },
+    // Get files by appUid
+    async getFiles(appUid) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      
+      this.isFilesLoading = true;
 
+      const config = authToken
+        ? {
+            headers: {
+              Authorization: "Bearer " + authToken, 
+            },
+          }
+        : {};
+            
+      try {        
+        const res = await axios.get(
+          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/public-files/applications/${appUid}/files`, config
+        );
+
+        if (res.status === 200) {
+          this.applicationFiles = res.data;
+        }
+      } catch (e) {
+        console.log("Error loading files:". e);
+        this.checkSessionAndErrors?.(e);
+      }      
+      this.isFilesLoading = false;
+    },
+    // Get presigned URL for a file
+    async getFilePresignedUrl(appUid, fileId) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+
+      const config = authToken
+        ? {
+            headers: {
+              Authorization: "Bearer " + authToken, 
+            },
+          }
+        : {};
+      
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/public-files/applications/${appUid}/files/${fileId}/presigned-url`, config
+          );
+
+        if (response.status === 200) {
+          return response.data.url;
+        }
+      } catch (e) {
+        this.checkSessionAndErrors(e);
+        const toastStore = useToastStore();
+        toastStore.showToastNotification(
+          "Error",
+          "Could not generate URL for file viewing. Please try again."
+        );
+      }
+      return null;
+    },
+  },
   getters: {
     getApplicationPaymentData(state) {
       // console.log(state)
