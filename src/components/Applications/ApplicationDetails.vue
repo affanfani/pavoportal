@@ -684,7 +684,7 @@ watch(
               "
               v-if="
                 applicationData &&
-                ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel'].includes(
+                ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel', 'canceled'].includes(
                   applicationData.status
                 ) &&
               applicationData.paymentUrl
