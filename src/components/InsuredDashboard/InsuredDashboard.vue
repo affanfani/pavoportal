@@ -296,7 +296,9 @@ watch(
 
           <div class="row">
             <div class="col-lg-3 d-flex">
-              <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
+                <div class="card my-2 flex-fill">
+                  <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
+                </div>  
             </div>
 
             <div class="col-lg-9 d-flex">
