@@ -142,8 +142,6 @@ watch(() => props.appUid, async (newVal) =>{
             </div>
           </div>
         </div>
-
-
       </div>
     </div>
   </div>
