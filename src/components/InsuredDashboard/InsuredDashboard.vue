@@ -365,10 +365,12 @@ watch(
     <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay"
       :usePaymentLoader="true" :paidBy="paidBy" />
       <PaymentSign v-if="showPaymentSign" />
+    
+    <!-- Files details --> 
+    <InsuredDashboardFiles :appUid="appUid"/>  
   </div>
 
-  <!-- Files details --> 
-  <InsuredDashboardFiles :appUid="appUid"/>
+  
 </template>
 
 <style scoped>
