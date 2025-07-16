@@ -874,6 +874,11 @@ table thead th {
   font-size: 1.5rem;
 }
 
+.next-steps {
+  flex: 0 0 auto;
+  width: 68.1% !important;
+}
+
 .tab-active {
   background-color: #006269 !important;
   color: white !important;
