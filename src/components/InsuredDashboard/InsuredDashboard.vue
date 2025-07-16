@@ -2,7 +2,6 @@
 import { useInsuredStore } from "@/stores/insuredStore";
 import { useApplicationStore } from "@/stores/applicationStore";
 import MainLoading from "@/components/Loaders/MainLoading.vue";
-import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
 import LOBs from "@/assets/json/lob.json";
 import { findLOB } from "@/utils/arraySortFind"
 import capital from "@/assets/img/capital.png";
@@ -11,7 +10,7 @@ import agile from "@/assets/img/agile.png";
 import input1 from "@/assets/img/input1.png";
 import siuprem from "@/assets/img/siuprem.png";
 import firstlink from "@/assets/img/firstlink.png";
-import { ref, onBeforeMount, onMounted, computed, watch } from "vue";
+import { ref, onMounted, computed, watch } from "vue";
 import { formatCurrency } from "@/utils/format";
 import { useRoute } from "vue-router";
 import PaymentDetail from "@/components/InsuredDashboard/PaymentDetails.vue";
