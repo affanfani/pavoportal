@@ -213,6 +213,7 @@ router.beforeEach(async (to) => {
       params: { partner: sessionStorage.getItem("referral") },
     };
   }
+
   // User has clicked on magic link and is pending
   // or if not yet approved
   if (
