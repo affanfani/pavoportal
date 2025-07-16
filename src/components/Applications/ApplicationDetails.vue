@@ -717,59 +717,6 @@ watch(
               </div>
             </div>
           </div>
-            <div
-              :class="
-                applicationData && applicationData.status !== 'quoteAccepted'
-                  ? 'col-lg-3 d-flex'
-                  : 'col-lg-9 d-flex'
-              "
-              v-if="
-                applicationData &&
-                ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel', 'canceled'].includes(
-                  applicationData.status
-                ) &&
-              applicationData.paymentUrl
-              "
-            >
-              <div class="card my-2 flex-fill">
-                <div class="card-body">
-                  <h6 class="subTitle">
-                    {{
-                      applicationData &&
-                      !excludedStatuses.includes(applicationData.status)
-                        ? "Payment Link"
-                        : "Next Steps"
-                    }}
-                  </h6>
-                  <p>
-                    Click one of the links below so the insured may complete the
-                    {{
-                      applicationData &&
-                      !excludedStatuses.includes(applicationData.status)
-                        ? "payments or set up Autopay."
-                        : "finance agreement and down payment."
-                    }}
-                  </p>
-                  <div class="d-flex justify-content-start">
-                    <button
-                      type="button"
-                      class="btn btn-primary me-2"
-                      @click="handleEmailFinanceAgreement"
-                    >
-                      <i class="bi bi-send-check-fill"></i> {{ sendEmailText }}
-                    </button>
-
-                    <button
-                      type="button"
-                      class="btn btn-light"
-                      @click="handleCopyToClipboard"
-                    >
-                      <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
-                    </button>
-                  </div>
-              </div>
-            </div>
-          </div>
         </div>
 
         <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay" :paidBy="paidBy" />

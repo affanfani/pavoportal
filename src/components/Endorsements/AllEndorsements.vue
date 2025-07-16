@@ -505,6 +505,15 @@ const handleSignQuote = async (endorsementUid) => {
 </template>
 
 <style scoped>
+.btn-create-endorsement {
+  margin-right: 1rem !important;
+}
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
 .file-name-truncate {
   max-width: 100%; 
