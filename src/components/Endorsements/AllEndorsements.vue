@@ -265,242 +265,247 @@ const handleSignQuote = async (endorsementUid) => {
 </script>
 
 <template>  
-  <div
-    class="cardPavo boxShadow"
-    v-if="applicationData"
-  >
-    <div class="float-end btn-create-endorsement" v-if="applicationData && showEndorsements">
-      <router-link
-        :to="{ name: 'endorsementcreate', uid: applicationData.uid }"
+  <div>
+    <div class="card-body my-2 flex-fill">
+      <div
+        v-if="applicationData"
       >
-        <button class="btn btn-info btn-sm">Create Endorsement</button>
-      </router-link>
-    </div>
-    
-    <div class="card-body">      
-      <!-- show No endorsements -->
-      <div v-if="applicationEndorsements.length == 0">
-        No endorsements has been created yet.
-      </div>
-
-      <div 
-        class="row" 
-        v-for="endorsement in applicationEndorsements" 
-        :key="endorsement.uid"
-      >
-        <!-- Policy Info -->
-        <div class="col-lg-8 d-flex">
-          <div class="card my-2 flex-fill">
-            <div class="card-body">
-              <h5 class="card-title subTitle">Endorsement Policies</h5>
-
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th scope="col">Effective Date</th>
-                    <th scope="col">Coverage</th>
-                    <th scope="col">Premium</th>
-                    <th scope="col">Taxes/Fees</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  <tr
-                    v-for="policy in endorsement.policies"
-                  >
-                    <td>{{ new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</td>
-                    <td>{{ findLOB( lineOfBusiness, policy.lobUid) }}</td>
-                    <td>{{ formatCurrency(policy.premium) }}</td>
-                    <td>{{ formatCurrency(policy.fees.brokerFee.amount + policy.fees.policyFee.amount + policy.fees.taxStampFee.amount) }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+        <div class="float-end btn-create-endorsement" v-if="applicationData && showEndorsements">
+          <router-link
+            :to="{ name: 'endorsementcreate', uid: applicationData.uid }"
+          >
+            <button class="btn btn-info me-4">Create Endorsement</button>
+          </router-link>
         </div>
-
-        <!-- Quote -->
-        <!-- Display Signatures -->
-        <div v-if="endorsement.quotes[0] && endorsement.quotes[0].status === 'accepted'" class="col-lg-4 col-sm-12">
-          <div :class="'card my-2 text-center position-relative card-height'">
-            <h5 class="mb-3 mt-4">You are all set!</h5>
-            <p class="mb-3">
-              Down Payment has been received and this endorsement is pending approval.
-            </p>
+        <div class="clearfix"></div>
+        <div>      
+          <!-- show No endorsements -->
+          <div v-if="applicationEndorsements.length == 0">
+            No endorsements has been created yet.
           </div>
-        </div>
 
-        <div v-else-if="endorsement.quotes[0] && endorsement.quotes[0].status === 'pendingApproval'" class="col-lg-4 col-sm-12">
-          <div :class="'card my-2 text-center position-relative card-height'">
-            <h5 class="mb-3 mt-4">You are all set!</h5>
-            <p class="mb-3">
-              Down payment was made and we are waiting for activation. 
-            </p>
-          </div>
-        </div>
+          <div 
+            class="row" 
+            v-for="endorsement in applicationEndorsements" 
+            :key="endorsement.uid"
+          >
+            <!-- Policy Info -->
+            <div class="col-12 col-lg-8 d-flex">
+              <div class="card my-2 flex-fill">
+                <div class="card-body">
+                  <h5 class="card-title subTitle">Endorsement Policies</h5>
+                  <div class="table-container">
+                    <table class="table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Effective Date</th>
+                          <th scope="col">Coverage</th>
+                          <th scope="col">Premium</th>
+                          <th scope="col">Taxes/Fees</th>
+                        </tr>
+                      </thead>
 
-        <div v-else-if="endorsement.quotes[0] && endorsement.quotes[0].status === 'activated'" class="col-lg-4 col-sm-12">
-          <div :class="'card my-2 text-center position-relative card-height'">
-            <h5 class="mb-3 mt-4">You are all set!</h5>
-            <p class="mb-3">
-              This endorsement has been activated. 
-            </p>
-            <button
-                @click.prevent="downloadEndorsementPFA(applicationData.value?.uid, endorsement?.uid)"
-                class="btn btn-link text-center"
-                style="border: none; background: none; padding: 0; cursor: pointer;"
-              >
-              <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="signed PFA" />
-              <p class="text-center btn-link">Signed PFA</p>
-            </button>
-          </div>
-        </div>
-       
-        <!-- Quote Info Card -->
-        <div v-else-if="endorsement.quotes[0]" class="col-lg-4">
-          <div :class="'card my-2 text-center position-relative card-height'">
-            <div v-if="isSending(endorsement.quotes[0].uid)"
-              class="card disabled-overlay d-grid align-items-center justify-content-center">
-              <div class="text-center">
-                <div class="spinner-grow text-success mt-3" role="status">
-                  <span class="visually-hidden"></span>
+                      <tbody>
+                        <tr
+                          v-for="policy in endorsement.policies"
+                        >
+                          <td>{{ new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</td>
+                          <td>{{ findLOB( lineOfBusiness, policy.lobUid) }}</td>
+                          <td>{{ formatCurrency(policy.premium) }}</td>
+                          <td>{{ formatCurrency(policy.fees.brokerFee.amount + policy.fees.policyFee.amount + policy.fees.taxStampFee.amount) }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>  
                 </div>
               </div>
             </div>
-            <div class="card-body">
-              <h5 class="card-title subTitle">Endorsement Quote</h5>
-              <!-- The main information about quotes is here -->
-              <div v-if="activeQuote !== endorsement.quotes[0].uid && selectedQuote !== endorsement.quotes[0].uid">
-                <ul class="list-unstyled mt-3">
-                  <li>
-                    Down Payment :
-                    {{ formatCurrency(endorsement.quotes[0].quoteTerms.dueAtSigning) }}
-                  </li>
-                  <li>
-                    Number of Payments :
-                    {{ endorsement.quotes[0].quoteTerms.numberOfPayments }}
-                  </li>
-                  <li>
-                    Monthly installments :
-                    {{ formatCurrency(endorsement.quotes[0].quoteTerms.paymentAmount) }}
-                  </li>
-                  <li>
-                    APR :
-                    {{ endorsement.quotes[0].quoteTerms.effectiveApr.toFixed(2) }} %
-                  </li>
-                </ul>
-                <ul class="list-inline p-0 my-0 mb-2">
-                  <li  v-if="endorsement.quotes[0].providerShortName !== 'FIRSTLink'"
-                       class="list-inline-item">
-                    <button @click="handleSelectQuote(endorsement.quotes[0].uid)" type="button" class="btn btn-primary"
-                      :id="'selectQuoteButton_' + endorsement.quotes[0].uid">
-                      Sign in PAVO
-                    </button>
-                  </li>
-                 <li class="list-inline-item mt-2">
-                      <button type="button" class="btn btn-primary" @click="setActiveQuote(endorsement.quotes[0].uid)">Upload
-                        Signed</button>
-                </li>
-                </ul>
-                <button @click="handleDownloadQuote(endorsement.quotes[0].pfa)" type="button" class="btn btn-link"
-                  :id="'DownloadQuoteButton_' + endorsement.quotes[0].uid">
-                  View PFA Quote
+
+            <!-- Quote -->
+            <!-- Display Signatures -->
+            <div v-if="endorsement.quotes[0] && endorsement.quotes[0].status === 'accepted'" class="col-lg-4 col-sm-12">
+              <div :class="'card my-2 text-center position-relative card-height'">
+                <h5 class="mb-3 mt-4">You are all set!</h5>
+                <p class="mb-3">
+                  Down Payment has been received and this endorsement is pending approval.
+                </p>
+              </div>
+            </div>
+
+            <div v-else-if="endorsement.quotes[0] && endorsement.quotes[0].status === 'pendingApproval'" class="col-lg-4 col-sm-12">
+              <div :class="'card my-2 text-center position-relative card-height'">
+                <h5 class="mb-3 mt-4">You are all set!</h5>
+                <p class="mb-3">
+                  Down payment was made and we are waiting for activation. 
+                </p>
+              </div>
+            </div>
+
+            <div v-else-if="endorsement.quotes[0] && endorsement.quotes[0].status === 'activated'" class="col-lg-4 col-sm-12">
+              <div :class="'card my-2 text-center position-relative card-height'">
+                <h5 class="mb-3 mt-4">You are all set!</h5>
+                <p class="mb-3">
+                  This endorsement has been activated. 
+                </p>
+                <button
+                    @click.prevent="downloadEndorsementPFA(applicationData.value?.uid, endorsement?.uid)"
+                    class="btn btn-link text-center"
+                    style="border: none; background: none; padding: 0; cursor: pointer;"
+                  >
+                  <img class="img-fluid" style="height: 35px;" :src="signed_pfa" alt="signed PFA" />
+                  <p class="text-center btn-link">Signed PFA</p>
                 </button>
               </div>
-
-
-              <div v-if=" selectedQuote === endorsement.quotes[0].uid && signatureRequest">
-                <div>
-                  <SignaturesForm
-                    :ref="setSignatureFormRef(endorsement.quotes[0].uid)"
-                    :small="true"
-                  />  
-                  <div class="ms-4">
-                    <div class="d-flex flex-row align-items-center gap-2 mb-2">
-                      <p>
-                        Select Down Payment Option:
-                      </p>
-                    </div>
-                    <div class="d-flex flex-row align-items-center gap-2 mb-1">
-                      <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="agency-comfirm"
-                        v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input"/>
-                      <p class="mb-0">Down Payment has been collected</p>
-                    </div>
-                    <div class="d-flex flex-row align-items-center gap-2 mb-4">
-                      <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="pavo-provide"
-                        v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input"/>
-                      <p class="mb-0">PAVO to provide payment link</p>
+            </div>
+          
+            <!-- Quote Info Card -->
+            <div v-else-if="endorsement.quotes[0]" class="col-lg-4">
+              <div :class="'card my-2 text-center position-relative card-height'">
+                <div v-if="isSending(endorsement.quotes[0].uid)"
+                  class="card disabled-overlay d-grid align-items-center justify-content-center">
+                  <div class="text-center">
+                    <div class="spinner-grow text-success mt-3" role="status">
+                      <span class="visually-hidden"></span>
                     </div>
                   </div>
-                  <p>
-                    By clicking " Sign Now " you are submiting this Finance Agreement to
-                    us for processing and acceptance.
-                  </p>
-                  <ul class="list-inline p-0 my-0 mb-2">
-                    <li class="list-inline-item">
-                      <button @click="cancelChangeQuoteSign(endorsement.quotes[0].uid)" type="button" class="btn btn-secondary me-5">
-                        Cancel
-                      </button>
-                      <button @click="handleSignQuote(endorsement.quotes[0].uid)" type="button" class="btn btn-primary ms-5" :disabled="!selectedDownPaymentType[endorsement.quotes[0].uid]">
-                        Sign Now
-                      </button>
+                </div>
+                <div class="card-body">
+                  <h5 class="card-title subTitle">Endorsement Quote</h5>
+                  <!-- The main information about quotes is here -->
+                  <div v-if="activeQuote !== endorsement.quotes[0].uid && selectedQuote !== endorsement.quotes[0].uid">
+                    <ul class="list-unstyled mt-3">
+                      <li>
+                        Down Payment :
+                        {{ formatCurrency(endorsement.quotes[0].quoteTerms.dueAtSigning) }}
+                      </li>
+                      <li>
+                        Number of Payments :
+                        {{ endorsement.quotes[0].quoteTerms.numberOfPayments }}
+                      </li>
+                      <li>
+                        Monthly installments :
+                        {{ formatCurrency(endorsement.quotes[0].quoteTerms.paymentAmount) }}
+                      </li>
+                      <li>
+                        APR :
+                        {{ endorsement.quotes[0].quoteTerms.effectiveApr.toFixed(2) }} %
+                      </li>
+                    </ul>
+                    <ul class="list-inline p-0 my-0 mb-2">
+                      <li  v-if="endorsement.quotes[0].providerShortName !== 'FIRSTLink'"
+                          class="list-inline-item">
+                        <button @click="handleSelectQuote(endorsement.quotes[0].uid)" type="button" class="btn btn-primary"
+                          :id="'selectQuoteButton_' + endorsement.quotes[0].uid">
+                          Sign in PAVO
+                        </button>
+                      </li>
+                    <li class="list-inline-item mt-2">
+                          <button type="button" class="btn btn-primary" @click="setActiveQuote(endorsement.quotes[0].uid)">Upload
+                            Signed</button>
                     </li>
-                  </ul>
+                    </ul>
+                    <button @click="handleDownloadQuote(endorsement.quotes[0].pfa)" type="button" class="btn btn-link"
+                      :id="'DownloadQuoteButton_' + endorsement.quotes[0].uid">
+                      View PFA Quote
+                    </button>
+                  </div>
+
+
+                  <div v-if=" selectedQuote === endorsement.quotes[0].uid && signatureRequest">
+                    <div>
+                      <SignaturesForm
+                        :ref="setSignatureFormRef(endorsement.quotes[0].uid)"
+                        :small="true"
+                      />  
+                      <div class="ms-4">
+                        <div class="d-flex flex-row align-items-center gap-2 mb-2">
+                          <p>
+                            Select Down Payment Option:
+                          </p>
+                        </div>
+                        <div class="d-flex flex-row align-items-center gap-2 mb-1">
+                          <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="agency-comfirm"
+                            v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input"/>
+                          <p class="mb-0">Down Payment has been collected</p>
+                        </div>
+                        <div class="d-flex flex-row align-items-center gap-2 mb-4">
+                          <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="pavo-provide"
+                            v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input"/>
+                          <p class="mb-0">PAVO to provide payment link</p>
+                        </div>
+                      </div>
+                      <p>
+                        By clicking " Sign Now " you are submiting this Finance Agreement to
+                        us for processing and acceptance.
+                      </p>
+                      <ul class="list-inline p-0 my-0 mb-2">
+                        <li class="list-inline-item">
+                          <button @click="cancelChangeQuoteSign(endorsement.quotes[0].uid)" type="button" class="btn btn-secondary me-5">
+                            Cancel
+                          </button>
+                          <button @click="handleSignQuote(endorsement.quotes[0].uid)" type="button" class="btn btn-primary ms-5" :disabled="!selectedDownPaymentType[endorsement.quotes[0].uid]">
+                            Sign Now
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                                <!-- To upload signed pfa document -->
+                  <div v-if="activeQuote === endorsement.quotes[0].uid">
+                    <ul class="list-unstyled mt-3">
+                      <li :class="fileRequired? 'mb-2' : 'mb-4'">
+                        <div class="upload-signed-pfa d-flex flex-column align-items-center py-3 px-2" 
+                          @dragover.prevent
+                          @drop.prevent="handleFileDrop">
+                          <input type="file" ref="fileInput" @change="onFileUpload" class="d-none" />
+                          <button @click="() => $refs.fileInput[0].click()" class="btn btn-sm btn-secondary">
+                            Drag Signed PFA or Select file from device
+                          </button>
+                          <div v-if="selectedFileName" class="mt-2 text-center text-success file-name-truncate">
+                            {{ selectedFileName }}
+                          </div>
+                        </div>
+                        <h6 class="text-danger text-start" v-if="fileRequired">*File is required</h6>
+                      </li>
+                      <li>
+                        <div class="text-start">
+                          Select Down Payment Option:
+                          <label>
+                            <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="agency-comfirm"
+                              v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input" />
+                            Agency confirms down payment was collected
+                          </label>
+                          <label v-if="endorsement.quotes[0].providerShortName !== 'FIRSTLink'">
+                            <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="pavo-provide"
+                              v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input" />
+                            PAVO to provide payment link
+                          </label>
+                        </div>
+                      </li>
+                    </ul>
+                    <ul class="list-inline p-0 my-0 mb-2">
+                      <li class="list-inline-item">
+                        <button type="button" class="btn btn-secondary" @click="cancelChangeQuoteUpload(endorsement.quotes[0].uid)">
+                          Cancel
+                        </button>
+                      </li>
+                      <li class="list-inline-item mt-2">
+                        <button :disabled="!selectedDownPaymentType[endorsement.quotes[0].uid] || !selectedFile" type="button" class="btn btn-primary" @click="handleSignQuote(endorsement.quotes[0].uid) ">
+                          Update
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+
                 </div>
               </div>
-                            <!-- To upload signed pfa document -->
-              <div v-if="activeQuote === endorsement.quotes[0].uid">
-                <ul class="list-unstyled mt-3">
-                  <li :class="fileRequired? 'mb-2' : 'mb-4'">
-                    <div class="upload-signed-pfa d-flex flex-column align-items-center py-3 px-2" 
-                      @dragover.prevent
-                      @drop.prevent="handleFileDrop">
-                      <input type="file" ref="fileInput" @change="onFileUpload" class="d-none" />
-                      <button @click="() => $refs.fileInput[0].click()" class="btn btn-sm btn-secondary">
-                        Drag Signed PFA or Select file from device
-                      </button>
-                      <div v-if="selectedFileName" class="mt-2 text-center text-success file-name-truncate">
-                        {{ selectedFileName }}
-                      </div>
-                    </div>
-                    <h6 class="text-danger text-start" v-if="fileRequired">*File is required</h6>
-                  </li>
-                  <li>
-                    <div class="text-start">
-                      Select Down Payment Option:
-                      <label>
-                        <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="agency-comfirm"
-                          v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input" />
-                        Agency confirms down payment was collected
-                      </label>
-                      <label v-if="endorsement.quotes[0].providerShortName !== 'FIRSTLink'">
-                        <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="pavo-provide"
-                          v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input" />
-                        PAVO to provide payment link
-                      </label>
-                    </div>
-                  </li>
-                </ul>
-                <ul class="list-inline p-0 my-0 mb-2">
-                  <li class="list-inline-item">
-                    <button type="button" class="btn btn-secondary" @click="cancelChangeQuoteUpload(endorsement.quotes[0].uid)">
-                      Cancel
-                    </button>
-                  </li>
-                  <li class="list-inline-item mt-2">
-                    <button :disabled="!selectedDownPaymentType[endorsement.quotes[0].uid] || !selectedFile" type="button" class="btn btn-primary" @click="handleSignQuote(endorsement.quotes[0].uid) ">
-                      Update
-                    </button>
-                  </li>
-                </ul>
-              </div>
-
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
+
+    </div>  
+  </div>    
 </template>
 
 <style scoped>
@@ -516,4 +521,35 @@ const handleSignQuote = async (endorsementUid) => {
 .btn-create-endorsement {
   margin-right: 1rem !important;
 }
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.file-name-truncate {
+  max-width: 100%; 
+  display: inline-block;  
+  white-space: nowrap;    
+  overflow: hidden;        
+  text-overflow: ellipsis; 
+}
+
+@media (max-width: 576px) {
+  .card-body {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .card {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .btn-create-endorsement {
+    margin-right: 0.5rem !important;
+  }
+}
+
 </style>
