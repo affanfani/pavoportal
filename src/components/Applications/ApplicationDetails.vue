@@ -730,7 +730,6 @@ watch(
             </div>
           </div>
         </div>
-
         <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay" :paidBy="paidBy" />
         
         <h5
