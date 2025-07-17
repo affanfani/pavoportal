@@ -932,4 +932,35 @@ table thead th {
   padding-right: 1rem;
 }
 
+@media (max-width: 576px) {
+  .card-tabs {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .accordion-body {
+    padding-left: 0.2rem !important;
+    padding-right: 0.2rem !important;
+  }
+
+  .card {
+    border-radius: 0 !important; 
+  }
+
+  .next-steps {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0.2rem !important;
+    padding-right: 0.2rem !important;
+  }
+
+  .row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
 </style>
