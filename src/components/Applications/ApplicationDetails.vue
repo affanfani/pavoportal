@@ -941,8 +941,8 @@ table thead th {
   }
 
   .accordion-body {
-    padding-left: 0.2rem !important;
-    padding-right: 0.2rem !important;
+    padding-left: 0.8rem !important;
+    padding-right: 0.8rem !important;
   }
 
   .card {
@@ -953,8 +953,8 @@ table thead th {
     width: 100% !important;
     margin-left: 0 !important;
     margin-right: 0 !important;
-    padding-left: 0.2rem !important;
-    padding-right: 0.2rem !important;
+    padding-left: .02rem !important;
+    padding-right: .02rem !important;
   }
 
   .row {

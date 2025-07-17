@@ -274,7 +274,7 @@ const handleSignQuote = async (endorsementUid) => {
           <router-link
             :to="{ name: 'endorsementcreate', uid: applicationData.uid }"
           >
-            <button class="btn btn-info btn-sm">Create Endorsement</button>
+            <button class="btn btn-info me-4">Create Endorsement</button>
           </router-link>
         </div>
         <div class="clearfix"></div>
