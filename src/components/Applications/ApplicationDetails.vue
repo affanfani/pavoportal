@@ -99,6 +99,8 @@ const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
 );
 
+const isSendEmailVisible = computed(() => applicationData.value.quotes[0].providerShortName !== "FIRSTLink");
+
 const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
@@ -238,14 +240,10 @@ const handleEmailFinanceAgreement = async () => {
   isSendingEmail.value = false; // Re-enable the button
 };
 
-const handleCopyToClipboard = () => {
-  //const data = envURL + "/insured/dashboard/" + route.params.uid; // Replace this with the actual data you want to copy
-  
-  const data = applicationData.value.paymentUrl
-  navigator.clipboard.writeText(data).then(
+const handleCopyToClipboard = (link) => {
+  navigator.clipboard.writeText(link).then(
     () => {
       copyLinktext.value = "Link Copied Successfully!";
-      // Change the value back after 3 seconds
       setTimeout(() => {
         copyLinktext.value = "Click to copy link";
       }, 3000);
@@ -698,20 +696,28 @@ watch(
                 </p>
                 <div class="d-flex justify-content-start">
                   <button
+                    v-if="isSendEmailVisible"
                     type="button"
                     class="btn btn-primary me-2"
                     @click="handleEmailFinanceAgreement"
                   >
                     <i class="bi bi-send-check-fill"></i> {{ sendEmailText }}
                   </button>
+                <button
+                  type="button"
+                  class="btn btn-light"
+                  @click="handleCopyToClipboard(
+                    applicationData.quotes[0].providerShortName === 'FIRSTLink' && ['activated', 'latePayment', 'intentToCancel'].includes(applicationData?.status) 
+                      ? 'https://pbs.first-quotes.com/customerlogin.aspx?portfolio=900'
+                      : applicationData.quotes[0].providerShortName === 'FIRSTLink' && ['quoteAccepted', 'pendingApproval'].includes(applicationData?.status) 
+                      ? 'https://www.firstecomplete.com/?entity=G04878'
+                      : applicationData?.paymentUrl || ''
+                  )"
+                >
+                  <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
+                </button>
 
-                  <button
-                    type="button"
-                    class="btn btn-light"
-                    @click="handleCopyToClipboard"
-                  >
-                    <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
-                  </button>
+
                 </div>
               </div>
             </div>

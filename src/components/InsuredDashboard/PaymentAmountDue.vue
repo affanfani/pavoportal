@@ -27,6 +27,13 @@ onBeforeMount(async () => {
     customPaymentData.value = insuredStore.getApplicationCustomPaymentData;
 });
 
+
+const navigateToPayment = (url) => {
+    if (typeof window !== 'undefined') {
+        window.open(url, '_blank');
+    }
+};
+
 </script>
 
 <template>
@@ -94,9 +101,26 @@ onBeforeMount(async () => {
                 </p>
                 <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
                 <div v-else-if="paymentData.payment_details.payment_active">
-                    <button @click="props.handleMakePayment()" type="button" class="btn btn-info me-2">
+                    <button 
+                        v-if="paymentData.provider === 'FIRSTLink' && (paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel')"
+                        @click="navigateToPayment('https://pbs.first-quotes.com/customerlogin.aspx?portfolio=900')"
+                        type="button" class="btn btn-info me-2">
                         Make Payment
                     </button>
+                    <button 
+                        v-else-if="paymentData.provider === 'FIRSTLink' && (paymentData.status === 'quoteAccepted' || paymentData.status === 'pendingApproval')"
+                        @click="navigateToPayment('https://www.firstecomplete.com/?entity=G04878')"
+                        type="button" class="btn btn-info me-2">
+                        Make Payment
+                    </button>
+                    <!-- Default behavior for Make Payment button if the conditions are not met -->
+                    <button 
+                        v-else
+                        @click="props.handleMakePayment()"
+                        type="button" class="btn btn-info me-2">
+                        Make Payment
+                    </button>
+                    
                     <button v-if="paymentData.payment_details.current_amount_due_type === 'monthly_payment' && !paymentData.autopay" 
                         @click="handleSetupAutoPay()" type="button" class="btn btn-info me-2">
                         Setup Autopay 
