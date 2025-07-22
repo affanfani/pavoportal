@@ -25,10 +25,10 @@ export const useSessionStore = defineStore("session", {
             withCredentials: true
           }
         )
-        .then(async (res) => {
-          console.log('res.data: ', res.data);
+        .then(async (res) => {          
           if (res.status === 200) {
-            this.authToken = res.data.session_token;            
+            this.authToken = res.data.session_token;
+            
             // get Auth Variables
             await authStore.checkSessionAuth();
             router.push({ name: "home" });
