@@ -16,13 +16,19 @@ export const useSessionStore = defineStore("session", {
 
       // Post to API to get Session token
       await axios
-        .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/auth/gettoken", {
-          token: magicLinkToken,
-          tokenType: tokenType,
-        })
+        .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/auth/gettoken", 
+          {
+            token: magicLinkToken,
+            tokenType: tokenType,
+          },
+          { 
+            withCredentials: true
+          }
+        )
         .then(async (res) => {
+          console.log('res.data: ', res.data);
           if (res.status === 200) {
-            this.authToken = res.data.sessionToken;
+            this.authToken = res.data.session_token;            
             // get Auth Variables
             await authStore.checkSessionAuth();
             router.push({ name: "home" });
