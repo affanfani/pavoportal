@@ -99,7 +99,6 @@ const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
 );
 
-const isSendEmailVisible = computed(() => applicationData.value.quotes[0].providerShortName !== "FIRSTLink");
 
 const lineOfBusiness = computed(
   () => lobStore.getLobs
@@ -696,7 +695,6 @@ watch(
                 </p>
                 <div class="d-flex justify-content-start">
                   <button
-                    v-if="isSendEmailVisible"
                     type="button"
                     class="btn btn-primary me-2"
                     @click="handleEmailFinanceAgreement"
