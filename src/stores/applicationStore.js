@@ -36,6 +36,7 @@ export const useApplicationStore = defineStore("application", {
     endorsementSchema: {
       agencyUid: "",
       isCancellation: false,
+      lobUid: "",
       policies: [],
     },
   }),
@@ -504,6 +505,7 @@ export const useApplicationStore = defineStore("application", {
       const authToken = authStore.getAuthToken;
       this.endorsementSchema.agencyUid = authStore.getAuthUser.agencyUid;
       this.endorsementSchema.uid = appUid;
+      this.endorsementSchema.lobUid = formData[0].lobUid;
       this.endorsementSchema.policies = formData;
 
       // Start the loader
@@ -851,6 +853,7 @@ export const useApplicationStore = defineStore("application", {
       this.endorsementSchema = {
         uid: "",
         isEndorsement: true,
+        lobUid: "",
         policies: [],
       };
     },
