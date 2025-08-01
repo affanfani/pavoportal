@@ -132,6 +132,10 @@ const warningText = computed(() => ({
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Pending Cancellation! Take action now to avoid cancellation.</span> <br>Contact hello@pavoinsure.com for assistance or connect with the policyholder to resolve the outstanding balance.",
   canceled:
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Cancelled due to Non-Payment!</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
+  completed:
+    "<span style='font-weight: 600;'>You are all set. This account has been paid in Full</span> <br>There are no more payment due on this account.",
+  flat_cancelled:
+    "<span style='font-weight: 600;'>This account has been cancelled</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
 }));
 
 onMounted(async () => {
@@ -304,6 +308,7 @@ const showPaymentSign = ref(false);
 const makePayment = ref(false);
 const setupAutoPay = ref(false);
 const showPaymentAmount = ref(false);
+const showMessage = ref(false);
 
 
 const handleMakePayment = () => {
@@ -354,7 +359,7 @@ watch(
 
     if (newValue) {
       if (
-        !["activated", "latePayment", "intentToCancel", "canceled"].includes(
+        !["activated", "latePayment", "intentToCancel", "canceled","completed", "flat_cancelled" ].includes(
           applicationData.value.status
         )
       ) {
@@ -364,11 +369,15 @@ watch(
         showFiles.value = true
       }
       if (
-        ["latePayment", "intentToCancel", "canceled"].includes(
+        ["latePayment", "intentToCancel", "canceled", "flat_cancelled"].includes(
           applicationData.value.status
         )
       ) {
         showWarning.value = true;
+      }
+      if (applicationData.value.status == "completed")
+     {
+        showMessage.value = true;
       }
       if (applicationData.value.status === "created") {
         showQuotes.value = true;
@@ -511,6 +520,15 @@ watch(
       <div v-if="showWarning" class="row px-3">
         <div
           class="alert alert-danger col-lg-12 text-center"
+          role="alert"
+          v-html="warningText[applicationData.status]"
+        ></div>
+      </div>
+
+      <!-- message -->
+      <div v-if="showMessage" class="row px-3">
+        <div
+          class="alert alert-success col-lg-12 text-center"
           role="alert"
           v-html="warningText[applicationData.status]"
         ></div>
