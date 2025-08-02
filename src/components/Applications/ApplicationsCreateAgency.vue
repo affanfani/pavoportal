@@ -5,6 +5,8 @@ import { ref, computed, onBeforeMount } from "vue";
 import { useAgencyStore } from "@/stores/agencyStore";
 import { useApplicationStore } from "@/stores/applicationStore";
 import Multiselect from 'vue-multiselect'
+import DocumentUploadExtract from "./DocumentUploadExtract.vue";
+import Button from "primevue/button";
 
 
 const agencyStore = useAgencyStore();
@@ -12,6 +14,9 @@ const agents = ref([]);
 
 // Loading Stores
 const applicationStore = useApplicationStore();
+
+// Document upload
+const showDocumentUpload = ref(false);
 
 
 onBeforeMount(async () => {
@@ -66,12 +71,56 @@ const fetchAgentsForAgency = async () => {
   agentsForSelectedAgency.value = selectedAgency.value.agents;
 };
 
+// Handle extraction complete
+const handleExtractionComplete = (extractionData) => {
+  if (!extractionData || !extractionData.portal_data) return;
+  
+  // Store extracted data in application store for later use
+  applicationStore.setExtractedData(extractionData);
+  
+  // If agency was extracted, try to find matching agency
+  if (extractionData.portal_data.agency && extractionData.portal_data.agency.name) {
+    const matchingAgency = agencies.value.find(agency => 
+      agency.name.toLowerCase() === extractionData.portal_data.agency.name.toLowerCase()
+    );
+    
+    if (matchingAgency) {
+      selectedAgency.value = matchingAgency;
+      fetchAgentsForAgency();
+    }
+  }
+  
+  // Close upload dialog
+  showDocumentUpload.value = false;
+  
+  // Show success message (you might have a toast store)
+  console.log("Document extraction complete. Form data will be auto-filled in subsequent steps.");
+};
+
 
 
 </script>
 
 <template>
     <div>
+        <!-- Document Upload Button -->
+        <div class="row mb-3">
+            <div class="col text-center">
+                <Button 
+                    label="Upload Insurance Document" 
+                    icon="bi bi-file-earmark-arrow-up"
+                    @click="showDocumentUpload = true"
+                    class="p-button-outlined"
+                    severity="info"
+                />
+                <p class="text-muted mt-2">
+                    Upload a quote or policy PDF to auto-fill form data
+                </p>
+            </div>
+        </div>
+        
+        <hr class="my-4" />
+        
         <div class="row">
 
                 <!-- Agency Name -->
@@ -129,5 +178,12 @@ const fetchAgentsForAgency = async () => {
                 </button>
             </div>
         </div>
+        
+        <!-- Document Upload Dialog -->
+        <DocumentUploadExtract 
+            v-if="showDocumentUpload"
+            @extraction-complete="handleExtractionComplete"
+            @close="showDocumentUpload = false"
+        />
     </div>
 </template>

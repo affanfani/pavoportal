@@ -25,6 +25,8 @@ export const useApplicationStore = defineStore("application", {
     isPoliciesLoading: false,
     lastUsedFilters: {},
 
+    // Document extraction data
+    extractedData: null,
 
     applicationSchema: {
       agencyUid: "",
@@ -812,6 +814,16 @@ export const useApplicationStore = defineStore("application", {
     async saveInsuredData(insuredData) {
       this.applicationSchema.insured = insuredData;
     },
+    
+    // Set extracted data from document upload
+    setExtractedData(data) {
+      this.extractedData = data;
+    },
+    
+    // Clear extracted data
+    clearExtractedData() {
+      this.extractedData = null;
+    },
 
     // saves policy array
     async savePolicyData(policyData) {
@@ -1010,6 +1022,10 @@ export const useApplicationStore = defineStore("application", {
 
     getApplicationFiles(state) {
       return state.applicationFiles;
+    },
+    
+    getExtractedData(state) {
+      return state.extractedData;
     },
 
     getIsLoadingApplication(state) {

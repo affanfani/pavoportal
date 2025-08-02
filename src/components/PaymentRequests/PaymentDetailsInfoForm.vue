@@ -42,7 +42,7 @@ const handleFileChange = (event) => {
 
 // Handle file drop event
 const handleFileDrop = (event) => {
-    file = event.dataTransfer.files[0];
+    file.value = event.dataTransfer.files[0];
     showFileError.value = false;
 };
 

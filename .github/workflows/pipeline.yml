@@ -20,6 +20,11 @@ env:
   PORTAL_API_NEW_STG: "https://stg.portal.api.pavoinsure.com"
   PORTAL_API_PROD: "https://portal.api.pavoinsure.com"
 
+  # IDP Service URLs
+  IDP_SERVICE_URL_STAGING: "https://idp-staging.pavoinsure.com"
+  IDP_SERVICE_URL_STG: "https://idp-stg.pavoinsure.com"
+  IDP_SERVICE_URL_PROD: "https://idp.pavoinsure.com"
+
   VITE_IFRAME_URL_STAGING: "https://d2g5wm6x5lxhnq.cloudfront.net" #"https://emb.sub.pavoinsurance.com"
   #VITE_PORTAL_URL_STAGING: "https://d3ozlzw21q5lif.cloudfront.net" #"https://sub.portal.pavoinsure.com"
   VITE_PORTAL_URL_STAGING: "https://d10avauy96gtdd.cloudfront.net" #"https://sub2.portal.pavoinsure.com"
@@ -99,6 +104,7 @@ jobs:
         run: |
           true > .env
           echo "VITE_PAVO_API_URL = $PORTAL_API_STAGING" >> .env
+          echo "VITE_IDP_SERVICE_URL = $IDP_SERVICE_URL_STAGING" >> .env
           echo "VITE_IFRAME_ACCESS = ${{ secrets.DEV_VITE_IFRAME_ACCESS }}" >> .env
           echo "VITE_IFRAME_URL = $VITE_IFRAME_URL_STAGING" >> .env
           echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_STAGING" >> .env
@@ -116,6 +122,7 @@ jobs:
         run: |
           true > .env
           echo "VITE_PAVO_API_URL = $PORTAL_API_PROD" > .env
+          echo "VITE_IDP_SERVICE_URL = $IDP_SERVICE_URL_PROD" >> .env
           echo "VITE_IFRAME_ACCESS = ${{ secrets.PROD_VITE_IFRAME_ACCESS }}" >> .env
           echo "VITE_IFRAME_URL = $VITE_IFRAME_URL_PROD" >> .env
           echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_PROD" >> .env
@@ -227,6 +234,7 @@ jobs:
         run: |
            true > .env
            echo "VITE_PAVO_API_URL = $PORTAL_API_NEW_STG" >> .env
+           echo "VITE_IDP_SERVICE_URL = $IDP_SERVICE_URL_STG" >> .env
            echo "VITE_IFRAME_ACCESS = ${{ secrets.PROD_VITE_IFRAME_ACCESS }}" >> .env # TODO: change to STG_VITE_IFRAME_ACCESS
            echo "VITE_PORTAL_URL = $VITE_PORTAL_URL_STG" >> .env
            echo "VITE_PAYMENT_URL = $VITE_PAYMENT_URL_STG" >> .env

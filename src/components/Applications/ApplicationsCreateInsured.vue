@@ -22,6 +22,29 @@ const gAddressCity = ref("");
 const gAddressState = ref("");
 const gAddressZip = ref("");
 
+// Get extracted data from store
+const extractedData = computed(() => applicationStore.getExtractedData);
+
+// Form initial values with extracted data
+const initialValues = computed(() => {
+  const extracted = extractedData.value?.portal_data?.insured;
+  if (!extracted) return {};
+  
+  return {
+    contact: {
+      name: extracted.contact?.name || "",
+      phone: extracted.contact?.phone || "",
+      email: extracted.contact?.email || ""
+    },
+    address: {
+      address1: extracted.address?.address1 || "",
+      city: extracted.address?.city || "",
+      state: extracted.address?.state || "",
+      zip: extracted.address?.zip || ""
+    }
+  };
+});
+
 // validation and Form scheme
 const validationSchema = yup.object({
   contact: yup.object({
@@ -44,7 +67,7 @@ const validationSchema = yup.object({
 });
 
 // Phone Number Formatter
-const rawPhoneNumber = ref("");
+const rawPhoneNumber = ref(extractedData.value?.portal_data?.insured?.contact?.phone?.replace(/\D/g, "") || "");
 const formattedPhoneNumber = computed({
   get: () => {
     const digitsOnly = rawPhoneNumber.value.replace(/\D/g, "");
@@ -107,6 +130,15 @@ const onSubmit = (formData) => {
 // On Mounted activate GPlaces Autocomplete
 onMounted(async () => {
   getAddress(gAddressAutocomplete, gAddressCity, gAddressState, gAddressZip, "gAddressAutocomplete");
+  
+  // Set address fields from extracted data if available
+  const extracted = extractedData.value?.portal_data?.insured;
+  if (extracted?.address) {
+    gAddressAutocomplete.value = extracted.address.address1 || "";
+    gAddressCity.value = extracted.address.city || "";
+    gAddressState.value = extracted.address.state || "";
+    gAddressZip.value = extracted.address.zip || "";
+  }
 }); 
 </script>
 
@@ -115,6 +147,7 @@ onMounted(async () => {
     <Form
       @submit="onSubmit"
       :validation-schema="validationSchema"
+      :initial-values="initialValues"
       autocomplete="off"
     >
       <div class="row">
@@ -122,11 +155,6 @@ onMounted(async () => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="
-                currentApplication.insured.contact
-                  ? currentApplication.insured.contact.name
-                  : ''
-              "
               name="contact.name"
               class="form-control"
               id="insuredName"

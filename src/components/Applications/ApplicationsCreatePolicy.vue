@@ -61,10 +61,57 @@ const onBlur = (idx) => {
 // Main Const
 const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 
-// Initial Structure data
+// Get extracted data from store
+const extractedData = computed(() => applicationStore.getExtractedData);
+
+// Helper function to create policy data from extraction
+const createPolicyFromExtraction = () => {
+  const extracted = extractedData.value?.portal_data?.policies?.[0];
+  if (!extracted) return null;
+  
+  return {
+    carrierUid: extracted.carrierUid || "",
+    carrier: {
+      name: "",
+      address: {
+        address1: "",
+        city: "",
+        state: "",
+        zip: "",
+      }
+    },
+    lobUid: extracted.lobUid || "",
+    effectiveDate: extracted.effectiveDate || "",
+    policyTerm: extracted.policyTerm || 12,
+    premium: extracted.premium || "",
+    fees: extracted.fees || {
+      policyFee: 0,
+      taxStampFee: 0,
+      brokerFee: 0,
+    },
+    daysToCancel: extracted.daysToCancel || 30,
+    minimumEarnedPercent: extracted.minimumEarnedPercent || 0,
+    auditablePolicy: extracted.auditablePolicy || false,
+    hasShortRateTerms: extracted.hasShortRateTerms || false,
+    hasFilings: extracted.hasFilings || false,
+    intermediaryUid: extracted.intermediaryUid || "",
+    intermediary: {
+      name: "",
+      address: {
+        address1: "",
+        city: "",
+        state: "",
+        zip: "",
+      }
+    },
+  };
+};
+
+// Initial Structure data with extracted data if available
+const extractedPolicy = createPolicyFromExtraction();
 const initialData = {
   policies: [
-    {
+    extractedPolicy || {
       carrierUid: "",
       carrier: {
         name: "",
