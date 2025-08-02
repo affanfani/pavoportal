@@ -2,7 +2,7 @@
 
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
-import { computed, ref, onMounted } from "vue";
+import { computed, ref, onMounted, watch } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { getAddress } from "@/utils/addressAutocomplete";
 import { Form, Field, ErrorMessage } from "vee-validate";
@@ -67,7 +67,7 @@ const validationSchema = yup.object({
 });
 
 // Phone Number Formatter
-const rawPhoneNumber = ref(extractedData.value?.portal_data?.insured?.contact?.phone?.replace(/\D/g, "") || "");
+const rawPhoneNumber = ref("");
 const formattedPhoneNumber = computed({
   get: () => {
     const digitsOnly = rawPhoneNumber.value.replace(/\D/g, "");
@@ -84,6 +84,42 @@ const formattedPhoneNumber = computed({
     rawPhoneNumber.value = newValue;
   },
 });
+
+// Watch for changes in extracted data and update form fields
+watch(extractedData, (newData) => {
+  const extracted = newData?.portal_data?.insured;
+  if (extracted && formRef.value) {
+    // Reset form with new values
+    formRef.value.resetForm({
+      values: {
+        contact: {
+          name: extracted.contact?.name || "",
+          phone: extracted.contact?.phone || "",
+          email: extracted.contact?.email || ""
+        },
+        address: {
+          address1: extracted.address?.address1 || "",
+          city: extracted.address?.city || "",
+          state: extracted.address?.state || "",
+          zip: extracted.address?.zip || ""
+        }
+      }
+    });
+    
+    // Set phone number for formatter
+    if (extracted.contact?.phone) {
+      rawPhoneNumber.value = extracted.contact.phone.replace(/\D/g, "");
+    }
+    
+    // Set address fields for v-models
+    if (extracted.address) {
+      gAddressAutocomplete.value = extracted.address.address1 || "";
+      gAddressCity.value = extracted.address.city || "";
+      gAddressState.value = extracted.address.state || "";
+      gAddressZip.value = extracted.address.zip || "";
+    }
+  }
+}, { deep: true });
 
 const handlePhonePaste = (event) => {
   event.preventDefault();
@@ -127,24 +163,19 @@ const onSubmit = (formData) => {
   openPolicyInfo();
 };
 
+// Form ref for resetting values
+const formRef = ref(null);
+
 // On Mounted activate GPlaces Autocomplete
 onMounted(async () => {
   getAddress(gAddressAutocomplete, gAddressCity, gAddressState, gAddressZip, "gAddressAutocomplete");
-  
-  // Set address fields from extracted data if available
-  const extracted = extractedData.value?.portal_data?.insured;
-  if (extracted?.address) {
-    gAddressAutocomplete.value = extracted.address.address1 || "";
-    gAddressCity.value = extracted.address.city || "";
-    gAddressState.value = extracted.address.state || "";
-    gAddressZip.value = extracted.address.zip || "";
-  }
 }); 
 </script>
 
 <template>
   <div>
     <Form
+      ref="formRef"
       @submit="onSubmit"
       :validation-schema="validationSchema"
       :initial-values="initialValues"
@@ -169,11 +200,6 @@ onMounted(async () => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="
-                currentApplication.insured.contact
-                  ? currentApplication.insured.contact.email
-                  : ''
-              "
               name="contact.email"
               class="form-control"
               id="insuredEmail"
@@ -193,11 +219,7 @@ onMounted(async () => {
                 maxlength="10"
                 @input="formattedPhoneNumber = $event.target.value"
                 @paste="handlePhonePaste"
-                :value="
-                  currentApplication.insured.contact
-                    ? currentApplication.insured.contact.phone
-                    : formattedPhoneNumber
-                "
+                :value="formattedPhoneNumber"
                 name="contact.phone"
                 class="form-control"
                 id="insuredPhoneNumber"
@@ -213,11 +235,6 @@ onMounted(async () => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="
-                currentApplication.insured.address
-                  ? currentApplication.insured.address.address1
-                  : ''
-              "
               name="address.address1"
               class="form-control"
               id="gAddressAutocomplete"
@@ -233,11 +250,6 @@ onMounted(async () => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="
-                currentApplication.insured.address
-                  ? currentApplication.insured.address.city
-                  : ''
-              "
               name="address.city"
               class="form-control"
               id="insuredAddressCity"
@@ -253,11 +265,6 @@ onMounted(async () => {
         <div class="col-sm-6 col-lg-2">
           <div class="form-floating mb-3">
             <Field
-              :value="
-                currentApplication.insured.address
-                  ? currentApplication.insured.address.state
-                  : ''
-              "
               name="address.state"
               as="select"
               class="form-select"
@@ -281,11 +288,6 @@ onMounted(async () => {
         <div class="col-sm-6 col-lg-2">
           <div class="form-floating mb-3">
             <Field
-              :value="
-                currentApplication.insured.address
-                  ? currentApplication.insured.address.zip
-                  : ''
-              "
               name="address.zip"
               class="form-control"
               id="insuredAddressZip"

@@ -64,6 +64,55 @@ const daysToCancel = [10, 15, 20, 30, 40, 50, 60];
 // Get extracted data from store
 const extractedData = computed(() => applicationStore.getExtractedData);
 
+// Watch for changes in extracted data
+watch(extractedData, (newData) => {
+  if (newData?.portal_data?.policies?.[0] && formRef.value) {
+    const extracted = newData.portal_data.policies[0];
+    
+    // Reset form with new values
+    formRef.value.resetForm({
+      values: {
+        policies: [{
+          effectiveDate: extracted.effectiveDate || "",
+          premium: extracted.premium || "",
+          lobUid: extracted.lobUid || "",
+          policyTerm: extracted.policyTerm || 12,
+          carrierUid: extracted.carrierUid || "",
+          carrier: {
+            name: "",
+            address: {
+              address1: "",
+              city: "",
+              state: "",
+              zip: "",
+            }
+          },
+          fees: {
+            policyFee: extracted.fees?.policyFee || 0,
+            taxStampFee: extracted.fees?.taxStampFee || 0,
+            brokerFee: extracted.fees?.brokerFee || 0,
+          },
+          daysToCancel: extracted.daysToCancel || 30,
+          minimumEarnedPercent: extracted.minimumEarnedPercent || 0,
+          auditablePolicy: extracted.auditablePolicy || false,
+          hasShortRateTerms: extracted.hasShortRateTerms || false,
+          hasFilings: extracted.hasFilings || false,
+          intermediaryUid: extracted.intermediaryUid || "",
+          intermediary: {
+            name: "",
+            address: {
+              address1: "",
+              city: "",
+              state: "",
+              zip: "",
+            }
+          },
+        }]
+      }
+    });
+  }
+}, { deep: true });
+
 // Helper function to create policy data from extraction
 const createPolicyFromExtraction = () => {
   const extracted = extractedData.value?.portal_data?.policies?.[0];
@@ -107,11 +156,15 @@ const createPolicyFromExtraction = () => {
   };
 };
 
+// Form ref
+const formRef = ref(null);
+
 // Initial Structure data with extracted data if available
-const extractedPolicy = createPolicyFromExtraction();
-const initialData = {
-  policies: [
-    extractedPolicy || {
+const initialData = computed(() => {
+  const extractedPolicy = createPolicyFromExtraction();
+  return {
+    policies: [
+      extractedPolicy || {
       carrierUid: "",
       carrier: {
         name: "",
@@ -148,7 +201,8 @@ const initialData = {
       },
     },
   ],
-};
+  };
+});
 
 // GPlaces Autocomplete
 const gAddressRefs = ref([{
@@ -645,7 +699,7 @@ const handleDateInput = (event, idx) => {
 
 <template>
   <div>
-    <Form @submit="onSubmit" :initial-values="initialData" :validation-schema="schema">
+    <Form ref="formRef" @submit="onSubmit" :initial-values="initialData" :validation-schema="schema">
       <FieldArray name="policies" v-slot="{ fields, push, remove }">
         <fieldset class="InputGroup" v-for="(field, idx) in fields" :key="idx">
           <div class="card mb-4 cardPavo boxShadow">
