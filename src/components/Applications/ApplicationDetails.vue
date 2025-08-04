@@ -119,7 +119,9 @@ const statusText = computed(() => ({
   activated: "Active",
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
-  canceled: "Canceled",
+  canceled: "Canceled for NonPayment",
+  completed: "Completed",
+  flat_cancelled: "Flat Cancelled"
 }));
 
 const excludedStatuses = ["quoteAccepted", "created"];
