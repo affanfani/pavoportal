@@ -99,6 +99,7 @@ const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
 );
 
+
 const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
@@ -118,7 +119,9 @@ const statusText = computed(() => ({
   activated: "Active",
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
-  canceled: "Canceled",
+  canceled: "Canceled for NonPayment",
+  completed: "Completed",
+  flat_cancelled: "Flat Cancelled"
 }));
 
 const excludedStatuses = ["quoteAccepted", "created"];
@@ -131,6 +134,10 @@ const warningText = computed(() => ({
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Pending Cancellation! Take action now to avoid cancellation.</span> <br>Contact hello@pavoinsure.com for assistance or connect with the policyholder to resolve the outstanding balance.",
   canceled:
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Cancelled due to Non-Payment!</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
+  completed:
+    "<span style='font-weight: 600;'>You are all set. This account has been paid in Full</span> <br>There are no more payment due on this account.",
+  flat_cancelled:
+    "<span style='font-weight: 600;'>This account has been cancelled</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
 }));
 
 onMounted(async () => {
@@ -238,14 +245,10 @@ const handleEmailFinanceAgreement = async () => {
   isSendingEmail.value = false; // Re-enable the button
 };
 
-const handleCopyToClipboard = () => {
-  //const data = envURL + "/insured/dashboard/" + route.params.uid; // Replace this with the actual data you want to copy
-  
-  const data = applicationData.value.paymentUrl
-  navigator.clipboard.writeText(data).then(
+const handleCopyToClipboard = (link) => {
+  navigator.clipboard.writeText(link).then(
     () => {
       copyLinktext.value = "Link Copied Successfully!";
-      // Change the value back after 3 seconds
       setTimeout(() => {
         copyLinktext.value = "Click to copy link";
       }, 3000);
@@ -307,6 +310,7 @@ const showPaymentSign = ref(false);
 const makePayment = ref(false);
 const setupAutoPay = ref(false);
 const showPaymentAmount = ref(false);
+const showMessage = ref(false);
 
 
 const handleMakePayment = () => {
@@ -357,7 +361,7 @@ watch(
 
     if (newValue) {
       if (
-        !["activated", "latePayment", "intentToCancel", "canceled"].includes(
+        !["activated", "latePayment", "intentToCancel", "canceled","completed", "flat_cancelled" ].includes(
           applicationData.value.status
         )
       ) {
@@ -367,11 +371,15 @@ watch(
         showFiles.value = true
       }
       if (
-        ["latePayment", "intentToCancel", "canceled"].includes(
+        ["latePayment", "intentToCancel", "canceled", "flat_cancelled"].includes(
           applicationData.value.status
         )
       ) {
         showWarning.value = true;
+      }
+      if (applicationData.value.status == "completed")
+     {
+        showMessage.value = true;
       }
       if (applicationData.value.status === "created") {
         showQuotes.value = true;
@@ -514,6 +522,15 @@ watch(
       <div v-if="showWarning" class="row px-3">
         <div
           class="alert alert-danger col-lg-12 text-center"
+          role="alert"
+          v-html="warningText[applicationData.status]"
+        ></div>
+      </div>
+
+      <!-- message -->
+      <div v-if="showMessage" class="row px-3">
+        <div
+          class="alert alert-success col-lg-12 text-center"
           role="alert"
           v-html="warningText[applicationData.status]"
         ></div>
@@ -704,14 +721,21 @@ watch(
                   >
                     <i class="bi bi-send-check-fill"></i> {{ sendEmailText }}
                   </button>
+                <button
+                  type="button"
+                  class="btn btn-light"
+                  @click="handleCopyToClipboard(
+                    applicationData.quotes[0].providerShortName === 'FIRSTLink' && ['activated', 'latePayment', 'intentToCancel'].includes(applicationData?.status) 
+                      ? 'https://pbs.first-quotes.com/customerlogin.aspx?portfolio=900'
+                      : applicationData.quotes[0].providerShortName === 'FIRSTLink' && ['quoteAccepted', 'pendingApproval'].includes(applicationData?.status) 
+                      ? 'https://www.firstecomplete.com/?entity=G04878'
+                      : applicationData?.paymentUrl || ''
+                  )"
+                >
+                  <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
+                </button>
 
-                  <button
-                    type="button"
-                    class="btn btn-light"
-                    @click="handleCopyToClipboard"
-                  >
-                    <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
-                  </button>
+
                 </div>
               </div>
             </div>

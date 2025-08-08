@@ -61,8 +61,10 @@ const statusText = computed(() => ({
   activated: "Active",
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
-  canceled: "Canceled",
-  voided: "Voided"
+  canceled: "Canceled for NonPayment",
+  voided: "Voided",
+  completed: "Completed",
+  flat_cancelled: "Flat Cancelled"
 }));
 
 const handleViewDetails = (applicationUid) => {
@@ -197,6 +199,8 @@ const handleUpdateLimit = (newLimit) => {
           'status-bg-intent': slotProps.data.status === 'intentToCancel',
           'status-bg-cancelled': slotProps.data.status === 'canceled',
           'status-bg-voided': slotProps.data.status === 'voided',
+          'status-bg-completed': slotProps.data.status === 'completed',
+          'status-bg-flat_cancelled': slotProps.data.status === 'flat_cancelled',
         }">{{ statusText[slotProps.data.status] }}</span>
             </template>
           </Column>
