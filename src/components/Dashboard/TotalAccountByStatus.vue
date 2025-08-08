@@ -12,7 +12,10 @@ const STATUS_TEXT = {
   activated: "Active",
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
+  canceled: "Canceled for NonPayment",
   voided: "Voided",
+  completed: "Completed",
+  flat_cancelled: "Flat Cancelled"
 };
 
 // Helper function to get class names based on status
@@ -24,8 +27,10 @@ const getStatusClass = (status) => {
     'status-bg-activated': status === 'activated',
     'status-bg-late': status === 'latePayment',
     'status-bg-intent': status === 'intentToCancel',
-    'status-bg-cancelled': status === 'cancelled',
+    'status-bg-cancelled': status === 'canceled',
     'status-bg-voided': status === 'voided',
+    'status-bg-completed': status === 'completed',
+    'status-bg-flat_cancelled': status === 'flat_cancelled',
   };
 };
 
@@ -41,7 +46,10 @@ const totalByStatus = computed(() => {
     { total: stats.activated || 0, status: "activated" },
     { total: stats.latePayment || 0, status: "latePayment" },
     { total: stats.intentToCancel || 0, status: "intentToCancel" },
+    { total: stats.canceled || 0, status: "canceled" },
     { total: stats.voided || 0, status: "voided" },
+    { total: stats.completed || 0, status: "completed" },
+    { total: stats.flat_cancelled || 0, status: "flat_cancelled" },
   ];
 });
 
@@ -85,6 +93,7 @@ watch(
 <style scoped>
 .card-body {
   height: 350px;
+  overflow-y: auto;
 }
 @media (max-width: 992px) {
   .card-body {
