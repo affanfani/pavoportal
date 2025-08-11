@@ -159,27 +159,21 @@ const onSubmit = async (formData) => {
                     <Field
                       :name="`policies[${idx}].lobUid`"
                       :id="`lob_${idx}`"
-                      class="form-select"
-                      as="select"
-                      @change="updateLobs($event)"
+                      v-slot="{ field }"
                     >
-                      <template
-                        v-for="(lobUid, key) in applicationLOBs"
-                        :key="key"
-                      >
+                      <select v-bind="field" :id="`lob_${idx}`" class="form-select">
                         <option
-                          :value="lobUid"
-                          v-if="!lobIsSelected(lobUid, idx).length"
+                          v-for="lob in lineOfBusiness"
+                          :key="lob.lobUid"
+                          :value="lob.lobUid"
                         >
-                          {{ findLOB(lineOfBusiness, lobUid) }}
+                          {{ lob.lobName }}
                         </option>
-                      </template>
+                      </select>
                     </Field>
+
                     <label :for="`lob_${idx}`">Coverage Type</label>
-                    <ErrorMessage
-                      class="text-danger"
-                      :name="`policies[${idx}].lobUid`"
-                    />
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].lobUid`" />
                   </div>
                 </div>
 
