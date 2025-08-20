@@ -121,7 +121,7 @@ const navigateToPayment = (url) => {
                         Make Payment
                     </button>
                     
-                    <button v-if="paymentData.payment_details.current_amount_due_type === 'monthly_payment' && !paymentData.autopay" 
+                    <button v-if="paymentData.payment_details.current_amount_due_type === 'monthly_payment' && !paymentData.autopay && paymentData.provider !== 'FIRSTLink'" 
                         @click="handleSetupAutoPay()" type="button" class="btn btn-info me-2">
                         Setup Autopay 
                     </button>
