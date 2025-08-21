@@ -294,6 +294,16 @@ const handleSignQuote = async (endorsementUid) => {
               <div class="card my-2 flex-fill">
                 <div class="card-body">
                   <h5 class="card-title subTitle">Endorsement Policies</h5>
+                  <div v-if="endorsement.quotes?.[0] && endorsement.quotes[0].status !== 'accepted' && endorsement.quotes[0].status !== 'activated'" class="mt-3 text-end">
+                    <router-link
+                      v-if="endorsement.uid && applicationData.uid"
+                      :to="{
+                        name: 'endorsementedit',
+                        params: { endorsement_Uid: endorsement.uid, application_Uid: applicationData.uid }
+                      }">
+                      <button class="btn-edit-endorsement">Edit Endorsement</button>
+                    </router-link>
+                  </div>
                   <div class="table-container">
                     <table class="table">
                       <thead>
@@ -520,6 +530,19 @@ const handleSignQuote = async (endorsementUid) => {
 
 .btn-create-endorsement {
   margin-right: 1rem !important;
+}
+
+.btn-edit-endorsement {
+  position: absolute;
+  top: 10px; 
+  right: 10px;
+  background-color: rgb(238, 227, 142);
+  color: rgb(0, 0, 0);
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  border-color: black;
+  cursor: pointer; 
 }
 
 .table-container {
