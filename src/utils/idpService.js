@@ -18,10 +18,20 @@ const idpApi = axios.create({
 // Request interceptor to add auth token
 idpApi.interceptors.request.use(
   (config) => {
-    // For IDP service, use the configured API key
-    // In production, this should come from environment or be validated against main API
-    const idpApiKey = import.meta.env.VITE_IDP_API_KEY || 'pavo-idp-secret-key-2024';
-    config.headers.Authorization = `Bearer ${idpApiKey}`;
+    const authStore = useAuthStore();
+    
+    // Use the main API session token for authentication
+    // The IDP service will validate it with the main API
+    const authToken = authStore.authToken;
+    
+    if (authToken) {
+      // Use the session token from main API
+      config.headers.Authorization = `Bearer ${authToken}`;
+    } else {
+      // Fall back to API key for service-to-service calls or when no user is authenticated
+      const idpApiKey = import.meta.env.VITE_IDP_API_KEY || 'pavo-idp-secret-key-2024';
+      config.headers.Authorization = `Bearer ${idpApiKey}`;
+    }
     
     return config;
   },
