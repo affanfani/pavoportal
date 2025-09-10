@@ -1,3 +1,4 @@
+// /stores/sessionStore.js
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/stores/authStore";
 import router from "@/router";
@@ -9,31 +10,35 @@ export const useSessionStore = defineStore("session", {
   }),
 
   actions: {
-    // Get an auth Session token
+    // Obtener token de sesión (y que el backend ponga las cookies SSO)
     async getSessionToken(magicLinkToken, tokenType) {
-      //Auth store const
       const authStore = useAuthStore();
 
-      // Post to API to get Session token
-      await axios
-        .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/auth/gettoken", {
-          token: magicLinkToken,
-          tokenType: tokenType,
-        })
-        .then(async (res) => {
-          if (res.status === 200) {
-            this.authToken = res.data.sessionToken;
-            // get Auth Variables
-            await authStore.checkSessionAuth();
-            router.push({ name: "home" });
-    
+      try {
+        const res = await axios.post(
+          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/auth/gettoken`,
+          { token: magicLinkToken, tokenType },
+          {
+            // 🔑 necesario para que el navegador acepte/setee las cookies de otro subdominio
+            withCredentials: true,
           }
-        })
-        .catch((e) => {
-          console.log(e);
-          authStore.signOutUser();
-        });
-      return;
+        );
+
+        if (res.status === 200) {
+          // backend devuelve session_token (snake_case)
+          const sessionToken = res.data.session_token || res.data.sessionToken || null;
+          this.authToken = sessionToken;
+
+          // si quieres que TODAS las requests lleven credenciales:
+          // axios.defaults.withCredentials = true;
+
+          await authStore.checkSessionAuth();
+          router.push({ name: "home" });
+        }
+      } catch (e) {
+        console.error(e);
+        authStore.signOutUser();
+      }
     },
   },
 

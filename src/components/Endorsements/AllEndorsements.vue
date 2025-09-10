@@ -320,7 +320,7 @@ const handleSignQuote = async (endorsementUid) => {
                           v-for="policy in endorsement.policies"
                         >
                           <td>{{ new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</td>
-                          <td>{{ findLOB( lineOfBusiness, policy.lobUid) }}</td>
+                          <td>{{ findLOB(lineOfBusiness, endorsement.lobUid ?? policy.lobUid) }}</td>
                           <td>{{ formatCurrency(policy.premium) }}</td>
                           <td>{{ formatCurrency(policy.fees.brokerFee.amount + policy.fees.policyFee.amount + policy.fees.taxStampFee.amount) }}</td>
                         </tr>
