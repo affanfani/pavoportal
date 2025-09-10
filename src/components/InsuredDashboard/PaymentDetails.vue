@@ -768,7 +768,7 @@ onBeforeMount(() => {
         
         <div class="mt-4" v-if="payMethod == 'CC'">
           <Form v-if="renderWidget && props.makePayment" @submit="openPaymentWidget">
-            <!--<div class="offset-lg-3 col-lg-6">
+            <div class="offset-lg-3 col-lg-6">
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
                 v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
@@ -791,7 +791,7 @@ onBeforeMount(() => {
               <button class="btn btn-primary" id="autopay_button">
                 Open Autopay Widget
               </button>
-            </div>-->
+            </div>
           </Form>
           <Form v-else @submit="onSubmit" :validation-schema="validationSchemaCard">
             <div class="row">
@@ -994,9 +994,9 @@ onBeforeMount(() => {
   </div>
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
-    <accord-tokenization v-if="props.setupAutoPay" embed-id="6798fecfe8f142ac18eca223" render-target="autopay_button"></accord-tokenization>
-    <acord-payment v-else embed-id="6798fecfe8f142ac18eca223" render-target="payment_button"></acord-payment>
-  </div>
+  <!---<accord-tokenization v-if="props.setupAutoPay" embed-id="68c1e1ccde1e442769335b28" render-target="autopay_button"></accord-tokenization>-->
+ <acord-payment embed-id="68c1e1ccde1e442769335b28" policy-id="paymentData.payment_details.quotes_info[0].quoteNumber" render-target="payment_button"></acord-payment>
+</div>
 </template>
 
 <style scoped>
