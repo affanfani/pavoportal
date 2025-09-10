@@ -245,10 +245,14 @@ const handleEmailFinanceAgreement = async () => {
   isSendingEmail.value = false; // Re-enable the button
 };
 
-const handleCopyToClipboard = (link) => {
-  navigator.clipboard.writeText(link).then(
+const handleCopyToClipboard = () => {
+  //const data = envURL + "/insured/dashboard/" + route.params.uid; // Replace this with the actual data you want to copy
+  
+  const data = applicationData.value.paymentUrl
+  navigator.clipboard.writeText(data).then(
     () => {
       copyLinktext.value = "Link Copied Successfully!";
+      // Change the value back after 3 seconds
       setTimeout(() => {
         copyLinktext.value = "Click to copy link";
       }, 3000);
@@ -724,13 +728,7 @@ watch(
                 <button
                   type="button"
                   class="btn btn-light"
-                  @click="handleCopyToClipboard(
-                    applicationData.quotes[0].providerShortName === 'FIRSTLink' && ['activated', 'latePayment', 'intentToCancel'].includes(applicationData?.status) 
-                      ? 'https://pbs.first-quotes.com/customerlogin.aspx?portfolio=900'
-                      : applicationData.quotes[0].providerShortName === 'FIRSTLink' && ['quoteAccepted', 'pendingApproval'].includes(applicationData?.status) 
-                      ? 'https://www.firstecomplete.com/?entity=G04878'
-                      : applicationData?.paymentUrl || ''
-                  )"
+                  @click="handleCopyToClipboard"
                 >
                   <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
                 </button>
