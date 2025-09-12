@@ -264,7 +264,6 @@ const setPaymentType = (type) => {
 // Method to open FIRST widget
 const openPaymentWidget = async () => {
   if (!(await validateSubmission())) return;
-  console.log(paymentData.value?.payment_details?.current_amount_due_type);
 
   let policyId;
   let options;
@@ -331,7 +330,6 @@ const openPaymentWidget = async () => {
 
   // Check if widget is ready
   if (window.acordEmbed) {
-    console.log("hello i am being called hehe");
     window.acordEmbed.open(options, handleWidgetCallback);
   } else {
     console.error("Widget not loaded yet.");
@@ -390,7 +388,7 @@ const openAutopayWidget = async () => {
 
 // Callback function to handle widget result
 const handleWidgetCallback = async (result) => {
-  console.log ("Widget handle function called")
+
   if (result.status === "SUCCESS") {
     console.log("Payment Successful!", result);
     const paymentData = {
