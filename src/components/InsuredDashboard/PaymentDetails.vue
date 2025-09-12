@@ -263,63 +263,48 @@ const setPaymentType = (type) => {
 
 // Method to open FIRST widget
 const openPaymentWidget = async () => {
+  if (!(await validateSubmission())) return;
 
-  if (!(await validateSubmission())) {
-    return    
-  }
-  
-  console.log("Opening Payment Widget...");
-  console.log("Payment Data:", paymentData.value);
-  
-  let policyId = "";
-  for (const quote of paymentData.value.payment_details.quotes_info) {
-    //if (paymentOption.value === 'downAmount') {
-    //  if (quote.downPaymentOpen > 0) {
-        policyId = quote.quoteNumber;
-        break;
-    //  }
-    //}
-  }
-  
-  //const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
-  
-  let amount = 0;
-  let pif = 0;
-  let dp = "";
-  let pmt = "";
+  const quotesInfo = paymentData.value?.payment_details?.quotes;
+  const policyId =
+    Array.isArray(quotesInfo) && quotesInfo.length > 0
+      ? quotesInfo[0].quote_number
+      : null;
 
-  if (paymentOption.value === 'monthlyDownAmount') {
-    amount = (customAmountEntered.value || paymentData.value?.monthlyDownAmount?.amount || 0).toFixed(2);
-    dp = (paymentData.value?.downAmount?.amount || 0).toFixed(2);
-    pmt = (paymentData.value?.monthlyAmount?.amount || 0).toFixed(2);
-  } else if (paymentOption.value === 'downAmount') {
-    amount = (customAmountEntered.value || paymentData.value?.downAmount?.amount || 0).toFixed(2);
-    dp = (paymentData.value?.downAmount?.amount || 0).toFixed(2);
+  if (!policyId) {
+    console.error("No quote number available for policyId");
+    toastStore.showToastNotification(
+      "Payment Error",
+      "We could not find a valid quote number for this payment."
+    );
+    return;
   }
-  
+
+  const amount = (customAmountEntered.value || paymentData.value?.payment_details?.current_amount_due?.amount || 0
+).toFixed(2);
+console.log(paymentData.value)
   const options = {
-    amount: `${amount}`,
-    policyId: `${policyId}`,
+    amount: amount,
+    policyId: policyId,
     clientInformation: {
-      email: "",
+      email: paymentData.value.insured?.contact?.email || ""
     },
     custom: {
-      programcode: "G03306", // Add program code from FIRST
-      pif: `${pif}`,
-      dp: `${dp}`,
-      pmt: `${pmt}`
-    },
+      programcode: "G03306", // replace with real program code
+      pif: "0.00",
+      dp: paymentData.value?.payment_details?.current_amount_due?.amount?.toFixed(2) || "0.00",
+      pmt: paymentData.value?.monthlyAmount?.amount?.toFixed(2) || "0.00",
+    }
   };
-
-  console.log(JSON.stringify(options));
 
   console.log("Opening Payment Widget with options:", options);
 
   // Check if widget is ready
   if (window.acordEmbed) {
+    console.log ("hello i am beinng called hehe")
     window.acordEmbed.open(options, handleWidgetCallback);
   } else {
-    console.error("AcordPay widget is not initialized.");
+    console.error("Widget not loaded yet.");
     toastStore.showToastNotification(
       "Widget Error",
       "Payment widget is not available. Please try again later."
@@ -332,7 +317,7 @@ const openAutopayWidget = async () => {
   console.log("Payment Data:", paymentData.value);
 
   let policyId = "";
-  for (const quote of paymentData.value.payment_details.quotes_info) {
+  for (const quote of paymentData.value.payment_details.quotes) {
     //if (paymentOption.value === 'downAmount') {
     //  if (quote.downPaymentOpen > 0) {
         policyId = quote.accountNumber;
@@ -341,7 +326,7 @@ const openAutopayWidget = async () => {
     //}
   }
 
-  //const policyId = paymentData.value.payment_details.quotes_info.quoteNumber;
+  //const policyId = paymentData.value.payment_details.quotes.quoteNumber;
   const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
 
   const options = {
@@ -375,6 +360,7 @@ const openAutopayWidget = async () => {
 
 // Callback function to handle widget result
 const handleWidgetCallback = async (result) => {
+  console.log ("Widget handle function called")
   if (result.status === "SUCCESS") {
     console.log("Payment Successful!", result);
     const paymentData = {
@@ -768,16 +754,16 @@ onBeforeMount(() => {
         
         <div class="mt-4" v-if="payMethod == 'CC'">
           <Form v-if="renderWidget && props.makePayment" @submit="openPaymentWidget">
-            <!--<div class="offset-lg-3 col-lg-6">
+            <div class="offset-lg-3 col-lg-6">
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
                 v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
                 v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
-              
+
               <div v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" class="text-center mb-2">
                 <strong>By signing</strong> you are <strong>agreeing</strong> to the <strong>terms and conditions</strong>, <br>of the premium finance agreement.
               </div>
-              
+
               <button v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" class="btn btn-primary" id="payment_button">
                 Sign and Open Payment Widget
               </button>
@@ -791,7 +777,7 @@ onBeforeMount(() => {
               <button class="btn btn-primary" id="autopay_button">
                 Open Autopay Widget
               </button>
-            </div>-->
+            </div>
           </Form>
           <Form v-else @submit="onSubmit" :validation-schema="validationSchemaCard">
             <div class="row">
@@ -994,8 +980,8 @@ onBeforeMount(() => {
   </div>
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
-    <accord-tokenization v-if="props.setupAutoPay" embed-id="6798fecfe8f142ac18eca223" render-target="autopay_button"></accord-tokenization>
-    <acord-payment v-else embed-id="6798fecfe8f142ac18eca223" render-target="payment_button"></acord-payment>
+  <!---<accord-tokenization v-if="props.setupAutoPay" embed-id="68c1e1ccde1e442769335b28" render-target="autopay_button"></accord-tokenization>-->
+    <acord-payment embed-id="68c1e1ccde1e442769335b28" render-target="payment_button"></acord-payment>
   </div>
 </template>
 
