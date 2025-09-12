@@ -264,44 +264,74 @@ const setPaymentType = (type) => {
 // Method to open FIRST widget
 const openPaymentWidget = async () => {
   if (!(await validateSubmission())) return;
+  console.log(paymentData.value?.payment_details?.current_amount_due_type);
 
-  const quotesInfo = paymentData.value?.payment_details?.quotes;
-  const policyId =
-    Array.isArray(quotesInfo) && quotesInfo.length > 0
-      ? quotesInfo[0].quote_number
+  let policyId;
+  let options;
+
+  const amount = (
+    customAmountEntered.value ||
+    paymentData.value?.payment_details?.current_amount_due?.amount ||
+    0
+  ).toFixed(2);
+
+  if (paymentData.value?.payment_details?.current_amount_due_type === "down_payment") {
+    const quotesInfo = paymentData.value?.payment_details?.quotes;
+    policyId =
+      Array.isArray(quotesInfo) && quotesInfo.length > 0
+        ? quotesInfo[0].quote_number
+        : null;
+
+    if (!policyId) {
+      console.error("No quote number available for policyId");
+      toastStore.showToastNotification(
+        "Payment Error",
+        "We could not find a valid quote number for this payment."
+      );
+      return;
+    }
+
+    options = {
+      amount: amount,
+      policyId: policyId,
+      clientInformation: {
+        email: paymentData.value.insured?.contact?.email || ""
+      },
+      custom: {
+        programcode: "G03306", // replace with real program code
+        pif: "0.00",
+        dp: paymentData.value?.payment_details?.current_amount_due?.amount?.toFixed(2) || "0.00",
+        pmt: paymentData.value?.monthlyAmount?.amount?.toFixed(2) || "0.00"
+      }
+    };
+  } else {
+    policyId = paymentData.value?.payment_details?.account_number
+      ? `900-${paymentData.value.payment_details.account_number}`
       : null;
 
-  if (!policyId) {
-    console.error("No quote number available for policyId");
-    toastStore.showToastNotification(
-      "Payment Error",
-      "We could not find a valid quote number for this payment."
-    );
-    return;
-  }
-
-  const amount = (customAmountEntered.value || paymentData.value?.payment_details?.current_amount_due?.amount || 0
-).toFixed(2);
-console.log(paymentData.value)
-  const options = {
-    amount: amount,
-    policyId: policyId,
-    clientInformation: {
-      email: paymentData.value.insured?.contact?.email || ""
-    },
-    custom: {
-      programcode: "G03306", // replace with real program code
-      pif: "0.00",
-      dp: paymentData.value?.payment_details?.current_amount_due?.amount?.toFixed(2) || "0.00",
-      pmt: paymentData.value?.monthlyAmount?.amount?.toFixed(2) || "0.00",
+    if (!policyId) {
+      console.error("No account number available for policyId");
+      toastStore.showToastNotification(
+        "Payment Error",
+        "We could not find a valid account number for this payment."
+      );
+      return;
     }
-  };
+
+    options = {
+      amount: amount,
+      policyId: policyId,
+      clientInformation: {
+        email: paymentData.value.insured?.contact?.email || ""
+      }
+    };
+  }
 
   console.log("Opening Payment Widget with options:", options);
 
   // Check if widget is ready
   if (window.acordEmbed) {
-    console.log ("hello i am beinng called hehe")
+    console.log("hello i am being called hehe");
     window.acordEmbed.open(options, handleWidgetCallback);
   } else {
     console.error("Widget not loaded yet.");
@@ -981,7 +1011,8 @@ onBeforeMount(() => {
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
   <!---<accord-tokenization v-if="props.setupAutoPay" embed-id="68c1e1ccde1e442769335b28" render-target="autopay_button"></accord-tokenization>-->
-    <acord-payment embed-id="68c1e1ccde1e442769335b28" render-target="payment_button"></acord-payment>
+    <acord-payment v-if="paymentData.payment_details.current_amount_due_type === 'down_payment'" embed-id="68c1e1f5de1e442769335b32" render-target="payment_button"></acord-payment>
+    <acord-payment v-else embed-id="68c1e798de1e442769335bc9" render-target="payment_button"></acord-payment>
   </div>
 </template>
 
