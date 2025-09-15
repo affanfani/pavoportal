@@ -406,6 +406,8 @@ const handleWidgetCallback = async (result) => {
       paymentData["firstCc"] = true
       paymentData["transactionId"] = result.transactionId;
     }
+    paymentData["paid_amount"] = paymentData.value?.payment_details?.current_amount_due?.amount
+
     await submitPaymentData(paymentData);
 
   } else if (result.status === "ERROR") {
