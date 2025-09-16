@@ -274,13 +274,14 @@ const openPaymentWidget = async () => {
     0
   ).toFixed(2);
 
-  if (paymentData.value?.payment_details?.current_amount_due_type === "down_payment") {
+  if (paymentData.value?.payment_details?.current_amount_due_type === "down_payment" || paymentData.value?.payment_details?.current_amount_due_type === "down_payment_plus") {
     const quotesInfo = paymentData.value?.payment_details?.quotes;
-    policyId =
-      Array.isArray(quotesInfo) && quotesInfo.length > 0
-        ? quotesInfo[0].quote_number
-        : null;
-
+    for (const quote of quotesInfo) {
+      if (quote.quote_uid == paymentData.value?.payment_details?.quote_uid) {
+        policyId = quote.quote_number;
+        break;
+      }
+    }
     if (!policyId) {
       console.error("No quote number available for policyId");
       toastStore.showToastNotification(
@@ -391,24 +392,32 @@ const handleWidgetCallback = async (result) => {
 
   if (result.status === "SUCCESS") {
     console.log("Payment Successful!", result);
-    const paymentData = {
+    const paymentPayload = {
       applicationUid: route.params.uid,
       paymentType: paymentType.value,
       paymentMethod: payMethod.value,
       autopay: props.setupAutoPay
     };
     if (customAmountEntered.value !== null) {
-      paymentData.customAmount = customAmountEntered.value;
+      paymentPayload.customAmount = customAmountEntered.value;
     }
     if (props.setupAutoPay) {
-      paymentData["firstCcRecurring"] = true
+      paymentPayload["firstCcRecurring"] = true
     } else {
-      paymentData["firstCc"] = true
-      paymentData["transactionId"] = result.transactionId;
+      paymentPayload["firstCc"] = true
+      paymentPayload["transactionId"] = result.transactionId;
     }
-    paymentData["paid_amount"] = paymentData.value?.payment_details?.current_amount_due?.amount
+    paymentPayload["paid_amount"] = paymentData.value?.payment_details?.current_amount_due?.amount
+    
+    const quotesInfo = paymentData.value?.payment_details?.quotes;
+    for (const quote of quotesInfo) {
+      if (quote.quote_uid == paymentData.value?.payment_details?.quote_uid) {
+        paymentPayload["quote_uid"] = quote.quote_uid;
+        break;
+      }
+    }
 
-    await submitPaymentData(paymentData);
+    await submitPaymentData(paymentPayload);
 
   } else if (result.status === "ERROR") {
     console.error("Payment failed:", result.message);
