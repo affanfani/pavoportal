@@ -26,6 +26,9 @@ resource "aws_cloudfront_distribution" "s3_distribution" {
   default_root_object = "index.html"
   aliases             = [var.portal_web_bucket_name]
 
+  # Attach WAF to CloudFront for bot protection
+  web_acl_id = aws_wafv2_web_acl.cloudfront.arn
+
 
   default_cache_behavior {
     allowed_methods  = ["GET", "HEAD"]
