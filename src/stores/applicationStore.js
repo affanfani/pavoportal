@@ -537,6 +537,46 @@ export const useApplicationStore = defineStore("application", {
       return;
     },
 
+     // update endorsement
+    async updateEndorsement(formData, appUid, endorsementUid) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      this.endorsementSchema.agencyUid = authStore.getAuthUser.agencyUid;
+      this.endorsementSchema.uid = appUid;
+      this.endorsementSchema.policies = formData;
+
+      // Start the loader
+      this.isLoadingApplication = true;
+
+      // Call endpoint applications and update endorsement
+      await axios
+        .put(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/applications/" + appUid + "/endorsement/" + endorsementUid,
+          this.endorsementSchema,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+          },
+        }
+      )
+        .then((res) => {
+          if (res.status === 200) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Endorsement Updated",
+              "Your endorsement(s) has been Edited successfully!"
+            );
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      // Stop the loader
+      this.isLoadingApplication = false;
+      return;
+    },
+
     async getFiles(appUid) {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;

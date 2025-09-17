@@ -1,5 +1,6 @@
 <script setup>
 import ApplicationPaymentsHistory from "@/components/Applications/ApplicationPaymentsHistory.vue";
+import ApplicationPaymentsHistory from "@/components/Applications/ApplicationPaymentsHistory.vue";
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
 import ApplicationNotes from "@/components/Applications/ApplicationNotes.vue";
@@ -25,8 +26,10 @@ import { downloadSheet } from "@/utils/sheetMap";
 import { getUserIP } from '@/utils/ipUtil';
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
+import GenericLoader from "../Loaders/GenericLoader.vue";
 import GenericLoader from "../Loaders/GenericLoader.vue";
 
 import stetson from "@/assets/img/stetson.png";
@@ -100,6 +103,7 @@ const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
 );
 
+
 const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
@@ -119,7 +123,9 @@ const statusText = computed(() => ({
   activated: "Active",
   latePayment: "Late Payment",
   intentToCancel: "Intent to Cancel",
-  canceled: "Canceled",
+  canceled: "Canceled for NonPayment",
+  completed: "Completed",
+  flat_cancelled: "Flat Cancelled"
 }));
 
 const excludedStatuses = ["quoteAccepted", "created"];
@@ -132,9 +138,15 @@ const warningText = computed(() => ({
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Pending Cancellation! Take action now to avoid cancellation.</span> <br>Contact hello@pavoinsure.com for assistance or connect with the policyholder to resolve the outstanding balance.",
   canceled:
     "<span style='font-weight: 600;'>URGENT NOTICE: Account Cancelled due to Non-Payment!</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
+  completed:
+    "<span style='font-weight: 600;'>You are all set. This account has been paid in Full</span> <br>There are no more payment due on this account.",
+  flat_cancelled:
+    "<span style='font-weight: 600;'>This account has been cancelled</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
 }));
 
 onMounted(async () => {
+  loadedTabs.value.add(tabPaneActiveKey.value);
+  window.addEventListener('resize', checkMobile);
   loadedTabs.value.add(tabPaneActiveKey.value);
   window.addEventListener('resize', checkMobile);
   lobStore.fetchLobs();
@@ -196,6 +208,11 @@ onMounted(async () => {
   console.log("Payment History:", paymentHistory.value);
   const ip = await getUserIP();
   console.log("User IP:", ip);
+
+  await nextTick();
+  if (!isMobile.value) {
+    await handleTabClick(1);
+  }
 
   await nextTick();
   if (!isMobile.value) {
@@ -308,6 +325,7 @@ const showPaymentSign = ref(false);
 const makePayment = ref(false);
 const setupAutoPay = ref(false);
 const showPaymentAmount = ref(false);
+const showMessage = ref(false);
 
 
 const handleMakePayment = () => {
@@ -358,7 +376,7 @@ watch(
 
     if (newValue) {
       if (
-        !["activated", "latePayment", "intentToCancel", "canceled"].includes(
+        !["activated", "latePayment", "intentToCancel", "canceled","completed", "flat_cancelled" ].includes(
           applicationData.value.status
         )
       ) {
@@ -368,11 +386,15 @@ watch(
         showFiles.value = true
       }
       if (
-        ["latePayment", "intentToCancel", "canceled"].includes(
+        ["latePayment", "intentToCancel", "canceled", "flat_cancelled"].includes(
           applicationData.value.status
         )
       ) {
         showWarning.value = true;
+      }
+      if (applicationData.value.status == "completed")
+     {
+        showMessage.value = true;
       }
       if (applicationData.value.status === "created") {
         showQuotes.value = true;
@@ -480,6 +502,61 @@ watch(
     }, 200); 
   });
 
+  
+  const visibleTabs =  computed(() => {
+    const status = applicationData.value.status;
+
+    return tabs. filter(tab => {
+      if (tab.id === 2) {
+        return !['created', 'quoteAccepted', 'pendingApproval'].includes(status);
+      }
+
+      if (tab.id === 3) {
+        return !['created', 'quoteAccepted'].includes(status);
+      }
+
+      if (tab.id === 5) {
+        return status !== 'created';
+      }
+      return true;
+    })
+  });
+
+  const showTab2 = computed(() =>
+    !['created', 'quoteAccepted', 'pendingApproval'].includes(applicationData.value.status)
+  );
+
+  const showTab3 = computed(() =>
+    !['created', 'quoteAccepted'].includes(applicationData.value.status)
+  );
+
+  const showTab5 = computed(() =>
+    applicationData.value.status !== 'created'
+  );
+
+  watchEffect(() => {
+    if (applicationData.value && visibleTabs.value.length) {
+      if (!visibleTabs.value.some(t => t.id === tabPaneActiveKey.value)) {
+        tabPaneActiveKey.value = newTabs[0]?.id || 1;
+      }
+    }      
+  });
+
+  watch([tabPaneActiveKey, loadingTab], async () => {
+    await nextTick();
+    
+    setTimeout(() => {
+      if (tabContentRef.value) {
+        const tabBottom = tabContentRef.value.getBoundingClientRect().bottom;
+        const viewportBottom = window.innerHeight;
+        
+        if (tabBottom > viewportBottom) {
+          tabContentRef.value.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+      }
+    }, 200); 
+  });
+
 </script>
 
 <template>
@@ -515,6 +592,15 @@ watch(
       <div v-if="showWarning" class="row px-3">
         <div
           class="alert alert-danger col-lg-12 text-center"
+          role="alert"
+          v-html="warningText[applicationData.status]"
+        ></div>
+      </div>
+
+      <!-- message -->
+      <div v-if="showMessage" class="row px-3">
+        <div
+          class="alert alert-success col-lg-12 text-center"
           role="alert"
           v-html="warningText[applicationData.status]"
         ></div>
@@ -672,7 +758,7 @@ watch(
             "
             v-if="
               applicationData &&
-              ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel'].includes(
+              ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel', 'canceled'].includes(
                 applicationData.status
               ) &&
             applicationData.paymentUrl
@@ -705,14 +791,16 @@ watch(
                   >
                     <i class="bi bi-send-check-fill"></i> {{ sendEmailText }}
                   </button>
+                <button
+                  type="button"
+                  class="btn btn-light"
+                  @click="handleCopyToClipboard"
 
-                  <button
-                    type="button"
-                    class="btn btn-light"
-                    @click="handleCopyToClipboard"
                   >
                     <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
-                  </button>
+                </button>
+
+
                 </div>
               </div>
             </div>
@@ -742,6 +830,105 @@ watch(
     @update-finance="handleUpdateFinanceDetails"
   />
 
+  <div class="card-tabs mt-5 cardPavo boxShadow" v-if="applicationData">
+    <div v-if="!isMobile">
+      <!-- Nav Tabs -->
+      <CNav variant="tabs" role="tablist">
+        <CNavItem v-for="tab in visibleTabs" :key="tab.id">
+          <CNavLink
+            role="button"
+            tabindex="0"
+            @click="handleTabClick(tab.id)"
+            :active="tabPaneActiveKey === tab.id"            
+            :class="tabPaneActiveKey === tab.id ? 'tab-active' : 'tab-inactive'"
+          >
+            {{ tab.name }}
+          </CNavLink>
+        </CNavItem>
+      </CNav>
+      
+      <!-- Tab Contents -->
+      <CTabContent class="mt-3">
+        <div ref="tabContentRef" class="min-h-[500px] max-h-[none] overflow-visible">
+          <CTabPane :visible="tabPaneActiveKey === 1">
+            <div v-if="loadingTab === 1">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <ApplicationPolicies v-else-if="loadedTabs.has(1)" :appUid="applicationData.uid" />
+          </CTabPane>
+
+          <CTabPane v-show="showTab2" :visible="tabPaneActiveKey === 2">
+            <div v-if="loadingTab === 2">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <AllEndorsements v-else-if="loadedTabs.has(2)" />
+          </CTabPane>
+
+          <CTabPane v-show="showTab3" :visible="tabPaneActiveKey === 3">
+            <div v-if="loadingTab === 3">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <ApplicationPaymentsHistory v-else-if="loadedTabs.has(3)" :appUid="applicationData.uid" />          
+          </CTabPane>
+
+          <CTabPane :visible="tabPaneActiveKey === 4">
+            <div v-if="loadingTab === 4">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <ApplicationDisbursements v-else-if="loadedTabs.has(4)" :appUid="applicationData.uid" />
+          </CTabPane>
+
+          <CTabPane v-show="showTab5" :visible="tabPaneActiveKey === 5">
+            <div v-if="loadingTab === 5">
+              <GenericLoader loading-text="Getting Data..." />    
+            </div>          
+            <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid" />
+          </CTabPane>
+
+          <CTabPane :visible="tabPaneActiveKey === 6">
+            <div v-if="loadingTab === 6">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>          
+            <ApplicationNotes v-else-if="loadedTabs.has(6)" :appUid="applicationData.uid" />
+          </CTabPane>
+        </div>  
+      </CTabContent>
+    </div> 
+    
+    <!-- Accordion on mobile -->
+    <div v-else class="accordion mt-3" id="accordionMobileTabs">
+      <div class="accordion-item" v-for="tab in visibleTabs" :key="tab.id">
+        <h2 class="accordion-header">
+          <button
+            class="accordion-button collapsed"
+            type="button"
+            data-bs-toggle="collapse"
+            :data-bs-target="'#collapse' + tab.id"
+            :aria-expanded="false"
+            :aria-controls="'collapse' + tab.id"
+            @click="handleTabClick(tab.id)"
+          >
+            {{ tab.name }}
+          </button>
+        </h2>
+        <div
+          :id="'collapse' + tab.id"
+          class="accordion-collapse collapse"
+          :data-bs-parent="'#accordionMobileTabs'"
+        >
+          <div 
+            class="accordion-body"
+            :style="loadingTab === tab.id ? 'min-height: 120px; padding-top: 1rem; padding-bottom: 1rem;' : ''"
+          >
+            <div v-if="loadingTab === tab.id">
+              <GenericLoader loading-text="Getting Data..." />
+            </div>            
+            <component v-else-if="loadedTabs.has(tab.id)" :is="tab.component" :appUid="applicationData?.uid" />
+          </div>
+        </div>
+      </div>
+    </div>      
+  </div>
   <div class="card-tabs mt-5 cardPavo boxShadow" v-if="applicationData">
     <div v-if="!isMobile">
       <!-- Nav Tabs -->
@@ -928,5 +1115,91 @@ table thead th {
   overflow-y: auto;
   padding-right: 1rem;
 }
+.tab-active {
+  background-color: #006269 !important;
+  color: white !important;
+  font-weight: 500;
+  font-family: var(--secondary-font);
+  font-size: 1.25rem;
+  border-color: #006269 !important;
+}
+
+.tab-inactive {
+  background-color: white !important;
+  color: #006269 !important;
+  font-weight: 500;
+  font-family: var(--secondary-font);
+  font-size: 1.25rem;
+  border-color: #dee2e6 !important;
+}
+
+.card-tabs {
+    --cui-card-spacer-y: 1rem;
+    --cui-card-spacer-x: 1rem;
+    --cui-card-title-spacer-y: 0.5rem;
+    --cui-card-title-color: ;
+    --cui-card-subtitle-color: ;  
+    --cui-card-border-radius: var(--cui-border-radius);
+    --cui-card-box-shadow: ;    
+    --cui-card-cap-padding-y: 0.5rem;
+    --cui-card-cap-padding-x: 1rem;    
+    --cui-card-cap-color: ;
+    --cui-card-height: ;
+    --cui-card-color: ;
+    --cui-card-bg: var(--cui-body-bg);
+    --cui-card-img-overlay-padding: 1rem;
+    --cui-card-group-margin: 0.75rem;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: var(--cui-card-height);
+    color: var(--cui-body-color);
+    word-wrap: break-word;
+    background-color: var(--cui-card-bg);
+    background-clip: border-box;
+    border: var(--cui-card-border-width) solid var(--cui-card-border-color);
+    border-radius: var(--cui-card-border-radius);
+    margin-bottom: 3rem;
+}
+
+.tabs-scroll-container {
+  min-height: 400px; 
+  max-height: 700px; 
+  overflow-y: auto;
+  padding-right: 1rem;
+}
+
+@media (max-width: 576px) {
+  .card-tabs {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .accordion-body {
+    padding-left: 0.8rem !important;
+    padding-right: 0.8rem !important;
+  }
+
+  .card {
+    border-radius: 0 !important; 
+  }
+
+  .next-steps {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: .02rem !important;
+    padding-right: .02rem !important;
+  }
+
+  .row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
 
 </style>

@@ -29,6 +29,7 @@ import ApplicationEditView from "@/views/Portal/Applications/Edit.vue";
 
 // Endorsements views
 import EndorsementCreateView from "@/views/Portal/Endorsements/Create.vue";
+import EndorsementEditView from "@/views/Portal/Endorsements/Edit.vue";
 import AllLedgers from "@/views/Portal/Ledgers/index.vue";
 
 // Users views
@@ -118,7 +119,11 @@ const router = createRouter({
       name: "endorsementcreate",
       component: EndorsementCreateView,
     },
-
+    {
+      path: "/portal/applications/endorsement/edit/:endorsement_Uid/:application_Uid",
+      name: "endorsementedit",
+      component: EndorsementEditView,
+    },
     // Payments
     {
       path: "/portal/payments/create",
