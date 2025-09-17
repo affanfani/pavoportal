@@ -277,7 +277,7 @@ const handleSignQuote = async (endorsementUid) => {
             <button class="btn btn-info me-4">Create Endorsement</button>
           </router-link>
         </div>
-        <div class="clearfix"></div>
+        
         <div>      
           <!-- show No endorsements -->
           <div v-if="applicationEndorsements.length == 0">
@@ -315,18 +315,17 @@ const handleSignQuote = async (endorsementUid) => {
                           </tr>
                         </thead>
 
-                  <tbody>
-                    <tr
-                      v-for="policy in endorsement.policies"
-                    >
-                      <td>{{ new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</td>
-                      <td>{{ findLOB( lineOfBusiness, policy.lobUid) }}</td>
-                      <td>{{ formatCurrency(policy.premium) }}</td>
-                      <td>{{ formatCurrency(policy.fees.brokerFee.amount + policy.fees.policyFee.amount + policy.fees.taxStampFee.amount) }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>  
+                <tbody>
+                  <tr
+                    v-for="policy in endorsement.policies"
+                  >
+                    <td>{{ new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</td>
+                    <td>{{ findLOB( lineOfBusiness, policy.lobUid) }}</td>
+                    <td>{{ formatCurrency(policy.premium) }}</td>
+                    <td>{{ formatCurrency(policy.fees.brokerFee.amount + policy.fees.policyFee.amount + policy.fees.taxStampFee.amount) }}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -518,23 +517,9 @@ const handleSignQuote = async (endorsementUid) => {
   </div>    
 </template>
 
-<style scoped>
+<style>
 .btn-create-endorsement {
   margin-right: 1rem !important;
-}
-
-.table-container {
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.file-name-truncate {
-  max-width: 100%; 
-  display: inline-block;  
-  white-space: nowrap;    
-  overflow: hidden;        
-  text-overflow: ellipsis; 
 }
 
 .btn-create-endorsement {

@@ -1,6 +1,5 @@
 <script setup>
 import ApplicationPaymentsHistory from "@/components/Applications/ApplicationPaymentsHistory.vue";
-import ApplicationPaymentsHistory from "@/components/Applications/ApplicationPaymentsHistory.vue";
 import ApplicationQuotes from "@/components/Applications/ApplicationQuotes.vue";
 import ApplicationFiles from "@/components/Applications/ApplicationFiles.vue";
 import ApplicationNotes from "@/components/Applications/ApplicationNotes.vue";
@@ -30,7 +29,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect
 import router from "@/router";
 import { useRoute } from "vue-router";
 import GenericLoader from "../Loaders/GenericLoader.vue";
-import GenericLoader from "../Loaders/GenericLoader.vue";
 
 import stetson from "@/assets/img/stetson.png";
 import agile from "@/assets/img/agile.png";
@@ -39,7 +37,6 @@ import input1 from "@/assets/img/input1.png";
 import siuprem from "@/assets/img/siuprem.png";
 import firstlink from "@/assets/img/firstlink.png";
 import signed_pfa from "@/assets/img/signed_pfa.png";
-import { resolve } from "chart.js/helpers";
 
 
 // Loading Stores
@@ -65,7 +62,9 @@ const copyLinktext = ref("Click to Copy Link");
 
 // Send Email to Insured text
 const sendEmailText = ref("Send Email to Insured");
+
 const isSendingEmail = ref(false);
+
 const paymentData = ref(null);
 const paidBy = ref(null); 
 const paymentHistory = ref(null);
@@ -208,11 +207,6 @@ onMounted(async () => {
   console.log("Payment History:", paymentHistory.value);
   const ip = await getUserIP();
   console.log("User IP:", ip);
-
-  await nextTick();
-  if (!isMobile.value) {
-    await handleTabClick(1);
-  }
 
   await nextTick();
   if (!isMobile.value) {
@@ -501,62 +495,6 @@ watch(
       }
     }, 200); 
   });
-
-  
-  const visibleTabs =  computed(() => {
-    const status = applicationData.value.status;
-
-    return tabs. filter(tab => {
-      if (tab.id === 2) {
-        return !['created', 'quoteAccepted', 'pendingApproval'].includes(status);
-      }
-
-      if (tab.id === 3) {
-        return !['created', 'quoteAccepted'].includes(status);
-      }
-
-      if (tab.id === 5) {
-        return status !== 'created';
-      }
-      return true;
-    })
-  });
-
-  const showTab2 = computed(() =>
-    !['created', 'quoteAccepted', 'pendingApproval'].includes(applicationData.value.status)
-  );
-
-  const showTab3 = computed(() =>
-    !['created', 'quoteAccepted'].includes(applicationData.value.status)
-  );
-
-  const showTab5 = computed(() =>
-    applicationData.value.status !== 'created'
-  );
-
-  watchEffect(() => {
-    if (applicationData.value && visibleTabs.value.length) {
-      if (!visibleTabs.value.some(t => t.id === tabPaneActiveKey.value)) {
-        tabPaneActiveKey.value = newTabs[0]?.id || 1;
-      }
-    }      
-  });
-
-  watch([tabPaneActiveKey, loadingTab], async () => {
-    await nextTick();
-    
-    setTimeout(() => {
-      if (tabContentRef.value) {
-        const tabBottom = tabContentRef.value.getBoundingClientRect().bottom;
-        const viewportBottom = window.innerHeight;
-        
-        if (tabBottom > viewportBottom) {
-          tabContentRef.value.scrollIntoView({ behavior: 'smooth', block: 'end' });
-        }
-      }
-    }, 200); 
-  });
-
 </script>
 
 <template>
@@ -1065,7 +1003,7 @@ table thead th {
   background-color: #006269 !important;
   color: white !important;
   font-weight: 500;
-  font-family: var(--secondary-font);
+  font-family: var(--secondary-font); /*"Urbanist", sans-serif;*/
   font-size: 1.25rem;
   border-color: #006269 !important;
 }

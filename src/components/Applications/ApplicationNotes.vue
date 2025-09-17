@@ -61,7 +61,7 @@ const formatDate = (dateString) => {
 
 
 <template>
-  <div>   
+  <div class="card cardPavo boxShadow">    
     <div class="card-body">
       <div class="row">
         <!-- Add Note Section -->
