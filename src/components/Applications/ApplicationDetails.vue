@@ -25,7 +25,6 @@ import { downloadSheet } from "@/utils/sheetMap";
 import { getUserIP } from '@/utils/ipUtil';
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from "vue";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
 import GenericLoader from "../Loaders/GenericLoader.vue";
@@ -866,106 +865,7 @@ watch(
         </div>
       </div>
     </div>      
-  </div>
-  <div class="card-tabs mt-5 cardPavo boxShadow" v-if="applicationData">
-    <div v-if="!isMobile">
-      <!-- Nav Tabs -->
-      <CNav variant="tabs" role="tablist">
-        <CNavItem v-for="tab in visibleTabs" :key="tab.id">
-          <CNavLink
-            role="button"
-            tabindex="0"
-            @click="handleTabClick(tab.id)"
-            :active="tabPaneActiveKey === tab.id"            
-            :class="tabPaneActiveKey === tab.id ? 'tab-active' : 'tab-inactive'"
-          >
-            {{ tab.name }}
-          </CNavLink>
-        </CNavItem>
-      </CNav>
-      
-      <!-- Tab Contents -->
-      <CTabContent class="mt-3">
-        <div ref="tabContentRef" class="min-h-[500px] max-h-[none] overflow-visible">
-          <CTabPane :visible="tabPaneActiveKey === 1">
-            <div v-if="loadingTab === 1">
-              <GenericLoader loading-text="Getting Data..." />
-            </div>          
-            <ApplicationPolicies v-else-if="loadedTabs.has(1)" :appUid="applicationData.uid" />
-          </CTabPane>
-
-          <CTabPane v-show="showTab2" :visible="tabPaneActiveKey === 2">
-            <div v-if="loadingTab === 2">
-              <GenericLoader loading-text="Getting Data..." />
-            </div>          
-            <AllEndorsements v-else-if="loadedTabs.has(2)" />
-          </CTabPane>
-
-          <CTabPane v-show="showTab3" :visible="tabPaneActiveKey === 3">
-            <div v-if="loadingTab === 3">
-              <GenericLoader loading-text="Getting Data..." />
-            </div>          
-            <ApplicationPaymentsHistory v-else-if="loadedTabs.has(3)" :appUid="applicationData.uid" />          
-          </CTabPane>
-
-          <CTabPane :visible="tabPaneActiveKey === 4">
-            <div v-if="loadingTab === 4">
-              <GenericLoader loading-text="Getting Data..." />
-            </div>          
-            <ApplicationDisbursements v-else-if="loadedTabs.has(4)" :appUid="applicationData.uid" />
-          </CTabPane>
-
-          <CTabPane v-show="showTab5" :visible="tabPaneActiveKey === 5">
-            <div v-if="loadingTab === 5">
-              <GenericLoader loading-text="Getting Data..." />    
-            </div>          
-            <ApplicationFiles v-if="showFiles" :appUid="applicationData.uid" />
-          </CTabPane>
-
-          <CTabPane :visible="tabPaneActiveKey === 6">
-            <div v-if="loadingTab === 6">
-              <GenericLoader loading-text="Getting Data..." />
-            </div>          
-            <ApplicationNotes v-else-if="loadedTabs.has(6)" :appUid="applicationData.uid" />
-          </CTabPane>
-        </div>  
-      </CTabContent>
-    </div> 
-    
-    <!-- Accordion on mobile -->
-    <div v-else class="accordion mt-3" id="accordionMobileTabs">
-      <div class="accordion-item" v-for="tab in visibleTabs" :key="tab.id">
-        <h2 class="accordion-header">
-          <button
-            class="accordion-button collapsed"
-            type="button"
-            data-bs-toggle="collapse"
-            :data-bs-target="'#collapse' + tab.id"
-            :aria-expanded="false"
-            :aria-controls="'collapse' + tab.id"
-            @click="handleTabClick(tab.id)"
-          >
-            {{ tab.name }}
-          </button>
-        </h2>
-        <div
-          :id="'collapse' + tab.id"
-          class="accordion-collapse collapse"
-          :data-bs-parent="'#accordionMobileTabs'"
-        >
-          <div 
-            class="accordion-body"
-            :style="loadingTab === tab.id ? 'min-height: 120px; padding-top: 1rem; padding-bottom: 1rem;' : ''"
-          >
-            <div v-if="loadingTab === tab.id">
-              <GenericLoader loading-text="Getting Data..." />
-            </div>            
-            <component v-else-if="loadedTabs.has(tab.id)" :is="tab.component" :appUid="applicationData?.uid" />
-          </div>
-        </div>
-      </div>
-    </div>      
-  </div>
+  </div>  
 </template>
 
 <style scoped>

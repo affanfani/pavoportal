@@ -304,31 +304,32 @@ const handleSignQuote = async (endorsementUid) => {
                       <button class="btn-edit-endorsement">Edit Endorsement</button>
                     </router-link>
                   </div>
-                  <div class="table-container">              <div class="table-container">
-                      <table class="table">
-                        <thead>
-                          <tr>
-                            <th scope="col">Effective Date</th>
-                            <th scope="col">Coverage</th>
-                            <th scope="col">Premium</th>
-                            <th scope="col">Taxes/Fees</th>
-                          </tr>
-                        </thead>
+                  <div class="table-container"> 
+                    <table class="table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Effective Date</th>
+                          <th scope="col">Coverage</th>
+                          <th scope="col">Premium</th>
+                          <th scope="col">Taxes/Fees</th>
+                        </tr>
+                      </thead>
 
-                <tbody>
-                  <tr
-                    v-for="policy in endorsement.policies"
-                  >
-                    <td>{{ new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</td>
-                    <td>{{ findLOB( lineOfBusiness, policy.lobUid) }}</td>
-                    <td>{{ formatCurrency(policy.premium) }}</td>
-                    <td>{{ formatCurrency(policy.fees.brokerFee.amount + policy.fees.policyFee.amount + policy.fees.taxStampFee.amount) }}</td>
-                  </tr>
-                </tbody>
-              </table>
+                      <tbody>
+                        <tr
+                          v-for="policy in endorsement.policies"
+                        >
+                          <td>{{ new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}</td>
+                          <td>{{ findLOB( lineOfBusiness, policy.lobUid) }}</td>
+                          <td>{{ formatCurrency(policy.premium) }}</td>
+                          <td>{{ formatCurrency(policy.fees.brokerFee.amount + policy.fees.policyFee.amount + policy.fees.taxStampFee.amount) }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>    
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
 
             <!-- Quote -->
             <!-- Display Signatures -->
