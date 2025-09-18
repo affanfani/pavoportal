@@ -485,7 +485,7 @@ const handleSignQuote = async (endorsementUid) => {
                               v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input" />
                             Agency confirms down payment was collected
                           </label>
-                          <label v-if="endorsement.quotes[0].providerShortName !== 'FIRSTLink'">
+                          <label>
                             <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="pavo-provide"
                               v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input" />
                             PAVO to provide payment link
