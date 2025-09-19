@@ -164,7 +164,7 @@ const signatureCheck = async () => {
     ) {
       required.value = true;
       return false;
-    }
+    } 
   }
   required.value = false;
   return true;
@@ -258,7 +258,7 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
           Type
         </a>
       </li>
-      <li class="nav-item">
+      <!-- <li class="nav-item">
         <a
           class="nav-link"
           :class="{ active: selectedSignatureOption === 'uploadSignature' }"
@@ -272,7 +272,7 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
         >
           Upload
         </a>
-      </li>
+      </li> -->
     </ul>
     <div
       class="tab-content d-flex justify-content-center"
