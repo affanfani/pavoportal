@@ -606,10 +606,6 @@ onBeforeMount(() => {
       <!-- Payment Issue  -->
       <PaymentIssue v-else-if="paymentError" />
 
-      <div v-else-if="paymentData.provider === 'FIRSTLink'">
-        <PayemntFirstLink/>
-      </div>
-
       <!-- When getting data show -->
       <div class="card-body py-4"  style="text-align:center;" v-else>
         <button 
