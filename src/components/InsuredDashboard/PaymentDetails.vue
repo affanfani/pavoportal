@@ -359,14 +359,8 @@ const openAutopayWidget = async () => {
   const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
 
   options = {
-      amount: amount,
       policyId: policyId,
-      clientInformation: {
-        email: paymentData.value.insured?.contact?.email || ""
-      },
-      custom: {
-        programcode: "G03306"
-      },
+      email: paymentData.value.insured?.contact?.email || ""
     };
 
   console.log("Opening Autopay Widget with options:", options);
@@ -1016,7 +1010,7 @@ onBeforeMount(() => {
   </div>
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
-    <acord-tokenization v-if="props.setupAutoPay" embed-id="68c1e798de1e442769335bc9" render-target="autopay_button" ></acord-tokenization>
+    <acord-tokenization v-if="props.setupAutoPay" embed-id="68c1e798de1e442769335bc9" policy-id="paymentData?.payment_details?.account_number ? `900-${paymentData.payment_details.account_number}` : null" render-target="autopay_button" ></acord-tokenization>
     <acord-payment v-else-if="paymentData.payment_details.current_amount_due_type === 'down_payment'" embed-id="68c1e1f5de1e442769335b32" render-target="payment_button"></acord-payment>
     <acord-payment v-else embed-id="68c1e798de1e442769335bc9" render-target="payment_button"></acord-payment>
   </div>
