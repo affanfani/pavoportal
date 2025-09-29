@@ -342,32 +342,32 @@ const openAutopayWidget = async () => {
   console.log("Payment Data:", paymentData.value);
 
   let policyId = "";
-  for (const quote of paymentData.value.payment_details.quotes) {
-    //if (paymentOption.value === 'downAmount') {
-    //  if (quote.downPaymentOpen > 0) {
-        policyId = quote.accountNumber;
-        break;
-    //  }
-    //}
-  }
+  policyId = paymentData.value?.payment_details?.account_number
+      ? `900-${paymentData.value.payment_details.account_number}`
+      : null;
+
+    if (!policyId) {
+      console.error("No account number available for policyId");
+      toastStore.showToastNotification(
+        "Payment Error",
+        "We could not find a valid account number for this payment."
+      );
+      return;
+    }
 
   //const policyId = paymentData.value.payment_details.quotes.quoteNumber;
   const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
 
-  const options = {
-    amount: amount,
-    policyId: policyId,
-    clientInformation: {
-      email: "",
-    },
-    custom: {
-      programcode: "G03306", // Add program code from FIRST
-      pif: customAmountEntered.value || 0,
-      dp: paymentData.value?.downAmount?.amount || 0,
-      pmt: paymentData.value?.monthlyAmount?.amount || 0,
-      balancedue: amount,
-    },
-  };
+  options = {
+      amount: amount,
+      policyId: policyId,
+      clientInformation: {
+        email: paymentData.value.insured?.contact?.email || ""
+      },
+      custom: {
+        programcode: "G03306"
+      },
+    };
 
   console.log("Opening Autopay Widget with options:", options);
 
@@ -1016,8 +1016,8 @@ onBeforeMount(() => {
   </div>
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
-  <!---<accord-tokenization v-if="props.setupAutoPay" embed-id="68c1e1ccde1e442769335b28" render-target="autopay_button"></accord-tokenization>-->
-    <acord-payment v-if="paymentData.payment_details.current_amount_due_type === 'down_payment'" embed-id="68c1e1f5de1e442769335b32" render-target="payment_button"></acord-payment>
+    <accord-tokenization v-if="props.setupAutoPay" embed-id="68c1e798de1e442769335bc9" render-target="autopay_button" ></accord-tokenization>
+    <acord-payment v-else-if="paymentData.payment_details.current_amount_due_type === 'down_payment'" embed-id="68c1e1f5de1e442769335b32" render-target="payment_button"></acord-payment>
     <acord-payment v-else embed-id="68c1e798de1e442769335bc9" render-target="payment_button"></acord-payment>
   </div>
 </template>
