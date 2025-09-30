@@ -359,8 +359,9 @@ const openAutopayWidget = async () => {
   const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
 
   options = {
-      policyId: policyId,
-      email: paymentData.value.insured?.contact?.email || ""
+      clientInformation: {
+        email: paymentData.value.insured?.contact?.email || ""
+      }
     };
 
   console.log("Opening Autopay Widget with options:", options);
@@ -380,7 +381,7 @@ const openAutopayWidget = async () => {
 // Callback function to handle widget result
 const handleWidgetCallback = async (result) => {
 
-  if (result.status === "SUCCESS") {
+  if (result.status === "SUCCESS" || result.token === "SUCCESS") {
     console.log("Payment Successful!", result);
     const paymentPayload = {
       applicationUid: route.params.uid,
