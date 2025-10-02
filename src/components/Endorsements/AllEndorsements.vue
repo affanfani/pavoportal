@@ -520,10 +520,6 @@ const handleSignQuote = async (endorsementUid) => {
 
 <style>
 .btn-create-endorsement {
-  margin-right: 1rem !important;
-}
-
-.btn-create-endorsement {
   margin-right: -1.2rem !important;
   padding-bottom: 1.2rem;
 }
