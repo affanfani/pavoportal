@@ -270,11 +270,12 @@ const handleSignQuote = async (endorsementUid) => {
       <div
         v-if="applicationData"
       >
-        <div class="float-end btn-create-endorsement" v-if="applicationData && showEndorsements">
+        <div class="d-flex justify-content-end" v-if="applicationData && showEndorsements">
           <router-link
             :to="{ name: 'endorsementcreate', uid: applicationData.uid }"
+            class="router-link"            
           >
-            <button class="btn btn-info me-4">Create Endorsement</button>
+            <button class="btn btn-info me-4 btn-create-endorsement">Create Endorsement</button>
           </router-link>
         </div>
         <div class="clearfix"></div>
@@ -335,10 +336,12 @@ const handleSignQuote = async (endorsementUid) => {
             <!-- Display Signatures -->
             <div v-if="endorsement.quotes[0] && endorsement.quotes[0].status === 'accepted'" class="col-lg-4 col-sm-12">
               <div :class="'card my-2 text-center position-relative card-height'">
-                <h5 class="mb-3 mt-4">You are all set!</h5>
-                <p class="mb-3">
-                  Down Payment has been received and this endorsement is pending approval.
-                </p>
+                <div class="card-body">
+                  <h5 class="mb-3 mt-4">You are all set!</h5>
+                  <p class="mb-3">
+                    Down Payment has been received and this endorsement is pending approval.
+                  </p>
+                </div>                  
               </div>
             </div>
 
@@ -529,8 +532,13 @@ const handleSignQuote = async (endorsementUid) => {
 }
 
 .btn-create-endorsement {
-  margin-right: -1.2rem !important;
-  padding-bottom: 1.2rem;
+  position: relative; 
+  top: -17px;
+}
+
+.router-link {
+  margin-right: -20px; 
+  margin-bottom: -10px;
 }
 
 .btn-edit-endorsement {
