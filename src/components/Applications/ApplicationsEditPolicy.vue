@@ -742,9 +742,18 @@ watch(intermediaryName, (newName) => {
                 </div>
 
                 <div class="col-lg-4">
-                  <ApplicationsSearchSelector :value="currentApplication.policies[idx]?.lobUid" :idx="idx"
-                    :array="sortLOBs(lineOfBusiness)" :label="`Coverage Type`" :name="`policies[${idx}].lobUid`"
-                    :filterKey="'lobName'" :displayKey="'lobName'" :emitKey="'lobUid'" :placeholder="'Search LOBs'" />
+                  <ApplicationsSearchSelector
+                    :value="currentApplication.policies[idx]?.lobUid"
+                    :idx="idx"
+                    :array="sortLOBs(lineOfBusiness)"
+                    :label="`Coverage Type`"
+                    :name="`policies[${idx}].lobUid`"
+                    :filterKey="'lobName'"
+                    :displayKey="'lobName'"
+                    :emitKey="'lobUid'"
+                    :placeholder="'Search LOBs'"
+                    :onChange="selectedValue => { currentApplication.policies[idx].lobUid = selectedValue?.lobUid || selectedValue; }"
+                  />
                 </div>
 
                 <!-- Policy Effective Date -->

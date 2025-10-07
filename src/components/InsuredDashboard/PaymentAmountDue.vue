@@ -120,7 +120,7 @@ onBeforeMount(async () => {
                         Make Payment
                     </button>
                     
-                    <button v-if="paymentData.payment_details.current_amount_due_type === 'monthly_payment' && !paymentData.autopay && paymentData.provider !== 'FIRSTLink'" 
+                    <button v-if="paymentData.payment_details.current_amount_due_type === 'monthly_payment' && !paymentData.autopay" 
                         @click="handleSetupAutoPay()" type="button" class="btn btn-info me-2">
                         Setup Autopay 
                     </button>

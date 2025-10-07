@@ -279,27 +279,27 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
       id="signatureTabContent"
     >
       <!-- Content for existing signature -->
-      <div
-        class="tab-pane fade mx-3"
-        :class="{
-          show: selectedSignatureOption === 'signatureExists',
-          active: selectedSignatureOption === 'signatureExists',
-        }"
-        id="signatureExists"
-        role="tabpanel"
-        aria-labelledby="signatureExists-tab"
-        v-if="userSignature"
-        style="width: 100%; height: 100%;"
-      >
-        <div class="mt-3">
-          <div
-            class="sign-container d-flex justify-content-center align-items-center"
-            style="width: 100%; height: 100%;"
-          >
-            <img :src="envURL + userSignature" alt="signature" style="width: 90%; height: 90%;" />
+      <!-- Content for existing signature -->
+        <div
+          class="tab-pane fade mx-3"
+          :class="{
+            show: selectedSignatureOption === 'signatureExists',
+            active: selectedSignatureOption === 'signatureExists',
+          }"
+          id="signatureExists"
+          role="tabpanel"
+          aria-labelledby="signatureExists-tab"
+          v-if="userSignature"
+          style="width: 100%; height: 100%;"
+        >
+          <div class="sign-container-exists d-flex justify-content-center align-items-center">
+            <img 
+              :src="envURL + userSignature" 
+              alt="signature" 
+              class="signature-img"
+            />
           </div>
         </div>
-      </div>
       <!-- Content for drawing signature -->
       <div
         class="tab-pane fade"
@@ -465,6 +465,23 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
 </template>
 
 <style scoped>
+.sign-container-exists {
+  border: 1px dashed black;
+  width: 300px;   
+  height: 150px;  
+  margin: 30px auto; 
+  display: flex;
+  align-items: center;   
+  justify-content: center;
+}
+
+.signature-img {
+  max-width: 80%;
+  max-height: 80%;
+  object-fit: contain;
+}
+
+
 .signature-tabs .nav-link {
   color: black;
   border: none;

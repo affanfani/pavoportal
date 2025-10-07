@@ -270,11 +270,12 @@ const handleSignQuote = async (endorsementUid) => {
       <div
         v-if="applicationData"
       >
-        <div class="float-end btn-create-endorsement" v-if="applicationData && showEndorsements">
+        <div class="d-flex justify-content-end" v-if="applicationData && showEndorsements">
           <router-link
             :to="{ name: 'endorsementcreate', uid: applicationData.uid }"
+            class="router-link"            
           >
-            <button class="btn btn-info me-4">Create Endorsement</button>
+            <button class="btn btn-info me-4 btn-create-endorsement">Create Endorsement</button>
           </router-link>
         </div>
         
@@ -335,10 +336,12 @@ const handleSignQuote = async (endorsementUid) => {
             <!-- Display Signatures -->
             <div v-if="endorsement.quotes[0] && endorsement.quotes[0].status === 'accepted'" class="col-lg-4 col-sm-12">
               <div :class="'card my-2 text-center position-relative card-height'">
-                <h5 class="mb-3 mt-4">You are all set!</h5>
-                <p class="mb-3">
-                  Down Payment has been received and this endorsement is pending approval.
-                </p>
+                <div class="card-body">
+                  <h5 class="mb-3 mt-4">You are all set!</h5>
+                  <p class="mb-3">
+                    Down Payment has been received and this endorsement is pending approval.
+                  </p>
+                </div>                  
               </div>
             </div>
 
@@ -485,7 +488,7 @@ const handleSignQuote = async (endorsementUid) => {
                               v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input" />
                             Agency confirms down payment was collected
                           </label>
-                          <label v-if="endorsement.quotes[0].providerShortName !== 'FIRSTLink'">
+                          <label>
                             <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="pavo-provide"
                               v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input" />
                             PAVO to provide payment link
@@ -520,11 +523,13 @@ const handleSignQuote = async (endorsementUid) => {
 
 <style>
 .btn-create-endorsement {
-  margin-right: 1rem !important;
+  position: relative; 
+  top: -17px;
 }
 
-.btn-create-endorsement {
-  margin-right: 1rem !important;
+.router-link {
+  margin-right: -20px; 
+  margin-bottom: -10px;
 }
 
 .btn-edit-endorsement {

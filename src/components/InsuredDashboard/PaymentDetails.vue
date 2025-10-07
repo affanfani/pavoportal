@@ -153,10 +153,6 @@ watchEffect(() => {
 watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
   console.log("Payment Option:", newPaymentOption);
   
-  if (newPaymentData.provider === "FIRSTLink") {
-    props.setupAutoPay = false
-  }
-  
   paymentType.value = newPaymentData.payment_details.current_amount_due_type;
   
   if (paymentOption.value === '') {
@@ -345,39 +341,9 @@ const openAutopayWidget = async () => {
   console.log("Opening Autopay Widget...");
   console.log("Payment Data:", paymentData.value);
 
-  let policyId = "";
-  for (const quote of paymentData.value.payment_details.quotes) {
-    //if (paymentOption.value === 'downAmount') {
-    //  if (quote.downPaymentOpen > 0) {
-        policyId = quote.accountNumber;
-        break;
-    //  }
-    //}
-  }
-
-  //const policyId = paymentData.value.payment_details.quotes.quoteNumber;
-  const amount = (customAmountEntered.value || paymentData.value?.totalAmount?.amount || 0).toFixed(2);
-
-  const options = {
-    amount: amount,
-    policyId: policyId,
-    clientInformation: {
-      email: "",
-    },
-    custom: {
-      programcode: "G03306", // Add program code from FIRST
-      pif: customAmountEntered.value || 0,
-      dp: paymentData.value?.downAmount?.amount || 0,
-      pmt: paymentData.value?.monthlyAmount?.amount || 0,
-      balancedue: amount,
-    },
-  };
-
-  console.log("Opening Autopay Widget with options:", options);
-
   // Check if widget is ready
   if (window.acordEmbed) {
-    window.acordEmbed.open(options, handleWidgetCallback);
+    window.acordEmbed.open();
   } else {
     console.error("AcordPay widget is not initialized.");
     toastStore.showToastNotification(
@@ -390,7 +356,7 @@ const openAutopayWidget = async () => {
 // Callback function to handle widget result
 const handleWidgetCallback = async (result) => {
 
-  if (result.status === "SUCCESS") {
+  if (result.status === "SUCCESS" || result.token === "SUCCESS") {
     console.log("Payment Successful!", result);
     const paymentPayload = {
       applicationUid: route.params.uid,
@@ -605,10 +571,6 @@ onBeforeMount(() => {
 
       <!-- Payment Issue  -->
       <PaymentIssue v-else-if="paymentError" />
-
-      <div v-else-if="paymentData.provider === 'FIRSTLink'">
-        <PayemntFirstLink/>
-      </div>
 
       <!-- When getting data show -->
       <div class="card-body py-4"  style="text-align:center;" v-else>
@@ -1024,8 +986,8 @@ onBeforeMount(() => {
   </div>
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
-  <!---<accord-tokenization v-if="props.setupAutoPay" embed-id="68c1e1ccde1e442769335b28" render-target="autopay_button"></accord-tokenization>-->
-    <acord-payment v-if="paymentData.payment_details.current_amount_due_type === 'down_payment'" embed-id="68c1e1f5de1e442769335b32" render-target="payment_button"></acord-payment>
+    <acord-tokenization v-if="props.setupAutoPay" embed-id="68c1e798de1e442769335bc9" :policy-id="paymentData?.payment_details?.account_number ? `900-${paymentData.payment_details.account_number}` : null" render-target="autopay_button" callback="handleWidgetCallback"></acord-tokenization>
+    <acord-payment v-else-if="paymentData.payment_details.current_amount_due_type === 'down_payment'" embed-id="68c1e1f5de1e442769335b32" render-target="payment_button"></acord-payment>
     <acord-payment v-else embed-id="68c1e798de1e442769335bc9" render-target="payment_button"></acord-payment>
   </div>
 </template>
