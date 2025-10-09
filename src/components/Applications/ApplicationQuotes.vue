@@ -193,7 +193,7 @@ const handleSignQuote = async () => {
     const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
 
     //const signedPfaName = await fileUpload.uploadFile(renamedFile);
-    const signedPfaName = await fileUpload.upload_to_temp_bucket(renamedFile, props.applicationData.id);
+    const signedPfaName = await fileUpload.upload_to_temp_bucket(renamedFile, props.applicationData.uid);
     
     if (signedPfaName === null) {
         toastStore.showToastNotification(
