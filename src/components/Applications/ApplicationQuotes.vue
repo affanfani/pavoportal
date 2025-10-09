@@ -146,7 +146,7 @@ const onFileUpload = async (event) => {
 
 const handleSignQuote = async () => {
   // check Required signature
-  if (!activeQuote.value) {
+  if (!activeQuote.value) { console.log('This is if')
     if (!(await signaturesFormRef.value.signatureCheck())) {
       return;
     }
@@ -183,7 +183,7 @@ const handleSignQuote = async () => {
       await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false, false);
     }
   }
-  else {
+  else { console.log('This is else')
     if (!selectedFile.value) {
       fileRequired.value = true;
       return
@@ -192,7 +192,8 @@ const handleSignQuote = async () => {
     const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
     const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
 
-    const signedPfaName = await fileUpload.uploadFile(renamedFile);
+    //const signedPfaName = await fileUpload.uploadFile(renamedFile);
+    const signedPfaName = await fileUpload.upload_to_temp_bucket(renamedFile, props.applicationData.id);
     
     if (signedPfaName === null) {
         toastStore.showToastNotification(
