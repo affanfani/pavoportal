@@ -260,6 +260,32 @@ const setPaymentType = (type) => {
 // Method to open FIRST widget
 const openPaymentWidget = async () => {
   if (!(await validateSubmission())) return;
+  let signatureFile = null;
+  if (
+    signaturesFormRef.value &&
+    paymentData.value.status === 'quoteAccepted' &&
+    !paymentData.value.pfa_signed &&
+    props.paidBy === paymentData.value.insured.contact.email
+  ) {
+    try {
+      signatureFile = await signaturesFormRef.value.getSignatureFile();
+      if (!signatureFile) {
+        console.error("Failed to retrieve signature file: signatureFile is null or undefined");
+        toastStore.showToastNotification(
+          "Signature Error",
+          "Unable to retrieve signature file. Please try again or contact support at hello@pavoinsure.com"
+        );
+        return;
+      }
+    } catch (error) {
+      console.error("Error retrieving signature file:", error);
+      toastStore.showToastNotification(
+        "Signature Error",
+        "An error occurred while retrieving the signature file. Please try again or contact support at hello@pavoinsure.com"
+      );
+      return;
+    }
+  }
 
   let policyId;
   let options;
@@ -327,7 +353,7 @@ const openPaymentWidget = async () => {
 
   // Check if widget is ready
   if (window.acordEmbed) {
-    window.acordEmbed.open(options, handleWidgetCallback);
+    window.acordEmbed.open(options, (result) => handleWidgetCallback(result, signatureFile)); 
   } else {
     console.error("Widget not loaded yet.");
     toastStore.showToastNotification(
@@ -354,8 +380,8 @@ const openAutopayWidget = async () => {
 }
 
 // Callback function to handle widget result
-const handleWidgetCallback = async (result) => {
-
+const handleWidgetCallback = async (result, signatureFile) => {
+  
   if (result.status === "SUCCESS" || result.token === "SUCCESS") {
     console.log("Payment Successful!", result);
     const paymentPayload = {
@@ -368,13 +394,13 @@ const handleWidgetCallback = async (result) => {
       paymentPayload.customAmount = customAmountEntered.value;
     }
     if (props.setupAutoPay) {
-      paymentPayload["firstCcRecurring"] = true
+      paymentPayload["firstCcRecurring"] = true;
     } else {
-      paymentPayload["firstCc"] = true
+      paymentPayload["firstCc"] = true;
       paymentPayload["transactionId"] = result.transactionId;
     }
-    paymentPayload["paid_amount"] = paymentData.value?.payment_details?.current_amount_due?.amount
-    
+    paymentPayload["paid_amount"] = paymentData.value?.payment_details?.current_amount_due?.amount;
+
     const quotesInfo = paymentData.value?.payment_details?.quotes;
     for (const quote of quotesInfo) {
       if (quote.quote_uid == paymentData.value?.payment_details?.quote_uid) {
@@ -383,8 +409,7 @@ const handleWidgetCallback = async (result) => {
       }
     }
 
-    await submitPaymentData(paymentPayload);
-
+    await submitPaymentData(paymentPayload, signatureFile);
   } else if (result.status === "ERROR") {
     console.error("Payment failed:", result.message);
     toastStore.showToastNotification(
