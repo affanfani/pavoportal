@@ -75,7 +75,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
     async getFileStatus(file_uuid) {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-      
+
       let responseData = null;
 
       await axios
@@ -95,8 +95,8 @@ export const useFileUploadStore = defineStore("fileUpload", {
         })
         .catch((e) => {
           this.checkSessionAndErrors(e);
-        });      
-      return responseData  
+        });
+      return responseData
     },
     // Upload Signature Agent
     async uploadSignAgent(signFileName) {

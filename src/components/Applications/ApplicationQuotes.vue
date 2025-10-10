@@ -202,21 +202,46 @@ const handleSignQuote = async () => {
       const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
       const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
 
-      const signedPfaName = await fileUpload.uploadFile(renamedFile);
-      
-      if (signedPfaName === null) {
-          toastStore.showToastNotification(
-            "File Upload Error",
-            "We are having issues with uploading your Financing Agreement.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
-          );
-          return;
+      // Upload to temp bucket for analysis
+      const signedPfaName = await fileUpload.upload_to_temp_bucket(renamedFile, props.applicationData.uid, activeProviderShortName.value);
+
+      if (!signedPfaName?.uuid) {
+        toastStore.showToastNotification(
+          "File Upload Error",
+          "We are having issues with uploading your Financing Agreement. Please reload and try again."
+        );
+        return;
       }
-      
-      if (selectedDownPaymentType.value === 'agency-comfirm') {
-        await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
+
+      const file_uuid = signedPfaName.uuid;
+
+      // Polling to wait for the analysis to finish
+      let status = null;
+      const maxAttempts = 20;
+      const delay = 3000;
+
+      for (let i = 0; i < maxAttempts; i++) {
+        status = await fileUpload.getFileStatus(file_uuid);
+        if (status?.status && status.status !== "pending") {
+          break;
+        }
+        await new Promise(resolve => setTimeout(resolve, delay));
       }
-      else {
-        await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
+
+      // Only proceed if analysis succeeded
+      if (status?.status === "success") {
+        if (selectedDownPaymentType.value === 'agency-comfirm') {
+          await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
+        }
+        else {
+          await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
+        }
+      } else {
+        toastStore.showToastNotification(
+          "File Analysis Error",
+          DOCUMENT_ANALYSIS_RESULT
+        );
+        return;
       }
     }
 
@@ -233,15 +258,15 @@ const handleSignQuote = async () => {
         
       }
     }
-    quoteSend.value = false; 
+    quoteSend.value = false;
     signatureRequest.value = false;
 
     window.location.reload();
-  } catch {
+  } catch (err) {
     console.error(err);
     toastStore.showToastNotification("Error", "Something went wrong");
     quoteSend.value = false;
-  }  
+  }
 };
 
 const handleChangeQuote = () => {
