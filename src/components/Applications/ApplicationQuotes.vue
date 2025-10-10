@@ -194,20 +194,43 @@ const handleSignQuote = async () => {
 
     //const signedPfaName = await fileUpload.uploadFile(renamedFile);
     const signedPfaName = await fileUpload.upload_to_temp_bucket(renamedFile, props.applicationData.uid);
-    
-    if (signedPfaName === null) {
-        toastStore.showToastNotification(
-          "File Upload Error",
-          "We are having issues with uploading your Financing Agreement.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
-        );
-        return;
+    console.log('signedPfaName:', JSON.stringify(signedPfaName, null,2));
+    if (!signedPfaName?.uuid) {
+      toastStore.showToastNotification(
+        "File Upload Error",
+        "We are having issues with uploading your Financing Agreement. Please reload and try again."
+      );
+      return;
     }
+    const file_uuid = signedPfaName.uuid;
     
-    if (selectedDownPaymentType.value === 'agency-comfirm') {
-      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
+    // Polling to wait for the analysis to finish
+    let status = null;
+    const maxAttempts = 20;
+    const delay = 3000;
+
+    for (let i = 0; i < maxAttempts; i++) {
+      status = await fileUpload.getFileStatus(file_uuid);
+      if (status?.status && status.status !== "pending") {
+        break;
+      }
+      await new Promise(resolve => setTimeout(resolve, delay));
     }
-    else {
-      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
+
+    // Depending on the state, execute acceptQuote
+    if (status?.status === "success") {
+        if (selectedDownPaymentType.value === 'agency-comfirm') {
+          await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
+        }
+        else {
+          await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
+        }
+    } else {
+      toastStore.showToastNotification(
+        "File Analysis Error",
+        "The uploaded Financing Agreement could not be processed. Please try again later."
+      );
+      return;
     }
   }
 

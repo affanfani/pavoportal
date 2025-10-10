@@ -35,9 +35,8 @@ export const useFileUploadStore = defineStore("fileUpload", {
         });
       return response;
     },
-    //
+    // Upload to temporal bucket
     async upload_to_temp_bucket(file, applicationUid) {
-      // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       let response = null;
@@ -46,7 +45,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
       const fileData = new FormData();
       fileData.append("file", file);
       fileData.append("application_uid", applicationUid);
-      
+
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
         .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/signed-agreement-file-analysis/files/upload",           
@@ -62,7 +61,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
         .then((res) => {
           if (res.status === 200) {
             console.log(res);
-            response = res.data.fileName;
+            response = res.data;
           }
         })
         // Catch error or issues
@@ -70,6 +69,34 @@ export const useFileUploadStore = defineStore("fileUpload", {
           console.log(e);
         });
       return response;
+    },
+    // Get File Status
+    async getFileStatus(file_uuid) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+
+      this.isFilesLoading = true;
+
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/signed-agreement-file-analysis/files/status/" + file_uuid,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            this.applicationFiles = res.data;
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });
+      // Stop the loader
+      this.isFilesLoading = false;
+      return;
     },
     // Upload Signature Agent
     async uploadSignAgent(signFileName) {
