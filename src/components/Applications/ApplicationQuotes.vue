@@ -14,7 +14,6 @@ import input1 from "@/assets/img/input1.png";
 import siuprem from "@/assets/img/siuprem.png";
 import firstlink from "@/assets/img/firstlink.png";
 import * as yup from "yup";
-import { DOCUMENT_ANALYSIS_RESULT, FILE_TYPE_NO_ALLOWED, FILE_SIZE_NO_ALLOWED } from "@/constants/app";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -35,9 +34,6 @@ const activeQuote = ref(null);
 const selectedDownPaymentType = ref('');
 const fileRequired = ref(false);
 const selectedFile = ref(null);
-const activeProviderShortName = ref('');
-const isUpdating = ref(false);
-const isGlobalLoading = ref(false);
 
 const selectedFileName = computed(() => selectedFile.value?.name || "");
 
@@ -137,11 +133,6 @@ const handleSelectQuote = (quoteUid) => {
 
 const setActiveQuote = (quoteUid) => {
   activeQuote.value = quoteUid;
-  
-  const selectedQuoteData = props.applicationData.quotes.find(quote => quote.uid === quoteUid);
-  if (selectedQuoteData) {
-    activeProviderShortName.value = selectedQuoteData.providerShortName;
-  }
 };
 
 const processSelectedFile = (file) => {
@@ -154,94 +145,111 @@ const onFileUpload = async (event) => {
 };
 
 const handleSignQuote = async () => {
-  try {
-    // check Required signature
-    if (!activeQuote.value) {
-      if (!(await signaturesFormRef.value.signatureCheck())) {
-        return;
-      }
-
-      quoteSend.value = true;
-
-      // Go back to prev view
-      signatureRequest.value = false;
-
-      if (signaturesFormRef.value.selectedSignatureOption !== "signatureExists") {
-        // Check and Get Signature File
-        const signatureFile = await signaturesFormRef.value.getSignatureFile();
-
-        // upload Signature File
-        const signFileName = await fileUpload.uploadFile(signatureFile);
-
-        // attach signature to UserEmail
-        const signUploaded = await fileUpload.uploadSignAgent(signFileName);
-
-        // If Signature File is null, show error
-        if (signFileName === null || signUploaded === null) {
-          toastStore.showToastNotification(
-            "Signature Error",
-            "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
-          );
-          return;
-        }
-      }
-
-      if (selectedDownPaymentType.value === 'agency-comfirm') {
-        await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false , true);
-      }
-      else {
-        await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false, false);
-      }
-    }
-    else {
-      if (!selectedFile.value) {
-        fileRequired.value = true;
-        return
-      }
-
-      const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
-      const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
-
-      const signedPfaName = await fileUpload.uploadFile(renamedFile);
-      
-      if (signedPfaName === null) {
-          toastStore.showToastNotification(
-            "File Upload Error",
-            "We are having issues with uploading your Financing Agreement.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
-          );
-          return;
-      }
-      
-      if (selectedDownPaymentType.value === 'agency-comfirm') {
-        await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
-      }
-      else {
-        await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
-      }
+  // check Required signature
+  if (!activeQuote.value) { console.log('This is if')
+    if (!(await signaturesFormRef.value.signatureCheck())) {
+      return;
     }
 
-    for (let quote of props.applicationData.quotes) {
-      if (quote.uid === selectedQuote.value || quote.uid === activeQuote.value) {
-        localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
-        localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
-        localFinanceDetails.numberOfPayments = quote.quoteTerms.numberOfPayments;
-        localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
-        if (selectedDownPaymentType.value === 'agency-comfirm'){
-          localFinanceDetails.pendingApproval = true;
-        }
-        else{localFinanceDetails.quoteAccepted = true; }
-        
-      }
-    }
-    quoteSend.value = false; 
+    quoteSend.value = true;
+
+    // Go back to prev view
     signatureRequest.value = false;
 
-    window.location.reload();
-  } catch {
-    console.error(err);
-    toastStore.showToastNotification("Error", "Something went wrong");
-    quoteSend.value = false;
-  }  
+    if (signaturesFormRef.value.selectedSignatureOption !== "signatureExists") {
+      // Check and Get Signature File
+      const signatureFile = await signaturesFormRef.value.getSignatureFile();
+
+      // upload Signature File
+      const signFileName = await fileUpload.uploadFile(signatureFile);
+
+      // attach signature to UserEmail
+      const signUploaded = await fileUpload.uploadSignAgent(signFileName);
+
+      // If Signature File is null, show error
+      if (signFileName === null || signUploaded === null) {
+        toastStore.showToastNotification(
+          "Signature Error",
+          "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+        );
+        return;
+      }
+    }
+
+    if (selectedDownPaymentType.value === 'agency-comfirm') {
+      await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false , true);
+    }
+    else {
+      await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false, false);
+    }
+  }
+  else { console.log('This is else')
+    if (!selectedFile.value) {
+      fileRequired.value = true;
+      return
+    }
+
+    const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
+    const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
+
+    //const signedPfaName = await fileUpload.uploadFile(renamedFile);
+    const signedPfaName = await fileUpload.upload_to_temp_bucket(renamedFile, props.applicationData.uid);
+    console.log('signedPfaName:', JSON.stringify(signedPfaName, null,2));
+    if (!signedPfaName?.uuid) {
+      toastStore.showToastNotification(
+        "File Upload Error",
+        "We are having issues with uploading your Financing Agreement. Please reload and try again."
+      );
+      return;
+    }
+    const file_uuid = signedPfaName.uuid;
+    
+    // Polling to wait for the analysis to finish
+    let status = null;
+    const maxAttempts = 20;
+    const delay = 3000;
+
+    for (let i = 0; i < maxAttempts; i++) {
+      status = await fileUpload.getFileStatus(file_uuid);
+      if (status?.status && status.status !== "pending") {
+        break;
+      }
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+
+    // Depending on the state, execute acceptQuote
+    if (status?.status === "success") {
+        if (selectedDownPaymentType.value === 'agency-comfirm') {
+          await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
+        }
+        else {
+          await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
+        }
+    } else {
+      toastStore.showToastNotification(
+        "File Analysis Error",
+        "The uploaded Financing Agreement could not be processed. Please try again later."
+      );
+      return;
+    }
+  }
+
+  for (let quote of props.applicationData.quotes) {
+    if (quote.uid === selectedQuote.value || quote.uid === activeQuote.value) {
+      localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
+      localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
+      localFinanceDetails.numberOfPayments = quote.quoteTerms.numberOfPayments;
+      localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
+      if (selectedDownPaymentType.value === 'agency-comfirm'){
+        localFinanceDetails.pendingApproval = true;
+      }
+      else{localFinanceDetails.quoteAccepted = true; }
+      
+    }
+  }
+  //emit("update-finance", localFinanceDetails);
+  // Force reload of page
+  location.reload();
 };
 
 const handleChangeQuote = () => {
@@ -324,7 +332,7 @@ const handleFileDrop = async (event) => {
           @click="handleSignQuote()" 
           type="button" 
           class="btn btn-primary ms-5" 
-          :disabled="!selectedDownPaymentType">
+            :disabled="!selectedDownPaymentType">
           Sign Now
         </button>
       </div>
@@ -435,22 +443,13 @@ const handleFileDrop = async (event) => {
                       </button>
                     </li>
                     <li class="list-inline-item mt-2">
-                      <button 
-                        :disabled="!selectedDownPaymentType || !selectedFile  || isUpdating" 
-                        type="button" 
-                        class="btn btn-primary" 
-                        @click="handleSignQuote() "
-                      >
-                        <span v-if="isUpdating">
-                          <i class="fas fa-spinner fa-spin"></i> Updating...
-                        </span>
-                        <span v-else>
-                          Update
-                        </span>
+                      <button :disabled="!selectedDownPaymentType" type="button" class="btn btn-primary" @click="handleSignQuote() ">
+                        Update
                       </button>
                     </li>
                   </ul>
                 </div>
+
               </div>
             </div>
           </div>
@@ -503,11 +502,6 @@ const handleFileDrop = async (event) => {
       </div>
     </div>
   </div>
-
-  <div v-if="isGlobalLoading" class="overlay-spinner">
-    <div class="spinner-border spinner-color" role="status"></div>
-    <p class="mt-3 spinner-text-color fs-4">Please wait, processing your request...</p>
-  </div>
 </template>
 
 <style scoped>
@@ -539,40 +533,6 @@ const handleFileDrop = async (event) => {
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
-}
-
-.spinner-color {
-  width: 4rem;    
-  height: 4rem;
-  border-width: 0.5rem solid #ccc;
-  border-top-color: #006269 !important;
-  border-right-color: #006269 !important;
-  border-bottom-color: #006269 !important;
-  border-left-color: transparent !important; 
-  border-radius: 50%;  
-  z-index: 100000;
-}
-
-.spinner-text-color {
-  color: #006269;
-  font-weight: 550; 
-  font-size: 1.2rem; 
-  margin-top: 1rem;
-  z-index: 100000;
-}
-
-.overlay-spinner {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(255, 255, 255, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 99999;
-  flex-direction: column;
 }
 
 @media (max-width: 1200px) {
