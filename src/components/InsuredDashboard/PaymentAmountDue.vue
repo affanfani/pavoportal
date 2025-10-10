@@ -1,5 +1,5 @@
 <script setup>
-import { defineProps, onBeforeMount, ref } from 'vue';
+import { defineProps, onBeforeMount, ref, nextTick } from 'vue';
 import { formatCurrency } from "@/utils/format";
 import { useInsuredStore } from "@/stores/insuredStore";
 
@@ -16,6 +16,10 @@ const props = defineProps({
     showPaymentSign:{
         type: Boolean,
         default: false
+    },
+    source:{
+        type: String,
+        default: undefined
     }
 });
 
@@ -25,8 +29,41 @@ const customPaymentData = ref(null);
 onBeforeMount(async () => {
     paymentData.value = insuredStore.getApplicationPaymentData;
     customPaymentData.value = insuredStore.getApplicationCustomPaymentData;
+    console.log("paymentData:", paymentData.value);
+    console.log("source:", props.source);
 });
 
+const pfaRead =ref(false);
+const showPFAModal = ref(false);
+const canAcknowledge = ref(false);
+const pdfContainer = ref(null);
+
+const openPFAModal = async () => {
+  showPFAModal.value = true;
+  await nextTick();
+  if (pdfContainer.value) {
+    pdfContainer.value.innerHTML = ""; 
+
+    const embed = document.createElement("embed");
+    embed.src = paymentData.value.pfa_original_url; 
+    embed.type = "application/pdf";
+    embed.width = "100%";
+    embed.height = "600px"; 
+    embed.style.border = "none";
+
+    pdfContainer.value.appendChild(embed);
+  } else {
+    console.error("PDF container not found!");
+  }
+  setTimeout(() => {
+    canAcknowledge.value = true;
+  }, 5000);
+};
+
+const acknowledgePFA = () => {
+  pfaRead.value = true;
+  showPFAModal.value = false;
+};
 
 //const navigateToPayment = (url) => {
   //  if (typeof window !== 'undefined') {
@@ -100,20 +137,15 @@ onBeforeMount(async () => {
                     Your payment has been scheduled.
                 </p>
                 <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
-                <div v-else-if="paymentData.payment_details.payment_active">
-                  <!--  <button 
-                        v-if="paymentData.provider === 'FIRSTLink' && (paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel')"
-                        @click="navigateToPayment('https://pbs.first-quotes.com/customerlogin.aspx?portfolio=900')"
-                        type="button" class="btn btn-info me-2">
-                        Make Payment
+                <div v-else-if="paymentData.payment_details.current_amount_due_type === 'down_payment' && !pfaRead && paymentData.provider === 'FIRSTLink' && source === 'insured'" >
+                    <p class="mt-2 text-danger">
+                    Please review your PFA before continuing with Down Payment
+                    </p>
+                    <button @click="openPFAModal" type="button" class="btn btn-info me-2">
+                    View Finance Agreement
                     </button>
-                    <button 
-                        v-else-if="paymentData.provider === 'FIRSTLink' && (paymentData.status === 'quoteAccepted' || paymentData.status === 'pendingApproval')"
-                        @click="navigateToPayment('https://www.firstecomplete.com/?entity=G04878')"
-                        type="button" class="btn btn-info me-2">
-                        Make Payment
-                    </button>-->
-                    <!-- Default behavior for Make Payment button if the conditions are not met -->
+                </div>
+                <div v-else-if="paymentData.payment_details.payment_active">                     
                     <button 
                         @click="props.handleMakePayment()"
                         type="button" class="btn btn-info me-2">
@@ -138,4 +170,26 @@ onBeforeMount(async () => {
 
         </div>
     </div>
+   <!-- PFA Modal -->
+<div
+  v-if="showPFAModal" class="modal fade show d-block" tabindex="-1" role="dialog" style="background-color: rgba(0, 0, 0, 0.5);">
+  <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+    <div class="modal-content" style="border-radius: 12px; overflow: hidden;">
+      <div class="modal-header py-2 px-3">
+        <h5 class="modal-title">Finance Agreement</h5>
+        <button type="button" class="btn-close" @click="showPFAModal = false"></button>
+      </div>
+
+      <div class="modal-body p-0" style="max-height: 80vh; overflow: hidden; display: flex; flex-direction: column;">
+        <div ref="pdfContainer" class="pdf-container flex-grow-1" style="width: 100%; height: 100%;"></div>
+      </div>
+
+      <div class="modal-footer justify-content-center py-3">
+        <button class="btn btn-success px-4" :disabled="!canAcknowledge" @click="acknowledgePFA">
+          I have read this agreement
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 </template>
