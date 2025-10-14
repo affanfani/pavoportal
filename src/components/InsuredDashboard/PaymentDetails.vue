@@ -367,9 +367,16 @@ const openAutopayWidget = async () => {
   console.log("Opening Autopay Widget...");
   console.log("Payment Data:", paymentData.value);
 
+  policyId = paymentData.value?.payment_details?.account_number
+      ? `900-${paymentData.value.payment_details.account_number}`
+      : null;
+
+  options = {
+      policyId: policyId,
+  }
   // Check if widget is ready
   if (window.acordEmbed) {
-    window.acordEmbed.open();
+    window.acordEmbed.open(options,(result) => handleWidgetCallback(result));
   } else {
     console.error("AcordPay widget is not initialized.");
     toastStore.showToastNotification(
@@ -1011,7 +1018,7 @@ onBeforeMount(() => {
   </div>
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
-    <acord-tokenization v-if="props.setupAutoPay" embed-id="68c1e798de1e442769335bc9" :policy-id="paymentData?.payment_details?.account_number ? `900-${paymentData.payment_details.account_number}` : null" render-target="autopay_button" callback="handleWidgetCallback"></acord-tokenization>
+    <acord-tokenization v-if="props.setupAutoPay" embed-id="68c1e798de1e442769335bc9" :policy-id="paymentData?.payment_details?.account_number ? `900-${paymentData.payment_details.account_number}` : null" render-target="autopay_button"></acord-tokenization>
     <acord-payment v-else-if="paymentData.payment_details.current_amount_due_type === 'down_payment'" embed-id="68c1e1f5de1e442769335b32" render-target="payment_button"></acord-payment>
     <acord-payment v-else embed-id="68c1e798de1e442769335bc9" render-target="payment_button"></acord-payment>
   </div>
