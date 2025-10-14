@@ -367,21 +367,20 @@ const openAutopayWidget = async () => {
   console.log("Opening Autopay Widget...");
   console.log("Payment Data:", paymentData.value);
 
-  policyId = paymentData.value?.payment_details?.account_number
-      ? `900-${paymentData.value.payment_details.account_number}`
-      : null;
-
-  options = {
-      policyId: policyId,
-  }
-  // Check if widget is ready
   if (window.acordEmbed) {
-    window.acordEmbed.open(options,(result) => handleWidgetCallback(result));
+    window.acordEmbed.open((result) => {
+      console.log("Autopay Widget Result:", result);
+      if (result.success) {
+        handlePaymentWidget(result);
+      } else {
+        console.error("Autopay Widget failed:", result.error);
+      }
+    });
   } else {
     console.error("AcordPay widget is not initialized.");
     toastStore.showToastNotification(
       "Widget Error",
-      "Autopay widget is not available. Please try again later."
+      "Autopay widget is not available right now."
     );
   }
 }
