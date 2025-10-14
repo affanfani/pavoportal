@@ -1,6 +1,7 @@
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { useAuthStore } from "@/stores/authStore";
+import axios from "axios";
 
 // loading store
 const authStore = useAuthStore();
@@ -11,18 +12,73 @@ const props = defineProps({
   },
 });
 
-// Get env URL
+// Get env URL (fallback for legacy approach)
 const envURL = import.meta.env.VITE_AWS_FILE_BUCKET;
 
-// get user signature
-const userSignature = ref(authStore.getAuthUser.signatureFile);
+// get user signature filename
+const userSignatureFilename = ref(authStore.getAuthUser.signatureFile);
+
+// Presigned URL for the signature
+const signaturePresignedUrl = ref(null);
 
 // if user has signature, set selectedSignatureOption to signatureExists
 const selectedSignatureOption = ref(
-  userSignature.value ? "signatureExists" : "drawSignature"
+  userSignatureFilename.value ? "signatureExists" : "drawSignature"
 );
 
 const selectedCanvas = ref("inputCanvas");
+
+// Fetch presigned URL for signature on component mount
+const fetchSignaturePresignedUrl = async () => {
+  if (!userSignatureFilename.value) {
+    return;
+  }
+
+  // SECURITY: Validate authentication token exists before making request
+  const token = authStore.getAuthToken;
+  if (!token) {
+    console.error("Authentication required: No token available");
+    // Don't fallback to direct S3 URL if not authenticated
+    return;
+  }
+
+  try {
+    const response = await axios.get(
+      `${import.meta.env.VITE_PAVO_API_URL}/api/v1/signatures/${userSignatureFilename.value}/url`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (response.status === 200 && response.data.url) {
+      signaturePresignedUrl.value = response.data.url;
+    }
+  } catch (error) {
+    console.error("Failed to fetch signature presigned URL:", error);
+
+    // SECURITY: Don't fallback to direct S3 URL for security reasons
+    // The new endpoint requires authentication and authorization
+    // If it fails, the signature should not be displayed
+    if (error.response) {
+      // Log the status for debugging
+      console.error(`API Error: ${error.response.status} - ${error.response.data?.detail || 'Unknown error'}`);
+    }
+
+    // For backward compatibility during transition, keep fallback but add warning
+    // TODO: Remove this fallback after all signatures are migrated
+    if (error.response?.status === 404) {
+      console.warn("Signature not found via secure endpoint, attempting legacy fallback");
+      signaturePresignedUrl.value = envURL + userSignatureFilename.value;
+    }
+  }
+};
+
+// Fetch the presigned URL on mount
+onMounted(() => {
+  fetchSignaturePresignedUrl();
+});
 
 const signature = ref("");
 const inputSignature = ref(null);
@@ -213,7 +269,7 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
       role="tablist"
     >
       <!-- Signature Exist -->
-      <li class="nav-item border-end border-2" v-if="userSignature">
+      <li class="nav-item border-end border-2" v-if="userSignatureFilename">
         <a
           class="nav-link"
           :class="{ active: selectedSignatureOption === 'signatureExists' }"
@@ -289,15 +345,17 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
           id="signatureExists"
           role="tabpanel"
           aria-labelledby="signatureExists-tab"
-          v-if="userSignature"
+          v-if="userSignatureFilename"
           style="width: 100%; height: 100%;"
         >
           <div class="sign-container-exists d-flex justify-content-center align-items-center">
-            <img 
-              :src="envURL + userSignature" 
-              alt="signature" 
+            <img
+              v-if="signaturePresignedUrl"
+              :src="signaturePresignedUrl"
+              alt="signature"
               class="signature-img"
             />
+            <div v-else class="text-muted">Loading signature...</div>
           </div>
         </div>
       <!-- Content for drawing signature -->
