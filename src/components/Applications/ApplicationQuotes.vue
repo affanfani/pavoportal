@@ -189,8 +189,8 @@ const handleSignQuote = async () => {
       await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false, false);
     }
   }
-  else { 
-    console.log('This is else') 
+  else {
+    
     if (!selectedFile.value) {
       fileRequired.value = true;
       return
@@ -198,6 +198,23 @@ const handleSignQuote = async () => {
 
     const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
     const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
+    const maxFileSize = 200 * 1024 * 1024;
+   
+    if (selectedFile.value.type != 'application/pdf') {
+      toastStore.showToastNotification(
+          "File Upload Error",
+          "File type not allowed. Only .pdf files are allowed."
+        );
+        return;
+    }
+
+    if (selectedFile.value.size > maxFileSize) {
+      toastStore.showToastNotification(
+          "File Upload Error",
+          "The file has exceeded the allowed size of 200MB."
+        );
+        return;
+    }
 
     fileUpload.isFilesLoading = true;
     try {
