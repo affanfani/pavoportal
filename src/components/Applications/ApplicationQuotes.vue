@@ -14,6 +14,7 @@ import input1 from "@/assets/img/input1.png";
 import siuprem from "@/assets/img/siuprem.png";
 import firstlink from "@/assets/img/firstlink.png";
 import * as yup from "yup";
+import { DOCUMENT_ANALYSIS_RESULT, FILE_TYPE_NO_ALLOWED, FILE_SIZE_NO_ALLOWED } from "@/constants/app";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -137,7 +138,7 @@ const setActiveQuote = (quoteUid) => {
   
   const selectedQuoteData = props.applicationData.quotes.find(quote => quote.uid === quoteUid);
   if (selectedQuoteData) {
-    activeProviderShortName.value = selectedQuoteData.providerShortName; // Aquí actualizamos el valor
+    activeProviderShortName.value = selectedQuoteData.providerShortName;
   }
 };
 
@@ -203,7 +204,7 @@ const handleSignQuote = async () => {
     if (selectedFile.value.type != 'application/pdf') {
       toastStore.showToastNotification(
           "File Upload Error",
-          "File type not allowed. Only .pdf files are allowed."
+          FILE_TYPE_NO_ALLOWED
         );
         return;
     }
@@ -211,7 +212,7 @@ const handleSignQuote = async () => {
     if (selectedFile.value.size > maxFileSize) {
       toastStore.showToastNotification(
           "File Upload Error",
-          "The file has exceeded the allowed size of 200MB."
+          FILE_SIZE_NO_ALLOWED
         );
         return;
     }
@@ -238,6 +239,7 @@ const handleSignQuote = async () => {
       let status = null;
       const maxAttempts = 20;
       const delay = 3000;
+      let resultMessage = DOCUMENT_ANALYSIS_RESULT
       
       for (let i = 0; i < maxAttempts; i++) {
         const response = await fileUpload.getFileStatus(file_uuid);
@@ -245,12 +247,16 @@ const handleSignQuote = async () => {
         const currentStatus = response?.status || response?.result?.status;
         const errorCode = response?.result?.error_code;
       
-        if (currentStatus === "success" || currentStatus === "failed" || errorCode) {
+        if (currentStatus === "success" || currentStatus === "failed" || errorCode) {          
+          status = currentStatus;
+          if (currentStatus === "failed") {
+            resultMessage = response?.result?.user_message;
+          }
           break;
         }            
-        await new Promise(resolve => setTimeout(resolve, delay));
+        await new Promise(resolve => setTimeout(resolve, delay)); 
       }
-
+      
       // Depending on the state, execute acceptQuote
       if (status?.status === "success") {
           if (selectedDownPaymentType.value === 'agency-comfirm') {
@@ -262,7 +268,7 @@ const handleSignQuote = async () => {
       } else {
         toastStore.showToastNotification(
           "File Analysis Error",
-          "The uploaded Financing Agreement could not be processed. Please try again later."
+          resultMessage          
         );
         return;
       }
