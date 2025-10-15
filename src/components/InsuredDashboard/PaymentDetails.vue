@@ -388,11 +388,9 @@ const openAutopayWidget = async () => {
 
 // Callback function to handle widget result
 const handleWidgetCallback = async (result, signatureFile) => {
-  procesingPayment.value = true;
-  showPaymentLoader.value = true;
-  
   if (result.status === "SUCCESS" || result.token === "SUCCESS") {
-    console.log("Payment Successful!", result);
+    procesingPayment.value = true;
+    showPaymentLoader.value = true;
     const paymentPayload = {
       applicationUid: route.params.uid,
       paymentType: paymentType.value,
