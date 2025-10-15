@@ -16,7 +16,7 @@ import SignaturesForm from "@/components/Signatures/SignaturesForm.vue";
 import { useToastStore } from "@/stores/toastStore";
 import { useFileUploadStore } from "@/stores/fileUploadStore";
 import { formatCurrency } from "@/utils/format";
-import { ref, onBeforeMount, computed, watch, watchEffect } from "vue";
+import { ref, onBeforeMount, computed, watch, watchEffect ,onMounted, onBeforeUnmount} from "vue";
 import { useRoute } from "vue-router";
 import { Form, Field, ErrorMessage } from "vee-validate";
 import cardValidator from "card-validator";
@@ -24,6 +24,7 @@ import * as yup from "yup";
 import { defineProps } from 'vue';
 import GenericLoader from "@/components/Loaders/GenericLoader.vue";
 import PayemntFirstLink from './PaymentFirstLink.vue'
+
 // Loading Stores
 const insuredStore = useInsuredStore();
 const applicationStore = useApplicationStore();
@@ -387,6 +388,7 @@ const openAutopayWidget = async () => {
 
 // Callback function to handle widget result
 const handleWidgetCallback = async (result, signatureFile) => {
+  console.log("Calling HandleWidget")
   
   if (result.status === "SUCCESS" || result.token === "SUCCESS") {
     console.log("Payment Successful!", result);
@@ -431,6 +433,18 @@ const handleWidgetCallback = async (result, signatureFile) => {
     );
   }
 };
+
+onMounted(() => {
+  console.log("I am beinng called Hi");
+  window.handleAutopayCC = (result) => {
+    console.log("Recurring CC Tokenization Result:", result);
+    handleWidgetCallback(result);
+  };
+});
+
+onBeforeUnmount(() => {
+  delete window.handleAutopayCC;
+});
 
 const submitPaymentData = async (paymentData, signatureFile) => {
     const paymentResponse = await insuredStore.submitPayment(paymentData);
@@ -1017,7 +1031,7 @@ onBeforeMount(() => {
   </div>
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
-    <acord-tokenization v-if="props.setupAutoPay" embed-id="68c1e798de1e442769335bc9" :policy-id="paymentData?.payment_details?.account_number ? `900-${paymentData.payment_details.account_number}` : null" render-target="autopay_button"></acord-tokenization>
+    <acord-tokenization v-if="props.setupAutoPay" embed-id="68c1e798de1e442769335bc9" :policy-id="paymentData?.payment_details?.account_number ? `900-${paymentData.payment_details.account_number}` : null" render-target="autopay_button" callback="handleAutopayCC"></acord-tokenization>
     <acord-payment v-else-if="paymentData.payment_details.current_amount_due_type === 'down_payment'" embed-id="68c1e1f5de1e442769335b32" render-target="payment_button"></acord-payment>
     <acord-payment v-else embed-id="68c1e798de1e442769335bc9" render-target="payment_button"></acord-payment>
   </div>
