@@ -367,7 +367,8 @@ const openPaymentWidget = async () => {
 
 // Callback function to handle widget result
 const handleWidgetCallback = async (result, signatureFile) => {
-  console.log("Calling HandleWidget")
+  procesingPayment.value = true;
+  showPaymentLoader.value = true;
   
   if (result.status === "SUCCESS" || result.token === "SUCCESS") {
     console.log("Payment Successful!", result);
@@ -416,7 +417,6 @@ const handleWidgetCallback = async (result, signatureFile) => {
 onMounted(() => {
   console.log("I am beinng called Hi");
   window.handleAutopayCC = (result) => {
-    console.log("Recurring CC Tokenization Result:", result);
     handleWidgetCallback(result);
   };
 });
