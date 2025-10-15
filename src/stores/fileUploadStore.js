@@ -36,7 +36,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
       return response;
     },
     // Upload to temporal bucket
-    async upload_to_temp_bucket(file, applicationUid) {
+    async upload_to_temp_bucket(file, applicationUid, provider) {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       let response = null;
@@ -45,6 +45,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
       const fileData = new FormData();
       fileData.append("file", file);
       fileData.append("application_uid", applicationUid);
+      fileData.append("provider", provider);
 
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
@@ -74,8 +75,8 @@ export const useFileUploadStore = defineStore("fileUpload", {
     async getFileStatus(file_uuid) {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
-
-      this.isFilesLoading = true;
+      
+      let responseData = null;
 
       await axios
         .get(
@@ -89,14 +90,13 @@ export const useFileUploadStore = defineStore("fileUpload", {
         .then((res) => {
           if (res.status === 200) {
             this.applicationFiles = res.data;
+            responseData = res.data;
           }
         })
         .catch((e) => {
           this.checkSessionAndErrors(e);
-        });
-      // Stop the loader
-      this.isFilesLoading = false;
-      return;
+        });      
+      return responseData  
     },
     // Upload Signature Agent
     async uploadSignAgent(signFileName) {

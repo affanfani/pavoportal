@@ -34,6 +34,7 @@ const activeQuote = ref(null);
 const selectedDownPaymentType = ref('');
 const fileRequired = ref(false);
 const selectedFile = ref(null);
+const activeProviderShortName = ref('');
 
 const selectedFileName = computed(() => selectedFile.value?.name || "");
 
@@ -133,6 +134,11 @@ const handleSelectQuote = (quoteUid) => {
 
 const setActiveQuote = (quoteUid) => {
   activeQuote.value = quoteUid;
+  
+  const selectedQuoteData = props.applicationData.quotes.find(quote => quote.uid === quoteUid);
+  if (selectedQuoteData) {
+    activeProviderShortName.value = selectedQuoteData.providerShortName; // Aquí actualizamos el valor
+  }
 };
 
 const processSelectedFile = (file) => {
@@ -183,7 +189,8 @@ const handleSignQuote = async () => {
       await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false, false);
     }
   }
-  else { console.log('This is else')
+  else { 
+    console.log('This is else') 
     if (!selectedFile.value) {
       fileRequired.value = true;
       return
@@ -192,64 +199,78 @@ const handleSignQuote = async () => {
     const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
     const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
 
-    //const signedPfaName = await fileUpload.uploadFile(renamedFile);
-    const signedPfaName = await fileUpload.upload_to_temp_bucket(renamedFile, props.applicationData.uid);
-    console.log('signedPfaName:', JSON.stringify(signedPfaName, null,2));
-    if (!signedPfaName?.uuid) {
-      toastStore.showToastNotification(
-        "File Upload Error",
-        "We are having issues with uploading your Financing Agreement. Please reload and try again."
+    fileUpload.isFilesLoading = true;
+    try {
+      const signedPfaName = await fileUpload.upload_to_temp_bucket(
+        renamedFile, 
+        props.applicationData.uid, 
+        activeProviderShortName.value
       );
-      return;
-    }
-    const file_uuid = signedPfaName.uuid;
-    
-    // Polling to wait for the analysis to finish
-    let status = null;
-    const maxAttempts = 20;
-    const delay = 3000;
 
-    for (let i = 0; i < maxAttempts; i++) {
-      status = await fileUpload.getFileStatus(file_uuid);
-      if (status?.status && status.status !== "pending") {
-        break;
+      if (!signedPfaName?.uuid.file_uuid) {
+        toastStore.showToastNotification(
+          "File Upload Error",
+          "We are having issues with uploading your Financing Agreement. Please reload and try again."
+        );
+        return;
       }
-      await new Promise(resolve => setTimeout(resolve, delay));
-    }
-
-    // Depending on the state, execute acceptQuote
-    if (status?.status === "success") {
-        if (selectedDownPaymentType.value === 'agency-comfirm') {
-          await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
-        }
-        else {
-          await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
-        }
-    } else {
-      toastStore.showToastNotification(
-        "File Analysis Error",
-        "The uploaded Financing Agreement could not be processed. Please try again later."
-      );
-      return;
-    }
-  }
-
-  for (let quote of props.applicationData.quotes) {
-    if (quote.uid === selectedQuote.value || quote.uid === activeQuote.value) {
-      localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
-      localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
-      localFinanceDetails.numberOfPayments = quote.quoteTerms.numberOfPayments;
-      localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
-      if (selectedDownPaymentType.value === 'agency-comfirm'){
-        localFinanceDetails.pendingApproval = true;
-      }
-      else{localFinanceDetails.quoteAccepted = true; }
       
+      const file_uuid = signedPfaName.uuid.file_uuid;
+    
+      // Polling to wait for the analysis to finish
+      let status = null;
+      const maxAttempts = 20;
+      const delay = 3000;
+      
+      for (let i = 0; i < maxAttempts; i++) {
+        const response = await fileUpload.getFileStatus(file_uuid);
+        
+        const currentStatus = response?.status || response?.result?.status;
+        const errorCode = response?.result?.error_code;
+      
+        if (currentStatus === "success" || currentStatus === "failed" || errorCode) {
+          break;
+        }            
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+
+      // Depending on the state, execute acceptQuote
+      if (status?.status === "success") {
+          if (selectedDownPaymentType.value === 'agency-comfirm') {
+            await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
+          }
+          else {
+            await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
+          }
+      } else {
+        toastStore.showToastNotification(
+          "File Analysis Error",
+          "The uploaded Financing Agreement could not be processed. Please try again later."
+        );
+        return;
+      }
+
+      for (let quote of props.applicationData.quotes) {
+        if (quote.uid === selectedQuote.value || quote.uid === activeQuote.value) {
+          localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
+          localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
+          localFinanceDetails.numberOfPayments = quote.quoteTerms.numberOfPayments;
+          localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
+          if (selectedDownPaymentType.value === 'agency-comfirm'){
+            localFinanceDetails.pendingApproval = true;
+          }
+          else{localFinanceDetails.quoteAccepted = true; }
+          
+        }
+      }
+      //emit("update-finance", localFinanceDetails);
+      // Force reload of page
+      location.reload();
+
+    } finally {
+      fileUpload.isFilesLoading = false;
     }
-  }
-  //emit("update-finance", localFinanceDetails);
-  // Force reload of page
-  location.reload();
+  }  
 };
 
 const handleChangeQuote = () => {
@@ -449,6 +470,14 @@ const handleFileDrop = async (event) => {
                     </li>
                   </ul>
                 </div>
+
+                <div v-if="fileUpload.isFilesLoading" class="text-center my-3">
+                  <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                  <p>Processing file, please wait...</p>
+                </div>
+
 
               </div>
             </div>
