@@ -278,7 +278,7 @@ const handleSignQuote = async (endorsementUid) => {
             <button class="btn btn-info me-4 btn-create-endorsement">Create Endorsement</button>
           </router-link>
         </div>
-        <div class="clearfix"></div>
+        
         <div>      
           <!-- show No endorsements -->
           <div v-if="applicationEndorsements.length == 0">
@@ -305,7 +305,7 @@ const handleSignQuote = async (endorsementUid) => {
                       <button class="btn-edit-endorsement">Edit Endorsement</button>
                     </router-link>
                   </div>
-                  <div class="table-container">
+                  <div class="table-container"> 
                     <table class="table">
                       <thead>
                         <tr>
@@ -327,7 +327,7 @@ const handleSignQuote = async (endorsementUid) => {
                         </tr>
                       </tbody>
                     </table>
-                  </div>  
+                  </div>    
                 </div>
               </div>
             </div>
@@ -488,7 +488,7 @@ const handleSignQuote = async (endorsementUid) => {
                               v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input" />
                             Agency confirms down payment was collected
                           </label>
-                          <label v-if="endorsement.quotes[0].providerShortName !== 'FIRSTLink'">
+                          <label>
                             <Field type="radio" :name="`down-payment-option-${endorsement.quotes[0].uid}`" value="pavo-provide"
                               v-model="selectedDownPaymentType[endorsement.quotes[0].uid]" class="form-check-input" />
                             PAVO to provide payment link
@@ -521,16 +521,7 @@ const handleSignQuote = async (endorsementUid) => {
   </div>    
 </template>
 
-<style scoped>
-
-.file-name-truncate {
-  max-width: 100%; 
-  display: inline-block;  
-  white-space: nowrap;    
-  overflow: hidden;        
-  text-overflow: ellipsis; 
-}
-
+<style>
 .btn-create-endorsement {
   position: relative; 
   top: -17px;
