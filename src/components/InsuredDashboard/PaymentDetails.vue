@@ -25,17 +25,6 @@ import { defineProps } from 'vue';
 import GenericLoader from "@/components/Loaders/GenericLoader.vue";
 import PayemntFirstLink from './PaymentFirstLink.vue'
 
-onMounted(() => {
-  console.log("I am beinng called Hi");
-  window.handleAutopayCC = (result) => {
-    console.log("Recurring CC Tokenization Result:", result);
-    handleWidgetCallback(result);
-  };
-});
-
-onBeforeUnmount(() => {
-  delete window.handleAutopayCC;
-});
 // Loading Stores
 const insuredStore = useInsuredStore();
 const applicationStore = useApplicationStore();
@@ -423,6 +412,18 @@ const handleWidgetCallback = async (result, signatureFile) => {
     );
   }
 };
+
+onMounted(() => {
+  console.log("I am beinng called Hi");
+  window.handleAutopayCC = (result) => {
+    console.log("Recurring CC Tokenization Result:", result);
+    handleWidgetCallback(result);
+  };
+});
+
+onBeforeUnmount(() => {
+  delete window.handleAutopayCC;
+});
 
 const submitPaymentData = async (paymentData, signatureFile) => {
     const paymentResponse = await insuredStore.submitPayment(paymentData);
