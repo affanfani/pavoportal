@@ -364,13 +364,33 @@ const openPaymentWidget = async () => {
   }
 };
 
+const openAutopayWidget = async () => {
+  console.log("Opening Autopay Widget...");
+  console.log("Payment Data:", paymentData.value);
+
+  if (window.acordEmbed) {
+    window.acordEmbed.open((result) => {
+      console.log("Autopay Widget Result:", result);
+      if (result.success) {
+        handlePaymentWidget(result);
+      } else {
+        console.error("Autopay Widget failed:", result.error);
+      }
+    });
+  } else {
+    console.error("AcordPay widget is not initialized.");
+    toastStore.showToastNotification(
+      "Widget Error",
+      "Autopay widget is not available right now."
+    );
+  }
+}
+
 // Callback function to handle widget result
 const handleWidgetCallback = async (result, signatureFile) => {
-  procesingPayment.value = true;
-  showPaymentLoader.value = true;
-  
   if (result.status === "SUCCESS" || result.token === "SUCCESS") {
-    console.log("Payment Successful!", result);
+    procesingPayment.value = true;
+    showPaymentLoader.value = true;
     const paymentPayload = {
       applicationUid: route.params.uid,
       paymentType: paymentType.value,
