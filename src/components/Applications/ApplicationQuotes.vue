@@ -434,7 +434,7 @@ const handleFileDrop = async (event) => {
                     </li>
                     <li class="list-inline-item mt-2">
                       <button 
-                        :disabled="!selectedDownPaymentType || isUpdating" 
+                        :disabled="!selectedDownPaymentType || !selectedFile  || isUpdating" 
                         type="button" 
                         class="btn btn-primary" 
                         @click="handleSignQuote() "
