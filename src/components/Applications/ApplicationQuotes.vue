@@ -36,6 +36,8 @@ const selectedDownPaymentType = ref('');
 const fileRequired = ref(false);
 const selectedFile = ref(null);
 const activeProviderShortName = ref('');
+const isUpdating = ref(false);
+const isGlobalLoading = ref(false);
 
 const selectedFileName = computed(() => selectedFile.value?.name || "");
 
@@ -196,7 +198,7 @@ const handleSignQuote = async () => {
       fileRequired.value = true;
       return
     }
-
+    
     const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
     const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
     const maxFileSize = 200 * 1024 * 1024;
@@ -219,6 +221,9 @@ const handleSignQuote = async () => {
 
     fileUpload.isFilesLoading = true;
     try {
+      isUpdating.value = true;
+      isGlobalLoading.value = true;      
+
       const signedPfaName = await fileUpload.upload_to_temp_bucket(
         renamedFile, 
         props.applicationData.uid, 
@@ -285,12 +290,14 @@ const handleSignQuote = async () => {
           else{localFinanceDetails.quoteAccepted = true; }
           
         }
-      }
+      }      
       //emit("update-finance", localFinanceDetails);
       // Force reload of page
       location.reload();
-
+      
     } finally {
+      isUpdating.value = false;
+      isGlobalLoading.value = false;
       fileUpload.isFilesLoading = false;
     }
   }  
@@ -487,21 +494,22 @@ const handleFileDrop = async (event) => {
                       </button>
                     </li>
                     <li class="list-inline-item mt-2">
-                      <button :disabled="!selectedDownPaymentType" type="button" class="btn btn-primary" @click="handleSignQuote() ">
-                        Update
+                      <button 
+                        :disabled="!selectedDownPaymentType || isUpdating" 
+                        type="button" 
+                        class="btn btn-primary" 
+                        @click="handleSignQuote() "
+                      >
+                        <span v-if="isUpdating">
+                          <i class="fas fa-spinner fa-spin"></i> Updating...
+                        </span>
+                        <span v-else>
+                          Update
+                        </span>
                       </button>
                     </li>
                   </ul>
                 </div>
-
-                <div v-if="fileUpload.isFilesLoading" class="text-center my-3">
-                  <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Loading...</span>
-                  </div>
-                  <p>Processing file, please wait...</p>
-                </div>
-
-
               </div>
             </div>
           </div>
@@ -553,6 +561,17 @@ const handleFileDrop = async (event) => {
         </div>
       </div>
     </div>
+  </div>
+
+  <div 
+    v-if="isGlobalLoading" 
+    class="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center"
+    style="background-color: rgba(255,255,255,0.6); z-index: 9999;"
+  >
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2">Please wait, processing your request...</p>
   </div>
 </template>
 
