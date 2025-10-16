@@ -563,15 +563,9 @@ const handleFileDrop = async (event) => {
     </div>
   </div>
 
-  <div 
-    v-if="isGlobalLoading" 
-    class="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center"
-    style="background-color: rgba(255,255,255,0.6); z-index: 9999;"
-  >
-    <div class="spinner-border text-primary" role="status">
-      <span class="visually-hidden">Loading...</span>
-    </div>
-    <p class="mt-2">Please wait, processing your request...</p>
+  <div v-if="isGlobalLoading" class="overlay-spinner">
+    <div class="spinner-border spinner-color" role="status"></div>
+    <p class="mt-3 spinner-text-color fs-4">Please wait, processing your request...</p>
   </div>
 </template>
 
@@ -604,6 +598,40 @@ const handleFileDrop = async (event) => {
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
+}
+
+.spinner-color {
+  width: 4rem;    
+  height: 4rem;
+  border-width: 0.5rem solid #ccc;
+  border-top-color: #006269 !important;
+  border-right-color: #006269 !important;
+  border-bottom-color: #006269 !important;
+  border-left-color: transparent !important; 
+  border-radius: 50%;  
+  z-index: 100000;
+}
+
+.spinner-text-color {
+  color: #006269;
+  font-weight: 550; 
+  font-size: 1.2rem; 
+  margin-top: 1rem;
+  z-index: 100000;
+}
+
+.overlay-spinner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999;
+  flex-direction: column;
 }
 
 @media (max-width: 1200px) {
