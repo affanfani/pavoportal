@@ -254,7 +254,8 @@ const handleSignQuote = async () => {
       
         if (currentStatus === "success" || currentStatus === "failed" || errorCode) {          
           status = currentStatus;
-          if (currentStatus === "failed") {
+          
+          if (currentStatus === "failed") { 
             resultMessage = response?.result?.user_message;
           }
           break;
@@ -263,7 +264,7 @@ const handleSignQuote = async () => {
       }
       
       // Depending on the state, execute acceptQuote
-      if (status?.status === "success") {
+      if (status === "success") {
           if (selectedDownPaymentType.value === 'agency-comfirm') {
             await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
           }
