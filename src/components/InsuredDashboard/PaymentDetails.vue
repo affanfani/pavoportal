@@ -707,7 +707,7 @@ onBeforeMount(() => {
                     </span>
                   </li>
                   <li>
-                    {{paymentData.provider === 'FIRSTLink' ? '3% Security & Delivery Fee' : 'Fee'}}
+                    {{paymentData.provider === 'FIRSTLink' ? '3.5% Security & Delivery Fee' : 'Fee'}}
                     <span class="float-end" v-if="customAmountEntered !== null">
                       {{
                         formatCurrency(
