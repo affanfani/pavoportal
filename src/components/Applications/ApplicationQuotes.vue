@@ -201,7 +201,7 @@ const handleSignQuote = async () => {
     
     const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
     const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
-    const maxFileSize = 200 * 1024 * 1024;
+    const maxFileSize = 50 * 1024 * 1024;
    
     if (selectedFile.value.type != 'application/pdf') {
       toastStore.showToastNotification(
