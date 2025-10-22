@@ -362,7 +362,7 @@ watch(
     </div>
 
     <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay"
-      :usePaymentLoader="true" :paidBy="paidBy" />
+      :usePaymentLoader="true" :paidBy="paidBy" source="insured" />
       <PaymentSign v-if="showPaymentSign" />
     
     <!-- Files details --> 

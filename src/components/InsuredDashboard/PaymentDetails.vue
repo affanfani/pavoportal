@@ -46,6 +46,10 @@ const props = defineProps({
   paidBy: {
     type: String,
     default: ""
+  },
+  source:{
+    type: String,
+    default: ""
   }
 });
 
@@ -262,6 +266,8 @@ const setPaymentType = (type) => {
 const openPaymentWidget = async () => {
   if (!(await validateSubmission())) return;
   let signatureFile = null;
+  let signerFullName = null;
+  let signerJobTitle = null;
   if (
     signaturesFormRef.value &&
     paymentData.value.status === 'quoteAccepted' &&
@@ -270,6 +276,8 @@ const openPaymentWidget = async () => {
   ) {
     try {
       signatureFile = await signaturesFormRef.value.getSignatureFile();
+      signerFullName = signaturesFormRef.value.fullName;
+      signerJobTitle = signaturesFormRef.value.jobTitle;
       if (!signatureFile) {
         console.error("Failed to retrieve signature file: signatureFile is null or undefined");
         toastStore.showToastNotification(
@@ -387,7 +395,7 @@ const openAutopayWidget = async () => {
 }
 
 // Callback function to handle widget result
-const handleWidgetCallback = async (result, signatureFile) => {
+const handleWidgetCallback = async (result, signatureFile, signerFullName, signerJobTitle) => {
   if (result.status === "SUCCESS" || result.token === "SUCCESS") {
     procesingPayment.value = true;
     showPaymentLoader.value = true;
@@ -416,7 +424,7 @@ const handleWidgetCallback = async (result, signatureFile) => {
       }
     }
 
-    await submitPaymentData(paymentPayload, signatureFile);
+    await submitPaymentData(paymentPayload, signatureFile, signerFullName, signerJobTitle);
   } else if (result.status === "ERROR") {
     console.error("Payment failed:", result.message);
     toastStore.showToastNotification(
@@ -444,7 +452,7 @@ onBeforeUnmount(() => {
   delete window.handleAutopayCC;
 });
 
-const submitPaymentData = async (paymentData, signatureFile) => {
+const submitPaymentData = async (paymentData, signatureFile, signerFullName, signerJobTitle) => {
     const paymentResponse = await insuredStore.submitPayment(paymentData);
     paymentProccessed.value = paymentResponse.success;
 
@@ -466,7 +474,9 @@ const submitPaymentData = async (paymentData, signatureFile) => {
         const signUploaded = await fileUpload.uploadSignInsured(
           signFileName,
           route.params.uid,
-          customPaymentData.value.quote_uid_to_sign
+          customPaymentData.value.quote_uid_to_sign,
+          signerFullName,
+          signerJobTitle
         );
 
         if (signFileName === null || signUploaded !== true) {
@@ -525,9 +535,13 @@ const onSubmit = async (formData) => {
   }
 
   let signatureFile = null;
+  let signerFullName = null;
+  let signerJobTitle = null;
   // Get Signature File
   if (signaturesFormRef.value) {
     signatureFile = await signaturesFormRef.value.getSignatureFile();
+    signerFullName = signaturesFormRef.value.fullName;
+    signerJobTitle = signaturesFormRef.value.jobTitle;
   }
 
   const paymentData = {
@@ -575,7 +589,7 @@ const onSubmit = async (formData) => {
       accountType: "PersonalChecking",
     };
   }
-  await submitPaymentData(paymentData, signatureFile)
+  await submitPaymentData(paymentData, signatureFile ,signerFullName, signerJobTitle)
 };
 
 onBeforeMount(() => {
@@ -803,9 +817,9 @@ onBeforeMount(() => {
         <div class="mt-4" v-if="payMethod == 'CC'">
           <Form v-if="renderWidget && props.makePayment" @submit="openPaymentWidget">
             <div class="offset-lg-3 col-lg-6">
-              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
                 v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
-              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
                 v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
 
               <div v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" class="text-center mb-2">
@@ -900,10 +914,10 @@ onBeforeMount(() => {
               </div>
 
               <!-- Signature -->
-              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
                 v-if="props.paidBy == paymentData.insured.contact.email && paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
 
-              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
                 v-if="!props.paidBy == paymentData.insured.contact.email 
                 && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') 
                 && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') 
@@ -988,10 +1002,10 @@ onBeforeMount(() => {
               </div>
 
               <!-- Signature -->
-              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
                 v-if="props.paidBy === paymentData.insured.contact.email && paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
 
-              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef"
+              <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
                 v-if="!props.paidBy === paymentData.insured.contact.email && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.payment_details.current_amount_due_type === 'down_payment') || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
 
               <!-- Submit button -->
