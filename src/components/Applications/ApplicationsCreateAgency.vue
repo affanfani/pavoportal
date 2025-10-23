@@ -33,7 +33,7 @@ const selectedAgent = ref(null); // Declarar selectedAgent
 
 // Open review and confirm
 const openInsured = () => {
-  var confirmReviewBtn = document.getElementById("InsuredInfoBtn");
+  var confirmReviewBtn = document.getElementById("UploadPolicyDocsBtn");
   confirmReviewBtn.click();
 };
 

@@ -839,6 +839,59 @@ export const useApplicationStore = defineStore("application", {
       return;
     },
 
+    // post a note
+    async savePolicyPdfs(files = []) {
+      const authStore = useAuthStore();
+      const authToken = "test-api-key-123456789"; // o authStore.getAuthToken
+      this.isNotesLoading = true;
+
+
+      try {
+        const formData = new FormData();
+        for (const file of files) {
+          formData.append("file", file, file.name); // si tu backend espera "files", cámbialo
+        }
+
+        // 2) URL exacta (con/sin slash según tu ruta)
+        const base = (import.meta.env.VITE_PAVO_IDP_SERVICE || "").replace(/\/$/, "");
+        const url = `${base}/api/v1/upload/`; 
+        const res = await axios.post(url, formData, {
+          headers: {
+            Authorization: `Bearer ${authToken}`,
+            Accept: "application/json",
+          },
+          transformRequest: [
+            (data, headers) => {
+              // Quita cualquier default global de tu app
+              delete headers.common?.["Content-Type"];
+              delete headers.post?.["Content-Type"];
+              delete headers["Content-Type"];
+              return data; // <- deja pasar el FormData tal cual
+            },
+          ],
+        });
+
+        if (res.status === 200) {
+          const toastStore = useToastStore();
+          toastStore.showToastNotification(
+            "Documents Uploaded",
+            "Your PDF files have been uploaded successfully!"
+          );
+        }
+
+        return res.data;
+      
+
+      } catch (error) {
+        console.error("Error uploading PDFs:", error);
+        this.checkSessionAndErrors?.(error);
+        throw error;
+      } finally {
+        this.isNotesLoading = false;
+      }
+
+    },
+
      // Saves agency data
      async saveAgencydData(agencyData) {
       this.applicationSchema.agencyData = agencyData;
