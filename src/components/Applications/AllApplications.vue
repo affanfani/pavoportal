@@ -23,6 +23,7 @@ const filter = ref({});
 const isLoadingFilterStatus = computed(() => applicationStore.getIsLoadingFilterStatus);
 const isLoadingMore = ref(false);
 
+
 // Update includeVoided from child component
 const handleUpdateIncludeVoided = (value) => {
   includeVoided.value = value;
@@ -67,7 +68,8 @@ const statusText = computed(() => ({
   flat_cancelled: "Flat Cancelled"
 }));
 
-const handleViewDetails = (applicationUid) => {
+const handleViewDetails = async (applicationUid) => {
+  await nextTick();
   router.push({
     name: "applicationdetails",
     params: { uid: applicationUid },
