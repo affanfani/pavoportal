@@ -172,11 +172,7 @@ watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
     } 
   }
 
-  if (paymentType.value === 'down_payment' || paymentOption.value === 'downAmount' || paymentOption.value === 'monthlyDownAmount'
-  ) {
-    window.handleAutopayCC = undefined;
-    console.log("AutoPayCC disabled for down payment types");
-  } else {
+  if (paymentType.value != 'down_payment') {
     window.handleAutopayCC = (result) => {
       handleWidgetCallback(result);
     };
