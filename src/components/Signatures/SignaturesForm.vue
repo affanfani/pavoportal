@@ -45,6 +45,8 @@ const manualSignature = ref(false);
 const prevX = ref(null);
 const prevY = ref(null);
 const required = ref(false);
+const fullNameError = ref("");
+const jobTitleError = ref("");
 
 const drawSignature = (canvasRef, font, text) => {
   const ctx = canvasRef.value.getContext("2d");
@@ -157,6 +159,19 @@ const cropCanvas = (canvas) => {
 };
 
 const signatureCheck = async () => {
+  fullNameError.value = "";
+  jobTitleError.value = "";
+  required.value = false;
+  if (props.source === 'insured' && props.provider === 'FIRSTLink') {
+    if (!fullName.value.trim()) {
+      fullNameError.value = "Full name is required.";
+      return false;
+    }
+    if (!jobTitle.value.trim()) {
+      jobTitleError.value = "Job title is required.";
+      return false;
+    }
+  }
   if (selectedSignatureOption.value !== "signatureExists") {
     if (
       selectedSignatureOption.value === "drawSignature" &&
@@ -167,9 +182,9 @@ const signatureCheck = async () => {
     ) {
       required.value = true;
       return false;
-    } else if (
+    }if (
       selectedSignatureOption.value === "typeSignature" &&
-      !signature.value
+      !signature.value.trim()
     ) {
       required.value = true;
       return false;
@@ -227,6 +242,7 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption, fullNa
           placeholder="Enter full name"
           required
         />
+        <small v-if="fullNameError" class="text-danger">{{ fullNameError }}</small>
       </div>
 
       <div>
@@ -239,6 +255,7 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption, fullNa
           placeholder="Enter job title"
           required
         />
+        <small v-if="jobTitleError" class="text-danger">{{ jobTitleError }}</small>
       </div>
     </div>
 
