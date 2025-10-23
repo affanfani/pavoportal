@@ -145,87 +145,92 @@ const onFileUpload = async (event) => {
 };
 
 const handleSignQuote = async () => {
-  // check Required signature
-  if (!activeQuote.value) {
-    if (!(await signaturesFormRef.value.signatureCheck())) {
-      return;
-    }
-
-    quoteSend.value = true;
-
-    // Go back to prev view
-    signatureRequest.value = false;
-
-    if (signaturesFormRef.value.selectedSignatureOption !== "signatureExists") {
-      // Check and Get Signature File
-      const signatureFile = await signaturesFormRef.value.getSignatureFile();
-
-      // upload Signature File
-      const signFileName = await fileUpload.uploadFile(signatureFile);
-
-      // attach signature to UserEmail
-      const signUploaded = await fileUpload.uploadSignAgent(signFileName);
-
-      // If Signature File is null, show error
-      if (signFileName === null || signUploaded === null) {
-        toastStore.showToastNotification(
-          "Signature Error",
-          "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
-        );
+  try {
+    // check Required signature
+    if (!activeQuote.value) {
+      if (!(await signaturesFormRef.value.signatureCheck())) {
         return;
       }
-    }
 
-    if (selectedDownPaymentType.value === 'agency-comfirm') {
-      await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false , true);
-    }
-    else {
-      await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false, false);
-    }
-  }
-  else {
-    if (!selectedFile.value) {
-      fileRequired.value = true;
-      return
-    }
+      quoteSend.value = true;
 
-    const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
-    const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
+      // Go back to prev view
+      signatureRequest.value = false;
 
-    const signedPfaName = await fileUpload.uploadFile(renamedFile);
-    
-    if (signedPfaName === null) {
-        toastStore.showToastNotification(
-          "File Upload Error",
-          "We are having issues with uploading your Financing Agreement.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
-        );
-        return;
-    }
-    
-    if (selectedDownPaymentType.value === 'agency-comfirm') {
-      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
-    }
-    else {
-      await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
-    }
-  }
+      if (signaturesFormRef.value.selectedSignatureOption !== "signatureExists") {
+        // Check and Get Signature File
+        const signatureFile = await signaturesFormRef.value.getSignatureFile();
 
-  for (let quote of props.applicationData.quotes) {
-    if (quote.uid === selectedQuote.value || quote.uid === activeQuote.value) {
-      localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
-      localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
-      localFinanceDetails.numberOfPayments = quote.quoteTerms.numberOfPayments;
-      localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
-      if (selectedDownPaymentType.value === 'agency-comfirm'){
-        localFinanceDetails.pendingApproval = true;
+        // upload Signature File
+        const signFileName = await fileUpload.uploadFile(signatureFile);
+
+        // attach signature to UserEmail
+        const signUploaded = await fileUpload.uploadSignAgent(signFileName);
+
+        // If Signature File is null, show error
+        if (signFileName === null || signUploaded === null) {
+          toastStore.showToastNotification(
+            "Signature Error",
+            "We are having issues with your Signature.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+          );
+          return;
+        }
       }
-      else{localFinanceDetails.quoteAccepted = true; }
+
+      if (selectedDownPaymentType.value === 'agency-comfirm') {
+        await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false , true);
+      }
+      else {
+        await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false, false);
+      }
+    }
+    else {
+      if (!selectedFile.value) {
+        fileRequired.value = true;
+        return
+      }
+
+      const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
+      const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
+
+      const signedPfaName = await fileUpload.uploadFile(renamedFile);
       
+      if (signedPfaName === null) {
+          toastStore.showToastNotification(
+            "File Upload Error",
+            "We are having issues with uploading your Financing Agreement.  Please reload and try again, if issues continue, contact us at hello@pavoinsure.com"
+          );
+          return;
+      }
+      
+      if (selectedDownPaymentType.value === 'agency-comfirm') {
+        await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
+      }
+      else {
+        await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
+      }
     }
-  }
-  //emit("update-finance", localFinanceDetails);
-  // Force reload of page
-  location.reload();
+
+    for (let quote of props.applicationData.quotes) {
+      if (quote.uid === selectedQuote.value || quote.uid === activeQuote.value) {
+        localFinanceDetails.amountFinanced = quote.quoteTerms.amountFinanced;
+        localFinanceDetails.dueAtSigning = quote.quoteTerms.dueAtSigning;
+        localFinanceDetails.numberOfPayments = quote.quoteTerms.numberOfPayments;
+        localFinanceDetails.paymentAmount = quote.quoteTerms.paymentAmount;
+        if (selectedDownPaymentType.value === 'agency-comfirm'){
+          localFinanceDetails.pendingApproval = true;
+        }
+        else{localFinanceDetails.quoteAccepted = true; }
+        
+      }
+    }
+    quoteSend.value = false; 
+    signatureRequest.value = false;
+  } catch {
+    console.error(err);
+    toastStore.showToastNotification("Error", "Something went wrong");
+    quoteSend.value = false;
+  }  
 };
 
 const handleChangeQuote = () => {
