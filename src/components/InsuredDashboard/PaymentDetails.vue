@@ -442,9 +442,11 @@ const handleWidgetCallback = async (result, signatureFile, signerFullName, signe
 };
 
 onMounted(() => {
-  window.handleAutopayCC = (result) => {
+  if ((paymentData.payment_details.current_amount_due_type === 'down_payment') || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'){
+    window.handleAutopayCC = (result) => {
     handleWidgetCallback(result);
-  };
+    };
+  }
 });
 
 onBeforeUnmount(() => {
