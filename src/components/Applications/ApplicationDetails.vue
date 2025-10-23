@@ -778,7 +778,7 @@ watch(
           </div>
         </div>
 
-        <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay" :paidBy="paidBy" />
+        <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay" :paidBy="paidBy" source="agent" />
         
         <h5
           class="bg-pavogreen p-5 my-4"

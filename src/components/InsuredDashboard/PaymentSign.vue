@@ -94,6 +94,8 @@ const onSubmit = async (formData) => {
     processingSignature.value = true;
 
     // Get Signature File
+    const signerFullName = signaturesFormRef.value.fullName;
+    const signerJobTitle = signaturesFormRef.value.jobTitle;
     const signatureFile = await signaturesFormRef.value.getSignatureFile();
 
     // upload Signature File
@@ -103,7 +105,9 @@ const onSubmit = async (formData) => {
     const signUploaded = await fileUpload.uploadSignInsured(
       signFileName,
       route.params.uid,
-      paymentData.value.quote_uid_to_sign
+      paymentData.value.quote_uid_to_sign,
+      signerFullName,
+      signerJobTitle
     );
 
     // If Signature File is null, show error
@@ -172,7 +176,7 @@ const onSubmit = async (formData) => {
 
           <Form @submit="onSubmit">
             <!-- Signature -->
-            <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" />
+            <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" source="insured" :provider="paymentData.provider"/>
             <!-- Submit button -->
             <div class="form-floating col-lg-6 offset-lg-3 mt-4">
               <p>
