@@ -75,6 +75,7 @@ const procesingPayment = ref(false);
 const showPaymentLoader = ref(false);
 const procesingSignature = ref(false);
 const showSignatureLoader = ref(false);
+const canShowPayment = ref(false);
 
 // Mapping payment options to their corresponding data keys
 const paymentOptionMap = {
@@ -152,8 +153,12 @@ const debounceHandleinput = () => {
 }
 
 watchEffect(() => {
-  return () => clearTimeout(debounceTimer)
-})
+  (async () => {
+    canShowPayment.value = await validateSubmission();
+  })();
+
+  return () => clearTimeout(debounceTimer);
+});
 
 watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
   console.log("Payment Option:", newPaymentOption);
@@ -1044,7 +1049,7 @@ onBeforeMount(() => {
   <!-- place the actual embed-id -->
   <div v-if="renderWidget">
     <acord-tokenization v-if="props.setupAutoPay" embed-id="68c1e798de1e442769335bc9" :policy-id="paymentData?.payment_details?.account_number ? `900-${paymentData.payment_details.account_number}` : null" render-target="autopay_button" callback="handleAutopayCC"></acord-tokenization>
-    <acord-payment v-else-if="paymentData.payment_details.current_amount_due_type === 'down_payment'" embed-id="68c1e1f5de1e442769335b32" render-target="payment_button"></acord-payment>
+    <acord-payment v-else-if="canShowPayment && paymentData.payment_details.current_amount_due_type === 'down_payment'" embed-id="68c1e1f5de1e442769335b32" render-target="payment_button"></acord-payment>
     <acord-payment v-else embed-id="68c1e798de1e442769335bc9" render-target="payment_button"></acord-payment>
   </div>
 </template>
