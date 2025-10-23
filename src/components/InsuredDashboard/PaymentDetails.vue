@@ -171,6 +171,17 @@ watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
       paymentOption.value = 'monthlyAmountDue';
     } 
   }
+
+  if (paymentType.value === 'down_payment' || paymentOption.value === 'downAmount' || paymentOption.value === 'monthlyDownAmount'
+  ) {
+    window.handleAutopayCC = undefined;
+    console.log("AutoPayCC disabled for down payment types");
+  } else {
+    window.handleAutopayCC = (result) => {
+      handleWidgetCallback(result);
+    };
+    console.log("AutoPayCC enabled");
+  }
 }, { immediate: true });
 
 // Validation Schema for Credit Card
@@ -440,14 +451,6 @@ const handleWidgetCallback = async (result, signatureFile, signerFullName, signe
     );
   }
 };
-
-onMounted(() => {
-  if ((paymentData.payment_details.current_amount_due_type != 'down_payment') || paymentOption != 'downAmount' || paymentOption != 'monthlyDownAmount'){
-    window.handleAutopayCC = (result) => {
-    handleWidgetCallback(result);
-    };
-  }
-});
 
 onBeforeUnmount(() => {
   delete window.handleAutopayCC;
