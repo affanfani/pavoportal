@@ -362,7 +362,7 @@ const openPaymentWidget = async () => {
 
   // Check if widget is ready
   if (window.acordEmbed) {
-    window.acordEmbed.open(options, (result) => handleWidgetCallback(result, signatureFile)); 
+    window.acordEmbed.open(options, (result) => handleWidgetCallback(result, signatureFile, signerFullName, signerJobTitle)); 
   } else {
     console.error("Widget not loaded yet.");
     toastStore.showToastNotification(
@@ -442,7 +442,6 @@ const handleWidgetCallback = async (result, signatureFile, signerFullName, signe
 };
 
 onMounted(() => {
-  console.log("I am beinng called Hi");
   window.handleAutopayCC = (result) => {
     handleWidgetCallback(result);
   };
