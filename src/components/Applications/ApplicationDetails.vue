@@ -37,6 +37,7 @@ import siuprem from "@/assets/img/siuprem.png";
 import firstlink from "@/assets/img/firstlink.png";
 import signed_pfa from "@/assets/img/signed_pfa.png";
 import { resolve } from "chart.js/helpers";
+import { useLoader } from "../../composables/useLoader";
 
 
 // Loading Stores
@@ -50,6 +51,7 @@ const loadedTabs = ref(new Set());
 const loadingTab = ref(null);
 const tabContentRef = ref(null);
 
+const { showLoader, hideLoader } = useLoader();
 // load route data
 const route = useRoute();
 
@@ -140,12 +142,41 @@ const warningText = computed(() => ({
     "<span style='font-weight: 600;'>This account has been cancelled</span> <br>Please contact hello@pavoinsure.com if in need of assistance.",
 }));
 
-onMounted(async () => {
+onMounted(async () => {  
+  showLoader("Getting Data...");
+  
   loadedTabs.value.add(tabPaneActiveKey.value);
   window.addEventListener('resize', checkMobile);
   lobStore.fetchLobs();
+
   await insuredStore.getPaymentHistory(route.params.uid);
   paymentHistory.value = insuredStore.getPaymentHistoryData;
+
+  await insuredStore.getPaymentdata(route.params.uid);
+  paymentData.value = insuredStore.getApplicationPaymentData;
+
+  // Set flags depending on the data
+  showPaymentAmount.value = true;
+
+  if (paymentData.value && paymentData.value.pfa_signed === false) {
+    showPaymentSign.value = true;
+  }
+
+  // Configure financeDetails
+  if (applicationData.value && applicationData.value.quotes?.length) {
+    const quote = applicationData.value.quotes[0];
+    const shouldShowFinance = ['quoteAccepted', 'pendingApproval', 'activated', 'latePayment', 'intentToCancel', 'canceled'].includes(applicationData.value.status);
+
+    financeDetails.value = {
+      quoteAccepted: shouldShowFinance,
+      amountFinanced: quote.quoteTerms.amountFinanced,
+      dueAtSigning: quote.quoteTerms.dueAtSigning,
+      numberOfPayments: quote.quoteTerms.numberOfPayments,
+      paymentAmount: quote.quoteTerms.paymentAmount,
+      providerShortName: quote.providerShortName,
+    };
+  }
+
   if (route.params.uid === 'app_2n6zLO7Lu50EIj40hG1Bkc7JjM8') {
     paymentHistory.value.push({
       created_at: new Date("11/04/2024"),
@@ -207,6 +238,8 @@ onMounted(async () => {
   if (!isMobile.value) {
     await handleTabClick(1);
   }
+
+  hideLoader();
 });
 
 // Handle Edit Application
