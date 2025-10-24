@@ -34,6 +34,7 @@ const activeQuote = ref(null);
 const selectedDownPaymentType = ref('');
 const fileRequired = ref(false);
 const selectedFile = ref(null);
+const activeProviderShortName = ref('');
 
 const selectedFileName = computed(() => selectedFile.value?.name || "");
 
@@ -133,6 +134,11 @@ const handleSelectQuote = (quoteUid) => {
 
 const setActiveQuote = (quoteUid) => {
   activeQuote.value = quoteUid;
+  
+  const selectedQuoteData = props.applicationData.quotes.find(quote => quote.uid === quoteUid);
+  if (selectedQuoteData) {
+    activeProviderShortName.value = selectedQuoteData.providerShortName; // Aquí actualizamos el valor
+  }
 };
 
 const processSelectedFile = (file) => {
@@ -430,6 +436,14 @@ const handleFileDrop = async (event) => {
                     </li>
                   </ul>
                 </div>
+
+                <div v-if="fileUpload.isFilesLoading" class="text-center my-3">
+                  <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                  <p>Processing file, please wait...</p>
+                </div>
+
 
               </div>
             </div>
