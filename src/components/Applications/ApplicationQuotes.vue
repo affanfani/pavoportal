@@ -14,6 +14,7 @@ import input1 from "@/assets/img/input1.png";
 import siuprem from "@/assets/img/siuprem.png";
 import firstlink from "@/assets/img/firstlink.png";
 import * as yup from "yup";
+import { DOCUMENT_ANALYSIS_RESULT, FILE_TYPE_NO_ALLOWED, FILE_SIZE_NO_ALLOWED } from "@/constants/app";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -137,7 +138,7 @@ const setActiveQuote = (quoteUid) => {
   
   const selectedQuoteData = props.applicationData.quotes.find(quote => quote.uid === quoteUid);
   if (selectedQuoteData) {
-    activeProviderShortName.value = selectedQuoteData.providerShortName; // Aquí actualizamos el valor
+    activeProviderShortName.value = selectedQuoteData.providerShortName;
   }
 };
 
