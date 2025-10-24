@@ -36,7 +36,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
       return response;
     },
     //
-    async upload_to_temp_bucket(file, applicationId) {
+    async upload_to_temp_bucket(file, applicationUid) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -45,8 +45,8 @@ export const useFileUploadStore = defineStore("fileUpload", {
       // Create a new fileData object
       const fileData = new FormData();
       fileData.append("file", file);
-      fileData.append("application_id", applicationId);
-
+      fileData.append("application_uid", applicationUid);
+      
       // Call endpoint agencies to add and verify it doesnt exist
       await axios
         .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/signed-agreement-file-analysis/files/upload",           
