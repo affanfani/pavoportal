@@ -277,11 +277,6 @@ const setPaymentType = (type) => {
 
 // Method to open FIRST widget
 const openPaymentWidget = async () => {
-  canShowPayment.value = await validateSubmission();
-  console.log(canShowPayment.value);
-  if(paymentData.payment_details.current_amount_due_type === 'down_payment'){
-  if (!(await validateSubmission())) return;
-  }
   let signatureFile = null;
   let signerFullName = null;
   let signerJobTitle = null;
@@ -301,7 +296,7 @@ const openPaymentWidget = async () => {
           "Signature Error",
           "Unable to retrieve signature file. Please try again or contact support at hello@pavoinsure.com"
         );
-        return;
+        //return;
       }
     } catch (error) {
       console.error("Error retrieving signature file:", error);
@@ -309,7 +304,7 @@ const openPaymentWidget = async () => {
         "Signature Error",
         "An error occurred while retrieving the signature file. Please try again or contact support at hello@pavoinsure.com"
       );
-      return;
+      //return;
     }
   }
 
@@ -1052,7 +1047,7 @@ onBeforeMount(() => {
     </div>
   </div>
   <!-- place the actual embed-id -->
-  <div v-if="renderWidget && ((paymentData.payment_details.current_amount_due_type === 'down_payment'&& canShowPayment)|| paymentData.payment_details.current_amount_due_type != 'down_payment')">
+  <div v-if="renderWidget">
     <acord-tokenization v-if="props.setupAutoPay" embed-id="68c1e798de1e442769335bc9" :policy-id="paymentData?.payment_details?.account_number ? `900-${paymentData.payment_details.account_number}` : null" render-target="autopay_button" callback="handleAutopayCC"></acord-tokenization>
     <acord-payment v-else embed-id="68c1e1f5de1e442769335b32" render-target="payment_button"></acord-payment>
   </div>
