@@ -35,7 +35,42 @@ export const useFileUploadStore = defineStore("fileUpload", {
         });
       return response;
     },
+    //
+    async upload_to_temp_bucket(file, applicationId) {
+      // get Auth Variables
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      let response = null;
 
+      // Create a new fileData object
+      const fileData = new FormData();
+      fileData.append("file", file);
+      fileData.append("application_id", applicationId);
+
+      // Call endpoint agencies to add and verify it doesnt exist
+      await axios
+        .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/signed-agreement-file-analysis/files/upload",           
+          fileData, 
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+              "Content-Type": "multipart/form-data",
+            },
+          }
+      )
+        // if response is 200 ok
+        .then((res) => {
+          if (res.status === 200) {
+            console.log(res);
+            response = res.data.fileName;
+          }
+        })
+        // Catch error or issues
+        .catch((e) => {
+          console.log(e);
+        });
+      return response;
+    },
     // Upload Signature Agent
     async uploadSignAgent(signFileName) {
       // get Auth Variables
