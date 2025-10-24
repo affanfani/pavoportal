@@ -35,7 +35,69 @@ export const useFileUploadStore = defineStore("fileUpload", {
         });
       return response;
     },
+    // Upload to temporal bucket
+    async upload_to_temp_bucket(file, applicationUid, provider) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      let response = null;
 
+      // Create a new fileData object
+      const fileData = new FormData();
+      fileData.append("file", file);
+      fileData.append("application_uid", applicationUid);
+      fileData.append("provider", provider);
+
+      // Call endpoint agencies to add and verify it doesnt exist
+      await axios
+        .post(import.meta.env.VITE_PAVO_API_URL + "/api/v1/signed-agreement-file-analysis/files/upload",           
+          fileData, 
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+              "Content-Type": "multipart/form-data",
+            },
+          }
+      )
+        // if response is 200 ok
+        .then((res) => {
+          if (res.status === 200) {
+            console.log(res);
+            response = res.data;
+          }
+        })
+        // Catch error or issues
+        .catch((e) => {
+          console.log(e);
+        });
+      return response;
+    },
+    // Get File Status
+    async getFileStatus(file_uuid) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+      
+      let responseData = null;
+
+      await axios
+        .get(
+          import.meta.env.VITE_PAVO_API_URL + "/api/v1/signed-agreement-file-analysis/files/status/" + file_uuid,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        )
+        .then((res) => {
+          if (res.status === 200) {
+            this.applicationFiles = res.data;
+            responseData = res.data;
+          }
+        })
+        .catch((e) => {
+          this.checkSessionAndErrors(e);
+        });      
+      return responseData  
+    },
     // Upload Signature Agent
     async uploadSignAgent(signFileName) {
       // get Auth Variables
@@ -76,7 +138,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
     },
 
     // Upload Signature Agent
-    async uploadSignInsured(signFileName, applicationUid, quoteUid) {
+    async uploadSignInsured(signFileName, applicationUid, quoteUid, signerFullName, signerJobTitle) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -93,6 +155,8 @@ export const useFileUploadStore = defineStore("fileUpload", {
             application_uid: applicationUid,
             quote_uid: quoteUid,
             signatureFileName: signFileName,
+            signerFullName: signerFullName,
+            signerJobTitle: signerJobTitle,
           },
           {
             headers: {
