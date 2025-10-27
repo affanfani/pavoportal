@@ -513,7 +513,7 @@ const submitPaymentData = async (paymentData, signatureFile, signerFullName, sig
       }
 
       if ((props.makePayment || props.setupAutoPay) && paymentProccessed.value) {
-       // window.location.reload();
+        window.location.reload();
       }
     }
 
