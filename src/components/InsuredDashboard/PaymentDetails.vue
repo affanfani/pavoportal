@@ -390,12 +390,15 @@ const openPaymentWidget = async () => {
   console.log("Opening Payment Widget with options:", options);
 
   // Check if widget is ready
-  
-  const result = {
-    status: 'SUCCESS',
-    transactionId: '1234'
-  };
-  await handleWidgetCallback(result, signatureFile, signerFullName, signerJobTitle);
+  if (window.acordEmbed) {
+    window.acordEmbed.open(options, (result) => handleWidgetCallback(result, signatureFile, signerFullName, signerJobTitle)); 
+  } else {
+    console.error("Widget not loaded yet.");
+    toastStore.showToastNotification(
+      "Widget Error",
+      "Payment widget is not available. Please try again later."
+    );
+  }
 };
 
 const openAutopayWidget = async () => {
