@@ -70,6 +70,11 @@ const paymentError = ref(false);
 const paymentErrorMessage = ref("");
 const showPaymentError = ref(false);
 const canShowPayment = ref(false);
+const signatureData = ref({
+  fullName: null,
+  jobTitle: null,
+  signatureFile: null,
+});
 
 // Processing Payment loader
 const procesingPayment = ref(false);
@@ -276,6 +281,10 @@ const handleSignatureSubmit = async () => {
   try {
     const result = await validateSubmission();
     if (result) {
+      signatureData.value.fullName = signaturesFormRef.value.fullName;
+      signatureData.value.jobTitle = signaturesFormRef.value.jobTitle;
+      signatureData.value.signatureFile = await signaturesFormRef.value.getSignatureFile();
+      canShowPayment.value = true;
       canShowPayment.value = true;
     }
   } catch (e) {
@@ -289,22 +298,22 @@ const openPaymentWidget = async () => {
   let signerFullName = null;
   let signerJobTitle = null;
   if (
-    signaturesFormRef.value &&
+    signatureData &&
     paymentData.value.status === 'quoteAccepted' &&
     !paymentData.value.pfa_signed &&
     props.paidBy === paymentData.value.insured.contact.email
   ) {
     try {
-      signatureFile = await signaturesFormRef.value.getSignatureFile();
-      signerFullName = signaturesFormRef.value.fullName;
-      signerJobTitle = signaturesFormRef.value.jobTitle;
+      signatureFile = signatureData.value.signatureFile;
+      signerFullName = signatureData.value.fullName;
+      signerJobTitle = signatureData.value.jobTitle;
       if (!signatureFile) {
         console.error("Failed to retrieve signature file: signatureFile is null or undefined");
         toastStore.showToastNotification(
           "Signature Error",
           "Unable to retrieve signature file. Please try again or contact support at hello@pavoinsure.com"
         );
-        //return;
+        return;
       }
     } catch (error) {
       console.error("Error retrieving signature file:", error);
@@ -312,7 +321,7 @@ const openPaymentWidget = async () => {
         "Signature Error",
         "An error occurred while retrieving the signature file. Please try again or contact support at hello@pavoinsure.com"
       );
-      //return;
+      return;
     }
   }
 
@@ -443,7 +452,7 @@ const handleWidgetCallback = async (result, signatureFile, signerFullName, signe
         break;
       }
     }
-
+    
     await submitPaymentData(paymentPayload, signatureFile, signerFullName, signerJobTitle);
   } else if (result.status === "ERROR") {
     console.error("Payment failed:", result.message);
@@ -504,7 +513,7 @@ const submitPaymentData = async (paymentData, signatureFile, signerFullName, sig
       }
 
       if ((props.makePayment || props.setupAutoPay) && paymentProccessed.value) {
-        window.location.reload();
+       // window.location.reload();
       }
     }
 
