@@ -14,13 +14,10 @@ const MAX_FILES = 10;
 const ACCEPT_MIME = "application/pdf";
 
 // ===== State =====
-const files = ref([]);           // Array<File>
+const files = ref([]); // Array<File>
 const isDragging = ref(false);
 const rejected = ref([]);
 const totalSize = computed(() => files.value.reduce((a, f) => a + f.size, 0));
-
-// current application (para tomar el UID)
-const currentApplication = computed(() => applicationStore.getCurrentApplicationData);
 
 // ===== Validation =====
 const validationSchema = yup.object({
@@ -37,7 +34,11 @@ const validationSchema = yup.object({
     .max(MAX_FILES, `You can upload up to ${MAX_FILES} PDFs`),
 });
 
-const { setFieldValue, validateField } = useForm({ validationSchema });
+// ✅ Usa handleSubmit + initialValues (clave para que sí ejecute el submit)
+const { setFieldValue, validateField, handleSubmit } = useForm({
+  validationSchema,
+  initialValues: { policyPdfs: [] },
+});
 
 // ===== Helpers =====
 const humanSize = (bytes) => {
@@ -69,6 +70,7 @@ function addFiles(list) {
   }
 
   files.value = next;
+  // 🔒 sincroniza con Vee-Validate
   setFieldValue("policyPdfs", files.value);
   validateField("policyPdfs");
 }
@@ -96,26 +98,48 @@ function removeAt(i) {
 }
 
 // ===== Submit =====
-const onSubmit = async (formData) => {
+// 👉 Usa handleSubmit para que Vee-Validate ejecute tu handler tras validar
+const onSubmit = handleSubmit(async (values) => {
+  try {
+    const selected = Array.isArray(values.policyPdfs) ? values.policyPdfs : [];
+    if (!selected.length) return;
+
+    const uploadResponses = {}; 
+    const extractPdfsInfoResponses = [];
+    for (const f of selected) {
+      if (!(f instanceof File)) {
+      console.warn("Skipping non-File value:", f);
+      continue;
+      }
+      const response = await applicationStore.savePolicyPdfs(f); 
+      uploadResponses[f.name] = response.s3_key; 
+    }
+
+    console.log("All upload responses:", uploadResponses);
+
+    for (const key in uploadResponses) {
+      const response = await applicationStore.extractPdfsInfo({s3_key: uploadResponses[key]});
+      console.log("Extracted info for", key, ":", response);
+      extractPdfsInfoResponses.push(response);
+    }
+    console.log(extractPdfsInfoResponses, "All PDFs info extracted successfully.");
 
 
-  // Llama a tu store para subir en multipart (ya implementado con axios)
-  await applicationStore.savePolicyPdfs(formData.policyPdfs);
-
-  // abre el siguiente paso si usas ese flujo
-  document.getElementById("InsuredInfoBtn")?.click();
-};
+    document.getElementById("InsuredInfoBtn")?.click();
+  } catch (err) {
+    console.error("Upload failed:", err);
+  }
+});
 </script>
 
 <template>
   <div>
-    <Form @submit="onSubmit" :validation-schema="validationSchema" autocomplete="off">
+    <!-- Usa el handler envuelto: onSubmit -->
+    <Form @submit="onSubmit" autocomplete="off">
       <div class="row">
         <div class="col-12">
-          <!-- Campo oculto para Vee-Validate -->
-          <Field name="policyPdfs" v-slot="{ field }">
-            <input v-bind="field" type="hidden" />
-          </Field>
+          <!-- Campo "virtual": no bindear field (controlamos por setFieldValue) -->
+          <Field name="policyPdfs" type="hidden" />
 
           <!-- Dropzone -->
           <div
@@ -193,7 +217,6 @@ const onSubmit = async (formData) => {
             </div>
           </div>
 
-          <!-- Error global -->
           <ErrorMessage name="policyPdfs" class="text-danger d-block mb-2" />
         </div>
 

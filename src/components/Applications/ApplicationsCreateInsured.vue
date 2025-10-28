@@ -125,7 +125,7 @@ onMounted(async () => {
               :value="
                 currentApplication.insured.contact
                   ? currentApplication.insured.contact.name
-                  : ''
+                  : 'probandoo'
               "
               name="contact.name"
               class="form-control"

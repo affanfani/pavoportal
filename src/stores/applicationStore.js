@@ -38,6 +38,8 @@ export const useApplicationStore = defineStore("application", {
       isCancellation: false,
       policies: [],
     },
+
+    extractPdfsInfoResponses: [],
   }),
 
   actions: {
@@ -840,7 +842,7 @@ export const useApplicationStore = defineStore("application", {
     },
 
     // post a note
-    async savePolicyPdfs(files = []) {
+    async savePolicyPdfs(file) {
       const authStore = useAuthStore();
       const authToken = "test-api-key-123456789"; // o authStore.getAuthToken
       this.isNotesLoading = true;
@@ -848,9 +850,7 @@ export const useApplicationStore = defineStore("application", {
 
       try {
         const formData = new FormData();
-        for (const file of files) {
-          formData.append("file", file, file.name); // si tu backend espera "files", cámbialo
-        }
+        formData.append("file", file, file.name);
 
         // 2) URL exacta (con/sin slash según tu ruta)
         const base = (import.meta.env.VITE_PAVO_IDP_SERVICE || "").replace(/\/$/, "");
@@ -891,6 +891,55 @@ export const useApplicationStore = defineStore("application", {
       }
 
     },
+
+      // post a note
+      async extractPdfsInfo(s3_key) {
+        const authStore = useAuthStore();
+        const authToken = "test-api-key-123456789"; // o authStore.getAuthToken
+        this.isNotesLoading = true;
+
+        const payload = {
+          s3_key: s3_key["s3_key"], 
+          force_refresh: false,  
+          provider_hint: null    
+        };
+      
+        try {
+
+          const base = (import.meta.env.VITE_PAVO_IDP_SERVICE || "").replace(/\/$/, "");
+          const url = `${base}/api/v1/trucking/extract/`; 
+          const res = await axios.post(url, payload, {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+              Accept: "application/json",
+        "Content-Type": "application/json",
+            },
+          });
+  
+          if (res.status === 200) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Documents Uploaded",
+              "Your PDF files have been uploaded successfully!"
+            );
+          }
+  
+          return res.data;
+        
+  
+        } catch (error) {
+          console.error("Error uploading PDFs:", error);
+          this.checkSessionAndErrors?.(error);
+          throw error;
+        } finally {
+          this.isNotesLoading = false;
+        }
+  
+      },
+
+
+
+
 
      // Saves agency data
      async saveAgencydData(agencyData) {
@@ -1081,7 +1130,11 @@ export const useApplicationStore = defineStore("application", {
       } catch (e) {
         this.checkSessionAndErrors(e);
       }
-    } 
+    },
+    async processPDFExtracteddata(extractedInfo) {
+      this.extractPdfsInfoResponses = extractedInfo;
+    },
+ 
   },
 
   getters: {
