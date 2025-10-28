@@ -838,7 +838,7 @@ onBeforeMount(() => {
         
         <div class="mt-4" v-if="payMethod == 'CC'">
           <Form v-if="renderWidget && props.makePayment && !canShowPayment" @submit="handleSignatureSubmit">
-            <div class="offset-lg-3 col-lg-6">
+            <!--<div class="offset-lg-3 col-lg-6">
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
                   v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
                 <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
@@ -864,7 +864,7 @@ onBeforeMount(() => {
               <button class="btn btn-primary" id="autopay_button">
                 Open Autopay Widget
               </button>
-            </div>
+            </div>-->
           </Form>
           <Form v-else @submit="onSubmit" :validation-schema="validationSchemaCard">
             <div class="row">

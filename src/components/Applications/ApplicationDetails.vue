@@ -626,7 +626,7 @@ watch(
         </div>
 
         <!-- Policy Info -->
-        <div v-if="showPaymentAmount && insuredStore.getApplicationPaymentData && financeDetails.providerShortName.toLowerCase() !== 'firstlink'" class="col-lg-4 d-flex">
+        <div v-if="showPaymentAmount && insuredStore.getApplicationPaymentData " class="col-lg-4 d-flex">
           <div class="card my-2 flex-fill">            
             <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign" source="agent"/>
           </div>          
