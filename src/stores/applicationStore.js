@@ -40,6 +40,8 @@ export const useApplicationStore = defineStore("application", {
     },
 
     extractPdfsInfoResponses: [],
+
+    extractPdfsInfoResponsesQuotes: [],
   }),
 
   actions: {
@@ -1134,6 +1136,10 @@ export const useApplicationStore = defineStore("application", {
     async processPDFExtracteddata(extractedInfo) {
       this.extractPdfsInfoResponses = extractedInfo;
     },
+
+    async processPDFExtracteddataQuotes(extractedInfo) {
+      this.extractPdfsInfoResponsesQuotes = extractedInfo;
+    }
  
   },
 
@@ -1194,10 +1200,14 @@ export const useApplicationStore = defineStore("application", {
     getIsLoadingPolicies(state) {
      return state.isPoliciesLoading;
     }, 
+
+    getProccessedExtractedInfo(state) {
+      return state.extractPdfsInfoResponses;
+    },
+    getProccessedExtractedInfoQuotes(state) {
+      return state.extractPdfsInfoResponsesQuotes;
+    },
+
   },
 
-  // persist: {
-  //   storage: sessionStorage,
-  //   key: "pavoApplications",
-  // },
 });

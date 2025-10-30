@@ -5,6 +5,8 @@ import { ref, computed } from "vue";
 import { Form, Field, ErrorMessage, useForm } from "vee-validate";
 import * as yup from "yup";
 import { useApplicationStore } from "@/stores/applicationStore";
+import GenericLoader from "../Loaders/GenericLoader.vue";
+
 
 const applicationStore = useApplicationStore();
 
@@ -97,6 +99,34 @@ function removeAt(i) {
   validateField("policyPdfs");
 }
 
+const mergeInsured = (items) => {
+  const fields = ["name", "email", "phone", "address", "city", "state", "zip_code"];
+  const result = Object.fromEntries(fields.map(f => [f, ""]));
+
+  const notEmpty = v => v !== null && v !== undefined && String(v).trim() !== "";
+
+  for (const field of fields) {
+    for (const item of items) {
+      const insured = item.insured || {};
+      let value = insured[field];
+
+      if (notEmpty(value)) {
+        // Si es el campo phone, limpiarlo
+        if (field === "phone") {
+          // Quita todo excepto dígitos
+          const digits = String(value).replace(/\D/g, "");
+          // Si hay dígitos, conviértelo a número
+          result[field] = digits ? Number(digits) : "";
+        } else {
+          result[field] = String(value);
+        }
+        break;
+      }
+    }
+  }
+
+  return result;
+};
 // ===== Submit =====
 // 👉 Usa handleSubmit para que Vee-Validate ejecute tu handler tras validar
 const onSubmit = handleSubmit(async (values) => {
@@ -105,7 +135,7 @@ const onSubmit = handleSubmit(async (values) => {
     if (!selected.length) return;
 
     const uploadResponses = {}; 
-    const extractPdfsInfoResponses = [];
+    const extractedInsuredInfoPDF = [];
     for (const f of selected) {
       if (!(f instanceof File)) {
       console.warn("Skipping non-File value:", f);
@@ -120,9 +150,21 @@ const onSubmit = handleSubmit(async (values) => {
     for (const key in uploadResponses) {
       const response = await applicationStore.extractPdfsInfo({s3_key: uploadResponses[key]});
       console.log("Extracted info for", key, ":", response);
-      extractPdfsInfoResponses.push(response);
+      extractedInsuredInfoPDF.push(response);
     }
-    console.log(extractPdfsInfoResponses, "All PDFs info extracted successfully.");
+    console.log(extractedInsuredInfoPDF, "All PDFs info extracted successfully.");
+
+    const allQuotes = extractedInsuredInfoPDF.flatMap(item => item.quotes);
+
+    console.log("All extracted quotes:", allQuotes);
+
+
+   const insuredProcess = mergeInsured(extractedInsuredInfoPDF);
+
+   console.log("Merged insured data:", insuredProcess);
+
+   applicationStore.processPDFExtracteddata(insuredProcess);
+   applicationStore.processPDFExtracteddataQuotes(allQuotes);
 
 
     document.getElementById("InsuredInfoBtn")?.click();
@@ -134,12 +176,23 @@ const onSubmit = handleSubmit(async (values) => {
 
 <template>
   <div>
+   
     <!-- Usa el handler envuelto: onSubmit -->
     <Form @submit="onSubmit" autocomplete="off">
-      <div class="row">
+    <div v-if="applicationStore.isNotesLoading" >
+      <GenericLoader loading-text="Please wait, our system is processing your documents" />
+    </div>
+      <div v-else class="row">
         <div class="col-12">
           <!-- Campo "virtual": no bindear field (controlamos por setFieldValue) -->
           <Field name="policyPdfs" type="hidden" />
+
+          <div class="mb-2">
+            <div class="alert alert-primary d-flex align-items-center gap-2 mb-0" role="note" aria-live="polite">
+              <i class="bi bi-magic"></i>
+              <span>Upload your policies documents here and let our AI system help you</span>
+            </div>
+          </div>
 
           <!-- Dropzone -->
           <div
@@ -227,7 +280,6 @@ const onSubmit = handleSubmit(async (values) => {
             class="btn btn-primary mt-2"
             :disabled="applicationStore.isNotesLoading"
           >
-            <span v-if="applicationStore.isNotesLoading" class="spinner-border spinner-border-sm me-2" />
             Save & Continue <i class="bi bi-arrow-bar-down"></i>
           </button>
         </div>

@@ -57,7 +57,7 @@ onBeforeMount(() => {
                 </div>
               </div>
             </div>
-            <div class="accordion-item">
+            <div class="accordion-item" v-if ="authStore.user.agencyFeatureFlag === 'policy_ocr' && authStore.user.agencyFeatureStatus === 1">
               <h2 class="accordion-header">
                 <button
                   :class="authStore.userRole === 'ADMIN' ? 'accordion-button collapsed' : 'accordion-button'"
@@ -68,7 +68,7 @@ onBeforeMount(() => {
                   aria-expanded="false"
                   aria-controls="collapseTwo"
                 >
-                  Upload Policiy Documents
+                  Upload Policy Documents
                 </button>
               </h2>
               <div
