@@ -52,7 +52,6 @@ const loadingTab = ref(null);
 const tabContentRef = ref(null);
 
 const { showLoader, hideLoader } = useLoader();
-
 // load route data
 const route = useRoute();
 
@@ -148,8 +147,6 @@ const warningText = computed(() => ({
 onMounted(async () => {  
   showLoader("Getting Data...");
   
-  loadedTabs.value.add(tabPaneActiveKey.value);
-  window.addEventListener('resize', checkMobile);
   loadedTabs.value.add(tabPaneActiveKey.value);
   window.addEventListener('resize', checkMobile);
   lobStore.fetchLobs();
