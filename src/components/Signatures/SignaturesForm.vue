@@ -9,6 +9,14 @@ const props = defineProps({
   small: {
     type: Boolean,
   },
+  source: {
+    type: String,
+    default: ''
+  },
+  provider: {
+    type: String,
+    default: ''
+  }
 });
 
 // Get env URL
@@ -23,7 +31,8 @@ const selectedSignatureOption = ref(
 );
 
 const selectedCanvas = ref("inputCanvas");
-
+const fullName = ref("");
+const jobTitle = ref("");
 const signature = ref("");
 const inputSignature = ref(null);
 const manualCanvas = ref(null);
@@ -36,6 +45,8 @@ const manualSignature = ref(false);
 const prevX = ref(null);
 const prevY = ref(null);
 const required = ref(false);
+const fullNameError = ref("");
+const jobTitleError = ref("");
 
 const drawSignature = (canvasRef, font, text) => {
   const ctx = canvasRef.value.getContext("2d");
@@ -148,6 +159,19 @@ const cropCanvas = (canvas) => {
 };
 
 const signatureCheck = async () => {
+  fullNameError.value = "";
+  jobTitleError.value = "";
+  required.value = false;
+  if (props.source === 'insured' && props.provider === 'FIRSTLink') {
+    if (!fullName.value.trim()) {
+      fullNameError.value = "Full name is required.";
+      return false;
+    }
+    if (!jobTitle.value.trim()) {
+      jobTitleError.value = "Job title is required.";
+      return false;
+    }
+  }
   if (selectedSignatureOption.value !== "signatureExists") {
     if (
       selectedSignatureOption.value === "drawSignature" &&
@@ -158,9 +182,9 @@ const signatureCheck = async () => {
     ) {
       required.value = true;
       return false;
-    } else if (
+    }if (
       selectedSignatureOption.value === "typeSignature" &&
-      !signature.value
+      !signature.value.trim()
     ) {
       required.value = true;
       return false;
@@ -201,11 +225,40 @@ const getSignatureFile = async () => {
   return new File([imgBlob], "signature.png", { type: "image/png" });
 };
 
-defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption });
+defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption, fullName, jobTitle});
 </script>
 
 <template>
   <div>
+    <!-- Show only if source is insured -->
+    <div v-if="props.source === 'insured' && props.provider === 'FIRSTLink'" class="mb-3">
+      <div class="mb-2">
+        <label for="fullName" class="form-label">Full Name</label>
+        <input
+          type="text"
+          id="fullName"
+          v-model="fullName"
+          class="form-control"
+          placeholder="Enter full name"
+          required
+        />
+        <small v-if="fullNameError" class="text-danger">{{ fullNameError }}</small>
+      </div>
+
+      <div>
+        <label for="jobTitle" class="form-label">Job Title</label>
+        <input
+          type="text"
+          id="jobTitle"
+          v-model="jobTitle"
+          class="form-control"
+          placeholder="Enter job title"
+          required
+        />
+        <small v-if="jobTitleError" class="text-danger">{{ jobTitleError }}</small>
+      </div>
+    </div>
+
     <!-- Signature Option Select -->
     <ul
       class="nav nav-tabs signature-tabs mb-2"
