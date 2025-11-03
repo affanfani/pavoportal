@@ -235,8 +235,6 @@ const handleSignQuote = async () => {
     }
     quoteSend.value = false; 
     signatureRequest.value = false;
-
-    window.location.reload();
   } catch {
     console.error(err);
     toastStore.showToastNotification("Error", "Something went wrong");
@@ -324,7 +322,7 @@ const handleFileDrop = async (event) => {
           @click="handleSignQuote()" 
           type="button" 
           class="btn btn-primary ms-5" 
-          :disabled="!selectedDownPaymentType">
+            :disabled="!selectedDownPaymentType">
           Sign Now
         </button>
       </div>
