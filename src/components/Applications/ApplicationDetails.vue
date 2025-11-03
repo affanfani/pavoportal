@@ -52,6 +52,7 @@ const loadingTab = ref(null);
 const tabContentRef = ref(null);
 
 const { showLoader, hideLoader } = useLoader();
+
 // load route data
 const route = useRoute();
 
@@ -63,7 +64,9 @@ const copyLinktext = ref("Click to Copy Link");
 
 // Send Email to Insured text
 const sendEmailText = ref("Send Email to Insured");
+
 const isSendingEmail = ref(false);
+
 const paymentData = ref(null);
 const paidBy = ref(null); 
 const paymentHistory = ref(null);
@@ -94,8 +97,8 @@ const handleTabClick = async (tabId) => {
     loadingTab.value = null;
   }
   tabPaneActiveKey.value = tabId;
-};
-        
+};     
+
 // Get application data
 const applicationData = computed(
   () => applicationStore.getApplicationDetailsData
@@ -145,6 +148,8 @@ const warningText = computed(() => ({
 onMounted(async () => {  
   showLoader("Getting Data...");
   
+  loadedTabs.value.add(tabPaneActiveKey.value);
+  window.addEventListener('resize', checkMobile);
   loadedTabs.value.add(tabPaneActiveKey.value);
   window.addEventListener('resize', checkMobile);
   lobStore.fetchLobs();
@@ -278,10 +283,14 @@ const handleEmailFinanceAgreement = async () => {
   isSendingEmail.value = false; // Re-enable the button
 };
 
-const handleCopyToClipboard = (link) => {
-  navigator.clipboard.writeText(link).then(
+const handleCopyToClipboard = () => {
+  //const data = envURL + "/insured/dashboard/" + route.params.uid; // Replace this with the actual data you want to copy
+  
+  const data = applicationData.value.paymentUrl
+  navigator.clipboard.writeText(data).then(
     () => {
       copyLinktext.value = "Link Copied Successfully!";
+      // Change the value back after 3 seconds
       setTimeout(() => {
         copyLinktext.value = "Click to copy link";
       }, 3000);
@@ -519,7 +528,6 @@ watch(
       }
     }, 200); 
   });
-
 </script>
 
 <template>
@@ -618,9 +626,9 @@ watch(
         </div>
 
         <!-- Policy Info -->
-        <div v-if="showPaymentAmount && insuredStore.getApplicationPaymentData" class="col-lg-4 d-flex">
+        <div v-if="showPaymentAmount && insuredStore.getApplicationPaymentData " class="col-lg-4 d-flex">
           <div class="card my-2 flex-fill">            
-            <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
+            <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign" source="agent"/>
           </div>          
         </div>
 
@@ -757,15 +765,10 @@ watch(
                 <button
                   type="button"
                   class="btn btn-light"
-                  @click="handleCopyToClipboard(
-                    applicationData.quotes[0].providerShortName === 'FIRSTLink' && ['activated', 'latePayment', 'intentToCancel'].includes(applicationData?.status) 
-                      ? 'https://pbs.first-quotes.com/customerlogin.aspx?portfolio=900'
-                      : applicationData.quotes[0].providerShortName === 'FIRSTLink' && ['quoteAccepted', 'pendingApproval'].includes(applicationData?.status) 
-                      ? 'https://www.firstecomplete.com/?entity=G04878'
-                      : applicationData?.paymentUrl || ''
-                  )"
-                >
-                  <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
+                  @click="handleCopyToClipboard"
+
+                  >
+                    <i class="bi bi-link-45deg"></i> {{ copyLinktext }}
                 </button>
 
 
@@ -775,7 +778,7 @@ watch(
           </div>
         </div>
 
-        <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay" :paidBy="paidBy" />
+        <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay" :paidBy="paidBy" source="agent" />
         
         <h5
           class="bg-pavogreen p-5 my-4"
@@ -896,7 +899,7 @@ watch(
         </div>
       </div>
     </div>      
-  </div>
+  </div>  
 </template>
 
 <style scoped>
@@ -930,9 +933,59 @@ table thead th {
   font-size: 1.5rem;
 }
 
-.next-steps {
-  flex: 0 0 auto;
-  width: 68.1% !important;
+.tab-active {
+  background-color: #006269 !important;
+  color: white !important;
+  font-weight: 500;
+  font-family: var(--secondary-font); /*"Urbanist", sans-serif;*/
+  font-size: 1.25rem;
+  border-color: #006269 !important;
+}
+
+.tab-inactive {
+  background-color: white !important;
+  color: #006269 !important;
+  font-weight: 500;
+  font-family: var(--secondary-font);
+  font-size: 1.25rem;
+  border-color: #dee2e6 !important;
+}
+
+.card-tabs {
+    --cui-card-spacer-y: 1rem;
+    --cui-card-spacer-x: 1rem;
+    --cui-card-title-spacer-y: 0.5rem;
+    --cui-card-title-color: ;
+    --cui-card-subtitle-color: ;  
+    --cui-card-border-radius: var(--cui-border-radius);
+    --cui-card-box-shadow: ;    
+    --cui-card-cap-padding-y: 0.5rem;
+    --cui-card-cap-padding-x: 1rem;    
+    --cui-card-cap-color: ;
+    --cui-card-height: ;
+    --cui-card-color: ;
+    --cui-card-bg: var(--cui-body-bg);
+    --cui-card-img-overlay-padding: 1rem;
+    --cui-card-group-margin: 0.75rem;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: var(--cui-card-height);
+    color: var(--cui-body-color);
+    word-wrap: break-word;
+    background-color: var(--cui-card-bg);
+    background-clip: border-box;
+    border: var(--cui-card-border-width) solid var(--cui-card-border-color);
+    border-radius: var(--cui-card-border-radius);
+    margin-bottom: 3rem;
+}
+
+.tabs-scroll-container {
+  min-height: 400px; 
+  max-height: 700px; 
+  overflow-y: auto;
+  padding-right: 1rem;
 }
 .tab-active {
   background-color: #006269 !important;
@@ -1019,5 +1072,6 @@ table thead th {
     margin-right: 0 !important;
   }
 }
+
 
 </style>
