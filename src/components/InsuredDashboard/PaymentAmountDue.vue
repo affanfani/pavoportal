@@ -26,13 +26,6 @@ const props = defineProps({
 const insuredStore = useInsuredStore();
 const paymentData = ref(null);
 const customPaymentData = ref(null);
-
-const navigateToPayment = (url) => {
-    if (typeof window !== 'undefined') {
-        window.open(url, '_blank');
-    }
-};
-
 onBeforeMount(async () => {
     paymentData.value = insuredStore.getApplicationPaymentData;
     customPaymentData.value = insuredStore.getApplicationCustomPaymentData;
@@ -143,7 +136,7 @@ const acknowledgePFA = () => {
                     No action required!<br />
                     Your payment has been scheduled.
                 </p>
-                <!--<div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
+                <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
                 <div v-else-if="paymentData.payment_details.current_amount_due_type === 'down_payment' && !pfaRead && paymentData.provider === 'FIRSTLink' && source === 'insured'" >
                     <p class="mt-2 text-danger">
                     Please review your PFA before continuing with Down Payment
@@ -151,22 +144,9 @@ const acknowledgePFA = () => {
                     <button @click="openPFAModal" type="button" class="btn btn-info me-2">
                     View Finance Agreement
                     </button>
-                </div>-->
-                <div v-else-if="paymentData.payment_details.payment_active">  
+                </div>
+                <div v-else-if="paymentData.payment_details.payment_active">                     
                     <button 
-                        v-if="paymentData.provider === 'FIRSTLink' && (paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel')"
-                        @click="navigateToPayment('https://pbs.first-quotes.com/customerlogin.aspx?portfolio=900')"
-                        type="button" class="btn btn-info me-2">
-                        Make Payment
-                    </button>
-                    <button 
-                        v-else-if="paymentData.provider === 'FIRSTLink' && (paymentData.status === 'quoteAccepted' || paymentData.status === 'pendingApproval')"
-                        @click="navigateToPayment('https://www.firstecomplete.com/?entity=G04878')"
-                        type="button" class="btn btn-info me-2">
-                        Make Payment
-                    </button>                   
-                    <button 
-                        v-else
                         @click="props.handleMakePayment()"
                         type="button" class="btn btn-info me-2">
                         Make Payment
