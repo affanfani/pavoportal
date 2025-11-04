@@ -136,8 +136,7 @@ const acknowledgePFA = () => {
                     No action required!<br />
                     Your payment has been scheduled.
                 </p>
-                <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
-                <div v-else-if="paymentData.payment_details.current_amount_due_type === 'down_payment' && !pfaRead && paymentData.provider === 'FIRSTLink' && source === 'insured'" >
+                <div v-if="paymentData.payment_details.current_amount_due_type === 'down_payment' && !pfaRead && paymentData.provider === 'FIRSTLink' && source === 'insured'" >
                     <p class="mt-2 text-danger">
                     Please review your PFA before continuing with Down Payment
                     </p>

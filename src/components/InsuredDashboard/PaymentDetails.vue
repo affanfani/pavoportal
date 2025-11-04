@@ -178,7 +178,7 @@ watch([paymentOption, paymentData], ([newPaymentOption, newPaymentData]) => {
     } 
   }
 
-  if (paymentType.value != 'down_payment') {
+  if (paymentType.value != 'down_payment' && paymentType.value != 'down_payment_plus') {
     canShowPayment.value = true;
     window.handleAutopayCC = (result) => {
       handleWidgetCallback(result);
@@ -284,7 +284,6 @@ const handleSignatureSubmit = async () => {
       signatureData.value.fullName = signaturesFormRef.value.fullName;
       signatureData.value.jobTitle = signaturesFormRef.value.jobTitle;
       signatureData.value.signatureFile = await signaturesFormRef.value.getSignatureFile();
-      canShowPayment.value = true;
       canShowPayment.value = true;
     }
   } catch (e) {
@@ -662,7 +661,7 @@ onBeforeMount(() => {
           " 
           @click="handleDownloadQuote(paymentData.pfa_url)" type="button"
           class="btn btn-info me-2">
-          View Finance Agreement for Signature
+          View Finance Agreement
         </button>
 
         <div v-if="props.makePayment" class="mt-3">
@@ -837,7 +836,7 @@ onBeforeMount(() => {
         </div>
         
         <div class="mt-4" v-if="payMethod == 'CC'">
-          <Form v-if="renderWidget && props.makePayment && !canShowPayment" @submit="handleSignatureSubmit">
+          <Form v-if="renderWidget && props.makePayment && !canShowPayment && props.source && props.source === 'insured'" @submit="handleSignatureSubmit">
             <div class="offset-lg-3 col-lg-6">
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
                   v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
@@ -852,7 +851,7 @@ onBeforeMount(() => {
               </button>
             </div>
           </Form> 
-          <Form v-else-if="canShowPayment && renderWidget && props.makePayment" @submit="openPaymentWidget">
+          <Form v-else-if="(canShowPayment || props.source != 'insured') && renderWidget && props.makePayment" @submit="openPaymentWidget">
             <div class="offset-lg-3 col-lg-6">
               <button class="btn btn-primary" id="payment_button">
                 Open Payment Widget
@@ -1067,7 +1066,7 @@ onBeforeMount(() => {
     </div>
   </div>
   <!-- place the actual embed-id -->
-  <div v-if="renderWidget && canShowPayment">
+  <div v-if="renderWidget && (canShowPayment || props.source != 'insured')">
     <acord-tokenization v-if="props.setupAutoPay" embed-id="68c1e798de1e442769335bc9" :policy-id="paymentData?.payment_details?.account_number ? `900-${paymentData.payment_details.account_number}` : null" render-target="autopay_button" callback="handleAutopayCC"></acord-tokenization>
     <acord-payment embed-id="68c1e1f5de1e442769335b32" render-target="payment_button"></acord-payment>
   </div>
