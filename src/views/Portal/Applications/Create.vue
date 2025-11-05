@@ -1,7 +1,6 @@
 <script setup>
 import AgencyInfoForm from "@/components/Applications/ApplicationsCreateAgency.vue";
 import InsuredInfoForm from "@/components/Applications/ApplicationsCreateInsured.vue";
-import UploadPolicyDocument from "@/components/Applications/ApplicationsCreateUploadPolicyDocuments.vue";
 import PoliciesInfoForm from "@/components/Applications/ApplicationsCreatePolicy.vue";
 import ApplicationReview from "@/components/Applications/ApplicationsCreateReview.vue";
 import LoadingApplicationCreate from "@/components/Loaders/ApplicationCreateLoader.vue";
@@ -22,10 +21,6 @@ const isLoadingGetAgencies = computed(() => agencyStore.getIsLoadingGetAgencies)
 onBeforeMount(() => {
   // reset the application schema
   applicationStore.resetApplicationSchema();
-  applicationStore.resetProcessedExtractedInfo();
-  applicationStore.resetProcessPDFExtracteddataQuotes();
-
-
 });
 </script>
 
@@ -61,30 +56,6 @@ onBeforeMount(() => {
                 </div>
               </div>
             </div>
-            <div class="accordion-item" v-if ="authStore.user.agencyFeatureFlag === 'policy_ocr' && authStore.user.agencyFeatureStatus === 1">
-              <h2 class="accordion-header">
-                <button
-                  :class="authStore.userRole === 'ADMIN' ? 'accordion-button collapsed' : 'accordion-button'"
-                  id="UploadPolicyDocsBtn"
-                  type="button"
-                  data-bs-toggle="collapse"
-                  data-bs-target="#collapseTwo"
-                  aria-expanded="false"
-                  aria-controls="collapseTwo"
-                >
-                  Upload Policy Documents
-                </button>
-              </h2>
-              <div
-                id="collapseTwo"
-                :class="authStore.userRole === 'ADMIN' ? 'accordion-collapse collapse' : 'accordion-collapse collapse show'"
-                data-bs-parent="#accordionApplication"
-              >
-                <div class="accordion-body">
-                  <UploadPolicyDocument />
-                </div>
-              </div>
-            </div>
             <div class="accordion-item">
               <h2 class="accordion-header">
                 <button
@@ -92,15 +63,15 @@ onBeforeMount(() => {
                   id="InsuredInfoBtn"
                   type="button"
                   data-bs-toggle="collapse"
-                  data-bs-target="#collapseThree"
+                  data-bs-target="#collapseTwo"
                   aria-expanded="false"
-                  aria-controls="collapseThree"
+                  aria-controls="collapseTwo"
                 >
                   Insured Information
                 </button>
               </h2>
               <div
-                id="collapseThree"
+                id="collapseTwo"
                 :class="authStore.userRole === 'ADMIN' ? 'accordion-collapse collapse' : 'accordion-collapse collapse show'"
                 data-bs-parent="#accordionApplication"
               >
@@ -116,16 +87,16 @@ onBeforeMount(() => {
                   id="policyInfoBtn"
                   type="button"
                   data-bs-toggle="collapse"
-                  data-bs-target="#collapseFour"
+                  data-bs-target="#collapseThree"
                   aria-expanded="false"
-                  aria-controls="collapseFour"
+                  aria-controls="collapseThree"
                 >
                   Policy Information
                 </button>
               </h2>
 
               <div
-                id="collapseFour"
+                id="collapseThree"
                 class="accordion-collapse collapse"
                 data-bs-parent="#accordionApplication"
               >
@@ -141,15 +112,15 @@ onBeforeMount(() => {
                   class="accordion-button collapsed"
                   type="button"
                   data-bs-toggle="collapse"
-                  data-bs-target="#collapseFive"
+                  data-bs-target="#collapseFour"
                   aria-expanded="false"
-                  aria-controls="collapseFive"
+                  aria-controls="collapseFour"
                 >
                   Review and Confirm Information to Submit
                 </button>
               </h2>
               <div
-                id="collapseFive"
+                id="collapseFour"
                 class="accordion-collapse collapse"
                 data-bs-parent="#accordionApplication"
               >

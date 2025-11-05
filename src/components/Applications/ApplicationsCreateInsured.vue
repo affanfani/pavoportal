@@ -2,24 +2,19 @@
 
 <script setup>
 import UsaStates from "@/assets/json/US-states.json";
-import { computed, ref, onMounted, watch, nextTick } from "vue";
-import { storeToRefs } from "pinia";
+import { computed, ref, onMounted } from "vue";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { getAddress } from "@/utils/addressAutocomplete";
 import { Form, Field, ErrorMessage } from "vee-validate";
-import { useForm } from "vee-validate";
-
 import * as yup from "yup";
-
-const { setFieldValue, values } = useForm();
 
 // Loading Stores
 const applicationStore = useApplicationStore();
+
 // Get Data from application from store
 const currentApplication = computed(
   () => applicationStore.getCurrentApplicationData
 );
-const { getProccessedExtractedInfo } = storeToRefs(applicationStore);
 
 // GPlaces Autocomplete
 const gAddressAutocomplete = ref("");
@@ -27,69 +22,15 @@ const gAddressCity = ref("");
 const gAddressState = ref("");
 const gAddressZip = ref("");
 
-const initialPhone = computed(() =>
-  getProccessedExtractedInfo.value.phone ??
-  currentApplication.value?.insured?.contact?.phone ??
-  ""
-);
-
-
-const initialValues = computed(() => ({
-  contact: {
-    name:
-      currentApplication.value?.insured?.contact?.name ??
-      getProccessedExtractedInfo.value.name ??
-      "",
-    email:
-      currentApplication.value?.insured?.contact?.email ??
-      getProccessedExtractedInfo.value.email ??
-      "",
-    phone: String(initialPhone.value).replace(/\D/g, "").slice(0, 10),
-  },
-  address: {
-    address1:
-      currentApplication.value?.insured?.address?.address1 ??
-      getProccessedExtractedInfo.value.address ??
-      "",
-    city:
-      currentApplication.value?.insured?.address?.city ??
-      getProccessedExtractedInfo.value.city ??
-      "",
-    state:
-      currentApplication.value?.insured?.address?.state ??
-      getProccessedExtractedInfo.value.state ??
-      "",
-    zip:
-      currentApplication.value?.insured?.address?.zip ??
-      getProccessedExtractedInfo.value.zip_code ??
-      "",
-  },
-}));
-
-
-const formPhone = ref("");
-
-watch(
-  () => getProccessedExtractedInfo.value?.phone,
-  (nv) => {
-    const digits = (nv ?? "").toString().replace(/\D/g, "").slice(0, 10);
-    if (digits !== formPhone.value) formPhone.value = digits;
-  },
-  { immediate: true } 
-);
-
 // validation and Form scheme
 const validationSchema = yup.object({
   contact: yup.object({
     name: yup.string().required("Please enter name").label("Name"),
     phone: yup
       .string()
-      .transform((v) => (v ? v.replace(/\D/g, "") : v))
       .required("Please enter phone number")
-      .matches(/^\d{10}$/, "Phone must be 10 digits")
       .test("firstChar", "First character should not be 1", (value) => {
-        if (!value) return true; // lo maneja required
-        return value.charAt(0) !== "1";
+        return value.charAt(0) !== "1" && value.charAt(1) !== "1";
       })
       .label("Phone"),
     email: yup.string().email().required("Please enter email").label("Email"),
@@ -102,11 +43,49 @@ const validationSchema = yup.object({
   }),
 });
 
-const onPhoneModelUpdate = (val) => {
-  const digits = (val ?? "").toString().replace(/\D/g, "").slice(0, 10);
-  if (digits !== formPhone.value) formPhone.value = digits;
-  getProccessedExtractedInfo.value.phone = digits;
+// Phone Number Formatter
+const rawPhoneNumber = ref("");
+const formattedPhoneNumber = computed({
+  get: () => {
+    const digitsOnly = rawPhoneNumber.value.replace(/\D/g, "");
+    if (digitsOnly.length >= 10) {
+      const areaCode = digitsOnly.slice(0, 3);
+      const firstPart = digitsOnly.slice(3, 6);
+      const secondPart = digitsOnly.slice(6, 10);
+      return `(${areaCode}) ${firstPart} ${secondPart}`;
+    } else {
+      return digitsOnly;
+    }
+  },
+  set: (newValue) => {
+    rawPhoneNumber.value = newValue;
+  },
+});
+
+const handlePhonePaste = (event) => {
+  event.preventDefault();
+
+  const pastedText = event.clipboardData.getData("text");
+  const digitsOnly = pastedText.replace(/\D/g, "").slice(0, 10);
+
+  // Format the number
+  let formatted = digitsOnly;
+  if (digitsOnly.length === 10) {
+    const areaCode = digitsOnly.slice(0, 3);
+    const firstPart = digitsOnly.slice(3, 6);
+    const secondPart = digitsOnly.slice(6, 10);
+    formatted = `(${areaCode}) ${firstPart} ${secondPart}`;
+  }
+
+  // Update the input UI
+  rawPhoneNumber.value = digitsOnly;
+
+  // Inject the formatted value into the actual field
+  const input = event.target;
+  input.value = formatted;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
 };
+
 
 
 // Open policyInfo on submit
@@ -125,17 +104,9 @@ const onSubmit = (formData) => {
   openPolicyInfo();
 };
 
-
-
+// On Mounted activate GPlaces Autocomplete
 onMounted(async () => {
   getAddress(gAddressAutocomplete, gAddressCity, gAddressState, gAddressZip, "gAddressAutocomplete");
-  await nextTick();
-  if (initialPhone.value) {
-    setFieldValue("contact.phone", initialPhone.value); 
-  }
-
-
-
 }); 
 </script>
 
@@ -144,7 +115,6 @@ onMounted(async () => {
     <Form
       @submit="onSubmit"
       :validation-schema="validationSchema"
-      :initial-values="initialValues"
       autocomplete="off"
     >
       <div class="row">
@@ -157,7 +127,6 @@ onMounted(async () => {
                   ? currentApplication.insured.contact.name
                   : ''
               "
-              v-model="getProccessedExtractedInfo.name"
               name="contact.name"
               class="form-control"
               id="insuredName"
@@ -175,9 +144,8 @@ onMounted(async () => {
               :value="
                 currentApplication.insured.contact
                   ? currentApplication.insured.contact.email
-                  : getProccessedExtractedInfo.email
+                  : ''
               "
-              v-model="getProccessedExtractedInfo.email"
               name="contact.email"
               class="form-control"
               id="insuredEmail"
@@ -191,19 +159,23 @@ onMounted(async () => {
         <!-- Insured Phone Number -->
         <div class="col-lg-4">
           <div class="form-floating mb-3">
-            <Field
-              name="contact.phone"
-              as="input"
-              type="tel"
-              class="form-control"
-              id="insuredPhoneNumber"
-              inputmode="numeric"
-              pattern="[0-9]*"
-              maxlength="10"
-              v-model="formPhone"
-              @update:modelValue="onPhoneModelUpdate"
-              placeholder="Phone number"
-            />
+            <Field name="contact.phone" v-slot="{ field }">
+              <input
+                v-bind="field"
+                maxlength="10"
+                @input="formattedPhoneNumber = $event.target.value"
+                @paste="handlePhonePaste"
+                :value="
+                  currentApplication.insured.contact
+                    ? currentApplication.insured.contact.phone
+                    : formattedPhoneNumber
+                "
+                name="contact.phone"
+                class="form-control"
+                id="insuredPhoneNumber"
+                placeholder
+              />
+            </Field>
             <label for="insuredPhoneNumber">Insured Phone Number</label>
             <ErrorMessage class="text-danger" name="contact.phone" />
           </div>
@@ -222,7 +194,7 @@ onMounted(async () => {
               class="form-control"
               id="gAddressAutocomplete"
               placeholder
-              v-model="getProccessedExtractedInfo.address"
+              v-model="gAddressAutocomplete"
             />
             <label for="gAddressAutocomplete">Address</label>
             <ErrorMessage class="text-danger" name="address.address1" />
@@ -241,7 +213,7 @@ onMounted(async () => {
               name="address.city"
               class="form-control"
               id="insuredAddressCity"
-              v-model="getProccessedExtractedInfo.city"
+              v-model="gAddressCity"
               placeholder
             />
             <label for="insuredAddressCity">City</label>
@@ -262,7 +234,7 @@ onMounted(async () => {
               as="select"
               class="form-select"
               id="insuredAddressState"
-              v-model="getProccessedExtractedInfo.state"
+              v-model="gAddressState"
             >
               <option
                 v-for="(state, key) in UsaStates"
@@ -290,7 +262,7 @@ onMounted(async () => {
               class="form-control"
               id="insuredAddressZip"
               placeholder
-              v-model="getProccessedExtractedInfo.zip_code"
+              v-model="gAddressZip"
             />
             <label for="insuredAddressZip">Zipcode</label>
             <ErrorMessage class="text-danger" name="address.zip" />
