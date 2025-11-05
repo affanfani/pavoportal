@@ -72,7 +72,6 @@ export const useAuthStore = defineStore("auth", {
         })
         .then((res) => {
           if (res.status === 200) {
-            console.log("session check", res.data)
             this.buildAuth(res.data);
           }
         })
