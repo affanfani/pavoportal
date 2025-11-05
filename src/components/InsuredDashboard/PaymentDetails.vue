@@ -349,20 +349,36 @@ const openPaymentWidget = async () => {
       );
       return;
     }
-
-    options = {
-      amount: amount,
-      policyId: policyId,
-      clientInformation: {
-        email: paymentData.value.insured?.contact?.email || ""
-      },
-      custom: {
-        programcode: "G03306", // replace with real program code
-        pif: "0.00",
-        dp: paymentData.value?.payment_details?.current_amount_due?.amount?.toFixed(2) || "0.00",
-        pmt: paymentData.value?.monthlyAmount?.amount?.toFixed(2) || "0.00"
-      }
-    };
+    if(paymentData.value?.payment_details?.current_amount_due_type === "down_payment"){
+      options = {
+        amount: amount,
+        policyId: policyId,
+        clientInformation: {
+          email: paymentData.value.insured?.contact?.email || ""
+        },
+        custom: {
+          programcode: "G03306", 
+          pif: "0.00",
+          dp: paymentData.value?.payment_details?.current_amount_due?.amount?.toFixed(2) || "0.00",
+          pmt: paymentData.value?.monthlyAmount?.amount?.toFixed(2) || "0.00"
+        }
+      };
+    }
+    if(paymentData.value?.payment_details?.current_amount_due_type === "down_payment_plus"){
+      options = {
+        amount: amount,
+        policyId: policyId,
+        clientInformation: {
+          email: paymentData.value.insured?.contact?.email || ""
+        },
+        custom: {
+          programcode: "G03306", 
+          pif: "0.00",
+          dp: paymentData.value?.payment_details?.financing_details?.down_payment?.toFixed(2) || "0.00",
+          pmt: paymentData.value?.payment_details?.financing_details?.monthly_payment?.toFixed(2) || "0.00"
+        }
+      };
+    }
   } else {
     policyId = paymentData.value?.payment_details?.account_number
       ? `900-${paymentData.value.payment_details.account_number}`
