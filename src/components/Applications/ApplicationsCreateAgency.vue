@@ -4,7 +4,10 @@
 import { ref, computed, onBeforeMount } from "vue";
 import { useAgencyStore } from "@/stores/agencyStore";
 import { useApplicationStore } from "@/stores/applicationStore";
+import { useAuthStore } from "@/stores/authStore";
+
 import Multiselect from 'vue-multiselect'
+
 
 
 const agencyStore = useAgencyStore();
@@ -12,6 +15,8 @@ const agents = ref([]);
 
 // Loading Stores
 const applicationStore = useApplicationStore();
+const authStore = useAuthStore();
+
 
 
 onBeforeMount(async () => {
@@ -33,8 +38,18 @@ const selectedAgent = ref(null); // Declarar selectedAgent
 
 // Open review and confirm
 const openInsured = () => {
-  var confirmReviewBtn = document.getElementById("UploadPolicyDocsBtn");
-  confirmReviewBtn.click();
+
+    if (authStore.user.agencyFeatureFlag === 'policy_ocr' && authStore.user.agencyFeatureStatus === 1){
+        var confirmReviewBtn = document.getElementById("UploadPolicyDocsBtn");
+    }
+    else
+    {
+        var confirmReviewBtn = document.getElementById("InsuredInfoBtn");
+
+    }
+    confirmReviewBtn.click();
+
+
 };
 
 // On submit handler

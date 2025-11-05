@@ -22,6 +22,10 @@ const isLoadingGetAgencies = computed(() => agencyStore.getIsLoadingGetAgencies)
 onBeforeMount(() => {
   // reset the application schema
   applicationStore.resetApplicationSchema();
+  applicationStore.resetProcessedExtractedInfo();
+  applicationStore.resetProcessPDFExtracteddataQuotes();
+
+
 });
 </script>
 

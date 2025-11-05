@@ -28,7 +28,6 @@ const lobStore = useLineOfBusinessStore();
 
 
 const { extractPdfsInfoResponsesQuotes } = storeToRefs(applicationStore);
-console.log(extractPdfsInfoResponsesQuotes, "quotes in policy")
 
 
 
@@ -48,8 +47,6 @@ const intermediaries = computed(
 const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
-
-console.log("Line of Business:", lineOfBusiness.value);
 
 
 // Get carriers data
@@ -309,7 +306,6 @@ async function onSubmit(formData) {
   let isValid = true;
   let hasNotFound = false;
   const slackNotifications  = [];
-  console.log("Form Data on Submit:", formData.policies);
 
   formData.policies = await Promise.all(formData.policies.map(async (policy, idx) => {
     const lob = lineOfBusiness.value.find(
@@ -611,7 +607,6 @@ const handleDateInput = (event, idx) => {
 };
 
 
-// ===================== AUTOFILL DESDE getProccessedExtractedInfoQuotes =====================
 const { setFieldValue, values} = useForm();
 
 const norm = (s) => (s ?? "").toString().trim().toLowerCase();
@@ -624,12 +619,12 @@ function findLobUidByCoverage(coverage) {
 function findCarrierUidByName(name) {
   const nm = norm(name);
   const found = carriers.value?.find((c) => norm(c.name) === nm);
-  return found ? String(found.carrier_uid ?? found.carrierUid ?? "") : "1";
+  return found ? String(found.carrier_uid ?? found.carrierUid ?? "") : "";
 }
 function findIntermediaryUidByName(name) {
   const nm = norm(name);
   const found = intermediaries.value?.find((i) => norm(i.name) === nm);
-  return found ? String(found.intermediary_uid ?? found.intermediaryUid ?? "") : "1";
+  return found ? String(found.intermediary_uid ?? found.intermediaryUid ?? "") : "";
 }
 function asNumber(n, fallback = 0) {
   const v = Number(n);
@@ -677,10 +672,7 @@ function mapQuoteToPolicy(quote) {
     hasShortRateTerms: false,
     hasFilings: false,
     intermediaryUid,
-    intermediary: {
-      name: intermediaryUid === "1" ? (quote.wholesaler_or_ga_name || "") : "",
-      address: { address1: "", city: "", state: "", zip: "" },
-    },
+
   };
 }
 
@@ -706,8 +698,6 @@ function rebuildLocalArraysFromPolicies(policies) {
   gAddressRefs.value = policies.map(() => ({ gAddressAutocomplete: "", gAddress: "", gAddressCity: "", gAddressState: "", gAddressZip: "" }));
   cAddressRefs.value = policies.map(() => ({ cAddressAutocomplete: "", cAddress: "", cAddressCity: "", cAddressState: "", cAddressZip: "" }));
 
-  carrierStore.localCarrierName = policies.map((p) => (p.carrierUid === "1" ? p.carrier?.name || "" : ""));
-  intermediariesStore.localIntermediaryName = policies.map((p) => (p.intermediaryUid === "1" ? p.intermediary?.name || "" : ""));
 }
 
 // Watcher que arma el formulario desde las quotes
@@ -725,23 +715,22 @@ watch(
 
     // Forzar valores en vee-validate (para que ApplicationsSearchSelector quede con la selección)
     await nextTick();
-    console.log(policies, "checando las policies")
     policies.forEach((p, i) => {
+      if (p.carrierUid !== "1") {
+        setFieldValue(`policies[${i}].carrierUid`, String(p.carrierUid || ""));
+      }
+      if (p.intermediaryUid !== "1") {
+        setFieldValue(`policies[${i}].intermediaryUid`, String(p.intermediaryUid || ""));
+      }
       setFieldValue(`policies[${i}].lobUid`, String(p.lobUid || ""));
-      setFieldValue(`policies[${i}].carrierUid`, String(p.carrierUid || ""));
-      setFieldValue(`policies[${i}].intermediaryUid`, String(p.intermediaryUid || ""));
       setFieldValue(`policies[${i}].effectiveDate`, p.effectiveDate || "");
       setFieldValue(`policies[${i}].policyTerm`, Number(p.policyTerm || 12));
       setFieldValue(`policies[${i}].daysToCancel`, Number(p.daysToCancel || 30));
       setFieldValue(`policies[${i}].minimumEarnedPercent`, Number(p.minimumEarnedPercent || 0));
-      if (p.carrierUid === "1") setFieldValue(`policies[${i}].carrier.name`, p.carrier?.name || "");
-      if (p.intermediaryUid === "1") setFieldValue(`policies[${i}].intermediary.name`, p.intermediary?.name || "");
     });
 
 
     await nextTick();
-// DEBUG: verifica que sí quedó preseleccionado
-console.log("lobUid asignados:", (values.policies ?? []).map((row) => row?.lobUid));
   },
   { immediate: true }
 );

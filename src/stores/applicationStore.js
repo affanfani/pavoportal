@@ -229,6 +229,8 @@ export const useApplicationStore = defineStore("application", {
             );
             // Reset applicationSchema to its original state
             this.resetApplicationSchema();
+            this.resetProcessedExtractedInfo();
+            this.resetProcessPDFExtracteddataQuotes();
             }
           })
           .catch((e) => {
@@ -846,7 +848,7 @@ export const useApplicationStore = defineStore("application", {
     // post a note
     async savePolicyPdfs(file) {
       const authStore = useAuthStore();
-      const authToken = "test-api-key-123456789"; // o authStore.getAuthToken
+      const authToken = authStore.getAuthToken //"test-api-key-123456789"; // o authStore.getAuthToken
       this.isNotesLoading = true;
 
 
@@ -856,7 +858,7 @@ export const useApplicationStore = defineStore("application", {
 
         // 2) URL exacta (con/sin slash según tu ruta)
         const base = (import.meta.env.VITE_PAVO_IDP_SERVICE || "").replace(/\/$/, "");
-        const url = `${base}/api/v1/upload/`; 
+        const url = `${base}/api/v1/upload`; 
         const res = await axios.post(url, formData, {
           headers: {
             Authorization: `Bearer ${authToken}`,
@@ -897,7 +899,7 @@ export const useApplicationStore = defineStore("application", {
       // post a note
       async extractPdfsInfo(s3_key) {
         const authStore = useAuthStore();
-        const authToken = "test-api-key-123456789"; // o authStore.getAuthToken
+        const authToken = authStore.getAuthToken //"test-api-key-123456789"; // o 
         this.isNotesLoading = true;
 
         const payload = {
@@ -1139,7 +1141,15 @@ export const useApplicationStore = defineStore("application", {
 
     async processPDFExtracteddataQuotes(extractedInfo) {
       this.extractPdfsInfoResponsesQuotes = extractedInfo;
+    },
+    resetProcessedExtractedInfo() {
+      this.extractPdfsInfoResponses = []
+    },
+    resetProcessPDFExtracteddataQuotes() {
+      this.extractPdfsInfoResponsesQuotes = []
     }
+
+
  
   },
 
