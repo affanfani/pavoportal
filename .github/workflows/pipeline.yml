@@ -20,7 +20,7 @@ env:
   PORTAL_API_NEW_STG: "https://stg.portal.api.pavoinsure.com"
   PORTAL_API_PROD: "https://portal.api.pavoinsure.com"
 
-  VITE_PAVO_IDP_SERVICE_STAGING: "https://idp-api-dev.pavoinsure.com"
+  VITE_PAVO_IDP_SERVICE_STAGING: "https://idp-api-dev2.pavoinsure.com"
   VITE_PAVO_IDP_SERVICE_PROD: "https://idp-api.pavoinsure.com"
   VITE_PAVO_IDP_SERVICE_STG: "https://idp-api-stg.pavoinsure.com"
 
