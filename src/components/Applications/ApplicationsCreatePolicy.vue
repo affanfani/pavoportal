@@ -1,28 +1,36 @@
 <!-- @format -->
 
 <script setup>
-import { computed, onBeforeMount, ref, watch } from "vue";
+import { computed, onBeforeMount, ref, watch, nextTick } from "vue";
 import UsaStates from "@/assets/json/US-states.json";
-import Carriers from "@/assets/json/carriers.json";
 import { getAddressByRef } from "@/utils/addressAutocomplete";
 import {
   sortLOBs,
-  sortCarriers,
 } from "@/utils/arraySortFind";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { useIntermediaryStore } from "@/stores/intermediariesStore";
 import { useCarrierStore } from "@/stores/carrierStore";
 import { useLineOfBusinessStore } from "@/stores/lineOfBusinessStore";
-import { Field, Form, ErrorMessage, FieldArray } from "vee-validate";
+import { Field, Form, ErrorMessage, FieldArray, useForm } from "vee-validate";
 import * as yup from "yup";
 import ApplicationsSearchSelector from "./ApplicationsSearchSelector.vue";
 import {notifySlack, notifyEmail} from "@/utils/notifications";
+import { storeToRefs } from "pinia";
+
+
 
 // Loading Stores
 const applicationStore = useApplicationStore();
 const intermediariesStore = useIntermediaryStore();
 const carrierStore = useCarrierStore()
 const lobStore = useLineOfBusinessStore();
+
+
+
+const { extractPdfsInfoResponsesQuotes } = storeToRefs(applicationStore);
+
+
+
 
 // Fetch intermediaries and LOBs on component mount
 onBeforeMount(() => {
@@ -39,6 +47,7 @@ const intermediaries = computed(
 const lineOfBusiness = computed(
   () => lobStore.getLobs
 );
+
 
 // Get carriers data
 const carriers = computed(
@@ -102,6 +111,9 @@ const initialData = {
     },
   ],
 };
+
+const formValues = ref(structuredClone(initialData));
+const formKey = ref(0);
 
 // GPlaces Autocomplete
 const gAddressRefs = ref([{
@@ -594,11 +606,152 @@ const handleDateInput = (event, idx) => {
   }
 };
 
+
+const { setFieldValue, values} = useForm();
+
+const norm = (s) => (s ?? "").toString().trim().toLowerCase();
+
+function findLobUidByCoverage(coverage) {
+  const cov = norm(coverage);
+  const lob = lineOfBusiness.value?.find((l) => norm(l.lobName) === cov);
+  return lob ? String(lob.lobUid) : "";
+}
+function findCarrierUidByName(name) {
+  const nm = norm(name);
+  const found = carriers.value?.find((c) => norm(c.name) === nm);
+  return found ? String(found.carrier_uid ?? found.carrierUid ?? "") : "";
+}
+function findIntermediaryUidByName(name) {
+  const nm = norm(name);
+  const found = intermediaries.value?.find((i) => norm(i.name) === nm);
+  return found ? String(found.intermediary_uid ?? found.intermediaryUid ?? "") : "";
+}
+function asNumber(n, fallback = 0) {
+  const v = Number(n);
+  return Number.isFinite(v) ? v : fallback;
+}
+function asDateISO(d) {
+  if (!d) return "";
+  const dt = new Date(d);
+  if (Number.isNaN(dt.getTime())) return "";
+  const yyyy = dt.getFullYear();
+  const mm = String(dt.getMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+function fmtMoneyDisplay(n) {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return "";
+  return new Intl.NumberFormat("en-US").format(num);
+}
+
+function mapQuoteToPolicy(quote) {
+  const lobUid = findLobUidByCoverage(quote.coverage_type);
+  const carrierUid = findCarrierUidByName(quote.insurance_company_name);
+  const intermediaryUid = findIntermediaryUidByName(quote.wholesaler_or_ga_name);
+
+  return {
+    carrierUid,
+    lobUid,
+    effectiveDate: asDateISO(quote.effective_date),
+    policyTerm: asNumber(quote.terms_months, 12),
+    premium: asNumber(quote.policy_premium_amount, 0),
+    fees: {
+      policyFee: asNumber(quote.fee_amount, 0),
+      taxStampFee: asNumber(quote.tax_amount, 0),
+      brokerFee: asNumber(quote.broker_fee_amount, 0),
+    },
+    daysToCancel: asNumber(quote.days_to_cancel, 30),
+    minimumEarnedPercent: asNumber(
+      quote.minimum_earned_premium_percentage ??
+        quote.minimum_earned_percentage ??
+        quote.minimumEarnedPercent,
+      0
+    ),
+    auditablePolicy: false,
+    hasShortRateTerms: false,
+    hasFilings: false,
+    intermediaryUid,
+
+  };
+}
+
+function rebuildLocalArraysFromPolicies(policies) {
+  feeDisplayValues.value = policies.map((p) => ({
+    premium: fmtMoneyDisplay(p.premium),
+    policyFee: fmtMoneyDisplay(p.fees.policyFee),
+    taxStampFee: fmtMoneyDisplay(p.fees.taxStampFee),
+    brokerFee: fmtMoneyDisplay(p.fees.brokerFee),
+  }));
+  lastUpdated.value = policies.map((_, i) => ({ ...feeDisplayValues.value[i] }));
+  feeState.value = policies.map((p) => ({
+    premium: Number(p.premium) || 0,
+    fees: { policyFee: Number(p.fees.policyFee) || 0, taxStampFee: Number(p.fees.taxStampFee) || 0, brokerFee: Number(p.fees.brokerFee) || 0 },
+  }));
+  mepValues.value = policies.map((p) => Number(p.minimumEarnedPercent) || 0);
+
+  showWarningList.value = policies.map(() => false);
+  warningMessages.value = policies.map(() => "");
+  showErrorList.value = policies.map(() => false);
+  errorMessages.value = policies.map(() => "");
+
+  gAddressRefs.value = policies.map(() => ({ gAddressAutocomplete: "", gAddress: "", gAddressCity: "", gAddressState: "", gAddressZip: "" }));
+  cAddressRefs.value = policies.map(() => ({ cAddressAutocomplete: "", cAddress: "", cAddressCity: "", cAddressState: "", cAddressZip: "" }));
+
+}
+
+// Watcher que arma el formulario desde las quotes
+watch(
+  [extractPdfsInfoResponsesQuotes, lineOfBusiness, carriers, intermediaries],
+  async ([quotes, lobs, carrs, inters]) => {
+    const ready = Array.isArray(quotes) && quotes.length > 0 && Array.isArray(lobs) && Array.isArray(carrs) && Array.isArray(inters);
+    if (!ready) return;
+
+    const policies = quotes.map((q) => mapQuoteToPolicy(q));
+    rebuildLocalArraysFromPolicies(policies);
+
+    formValues.value = { policies };
+    formKey.value += 1;
+
+    // Forzar valores en vee-validate (para que ApplicationsSearchSelector quede con la selección)
+    await nextTick();
+    policies.forEach((p, i) => {
+      if (p.carrierUid !== "1") {
+        setFieldValue(`policies[${i}].carrierUid`, String(p.carrierUid || ""));
+      }
+      if (p.intermediaryUid !== "1") {
+        setFieldValue(`policies[${i}].intermediaryUid`, String(p.intermediaryUid || ""));
+      }
+      setFieldValue(`policies[${i}].lobUid`, String(p.lobUid || ""));
+      setFieldValue(`policies[${i}].effectiveDate`, p.effectiveDate || "");
+      setFieldValue(`policies[${i}].policyTerm`, Number(p.policyTerm || 12));
+      setFieldValue(`policies[${i}].daysToCancel`, Number(p.daysToCancel || 30));
+      setFieldValue(`policies[${i}].minimumEarnedPercent`, Number(p.minimumEarnedPercent || 0));
+    });
+
+
+    await nextTick();
+  },
+  { immediate: true }
+);
+
+
+const handleLobChange = (idx, selected) => {
+  const toScalarId = (v) =>
+    Array.isArray(v)
+      ? String(v[0] ?? "")
+      : typeof v === "object"
+      ? String(v.lobUid ?? v.value ?? "")
+      : String(v ?? "");
+
+  setFieldValue(`policies[${idx}].lobUid`, toScalarId(selected));
+};
+
 </script>
 
 <template>
   <div>
-    <Form @submit="onSubmit" :initial-values="initialData" :validation-schema="schema">
+    <Form :key="formKey" @submit="onSubmit" :initial-values="formValues" :validation-schema="schema">
       <FieldArray name="policies" v-slot="{ fields, push, remove }">
         <fieldset class="InputGroup" v-for="(field, idx) in fields" :key="idx">
           <div class="card mb-4 cardPavo boxShadow">
@@ -632,9 +785,20 @@ const handleDateInput = (event, idx) => {
                 </div>
 
                 <div class="col-lg-4">
-                  <ApplicationsSearchSelector :idx="idx" :array="sortLOBs(lineOfBusiness)" :label="`Coverage Type`"
-                    :name="`policies[${idx}].lobUid`" :filterKey="'lobName'" :displayKey="'lobName'" :emitKey="'lobUid'"
-                    :placeholder="'Search LOBs'" />
+                  <ApplicationsSearchSelector
+                    :idx="idx"
+                    :array="sortLOBs(lineOfBusiness)"
+                    :label="`Coverage Type`"
+                    :name="`policies[${idx}].lobUid`"
+                    :filterKey="'lobName'"
+                    :displayKey="'lobName'"
+                    :emitKey="'lobUid'"
+                    :placeholder="'Search LOBs'"
+                    :value="String(values.policies?.[idx]?.lobUid ?? '')"
+                    :onChange="(selected) => handleLobChange(idx, selected)"  
+                  />
+
+                    
                 </div>
 
                 <!-- Policy Effective Date -->
@@ -701,17 +865,32 @@ const handleDateInput = (event, idx) => {
 
                 <!-- Insurance Company -->
                 <div class="col-lg-4">
-                  <ApplicationsSearchSelector :idx="idx" :array="carriers" :name="`policies[${idx}].carrierUid`"
-                    :filterKey="'name'" :displayKey="'name'" :emitKey="'carrier_uid'" :label="'Insurance Company'"
-                    :placeholder="'Insurance Company'" :onChange="() => handleInput(idx, 'carrier')" />
+                  <ApplicationsSearchSelector 
+                    :idx="idx" :array="carriers" 
+                    :name="`policies[${idx}].carrierUid`"
+                    :filterKey="'name'" 
+                    :displayKey="'name'" 
+                    :emitKey="'carrier_uid'" 
+                    :label="'Insurance Company'"
+                    :placeholder="'Insurance Company'" 
+                    :value="String(values.policies?.[idx]?.carrierUid ?? '')"   
+                    :onChange="() => handleInput(idx, 'carrier')" 
+                    />
                 </div>
 
                 <!-- Wholesaler Or General Agent -->
                 <div class="col-lg-4">
-                  <ApplicationsSearchSelector :idx="idx" :array="intermediaries"
-                    :name="`policies[${idx}].intermediaryUid`" :filterKey="'name'" :displayKey="'name'"
-                    :emitKey="'intermediary_uid'" :label="'Wholesaler Or General Agent'"
-                    :placeholder="'Search Wholesaler or agent'" :onChange="() => handleInput(idx, 'wholesaler')" />
+                  <ApplicationsSearchSelector 
+                    :idx="idx" 
+                    :array="intermediaries"
+                    :name="`policies[${idx}].intermediaryUid`" 
+                    :filterKey="'name'" 
+                    :displayKey="'name'"
+                    :emitKey="'intermediary_uid'" 
+                    :label="'Wholesaler Or General Agent'"
+                    :placeholder="'Search Wholesaler or agent'" 
+                    :value="String(values.policies?.[idx]?.intermediaryUid ?? '')" 
+                    :onChange="() => handleInput(idx, 'wholesaler')" />
                 </div>
 
                 <!-- Broker Fees -->
