@@ -1052,9 +1052,28 @@ onBeforeMount(() => {
               <div class="form-floating col-lg-6 offset-lg-3 mt-4"
                 v-if="props.paidBy == paymentData.insured.contact.email && paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
                 <p>
-                  <div v-if="paymentData.provider === 'FIRSTLink'" class="text-center mb-2">
-                    By clicking <strong>"Sign and Submit Payment"</strong> you are <strong>agreeing</strong> to the <strong>terms and conditions</strong>, <br>of the Premium Finance Agreement, and authorizing
-                    {{ paymentData.provider_name }} to debit your account.
+                  <div v-if="paymentData.provider === 'FIRSTLink'  && props.source === 'insured'" class="text-center mb-2">
+                    <div class="alert alert-info" style="font-size: 0.9rem;">
+                      <p>
+                        By clicking <strong>“Submit”</strong>, I authorize FIRST Insurance Funding
+                        (“FIRST”) to initiate a one-time ACH debit from the above bank account for
+                        the Total Payment Amount. I agree to be bound by the NACHA operating
+                        rules for this transaction and certify that the above bank account is
+                        enabled for ACH transactions. If the ACH Debit is rejected for
+                        Non-Sufficient Funds (NSF), I understand that FIRST may at its discretion
+                        attempt to process the debit again within 30 days.
+                      </p>
+                      <p>
+                        Some banks require authorization to debit your bank account.
+                        If your bank requires that, our FIRST Insurance Funding Payee ID is
+                        <strong>2363437365</strong>.
+                      </p>
+                      <p>
+                        For any questions regarding this transaction, please contact
+                        Customer Service at <strong>(800) 837-3707</strong> or email
+                        <strong>csr@firstinsurancefunding.com</strong>.
+                      </p>
+                    </div>
                   </div>
                   <div v-else>
                     By clicking " Sign and Submit Payment ", I authorize
@@ -1067,8 +1086,33 @@ onBeforeMount(() => {
               </div>
               <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-else>
                 <p>
-                  By clicking " Submit Payment ", I authorize
-                  {{ paymentData.provider_name }} to debit my account.
+                  <div v-if="paymentData.provider === 'FIRSTLink' && props.source === 'insured'" class="text-center mb-2">
+                    <div class="alert alert-info" style="font-size: 0.9rem;">
+                      <p>
+                        By clicking <strong>“Submit”</strong>, I authorize FIRST Insurance Funding
+                        (“FIRST”) to initiate a one-time ACH debit from the above bank account for
+                        the Total Payment Amount. I agree to be bound by the NACHA operating
+                        rules for this transaction and certify that the above bank account is
+                        enabled for ACH transactions. If the ACH Debit is rejected for
+                        Non-Sufficient Funds (NSF), I understand that FIRST may at its discretion
+                        attempt to process the debit again within 30 days.
+                      </p>
+                      <p>
+                        Some banks require authorization to debit your bank account.
+                        If your bank requires that, our FIRST Insurance Funding Payee ID is
+                        <strong>2363437365</strong>.
+                      </p>
+                      <p>
+                        For any questions regarding this transaction, please contact
+                        Customer Service at <strong>(800) 837-3707</strong> or email
+                        <strong>csr@firstinsurancefunding.com</strong>.
+                      </p>
+                    </div>
+                  </div>
+                  <div v-else>
+                    By clicking " Sign and Submit Payment ", I authorize
+                    {{ paymentData.provider_name }} to debit my account.
+                  </div>
                 </p>
                 <button type="submit" class="btn btn-primary">
                   Submit Payment
