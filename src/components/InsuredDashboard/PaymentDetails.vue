@@ -66,6 +66,9 @@ const customPaymentData = computed(() => insuredStore.getApplicationCustomPaymen
 const renderWidget = ref(paymentData.value.provider === "FIRSTLink");
 // Payemnt Proccessed Status
 const paymentProccessed = ref();
+const postdate = ref()
+const showFirstLinkModal = ref(false);
+const firstLinkMessage = ref("");
 const paymentError = ref(false);
 const paymentErrorMessage = ref("");
 const showPaymentError = ref(false);
@@ -492,6 +495,8 @@ onBeforeUnmount(() => {
 const submitPaymentData = async (paymentData, signatureFile, signerFullName, signerJobTitle) => {
     const paymentResponse = await insuredStore.submitPayment(paymentData);
     paymentProccessed.value = paymentResponse.success;
+    postdate.value = paymentResponse.post_date;
+    console.log("This is the payment post date: ", postdate.value);
 
     if (paymentProccessed.value) {
       if (
@@ -528,6 +533,16 @@ const submitPaymentData = async (paymentData, signatureFile, signerFullName, sig
       }
 
       if ((props.makePayment || props.setupAutoPay) && paymentProccessed.value) {
+        if (customPaymentData.value.provider?.toLowerCase() === "firstlink" && paymentData.paymentMethod === "ACH") {
+        firstLinkMessage.value =
+          `The Total Payment Amount will be deducted from your bank account in 1-2 business days.\n` +
+          `Scheduled Post Date: ${postdate.value}`;
+
+        showFirstLinkModal.value = true;
+        showPaymentLoader.value = false;
+        procesingPayment.value = false;
+        return;
+      }
         window.location.reload();
       }
     }
@@ -547,6 +562,12 @@ const submitPaymentData = async (paymentData, signatureFile, signerFullName, sig
 
     procesingPayment.value = false;
   }
+
+const confirmFirstLink = () => {
+  showFirstLinkModal.value = false;
+  procesingPayment.value = true;
+  window.location.reload();
+};
 
 const validateSubmission = async () => {
     if (
@@ -667,7 +688,7 @@ onBeforeMount(() => {
       <PaymentIssue v-else-if="paymentError" />
 
       <!-- When getting data show -->
-      <div class="card-body py-4"  style="text-align:center;" v-else>
+      <div class="card-body py-4"  style="text-align:center;" v-else-if="!showFirstLinkModal">
         <button 
           v-if="
             (paymentData.payment_details.current_amount_due_type === 'down_payment' || paymentData.payment_details.current_amount_due_type === 'down_payment_plus' || paymentData.payment_details.current_amount_due_type === 'endorsement_down_payment') &&
@@ -1046,7 +1067,7 @@ onBeforeMount(() => {
                 v-if="props.paidBy === paymentData.insured.contact.email && paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
 
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
-                v-if="!props.paidBy === paymentData.insured.contact.email && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.payment_details.current_amount_due_type === 'down_payment') || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
+                v-if="!props.paidBy === paymentData.insured.contact.email && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' || paymentData.payment_details.current_amount_due_type === 'down_payment')) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount')" />
 
               <!-- Submit button -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4"
@@ -1076,6 +1097,12 @@ onBeforeMount(() => {
               </div>
             </div>
           </Form>
+        </div>
+      </div>
+      <div v-if="showFirstLinkModal" class="text-center mb-2">
+        <div class="modal-box">
+          <p>{{ firstLinkMessage }}</p>
+          <button @click="confirmFirstLink" class="btn btn-primary">OK</button>
         </div>
       </div>
 

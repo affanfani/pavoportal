@@ -84,6 +84,7 @@ export const useInsuredStore = defineStore("insured", {
       let error = false;
       let paymentSuccess = false;
       let message = "";
+      let post_date = "";
       const userIp = await getUserIP();
 
       console.log("Payment Data: ", paymentData);
@@ -99,8 +100,10 @@ export const useInsuredStore = defineStore("insured", {
         )
         .then((res) => {
           if (res.status === 200) {
+            console.log("Payment response: ", res.data);
             paymentSuccess = res.data.success;
-            message = res.data.message
+            message = res.data.message;
+            post_date = res.data.post_date;
           }
         })
         .catch((e) => {
@@ -110,6 +113,7 @@ export const useInsuredStore = defineStore("insured", {
         "error": error,
         "success": paymentSuccess,
         "message": message,
+        "post_date": post_date
       };
     },
 
