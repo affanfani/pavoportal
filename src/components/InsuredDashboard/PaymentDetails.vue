@@ -496,7 +496,6 @@ const submitPaymentData = async (paymentData, signatureFile, signerFullName, sig
     const paymentResponse = await insuredStore.submitPayment(paymentData);
     paymentProccessed.value = paymentResponse.success;
     postdate.value = paymentResponse.post_date;
-    console.log("This is the payment post date: ", postdate.value);
 
     if (paymentProccessed.value) {
       if (
