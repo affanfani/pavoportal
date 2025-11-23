@@ -857,7 +857,7 @@ onBeforeMount(() => {
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
                   v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
                 <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
-                  v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
+                  v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && (paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount')" />
 
                 <div v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" class="text-center mb-2">
                   <strong>By signing</strong> you are <strong>agreeing</strong> to the <strong>terms and conditions</strong>, <br>of the premium finance agreement.
@@ -868,6 +868,11 @@ onBeforeMount(() => {
             </div>
           </Form> 
           <Form v-else-if="(canShowPayment || props.source != 'insured') && renderWidget && props.makePayment" @submit="openPaymentWidget">
+            <div style="font-size: 0.9rem;">
+              <p>
+                The e-Payment Cut-off time is 3:00 PM CST. Any payment made after that time will be posted on the next business day.
+              </p>
+            </div>
             <div class="offset-lg-3 col-lg-6">
               <button class="btn btn-primary" id="payment_button">
                 Open Payment Widget
@@ -875,6 +880,11 @@ onBeforeMount(() => {
             </div>
           </Form>
           <Form v-else-if="renderWidget && props.setupAutoPay" @submit="openAutopayWidget">
+            <div style="font-size: 0.9rem;">
+              <p>
+                The e-Payment Cut-off time is 3:00 PM CST. Any payment made after that time will be posted on the next business day.
+              </p>
+            </div>
             <div class="offset-lg-3 col-lg-6">
               <button class="btn btn-primary" id="autopay_button">
                 Open Autopay Widget
@@ -1073,6 +1083,9 @@ onBeforeMount(() => {
                         Customer Service at <strong>(800) 837-3707</strong> or email
                         <strong>csr@firstinsurancefunding.com</strong>.
                       </p>
+                      <p>
+                        The e-Payment Cut-off time is 3:00 PM CST. Any payment made after that time will be posted on the next business day.
+                      </p>
                     </div>
                   </div>
                   <div v-else>
@@ -1106,6 +1119,9 @@ onBeforeMount(() => {
                         For any questions regarding this transaction, please contact
                         Customer Service at <strong>(800) 837-3707</strong> or email
                         <strong>csr@firstinsurancefunding.com</strong>.
+                      </p>
+                      <p>
+                        The e-Payment Cut-off time is 3:00 PM CST. Any payment made after that time will be posted on the next business day.
                       </p>
                     </div>
                   </div>
