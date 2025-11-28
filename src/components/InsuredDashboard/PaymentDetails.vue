@@ -533,15 +533,16 @@ const submitPaymentData = async (paymentData, signatureFile, signerFullName, sig
 
       if ((props.makePayment || props.setupAutoPay) && paymentProccessed.value) {
         if (customPaymentData.value.provider?.toLowerCase() === "firstlink" && paymentData.paymentMethod === "ACH") {
-        firstLinkMessage.value =
-          `The Total Payment Amount will be deducted from your bank account in 1-2 business days.\n` +
-          `Scheduled Post Date: ${postdate.value}`;
+          const formattedDate = new Date(postdate.value).toISOString().split("T")[0];
+          firstLinkMessage.value =
+            `<br>The Total Payment Amount will be deducted from your bank account in 1-2 business days.<br>` +
+            `Scheduled Post Date: ${formattedDate}`;
 
-        showFirstLinkModal.value = true;
-        showPaymentLoader.value = false;
-        procesingPayment.value = false;
-        return;
-      }
+          showFirstLinkModal.value = true;
+          showPaymentLoader.value = false;
+          procesingPayment.value = false;
+          return;
+        }
         window.location.reload();
       }
     }
@@ -877,8 +878,7 @@ onBeforeMount(() => {
               <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
                   v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
                 <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
-                  v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && (paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount')" />
-
+                  v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
                 <div v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" class="text-center mb-2">
                   <strong>By signing</strong> you are <strong>agreeing</strong> to the <strong>terms and conditions</strong>, <br>of the premium finance agreement.
                 </div>
@@ -1160,7 +1160,7 @@ onBeforeMount(() => {
       </div>
       <div v-if="showFirstLinkModal" class="text-center mb-2">
         <div class="modal-box">
-          <p>{{ firstLinkMessage }}</p>
+          <p v-html="firstLinkMessage"></p>
           <button @click="confirmFirstLink" class="btn btn-primary">OK</button>
         </div>
       </div>
