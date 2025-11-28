@@ -888,10 +888,15 @@ onBeforeMount(() => {
             </div>
           </Form> 
           <Form v-else-if="(canShowPayment || props.source != 'insured') && renderWidget && props.makePayment" @submit="openPaymentWidget">
-            <div style="font-size: 0.9rem;">
-              <p>
-                The e-Payment Cut-off time is 3:00 PM CST. Any payment made after that time will be posted on the next business day.
-              </p>
+            <div class="row">
+              <div class="col-lg-6 offset-lg-3">
+                <div class="alert alert-info text-center" style="font-size: 0.9rem;">
+                  <p class="mb-0">
+                    The e-Payment Cut-off time is 3:00 PM CST. Any payment made after that time 
+                    will be posted on the next business day.
+                  </p>
+                </div>
+              </div>
             </div>
             <div class="offset-lg-3 col-lg-6">
               <button class="btn btn-primary" id="payment_button">
@@ -900,10 +905,15 @@ onBeforeMount(() => {
             </div>
           </Form>
           <Form v-else-if="renderWidget && props.setupAutoPay" @submit="openAutopayWidget">
-            <div style="font-size: 0.9rem;">
-              <p>
-                The e-Payment Cut-off time is 3:00 PM CST. Any payment made after that time will be posted on the next business day.
-              </p>
+            <div class="row">
+              <div class="col-lg-6 offset-lg-3">
+                <div class="alert alert-info text-center" style="font-size: 0.9rem;">
+                  <p class="mb-0">
+                    The e-Payment Cut-off time is 3:00 PM CST. Any payment made after that time 
+                    will be posted on the next business day.
+                  </p>
+                </div>
+              </div>
             </div>
             <div class="offset-lg-3 col-lg-6">
               <button class="btn btn-primary" id="autopay_button">
