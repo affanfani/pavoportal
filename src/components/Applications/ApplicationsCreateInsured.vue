@@ -126,17 +126,50 @@ const onSubmit = (formData) => {
 };
 
 
+const autoAddress1 = computed({
+  get: () => getProccessedExtractedInfo.value.address,
+  set: (v) => (getProccessedExtractedInfo.value.address = v),
+});
 
-onMounted(async () => {
-  getAddress(gAddressAutocomplete, gAddressCity, gAddressState, gAddressZip, "gAddressAutocomplete");
-  await nextTick();
-  if (initialPhone.value) {
-    setFieldValue("contact.phone", initialPhone.value); 
-  }
+const autoCity = computed({
+  get: () => getProccessedExtractedInfo.value.city,
+  set: (v) => (getProccessedExtractedInfo.value.city = v),
+});
+
+const autoState = computed({
+  get: () => getProccessedExtractedInfo.value.state,
+  set: (v) => (getProccessedExtractedInfo.value.state = v),
+});
+
+const autoZip = computed({
+  get: () => getProccessedExtractedInfo.value.zip_code,
+  set: (v) => (getProccessedExtractedInfo.value.zip_code = v),
+});
 
 
 
-}); 
+
+// onMounted(async () => {
+//   getAddress(gAddressAutocomplete, gAddressCity, gAddressState, gAddressZip, "gAddressAutocomplete");
+//   await nextTick();
+//   if (initialPhone.value) {
+//     setFieldValue("contact.phone", initialPhone.value); 
+//   }
+
+// }); 
+
+
+
+onMounted(() => {
+  getAddress(
+    autoAddress1,
+    autoCity,
+    autoState,
+    autoZip,
+    "gAddressAutocomplete"
+  );
+});
+
 </script>
 
 <template>
@@ -213,17 +246,12 @@ onMounted(async () => {
         <div class="col-lg-4">
           <div class="form-floating mb-3">
             <Field
-              :value="
-                currentApplication.insured.address
-                  ? currentApplication.insured.address.address1
-                  : ''
-              "
-              name="address.address1"
-              class="form-control"
-              id="gAddressAutocomplete"
-              placeholder
-              v-model="getProccessedExtractedInfo.address"
-            />
+                name="address.address1"
+                class="form-control"
+                id="gAddressAutocomplete"
+                placeholder
+                v-model="autoAddress1"
+              />
             <label for="gAddressAutocomplete">Address</label>
             <ErrorMessage class="text-danger" name="address.address1" />
           </div>
