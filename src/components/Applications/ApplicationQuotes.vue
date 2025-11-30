@@ -237,10 +237,9 @@ const handleSignQuote = async () => {
           await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
         }
     } else {
-      toastStore.showToastNotification(
-        "File Analysis Error",
-        "The uploaded Financing Agreement could not be processed. Please try again later."
-      );
+      // Use user_message from API response if available, otherwise fall back to generic message
+      const errorMessage = status?.result?.user_message || DOCUMENT_ANALYSIS_RESULT;
+      toastStore.showToastNotification("File Analysis Error", errorMessage);
       return;
     }
   }
