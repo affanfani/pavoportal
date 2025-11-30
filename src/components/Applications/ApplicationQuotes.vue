@@ -14,6 +14,7 @@ import input1 from "@/assets/img/input1.png";
 import siuprem from "@/assets/img/siuprem.png";
 import firstlink from "@/assets/img/firstlink.png";
 import * as yup from "yup";
+import { DOCUMENT_ANALYSIS_RESULT, FILE_TYPE_NO_ALLOWED, FILE_SIZE_NO_ALLOWED } from "@/constants/app";
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -136,8 +137,14 @@ const setActiveQuote = (quoteUid) => {
 };
 
 const processSelectedFile = (file) => {
-  if (file) {    
-    selectedFile.value = file;    
+  if (file) {
+    // Validate file type - only PDF allowed
+    if (file.type !== 'application/pdf') {
+      toastStore.showToastNotification("File Error", FILE_TYPE_NO_ALLOWED);
+      selectedFile.value = null;
+      return;
+    }
+    selectedFile.value = file;
   }
 }
 const onFileUpload = async (event) => {
@@ -192,8 +199,12 @@ const handleSignQuote = async () => {
     const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
     const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
 
+    // Get the provider from the active quote
+    const activeQuoteData = props.applicationData.quotes.find(q => q.uid === activeQuote.value);
+    const provider = activeQuoteData?.providerShortName || '';
+
     //const signedPfaName = await fileUpload.uploadFile(renamedFile);
-    const signedPfaName = await fileUpload.upload_to_temp_bucket(renamedFile, props.applicationData.uid);
+    const signedPfaName = await fileUpload.upload_to_temp_bucket(renamedFile, props.applicationData.uid, provider);
     console.log('signedPfaName:', JSON.stringify(signedPfaName, null,2));
     if (!signedPfaName?.uuid) {
       toastStore.showToastNotification(
