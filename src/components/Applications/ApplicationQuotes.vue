@@ -35,6 +35,8 @@ const activeQuote = ref(null);
 const selectedDownPaymentType = ref('');
 const fileRequired = ref(false);
 const selectedFile = ref(null);
+const isUpdating = ref(false);
+const isGlobalLoading = ref(false);
 
 const selectedFileName = computed(() => selectedFile.value?.name || "");
 
@@ -190,56 +192,70 @@ const handleSignQuote = async () => {
       await applicationStore.acceptQuote(props.applicationData.uid, selectedQuote.value, "quoteAccepted", false, false);
     }
   }
-  else { console.log('This is else')
+  else {
     if (!selectedFile.value) {
       fileRequired.value = true;
       return
     }
 
-    const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
-    const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
+    // Start loading states
+    isUpdating.value = true;
+    isGlobalLoading.value = true;
 
-    // Get the provider from the active quote
-    const activeQuoteData = props.applicationData.quotes.find(q => q.uid === activeQuote.value);
-    const provider = activeQuoteData?.providerShortName || '';
+    try {
+      const newFileName = 'FinanceAgreement_' + activeQuote.value + "_signed" + selectedFile.value.name.slice(selectedFile.value.name.lastIndexOf('.'));
+      const renamedFile = new File([selectedFile.value], newFileName, { type: selectedFile.value.type });
 
-    //const signedPfaName = await fileUpload.uploadFile(renamedFile);
-    const signedPfaName = await fileUpload.upload_to_temp_bucket(renamedFile, props.applicationData.uid, provider);
-    console.log('signedPfaName:', JSON.stringify(signedPfaName, null,2));
-    if (!signedPfaName?.uuid) {
-      toastStore.showToastNotification(
-        "File Upload Error",
-        "We are having issues with uploading your Financing Agreement. Please reload and try again."
-      );
-      return;
-    }
-    const file_uuid = signedPfaName.uuid;
-    
-    // Polling to wait for the analysis to finish
-    let status = null;
-    const maxAttempts = 20;
-    const delay = 3000;
+      // Get the provider from the active quote
+      const activeQuoteData = props.applicationData.quotes.find(q => q.uid === activeQuote.value);
+      const provider = activeQuoteData?.providerShortName || '';
 
-    for (let i = 0; i < maxAttempts; i++) {
-      status = await fileUpload.getFileStatus(file_uuid);
-      if (status?.status && status.status !== "pending") {
-        break;
+      const signedPfaName = await fileUpload.upload_to_temp_bucket(renamedFile, props.applicationData.uid, provider);
+      if (!signedPfaName?.uuid) {
+        toastStore.showToastNotification(
+          "File Upload Error",
+          "We are having issues with uploading your Financing Agreement. Please reload and try again."
+        );
+        isUpdating.value = false;
+        isGlobalLoading.value = false;
+        return;
       }
-      await new Promise(resolve => setTimeout(resolve, delay));
-    }
+      const file_uuid = signedPfaName.uuid;
 
-    // Depending on the state, execute acceptQuote
-    if (status?.status === "success") {
-        if (selectedDownPaymentType.value === 'agency-comfirm') {
-          await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
+      // Polling to wait for the analysis to finish
+      let status = null;
+      const maxAttempts = 20;
+      const delay = 3000;
+
+      for (let i = 0; i < maxAttempts; i++) {
+        status = await fileUpload.getFileStatus(file_uuid);
+        if (status?.status && status.status !== "pending") {
+          break;
         }
-        else {
-          await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
-        }
-    } else {
-      // Use user_message from API response if available, otherwise fall back to generic message
-      const errorMessage = status?.result?.user_message || DOCUMENT_ANALYSIS_RESULT;
-      toastStore.showToastNotification("File Analysis Error", errorMessage);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+
+      // Depending on the state, execute acceptQuote
+      if (status?.status === "success") {
+          if (selectedDownPaymentType.value === 'agency-comfirm') {
+            await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "pendingApproval", true, true);
+          }
+          else {
+            await applicationStore.acceptQuote(props.applicationData.uid, activeQuote.value, "quoteAccepted", true, false);
+          }
+      } else {
+        // Use user_message from API response if available, otherwise fall back to generic message
+        const errorMessage = status?.result?.user_message || DOCUMENT_ANALYSIS_RESULT;
+        toastStore.showToastNotification("File Analysis Error", errorMessage);
+        isUpdating.value = false;
+        isGlobalLoading.value = false;
+        return;
+      }
+    } catch (err) {
+      console.error(err);
+      toastStore.showToastNotification("Error", "Something went wrong");
+      isUpdating.value = false;
+      isGlobalLoading.value = false;
       return;
     }
   }
@@ -453,8 +469,18 @@ const handleFileDrop = async (event) => {
                       </button>
                     </li>
                     <li class="list-inline-item mt-2">
-                      <button :disabled="!selectedDownPaymentType" type="button" class="btn btn-primary" @click="handleSignQuote() ">
-                        Update
+                      <button
+                        :disabled="!selectedDownPaymentType || !selectedFile || isUpdating"
+                        type="button"
+                        class="btn btn-primary"
+                        @click="handleSignQuote()"
+                      >
+                        <span v-if="isUpdating">
+                          <i class="fas fa-spinner fa-spin"></i> Updating...
+                        </span>
+                        <span v-else>
+                          Update
+                        </span>
                       </button>
                     </li>
                   </ul>
@@ -512,6 +538,11 @@ const handleFileDrop = async (event) => {
       </div>
     </div>
   </div>
+
+  <div v-if="isGlobalLoading" class="overlay-spinner">
+    <div class="spinner-border spinner-color" role="status"></div>
+    <p class="mt-3 spinner-text-color fs-4">Please wait, processing your request...</p>
+  </div>
 </template>
 
 <style scoped>
@@ -543,6 +574,40 @@ const handleFileDrop = async (event) => {
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
+}
+
+.spinner-color {
+  width: 4rem;
+  height: 4rem;
+  border-width: 0.5rem solid #ccc;
+  border-top-color: #006269 !important;
+  border-right-color: #006269 !important;
+  border-bottom-color: #006269 !important;
+  border-left-color: transparent !important;
+  border-radius: 50%;
+  z-index: 100000;
+}
+
+.spinner-text-color {
+  color: #006269;
+  font-weight: 550;
+  font-size: 1.2rem;
+  margin-top: 1rem;
+  z-index: 100000;
+}
+
+.overlay-spinner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999;
+  flex-direction: column;
 }
 
 @media (max-width: 1200px) {
