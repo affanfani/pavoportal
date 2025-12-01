@@ -295,7 +295,7 @@ const handleSignQuote = async (endorsementUid) => {
               <div class="card my-2 flex-fill">
                 <div class="card-body">
                   <h5 class="card-title subTitle">Endorsement Policies</h5>
-                  <div v-if="endorsement.quotes?.[0] && endorsement.quotes[0].status !== 'accepted' && endorsement.quotes[0].status !== 'activated'" class="mt-3 text-end">
+                  <div v-if="!endorsement.quotes?.length || (endorsement.quotes[0]?.status !== 'accepted' && endorsement.quotes[0]?.status !== 'activated')" class="mt-3 text-end">
                     <router-link
                       v-if="endorsement.uid && applicationData.uid"
                       :to="{
