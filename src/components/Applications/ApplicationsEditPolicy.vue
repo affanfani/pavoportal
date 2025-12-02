@@ -278,7 +278,7 @@ const handleAmountInput = (event, idx, feeType) => {
   const rawValue = event.target.value.replace(/,/g, '');
 
   // Allow numbers and one decimal point
-  const isValidInput = /^-?\d*\.?\d*$/.test(rawValue);
+  const isValidInput = /^\d*\.?\d*$/.test(rawValue);
   if (!isValidInput) {
     // Revert to last valid value if invalid input
     feeDisplayValues.value[idx][feeType] = lastUpdated.value[idx][feeType];
@@ -704,6 +704,34 @@ watch(intermediaryName, (newName) => {
     intermediariesStore.localIntermediaryName = newName;
   }
 });
+// Validates and cleans a field to allow only positive integers
+const handleIntegerInput = (event, idx) => {
+  // remove negative signs and periods
+  event.target.value = event.target.value.replace(/[-.]/g, '');
+  
+  // Allow only positive integers
+  const rawValue = event.target.value;
+  const isValid = /^\d+$/.test(rawValue);
+
+  if (!isValid && rawValue !== "") {
+    // if invalid, delete the last character entered
+    event.target.value = rawValue.replace(/\D/g, '');
+  }
+};
+// Block unauthorized characters to Policy Terms in Months field
+const blockInvalidKeys = (event) => {
+  const invalidKeys = ['-', '+', 'e', 'E', '.'];
+  if (invalidKeys.includes(event.key)) {
+    event.preventDefault();
+  }
+};
+// Block unauthorized characters to Minimum Earned Premium field
+const blockInvalidKeysMinimum = (event) => {
+  const invalidKeys = ['-', '+', 'e', 'E'];
+  if (invalidKeys.includes(event.key)) {
+    event.preventDefault();
+  }
+};
 </script>
 
 <template>
@@ -769,8 +797,10 @@ watch(intermediaryName, (newName) => {
                 <!-- Policy Term Months -->
                 <div class="col-lg-4">
                   <div class="form-floating mb-3">
-                    <Field type="number" :name="`policies[${idx}].policyTerm`" :id="`policyTerm_${idx}`"
-                      class="form-control" placeholder />
+                    <Field type="number" min="0" step="1" inputmode="numeric" :name="`policies[${idx}].policyTerm`" :id="`policyTerm_${idx}`"
+                      class="form-control" placeholder 
+                      @keydown="blockInvalidKeys" 
+                      @input="(event) => handleIntegerInput(event, idx)" />
                     <label :for="`policyTerm_${idx}`">Policy Terms in Months</label>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].policyTerm`" />
                   </div>
@@ -994,7 +1024,8 @@ watch(intermediaryName, (newName) => {
                     <div class="form-floating">
                       <Field type="number" :name="`policies[${idx}].minimumEarnedPercent`"
                         :id="`minimumEarnedPercent_${idx}`" class="form-control" v-model="mepValues[idx]"
-                        @blur="handleEmptyInput(idx)" @focus="handleFocus($event, idx)" placeholder />
+                        @blur="handleEmptyInput(idx)" @focus="handleFocus($event, idx)" placeholder 
+                        @keydown="blockInvalidKeysMinimum" />
                       <label :for="`minimumEarnedPercent_${idx}`">Minimum Earned Premium</label>
                     </div>
                     <span class="input-group-text">%</span>
