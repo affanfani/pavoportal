@@ -903,7 +903,7 @@ const blockInvalidKeysMinimum = (event) => {
                 <div class="col-lg-4 mb-3">
                   <div class="input-group">
                     <div class="form-floating">
-                      <Field type="number" :name="`policies[${idx}].minimumEarnedPercent`"
+                      <Field type="number" min="0" :name="`policies[${idx}].minimumEarnedPercent`"
                         :id="`minimumEarnedPercent_${idx}`" class="form-control" v-model="mepValues[idx]"
                         @blur="handleEmptyInput(idx)" @focus="handleFocus($event, idx)" placeholder 
                         @keydown="blockInvalidKeysMinimum" />
