@@ -256,6 +256,7 @@ const schema = yup.object().shape({
       yup.object().shape({
         lobUid: yup.string().required("Please enter coverage type").label("Coverage Type"),
         effectiveDate: yup.string().required("Please select policy effective date").label("Policy Effective Date"),
+        policyTerm: yup.number().required().min(1).label("Policy Term").typeError("Please enter the policy term in months "),
         premium: yup.mixed()
           .required("Policy Premium is required")
           .label("Policy Premium"),
@@ -730,6 +731,16 @@ const handleDateInput = (event, idx) => {
                       class="form-control" @input="(event) => handleDateInput(event, idx)" placeholder />
                     <label :for="`effectiveDate_${idx}`">Policy Effective Date</label>
                     <ErrorMessage class="text-danger" :name="`policies[${idx}].effectiveDate`" />
+                  </div>
+                </div>
+
+                <!-- Policy Term Months -->
+                <div class="col-lg-4">
+                  <div class="form-floating mb-3">
+                    <Field type="number" :value="12" :name="`policies[${idx}].policyTerm`" :id="`policyTerm_${idx}`"
+                      class="form-control" placeholder />
+                    <label :for="`policyTerm_${idx}`">Policy Terms in Months</label>
+                    <ErrorMessage class="text-danger" :name="`policies[${idx}].policyTerm`" />
                   </div>
                 </div>
 
