@@ -1,9 +1,18 @@
 <script setup>
-import { ref } from "vue";
+import { ref, computed } from "vue";
 import { useAuthStore } from "@/stores/authStore";
+import { useApplicationStore } from "../../stores/applicationStore";
+import { useInsuredStore } from "../../stores/insuredStore";
 
 // loading store
 const authStore = useAuthStore();
+const applicationStore = useApplicationStore();
+const insuredStore = useInsuredStore();
+
+
+const applicationData = computed(() => applicationStore.getApplicationDetailsData);
+const paymentData = computed(() => insuredStore.getApplicationPaymentData);
+
 
 const props = defineProps({
   small: {
@@ -311,7 +320,11 @@ defineExpose({ getSignatureFile, signatureCheck, selectedSignatureOption, fullNa
           Type
         </a>
       </li>
-      <li class="nav-item">
+      <!-- make sure that the "Upload" dont appear if the provider is FirstLink from both the agent page(applicationData) as well as the insured page(paymentData) -->
+      <li 
+        class="nav-item"
+        v-if="!(applicationData?.quotes?.[0]?.providerName === 'FIRST Insurance Funding' 
+        || paymentData?.provider_name === 'FIRST Insurance Funding')">
         <a
           class="nav-link"
           :class="{ active: selectedSignatureOption === 'uploadSignature' }"
