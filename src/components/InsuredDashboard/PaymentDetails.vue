@@ -835,7 +835,8 @@ onBeforeMount(() => {
                     </span>
                   </li>
                   <li>
-                    Fee
+                    <!-- changing the Fee to Processinig Fee to get the approval from the FirstLink -->
+                    {{ paymentData.provider === "FIRSTLink" ? "Processing Fee" : "Fee" }}
                     <span class="float-end" v-if="customAmountEntered !== null">
                       {{
                         formatCurrency(
