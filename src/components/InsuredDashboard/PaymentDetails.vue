@@ -880,9 +880,41 @@ onBeforeMount(() => {
                   v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" />
                 <SignaturesForm class="col-lg-6 offset-lg-3" ref="signaturesFormRef" :source=props.source :provider="paymentData.provider"
                   v-if="(paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' && paymentData.downAmount.amount > 0) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount'))" />
-                <div v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" class="text-center mb-2">
-                  <strong>By signing</strong> you are <strong>agreeing</strong> to the <strong>terms and conditions</strong>, <br>of the premium finance agreement.
-                </div>
+                    <div v-if="paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed" style="margin-top: 2%;">
+                      <!-- Checking if the status of application is "quoteAccepted" and not pfa_signed as well as th provider is FIRSTLink -->
+                      <template v-if="paymentData.provider === 'FIRSTLink'">
+                        <div class="alert alert-info" style="font-size: 0.9rem;">
+                          <div style="text-align: left;">
+                            <p>By clicking <strong>“Sign and Submit Payment”</strong> and entering my <strong>Name</strong>  and  <strong>Position</strong>, I certify and agree that</p>
+
+                            <ul style="text-align: left; margin-left: 1rem; line-height: 1.5; list-style: none;">
+
+                              <li>
+                                <strong>(1) My action constitutes:</strong>
+                                <ul style="margin-left: 1rem; list-style: none;">
+                                  <li>(a) my valid and binding signature on the Premium Finance Agreement (“PFA”), and</li>
+                                  <li>(b) my consent to be legally bound by the PFA.</li>
+                                </ul>
+                              </li>
+
+                              <li style="margin-top: 0.5rem;">
+                                <strong>(2) My action certifies that I have read and understand:</strong>
+                                <ul style="margin-left: 1rem; list-style: none;">
+                                  <li>(a) the terms and conditions of the PFA for the financing of the policy(s) listed in the application, and</li>
+                                  <li>(b) the rights of the premium finance lender thereunder. I agree to be bound by the terms and conditions of the PFA, a copy of which I have printed and/or saved for my records.</li>
+                                </ul>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                      </template>
+                      <!-- if first two condition verifies but the provider is not FIRSTLink -->
+                      <template v-else>
+                        <div class="text-center mb-2">
+                          <strong>By signing</strong> you are <strong>agreeing</strong> to the <strong>terms and conditions</strong>, <br>of the premium finance agreement.
+                        </div>
+                      </template>
+                    </div>
               <button type="submit" class="btn btn-primary" id="sign_button">
                 Sign Agreement
               </button>
@@ -1090,13 +1122,36 @@ onBeforeMount(() => {
                 v-if="!props.paidBy === paymentData.insured.contact.email && (paymentData.application_uid != 'app_2oFtM95NCkadsS1U70XoPeHMOKm') && ((paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel') && ((paymentOption == 'totalAmount' || paymentData.payment_details.current_amount_due_type === 'down_payment')) || paymentOption == 'downAmount' || paymentOption == 'monthlyDownAmount')" />
 
               <!-- Submit button -->
+               <!-- Checking if the status of application is "quoteAccepted" and not pfa_signed show this messafe (will show onyly at first when the inured sign)-->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4"
                 v-if="props.paidBy == paymentData.insured.contact.email && paymentData.status === 'quoteAccepted' && !paymentData.pfa_signed">
                 <p>
                   <div v-if="paymentData.provider === 'FIRSTLink'  && props.source === 'insured'" class="text-center mb-2">
                     <div class="alert alert-info" style="font-size: 0.9rem;">
+                      <div style="text-align: left;">
+                        <p>By clicking <strong>“Sign and Submit Payment”</strong> and entering my <strong>Name</strong>  and  <strong>Position</strong>, I certify and agree that</p>
+
+                        <ul style="text-align: left; margin-left: 1rem; line-height: 1.5; list-style: none;">
+
+                          <li>
+                            <strong>(1) My action constitutes:</strong>
+                            <ul style="margin-left: 1rem; list-style: none;">
+                              <li>(a) my valid and binding signature on the Premium Finance Agreement (“PFA”), and</li>
+                              <li>(b) my consent to be legally bound by the PFA.</li>
+                            </ul>
+                          </li>
+
+                          <li style="margin-top: 0.5rem;">
+                            <strong>(2) My action certifies that I have read and understand:</strong>
+                            <ul style="margin-left: 1rem; list-style: none;">
+                              <li>(a) the terms and conditions of the PFA for the financing of the policy(s) listed in the application, and</li>
+                              <li>(b) the rights of the premium finance lender thereunder. I agree to be bound by the terms and conditions of the PFA, a copy of which I have printed and/or saved for my records.</li>
+                            </ul>
+                          </li>
+                        </ul>
+                      </div>
                       <p>
-                        By clicking <strong>“Submit”</strong>, I authorize FIRST Insurance Funding
+                        By clicking <strong>“Sign and Submit Payment”</strong>, I authorize FIRST Insurance Funding
                         (“FIRST”) to initiate a one-time ACH debit from the above bank account for
                         the Total Payment Amount. I agree to be bound by the NACHA operating
                         rules for this transaction and certify that the above bank account is
@@ -1128,6 +1183,7 @@ onBeforeMount(() => {
                   Sign and Submit Payment
                 </button>
               </div>
+              <!-- In case the above condition fails it means that the application is in active state so show the different message -->
               <div class="form-floating col-lg-6 offset-lg-3 mt-4" v-else>
                 <p>
                   <div v-if="paymentData.provider === 'FIRSTLink' && props.source === 'insured'" class="text-center mb-2">
