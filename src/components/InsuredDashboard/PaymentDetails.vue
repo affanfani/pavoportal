@@ -885,7 +885,7 @@ onBeforeMount(() => {
                       <template v-if="paymentData.provider === 'FIRSTLink'">
                         <div class="alert alert-info" style="font-size: 0.9rem;">
                           <div style="text-align: left;">
-                            <p>By clicking <strong>“Sign and Submit Payment”</strong> and entering my <strong>Name</strong>  and  <strong>Position</strong>, I certify and agree that</p>
+                            <p>By clicking <strong>“Sign Agreement”</strong> and entering my <strong>Name</strong>  and  <strong>Position</strong>, I certify and agree that</p>
 
                             <ul style="text-align: left; margin-left: 1rem; line-height: 1.5; list-style: none;">
 
