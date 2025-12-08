@@ -7,11 +7,8 @@ import { storeToRefs } from "pinia";
 import { useApplicationStore } from "@/stores/applicationStore";
 import { getAddress } from "@/utils/addressAutocomplete";
 import { Form, Field, ErrorMessage } from "vee-validate";
-import { useForm } from "vee-validate";
 
 import * as yup from "yup";
-
-const { setFieldValue, values } = useForm();
 
 // Loading Stores
 const applicationStore = useApplicationStore();
@@ -73,9 +70,9 @@ watch(
   () => getProccessedExtractedInfo.value?.phone,
   (nv) => {
     const digits = (nv ?? "").toString().replace(/\D/g, "").slice(0, 10);
-    if (digits !== formPhone.value) formPhone.value = digits;
+    formPhone.value = formatPhone(digits);
   },
-  { immediate: true } 
+  { immediate: true }
 );
 
 // validation and Form scheme
@@ -102,10 +99,19 @@ const validationSchema = yup.object({
   }),
 });
 
+const formatPhone = (digits) => {
+  const only = digits.replace(/\D/g, "").slice(0, 10);
+  if (only.length <= 3) return `(${only}`;
+  if (only.length <= 6) return `(${only.slice(0, 3)}) ${only.slice(3)}`;
+  return `(${only.slice(0, 3)}) ${only.slice(3, 6)} ${only.slice(6)}`;
+};
+
+
+
 const onPhoneModelUpdate = (val) => {
-  const digits = (val ?? "").toString().replace(/\D/g, "").slice(0, 10);
-  if (digits !== formPhone.value) formPhone.value = digits;
-  getProccessedExtractedInfo.value.phone = digits;
+  const digits = (val ?? "").replace(/\D/g, "").slice(0, 10);
+  formPhone.value = formatPhone(digits);
+  getProccessedExtractedInfo.value.phone = digits; // se guardan solo dígitos
 };
 
 
@@ -145,19 +151,6 @@ const autoZip = computed({
   get: () => getProccessedExtractedInfo.value.zip_code,
   set: (v) => (getProccessedExtractedInfo.value.zip_code = v),
 });
-
-
-
-
-// onMounted(async () => {
-//   getAddress(gAddressAutocomplete, gAddressCity, gAddressState, gAddressZip, "gAddressAutocomplete");
-//   await nextTick();
-//   if (initialPhone.value) {
-//     setFieldValue("contact.phone", initialPhone.value); 
-//   }
-
-// }); 
-
 
 
 onMounted(() => {
@@ -231,8 +224,7 @@ onMounted(() => {
               class="form-control"
               id="insuredPhoneNumber"
               inputmode="numeric"
-              pattern="[0-9]*"
-              maxlength="10"
+              maxlength="14"
               v-model="formPhone"
               @update:modelValue="onPhoneModelUpdate"
               placeholder="Phone number"
