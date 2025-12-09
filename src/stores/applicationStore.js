@@ -38,6 +38,10 @@ export const useApplicationStore = defineStore("application", {
       isCancellation: false,
       policies: [],
     },
+
+    extractPdfsInfoResponses: [],
+
+    extractPdfsInfoResponsesQuotes: [],
   }),
 
   actions: {
@@ -225,6 +229,8 @@ export const useApplicationStore = defineStore("application", {
             );
             // Reset applicationSchema to its original state
             this.resetApplicationSchema();
+            this.resetProcessedExtractedInfo();
+            this.resetProcessPDFExtracteddataQuotes();
             }
           })
           .catch((e) => {
@@ -839,6 +845,106 @@ export const useApplicationStore = defineStore("application", {
       return;
     },
 
+    // post a note
+    async savePolicyPdfs(file) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken //"test-api-key-123456789"; // o authStore.getAuthToken
+      this.isNotesLoading = true;
+
+
+      try {
+        const formData = new FormData();
+        formData.append("file", file, file.name);
+
+        // 2) URL exacta (con/sin slash según tu ruta)
+        const base = (import.meta.env.VITE_PAVO_IDP_SERVICE || "").replace(/\/$/, "");
+        const url = `${base}/api/v1/upload`; 
+        const res = await axios.post(url, formData, {
+          headers: {
+            Authorization: `Bearer ${authToken}`,
+            Accept: "application/json",
+          },
+          transformRequest: [
+            (data, headers) => {
+              // Quita cualquier default global de tu app
+              delete headers.common?.["Content-Type"];
+              delete headers.post?.["Content-Type"];
+              delete headers["Content-Type"];
+              return data; // <- deja pasar el FormData tal cual
+            },
+          ],
+        });
+
+        if (res.status === 200) {
+          const toastStore = useToastStore();
+          toastStore.showToastNotification(
+            "Documents Uploaded",
+            "Your PDF files have been uploaded successfully!"
+          );
+        }
+
+        return res.data;
+      
+
+      } catch (error) {
+        console.error("Error uploading PDFs:", error);
+        this.checkSessionAndErrors?.(error);
+        throw error;
+      } finally {
+        this.isNotesLoading = false;
+      }
+
+    },
+
+      // post a note
+      async extractPdfsInfo(s3_key) {
+        const authStore = useAuthStore();
+        const authToken = authStore.getAuthToken //"test-api-key-123456789"; // o 
+        this.isNotesLoading = true;
+
+        const payload = {
+          s3_key: s3_key["s3_key"], 
+          force_refresh: false,  
+          provider_hint: null    
+        };
+      
+        try {
+
+          const base = (import.meta.env.VITE_PAVO_IDP_SERVICE || "").replace(/\/$/, "");
+          const url = `${base}/api/v1/trucking/extract/`; 
+          const res = await axios.post(url, payload, {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+              Accept: "application/json",
+        "Content-Type": "application/json",
+            },
+          });
+  
+          if (res.status === 200) {
+            const toastStore = useToastStore();
+            toastStore.showToastNotification(
+              "Documents Uploaded",
+              "Your PDF files have been uploaded successfully!"
+            );
+          }
+  
+          return res.data;
+        
+  
+        } catch (error) {
+          console.error("Error uploading PDFs:", error);
+          this.checkSessionAndErrors?.(error);
+          throw error;
+        } finally {
+          this.isNotesLoading = false;
+        }
+  
+      },
+
+
+
+
+
      // Saves agency data
      async saveAgencydData(agencyData) {
       this.applicationSchema.agencyData = agencyData;
@@ -1028,7 +1134,23 @@ export const useApplicationStore = defineStore("application", {
       } catch (e) {
         this.checkSessionAndErrors(e);
       }
-    } 
+    },
+    async processPDFExtracteddata(extractedInfo) {
+      this.extractPdfsInfoResponses = extractedInfo;
+    },
+
+    async processPDFExtracteddataQuotes(extractedInfo) {
+      this.extractPdfsInfoResponsesQuotes = extractedInfo;
+    },
+    resetProcessedExtractedInfo() {
+      this.extractPdfsInfoResponses = []
+    },
+    resetProcessPDFExtracteddataQuotes() {
+      this.extractPdfsInfoResponsesQuotes = []
+    }
+
+
+ 
   },
 
   getters: {
@@ -1088,10 +1210,14 @@ export const useApplicationStore = defineStore("application", {
     getIsLoadingPolicies(state) {
      return state.isPoliciesLoading;
     }, 
+
+    getProccessedExtractedInfo(state) {
+      return state.extractPdfsInfoResponses;
+    },
+    getProccessedExtractedInfoQuotes(state) {
+      return state.extractPdfsInfoResponsesQuotes;
+    },
+
   },
 
-  // persist: {
-  //   storage: sessionStorage,
-  //   key: "pavoApplications",
-  // },
 });

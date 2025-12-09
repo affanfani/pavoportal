@@ -17,19 +17,21 @@ onMounted(async () => {
 });
 </script>
 
-<template>  
-  <!-- Disbursements Table -->
-  <div>
-    <div class="my-2 flex-fill">
-      <div class="card-body" style="position: relative;">
-        <GenericLoader v-if="isLoading" loading-text="Loading Disbursements ..." />
-        <div v-else>
-          <h5
-            class="card-title subTitle"
-            style="position: absolute; top: 1rem; left: 1rem; background: white; z-index: 2; padding-right: 1rem;"
-          >
-            Disbursements
-          </h5>
+<template>
+  <div class="card cardPavo boxShadow">    
+    <div>
+      <!-- Disbursements Table -->
+      <div>
+        <div class="my-2 flex-fill">
+          <div class="card-body" style="position: relative;">
+            <GenericLoader v-if="isLoading" loading-text="Loading Disbursements ..." />
+            <div v-else>
+              <h5
+                class="card-title subTitle"
+                style="position: absolute; top: 1rem; left: 1rem; background: white; z-index: 2; padding-right: 1rem;"
+              >
+                Disbursements
+              </h5>
 
           <div
             v-if="disbursements.length > 0"
@@ -76,7 +78,7 @@ onMounted(async () => {
               </tbody>
             </table>
             </div>
-          <div v-else class="text-muted" style="margin-top: 2.5rem;">No disbursements added</div>
+          </div>
         </div>
       </div>
     </div>
