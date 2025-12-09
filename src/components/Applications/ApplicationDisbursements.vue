@@ -38,13 +38,16 @@ onMounted(async () => {
             <table class="table" style="width: 100%;">
               <thead>
                 <tr>
-                  <th style="position: sticky; top: 0; background: white; z-index: 1; width: 15%;">
+                  <th style="position: sticky; top: 0; background: white; z-index: 1; width: 10%;">
                     Payment Date
                   </th>
                   <th style="position: sticky; top: 0; background: white; z-index: 1; width: 10%;">
                     Amount
                   </th>
-                  <th style="position: sticky; top: 0; background: white; z-index: 1; width: 15%;">
+                  <th style="position: sticky; top: 0; background: white; z-index: 1; width: 10%;">
+                    Fees
+                  </th>
+                  <th style="position: sticky; top: 0; background: white; z-index: 1; width: 10%;">
                     Paid to
                   </th>
                   <th style="position: sticky; top: 0; background: white; z-index: 1; width: 20%;">
@@ -61,11 +64,12 @@ onMounted(async () => {
                     {{ new Date(disbursement.payment_date).toLocaleDateString("en-US") }}
                   </td>
                   <td style="white-space: nowrap">${{ Number(disbursement.amount).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}</td>
+                  <td>{{ disbursement.fees ? disbursement.fees : 0.00 }}</td>
                   <td>{{ disbursement.pay_to }}</td>
                   <td>
                     {{ disbursement.endorsement_uid
                     ? `${disbursement.coverage_type} (Endorsement)`
-                    : (disbursement.coverage_type || "Not Available")}}
+                    : (disbursement.coverage_type || "All Policies")}}
                   </td>
                   <td>{{ disbursement.notes }}</td>
                 </tr>
