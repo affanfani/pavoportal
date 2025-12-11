@@ -97,7 +97,8 @@ onMounted(async () => {
     paymentData.value &&
     paymentData.value.pfa_signed === false &&
     //paymentData.value.status !== "quoteAccepted" &&
-    paymentData.value.payment_details.current_amount_due_type != "down_payment"
+    paymentData.value.payment_details.current_amount_due_type != "down_payment" &&
+    paymentData.value.payment_details.current_amount_due_type != "down_payment_plus"
   ) {
     showPaymentSign.value = true;
   }
@@ -299,9 +300,9 @@ watch(
 
           <div class="row">
             <div class="col-lg-3 d-flex">
-                <div class="card my-2 flex-fill">
-                  <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign"/>
-                </div>  
+              <div  class="card my-2 flex-fill">
+                <PaymentAmountDue :handleMakePayment="handleMakePayment" :handleSetupAutoPay="handleSetupAutoPay" :showPaymentSign="showPaymentSign" source="insured"/>
+              </div>  
             </div>
 
             <div class="col-lg-9 d-flex">
@@ -362,14 +363,13 @@ watch(
     </div>
 
     <PaymentDetail v-if="showPaymentDetail" :makePayment="makePayment" :setupAutoPay="setupAutoPay"
-      :usePaymentLoader="true" :paidBy="paidBy" />
+      :usePaymentLoader="true" :paidBy="paidBy" source="insured" />
       <PaymentSign v-if="showPaymentSign" />
     
     <!-- Files details --> 
     <InsuredDashboardFiles :appUid="appUid"/>  
   </div>
 
-  
 </template>
 
 <style scoped>
@@ -403,4 +403,5 @@ table thead th {
   max-height: 75%;
   display: block;
 }
+
 </style>
