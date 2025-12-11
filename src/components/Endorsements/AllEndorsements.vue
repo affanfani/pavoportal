@@ -25,7 +25,7 @@ const activeQuote = ref(null);
 const selectedDownPaymentType = ref({});
 const fileRequired = ref(false);
 const selectedFile = ref(null);
-const showDeleteEndorsements = re(false);
+const showDeleteEndorsements = ref(false);
 const endorsementToDelete = ref(null);
 
 const selectedFileName = computed(() => selectedFile.value?.name || "");
@@ -266,15 +266,15 @@ const handleSignQuote = async (endorsementUid) => {
 };
 // 
 const deleteEndorsement = (uid) => {
-  this.endorsementToDelete = uid;
-  this.showDeleteEndorsements = true;
+  endorsementToDelete.value = uid;
+  showDeleteEndorsements.value = true;
 };
 //
 const confirmDeleteEndorsement = () => {
-  console.log("Borrando endorsement con UID:", this.endorsementToDelete)
+  console.log("Borrando endorsement con UID:", endorsementToDelete.value)
 
-  this.showDeleteModal = false;
-  this.endorsementToDelete = null;
+  showDeleteEndorsements.value = false;
+  endorsementToDelete.value = null;
 };
 </script>
 
@@ -328,7 +328,7 @@ const confirmDeleteEndorsement = () => {
                       <a v-if="endorsement.quotes?.[0] && endorsement.quotes[0].status !== 'accepted' && endorsement.quotes[0].status !== 'activated'" 
                         href="#" 
                         class="btn-delete-endorsement d-inline-flex align-items-center gap-1"
-                        @click.prevent="deleteEndorsement(endorsement.uid)"                        
+                        @click.prevent="deleteEndorsement(endorsement.uid)" 
                       >
                         <img src="../../assets/img/trash.png" alt="Delete" style="width: 18px; height: 18px; object-fit:contain;" />
                         <span style="font-weight:600; color: black;">Delete</span>
@@ -551,7 +551,7 @@ const confirmDeleteEndorsement = () => {
   </div>
   
   <!-- Modal Delete Endorsement -->
-   <div v-if="showDeleteEndorsements">
+  <div v-if="showDeleteEndorsements">
     <div
       class="modal fade"
       :class="{ show: showDeleteEndorsements }"
@@ -562,7 +562,7 @@ const confirmDeleteEndorsement = () => {
       <div class="modal-dialog" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Confirm Updation</h5>
+            <h5 class="modal-title">Are you sure?</h5>
             <button
               type="button"
               class="btn-close"
@@ -572,19 +572,27 @@ const confirmDeleteEndorsement = () => {
           </div>
           <div class="modal-body">
             <p>
-              Are you sure you want to change the type of this file?
+              Do you want to delete this endorsement?
             </p>
+            <div class="full-width-hr"></div>            
+            <div>
+              <br>              
+              <strong>Date:</strong> XX/XX/XXXX<br>
+              <strong>Coverage:</strong> XXXXXXX <br>
+              <strong>Premium:</strong> $X.XX  <br>
+              <strong>Taxes/Fees:</strong> $X.XX
+            </div>                      
           </div>
           <div class="modal-footer">
             <button
               type="button"
-              class="btn btn-secondary"
+              class="btn btn-info"
               @click="showDeleteEndorsements = false"
             >
-              Cancel
+              Close
             </button>
             <button type="button" class="btn btn-primary" @click="confirmDeleteEndorsement">
-              Update
+              Continue
             </button>
           </div>
         </div>
@@ -640,6 +648,14 @@ const confirmDeleteEndorsement = () => {
 
 .btn-edit-link {
   text-decoration: none;
+}
+
+.full-width-hr {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: #ccc;
 }
 
 .table-container {
