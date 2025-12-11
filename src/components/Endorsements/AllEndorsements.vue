@@ -325,13 +325,19 @@ const confirmDeleteEndorsement = () => {
                         <span class="btn-edit-endorsement">Edit Endorsement</span>
                       </router-link>
                       
-                      <a v-if="endorsement.quotes?.[0] && endorsement.quotes[0].status !== 'accepted' && endorsement.quotes[0].status !== 'activated'" 
+                      <a v-if="
+                          !endorsement.quotes?.length || 
+                          endorsement.quotes[0].endorsementUid !== endorsement.uid ||
+                          (endorsement.quotes[0].endorsementUid == endorsement.uid &&
+                          endorsement.quotes[0].status !== 'accepted' && 
+                          endorsement.quotes[0].status !== 'activated')
+                        "
                         href="#" 
                         class="btn-delete-endorsement d-inline-flex align-items-center gap-1"
                         @click.prevent="deleteEndorsement(endorsement)" 
                       >
-                        <img src="../../assets/img/trash.png" alt="Delete" style="width: 18px; height: 18px; object-fit:contain;" />
-                        <span style="font-weight:600; color: black;">Delete</span>
+                        <img src="../../assets/img/trash.png" alt="Delete" style="width: 15px; height: 15px; object-fit:contain;" />
+                        <span class="text-info">Delete</span>
                       </a>
                     </div>                    
                   </div>
