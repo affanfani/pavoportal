@@ -264,12 +264,12 @@ const handleSignQuote = async (endorsementUid) => {
   // reload the page
   window.location.reload();
 };
-// 
+// Show Deletion Endorsement Modal
 const deleteEndorsement = (endorsement) => {
   endorsementToDelete.value = endorsement;
   showDeleteEndorsements.value = true;
 };
-//
+// Function for confirming the deletion of Endorsement
 const confirmDeleteEndorsement = () => {
   console.log("Borrando endorsement con UID:", endorsementToDelete.value)
 
