@@ -265,8 +265,8 @@ const handleSignQuote = async (endorsementUid) => {
   window.location.reload();
 };
 // 
-const deleteEndorsement = (uid) => {
-  endorsementToDelete.value = uid;
+const deleteEndorsement = (endorsement) => {
+  endorsementToDelete.value = endorsement;
   showDeleteEndorsements.value = true;
 };
 //
@@ -328,7 +328,7 @@ const confirmDeleteEndorsement = () => {
                       <a v-if="endorsement.quotes?.[0] && endorsement.quotes[0].status !== 'accepted' && endorsement.quotes[0].status !== 'activated'" 
                         href="#" 
                         class="btn-delete-endorsement d-inline-flex align-items-center gap-1"
-                        @click.prevent="deleteEndorsement(endorsement.uid)" 
+                        @click.prevent="deleteEndorsement(endorsement)" 
                       >
                         <img src="../../assets/img/trash.png" alt="Delete" style="width: 18px; height: 18px; object-fit:contain;" />
                         <span style="font-weight:600; color: black;">Delete</span>
@@ -575,12 +575,12 @@ const confirmDeleteEndorsement = () => {
               Do you want to delete this endorsement?
             </p>
             <div class="full-width-hr"></div>            
-            <div>
+            <div v-for="policy in endorsementToDelete?.policies" :key="policy.lobUid">
               <br>              
-              <strong>Date:</strong> XX/XX/XXXX<br>
-              <strong>Coverage:</strong> XXXXXXX <br>
-              <strong>Premium:</strong> $X.XX  <br>
-              <strong>Taxes/Fees:</strong> $X.XX
+              <strong>Date:</strong>{{ new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}<br>
+              <strong>Coverage:</strong> {{ findLOB(lineOfBusiness, policy.lobUid) }} <br>
+              <strong>Premium:</strong> {{ formatCurrency(policy.premium) }}<br>
+              <strong>Taxes/Fees:</strong> {{ formatCurrency(policy.fees.brokerFee.amount + policy.fees.policyFee.amount + policy.fees.taxStampFee.amount) }}
             </div>                      
           </div>
           <div class="modal-footer">
