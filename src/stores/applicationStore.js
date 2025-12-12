@@ -1028,8 +1028,7 @@ export const useApplicationStore = defineStore("application", {
       } catch (e) {
         this.checkSessionAndErrors(e);
       }
-    },
-    
+    },    
     //delete a endorsement
     async deleteEndorsement(endorsementUid) {
       const authStore = useAuthStore();
