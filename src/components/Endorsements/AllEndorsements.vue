@@ -270,11 +270,24 @@ const deleteEndorsement = (endorsement) => {
   showDeleteEndorsements.value = true;
 };
 // Function for confirming the deletion of Endorsement
-const confirmDeleteEndorsement = () => {
-  console.log("Borrando endorsement con UID:", endorsementToDelete.value)
+const confirmDeleteEndorsement = async () => {    
+  const uid = endorsementToDelete.value?.uid;
 
+  if (!uid) {    
+    return;
+  }
+  
   showDeleteEndorsements.value = false;
-  endorsementToDelete.value = null;
+  endorsementToDelete.value = null; 
+
+  try {
+    await applicationStore.deleteEndorsement(uid)
+    applicationData.value.endorsements = applicationData.value.endorsements.filter(
+      e => e.uid !== uid
+    );    
+  } catch (err) {
+    console.error("Error deleting endorsement:", err)
+  }
 };
 </script>
 

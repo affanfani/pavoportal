@@ -1134,23 +1134,43 @@ export const useApplicationStore = defineStore("application", {
       } catch (e) {
         this.checkSessionAndErrors(e);
       }
-    },
-    async processPDFExtracteddata(extractedInfo) {
-      this.extractPdfsInfoResponses = extractedInfo;
-    },
+    },    
+    //delete a endorsement
+    async deleteEndorsement(endorsementUid) {
+      const authStore = useAuthStore();
+      const authToken = authStore.getAuthToken;
+  
+      // Start the loader
+      this.isNotesLoading = true;
 
-    async processPDFExtracteddataQuotes(extractedInfo) {
-      this.extractPdfsInfoResponsesQuotes = extractedInfo;
-    },
-    resetProcessedExtractedInfo() {
-      this.extractPdfsInfoResponses = []
-    },
-    resetProcessPDFExtracteddataQuotes() {
-      this.extractPdfsInfoResponsesQuotes = []
+      try {
+        const res = await axios.delete(
+          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/applications/endorsement/${endorsementUid}`,
+          {
+            headers: {
+              Authorization: "Bearer " + authToken,
+            },
+          }
+        );
+
+        if (res.status === 200) {
+          const toastStore = useToastStore();
+          toastStore.showToastNotification(
+            "Endorsement Deleted",
+            "Your endorsement has been deleted successfully!"
+          );
+        }
+
+        return res.data; 
+
+      } catch (e) {
+        this.checkSessionAndErrors(e);
+        throw e;
+      } finally {
+        // Stop the loader
+        this.isNotesLoading = false;
+      }
     }
-
-
- 
   },
 
   getters: {
