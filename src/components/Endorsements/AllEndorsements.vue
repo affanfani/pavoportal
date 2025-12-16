@@ -66,7 +66,7 @@ const applicationEndorsements = computed(() => {
   applicationData.value.endorsements.forEach((endorsement) => {
     endorsements_list.push(endorsement);
   });
-  console.log('endorsements_list:', endorsements_list)
+  
   return endorsements_list;
 });
 
@@ -271,15 +271,13 @@ const deleteEndorsement = (endorsement) => {
 };
 // Function for confirming the deletion of Endorsement
 const confirmDeleteEndorsement = () => {
-  console.log("Borrando endorsement con UID:", endorsementToDelete.value)
-
   showDeleteEndorsements.value = false;
   endorsementToDelete.value = null;
 };
 // Execute validations for the Delete button
 const canDeleteEndorsement = (endorsement) => {
   const quotes = Array.isArray(endorsement.quotes) ? endorsement.quotes : [];
-  console.log('quotes.length:', quotes.length)
+  
   if (quotes.length === 0) {
     return true;
   }
