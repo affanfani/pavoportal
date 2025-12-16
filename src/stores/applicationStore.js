@@ -1134,8 +1134,7 @@ export const useApplicationStore = defineStore("application", {
       } catch (e) {
         this.checkSessionAndErrors(e);
       }
-    },
-    
+    },    
     //delete a endorsement
     async deleteEndorsement(endorsementUid) {
       const authStore = useAuthStore();
@@ -1143,31 +1142,34 @@ export const useApplicationStore = defineStore("application", {
   
       // Start the loader
       this.isNotesLoading = true;
-      
-      await axios
-        .delete(
+
+      try {
+        const res = await axios.delete(
           `${import.meta.env.VITE_PAVO_API_URL}/api/v1/applications/endorsement/${endorsementUid}`,
           {
             headers: {
               Authorization: "Bearer " + authToken,
             },
           }
-        )
-        .then((res) => {
-          if (res.status === 200) {
-            const toastStore = useToastStore();
-            toastStore.showToastNotification(
-              "Endorsement Deleted",
-              "Your endorsement has been deleted successfully!"
-            );
-          }
-        })
-        .catch((e) => {
-          this.checkSessionAndErrors(e);
-        });
-      // Stop the loader
-      this.isNotesLoading = false;
-      return;
+        );
+
+        if (res.status === 200) {
+          const toastStore = useToastStore();
+          toastStore.showToastNotification(
+            "Endorsement Deleted",
+            "Your endorsement has been deleted successfully!"
+          );
+        }
+
+        return res.data; 
+
+      } catch (e) {
+        this.checkSessionAndErrors(e);
+        throw e;
+      } finally {
+        // Stop the loader
+        this.isNotesLoading = false;
+      }
     }
   },
 
