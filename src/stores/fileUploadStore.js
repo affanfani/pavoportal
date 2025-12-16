@@ -138,7 +138,7 @@ export const useFileUploadStore = defineStore("fileUpload", {
     },
 
     // Upload Signature Agent
-    async uploadSignInsured(signFileName, applicationUid, quoteUid) {
+    async uploadSignInsured(signFileName, applicationUid, quoteUid, signerFullName, signerJobTitle) {
       // get Auth Variables
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
@@ -155,6 +155,8 @@ export const useFileUploadStore = defineStore("fileUpload", {
             application_uid: applicationUid,
             quote_uid: quoteUid,
             signatureFileName: signFileName,
+            signerFullName: signerFullName,
+            signerJobTitle: signerJobTitle,
           },
           {
             headers: {

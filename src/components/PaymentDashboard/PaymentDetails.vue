@@ -248,6 +248,7 @@ const onSubmit = async (formData) => {
                       }}
                     </span>
                   </li>
+                  <!-- As we are not shownig the Make Payment option to the agent, dont need to change the Fee to Processing Fee (Reference: PAPI-PAPI-924). May need to change latter-->
                   <li>
                     Fee
                     <span class="float-end">
