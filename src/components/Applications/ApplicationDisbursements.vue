@@ -64,7 +64,7 @@ onMounted(async () => {
                     {{ new Date(disbursement.payment_date).toLocaleDateString("en-US") }}
                   </td>
                   <td style="white-space: nowrap">${{ Number(disbursement.amount).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}</td>
-                  <td>${{  Number(disbursement.fees).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}</td>
+                  <td>${{ Number(disbursement.fees).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}</td>
                   <td>{{ disbursement.pay_to }}</td>
                   <td>
                     {{ disbursement.endorsement_uid
