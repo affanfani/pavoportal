@@ -289,6 +289,27 @@ const confirmDeleteEndorsement = async () => {
     console.error("Error deleting endorsement:", err)
   }
 };
+// Execute validations for the Delete button
+const canDeleteEndorsement = (endorsement) => {
+  const quotes = Array.isArray(endorsement.quotes) ? endorsement.quotes : [];
+  
+  if (quotes.length === 0) {
+    return true;
+  }
+
+  const relatedQuote = quotes.find(q => q?.endorsementUid === endorsement.uid);
+  
+  if (!relatedQuote) {
+    return true;
+  }
+
+  if (relatedQuote.status !== 'accepted' && relatedQuote.status !== 'activated') {
+    return true;
+  }
+
+  return false;
+};
+
 </script>
 
 <template>  
@@ -325,26 +346,22 @@ const confirmDeleteEndorsement = async () => {
                   <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="card-title subTitle mb-0">Endorsement Policies</h5>
 
-                    <div class="d-flex align-items-center gap-2"
-                      v-if="endorsement.quotes?.[0] && endorsement.quotes[0].status !== 'accepted' && endorsement.quotes[0].status !== 'activated'">
-                      <router-link
-                        v-if="endorsement.uid && applicationData.uid"
-                        :to="{
-                          name: 'endorsementedit',
-                          params: { endorsement_Uid: endorsement.uid, application_Uid: applicationData.uid }
-                        }"
-                        class="d-inline-flex btn-edit-link"
-                      >
-                        <span class="btn-edit-endorsement">Edit Endorsement</span>
-                      </router-link>
-                      
-                      <a v-if="
-                          !endorsement.quotes?.length || 
-                          endorsement.quotes[0].endorsementUid !== endorsement.uid ||
-                          (endorsement.quotes[0].endorsementUid == endorsement.uid &&
-                          endorsement.quotes[0].status !== 'accepted' && 
-                          endorsement.quotes[0].status !== 'activated')
-                        "
+                    <div class="d-flex align-items-center gap-2">
+                      <div
+                        v-if="endorsement.quotes?.[0] && endorsement.quotes[0].status !== 'accepted' && endorsement.quotes[0].status !== 'activated'">
+                        <router-link
+                          v-if="endorsement.uid && applicationData.uid"
+                          :to="{
+                            name: 'endorsementedit',
+                            params: { endorsement_Uid: endorsement.uid, application_Uid: applicationData.uid }
+                          }"
+                          class="d-inline-flex btn-edit-link"
+                        >
+                          <span class="btn-edit-endorsement">Edit Endorsement</span>
+                        </router-link>
+                      </div>  
+
+                      <a v-if="canDeleteEndorsement(endorsement)"
                         href="#" 
                         class="btn-delete-endorsement d-inline-flex align-items-center gap-1"
                         @click.prevent="deleteEndorsement(endorsement)" 
