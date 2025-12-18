@@ -25,6 +25,8 @@ const activeQuote = ref(null);
 const selectedDownPaymentType = ref({});
 const fileRequired = ref(false);
 const selectedFile = ref(null);
+const showDeleteEndorsements = ref(false);
+const endorsementToDelete = ref(null);
 
 const selectedFileName = computed(() => selectedFile.value?.name || "");
 
@@ -262,6 +264,37 @@ const handleSignQuote = async (endorsementUid) => {
   // reload the page
   window.location.reload();
 };
+// Show Deletion Endorsement Modal
+const deleteEndorsement = (endorsement) => {
+  endorsementToDelete.value = endorsement;
+  showDeleteEndorsements.value = true;
+};
+// Function for confirming the deletion of Endorsement
+const confirmDeleteEndorsement = () => {
+  showDeleteEndorsements.value = false;
+  endorsementToDelete.value = null;
+};
+// Execute validations for the Delete button
+const canDeleteEndorsement = (endorsement) => {
+  const quotes = Array.isArray(endorsement.quotes) ? endorsement.quotes : [];
+  
+  if (quotes.length === 0) {
+    return true;
+  }
+
+  const relatedQuote = quotes.find(q => q?.endorsementUid === endorsement.uid);
+  
+  if (!relatedQuote) {
+    return true;
+  }
+
+  if (relatedQuote.status !== 'accepted' && relatedQuote.status !== 'activated') {
+    return true;
+  }
+
+  return false;
+};
+
 </script>
 
 <template>  
@@ -294,17 +327,36 @@ const handleSignQuote = async (endorsementUid) => {
             <div class="col-12 col-lg-8 d-flex">
               <div class="card my-2 flex-fill">
                 <div class="card-body">
-                  <h5 class="card-title subTitle">Endorsement Policies</h5>
-                  <div v-if="endorsement.quotes?.[0] && endorsement.quotes[0].status !== 'accepted' && endorsement.quotes[0].status !== 'activated'" class="mt-3 text-end">
-                    <router-link
-                      v-if="endorsement.uid && applicationData.uid"
-                      :to="{
-                        name: 'endorsementedit',
-                        params: { endorsement_Uid: endorsement.uid, application_Uid: applicationData.uid }
-                      }">
-                      <button class="btn-edit-endorsement">Edit Endorsement</button>
-                    </router-link>
+
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title subTitle mb-0">Endorsement Policies</h5>
+
+                    <div class="d-flex align-items-center gap-2">
+                      <div
+                        v-if="endorsement.quotes?.[0] && endorsement.quotes[0].status !== 'accepted' && endorsement.quotes[0].status !== 'activated'">
+                        <router-link
+                          v-if="endorsement.uid && applicationData.uid"
+                          :to="{
+                            name: 'endorsementedit',
+                            params: { endorsement_Uid: endorsement.uid, application_Uid: applicationData.uid }
+                          }"
+                          class="d-inline-flex btn-edit-link"
+                        >
+                          <span class="btn-edit-endorsement">Edit Endorsement</span>
+                        </router-link>
+                      </div>  
+
+                      <a v-if="canDeleteEndorsement(endorsement)"
+                        href="#" 
+                        class="btn-delete-endorsement d-inline-flex align-items-center gap-1"
+                        @click.prevent="deleteEndorsement(endorsement)" 
+                      >
+                        <img src="../../assets/img/trash.png" alt="Delete" style="width: 15px; height: 15px; object-fit:contain;" />
+                        <span class="text-info">Delete</span>
+                      </a>
+                    </div>                    
                   </div>
+
                   <div class="table-container">
                     <table class="table">
                       <thead>
@@ -516,9 +568,58 @@ const handleSignQuote = async (endorsementUid) => {
           </div>
         </div>
       </div>
-
     </div>  
-  </div>    
+  </div>
+  
+  <!-- Modal Delete Endorsement -->
+  <div v-if="showDeleteEndorsements">
+    <div
+      class="modal fade"
+      :class="{ show: showDeleteEndorsements }"
+      style="display: block"
+      tabindex="-1"
+      role="dialog"
+    >
+      <div class="modal-dialog" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Are you sure?</h5>
+            <button
+              type="button"
+              class="btn-close"
+              @click="showDeleteEndorsements = false"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p>
+              Do you want to delete this endorsement?
+            </p>
+            <div class="full-width-hr"></div>            
+            <div v-for="policy in endorsementToDelete?.policies" :key="policy.lobUid">
+              <br>              
+              <strong>Date:</strong>{{ new Date(policy.effectiveDate).toLocaleDateString("en-US", { timeZone: "UTC" }) }}<br>
+              <strong>Coverage:</strong> {{ findLOB(lineOfBusiness, policy.lobUid) }} <br>
+              <strong>Premium:</strong> {{ formatCurrency(policy.premium) }}<br>
+              <strong>Taxes/Fees:</strong> {{ formatCurrency(policy.fees.brokerFee.amount + policy.fees.policyFee.amount + policy.fees.taxStampFee.amount) }}
+            </div>                      
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-info"
+              @click="showDeleteEndorsements = false"
+            >
+              Close
+            </button>
+            <button type="button" class="btn btn-primary" @click="confirmDeleteEndorsement">
+              Continue
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 
 <style scoped>
@@ -542,9 +643,6 @@ const handleSignQuote = async (endorsementUid) => {
 }
 
 .btn-edit-endorsement {
-  position: absolute;
-  top: 10px; 
-  right: 10px;
   background-color: rgb(238, 227, 142);
   color: rgb(0, 0, 0);
   padding: 6px 12px;
@@ -552,6 +650,33 @@ const handleSignQuote = async (endorsementUid) => {
   border-radius: 4px;
   border-color: black;
   cursor: pointer; 
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.btn-delete-endorsement {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  color: #0d6efd !important;
+  text-decoration: none !important;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+}
+
+.btn-edit-link {
+  text-decoration: none;
+}
+
+.full-width-hr {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: #ccc;
 }
 
 .table-container {
