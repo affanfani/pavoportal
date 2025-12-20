@@ -1,5 +1,5 @@
 <script setup>
-import { defineProps, onBeforeMount, ref } from 'vue';
+import { defineProps, onBeforeMount, ref, computed } from 'vue';
 import { formatCurrency } from "@/utils/format";
 import { useInsuredStore } from "@/stores/insuredStore";
 
@@ -33,6 +33,27 @@ const navigateToPayment = (url) => {
         window.open(url, '_blank');
     }
 };
+
+//
+const isCanceledMoreThan30Days = computed(() => {
+    if (!paymentData.value) return false
+    
+    if (paymentData.value.status !== 'canceled') {
+        return false
+    }
+    
+    const dueDateStr = paymentData.value.payment_details?.due_date
+    
+    if (!dueDateStr) return false
+    
+    const dueDate = new Date(`${dueDateStr}T00:00:00Z`)
+    const now = new Date()
+
+    const diffInMs = now.getTime() - dueDate.getTime()
+    const diffInDays = diffInMs / (1000 * 60 * 60 * 24)
+    
+    return diffInDays > 30
+})
 
 </script>
 
@@ -100,7 +121,7 @@ const navigateToPayment = (url) => {
                     Your payment has been scheduled.
                 </p>
                 <div v-if="props.showPaymentSign">You have document(s) to sign before you can make a payment</div>
-                <div v-else-if="paymentData.payment_details.payment_active">
+                <div v-else-if="paymentData.payment_details.payment_active && isCanceledMoreThan30Days">
                     <button 
                         v-if="paymentData.provider === 'FIRSTLink' && (paymentData.status === 'activated' || paymentData.status === 'latePayment' || paymentData.status === 'intentToCancel')"
                         @click="navigateToPayment('https://pbs.first-quotes.com/customerlogin.aspx?portfolio=900')"
