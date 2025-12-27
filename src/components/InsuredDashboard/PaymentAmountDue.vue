@@ -34,7 +34,7 @@ const navigateToPayment = (url) => {
     }
 };
 
-//
+// Check the payment status
 const isCanceledMoreThan30Days = computed(() => {
     if (!paymentData.value) return false
     
