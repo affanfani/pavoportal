@@ -312,11 +312,96 @@ const handleFileDrop = async (event) => {
   event.preventDefault();
   processSelectedFile(event.dataTransfer.files[0]);
 };
-
+// Open modal change provider
 const handleGetNewQuotes = async () => {
   showChangeProviderModal.value = true;
 };
+// Map insured
+const mapInsured = (insured) => ({
+  name: insured.name,
+  address: {
+    address1: insured.address.address1,    
+    city: insured.address.city,          
+    state: insured.address.state,
+    zip: insured.address.zip,
+  },
+  contact: {
+    name: insured.contact.name,
+    email: insured.contact.email, 
+    phone: insured.contact.phone,   
+  },
+});
+// Map policies
+const mapPolicies = (policies) =>
+  policies.map((p) => ({
+    auditablePolicy: p.auditablePolicy ?? false,
+    carrierSameAsApplication: false,
+    carrierUid: p.carrierUid ?? null,
+    custom_guid: p.customGuid ?? null,
+    daysToCancel: p.daysToCancel,
+    directAppointment: false,
+    effective_date: p.effectiveDate.split("T")[0],
+    expiration_date: p.expirationDate?.split("T")[0] ?? null,
+    fees: {
+      policyFee: p.fees.find(fee => fee.feeTypeName === 'Policy Fee')?.feeAmount ?? 0,
+      taxStampFee: p.fees.find(fee => fee.feeTypeName === 'Tax or Stamp Fee')?.feeAmount ?? 0,
+      brokerFee: p.fees.find(fee => fee.feeTypeName === 'Broker Fee')?.feeAmount ?? 0,
+    },
+    hasFilings: p.hasFilings ?? false,
+    hasShortRateTerms: p.hasShortRateTerms ?? false,
+    intermediaryUid: p.intermediaryUid ?? null,
+    isCancellation: false,
+		isEndorsement: false,
+    lob_uid: p.lobUid ?? "",
+    minimumEarnedPercent: p.minimumEarnedPercent ?? 0,
+    policyNumber: p.policyNumber ?? null,
+    policy_term: p.policyTerm ?? null,
+    policyTermUnit: p.policyTermUnit ?? null,
+    premium: p.premium,
+    uid: p.policyUid ?? null    
+}));
+// Map payload
+const mapApplicationDetailsToPhoenixRequest = (app) => {
+  // Payload
+  return {
+    uid: props.applicationData.uid,
+    brokerSignatureEmail: props.applicationData.brokerEmail ?? null,
+    agencyUid: props.applicationData.agencyUid,
+    type: props.applicationData.type,
+    insured: mapInsured(props.applicationData.insured),
+    policies: mapPolicies(props.applicationData.policies),
+    confirmation_date: new Date().toISOString(),
+    insuredSignatureEmail: props.applicationData.insuredSignatureEmail    
+  };
+};
+// Save New Provider Quotes
+const saveNewProviderQuotes = async () => {
+  console.log("Hello this is saveNewProvderQuotes");
 
+  /*if (!policy.value.intermediary) {
+    toastStore.showToastNotification("Error", "Please select an intermediary.", "error");
+    return;
+  }*/
+
+  try {
+    updateLoading.value = true;
+
+    const app = applicationStore.applicationDetails;
+    const payload = mapApplicationDetailsToPhoenixRequest(app);
+    
+    const response = await applicationStore.requoteApplicationforProvider(payload, policy.value.intermediary.uid);
+    if (response.status === 200) {
+      toastStore.showToastNotification("Success", "Provider changed successfully!");
+      await reloadData();
+    } else {
+      throw new Error("Failed to change provider");
+    }
+  } catch (error) {
+    toastStore.showToastNotification("Error", error.message || "Failed to change provider", "error");
+  } finally {
+    updateLoading.value = false;
+  }
+};
 </script>
 
 <template>
@@ -555,6 +640,7 @@ const handleGetNewQuotes = async () => {
     <div class="spinner-border spinner-color" role="status"></div>
     <p class="mt-3 spinner-text-color fs-4">Please wait, processing your request...</p>
   </div>
+
   <!-- Modal Change Provider -->
   <div v-if="showChangeProviderModal && !isQuoteAccepted()">
     <div
@@ -576,13 +662,17 @@ const handleGetNewQuotes = async () => {
             ></button>
           </div>
           <div class="modal-body">
-            <p>
-              <label>Provider: </label>
-              <select class="form-select" v-model="selectedProvider">              
-                <option :value="capital_and_others">Capital and others</option>
-                <option value="first_insurance">FIRST Insurance</option>
-              </select>
-            </p>
+            <div class="row align-items-center">
+              <div class="col-auto">
+                <label class="col-form-label">Provider: </label>
+              </div>
+              <div class="col">
+                <select class="form-select" v-model="selectedProvider">              
+                  <option value="capital_and_others">Capital and others</option>
+                  <option value="first_insurance">FIRST Insurance</option>
+                </select>
+              </div>
+            </div>
           </div>
           <div class="modal-footer">
             <button
@@ -592,7 +682,7 @@ const handleGetNewQuotes = async () => {
             >
               Cancel
             </button>
-            <button type="button" class="btn btn-primary" @click="handleGetNewQuotes">
+            <button type="button" class="btn btn-primary" @click="saveNewProviderQuotes()">
               Save
             </button>
           </div>
