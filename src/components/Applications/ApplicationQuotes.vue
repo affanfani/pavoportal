@@ -16,6 +16,7 @@ import firstlink from "@/assets/img/firstlink.png";
 import * as yup from "yup";
 import { DOCUMENT_ANALYSIS_RESULT, FILE_TYPE_NO_ALLOWED, FILE_SIZE_NO_ALLOWED } from "@/constants/app";
 
+
 // Loading Stores
 const applicationStore = useApplicationStore();
 const fileUpload = useFileUploadStore();
@@ -37,6 +38,7 @@ const fileRequired = ref(false);
 const selectedFile = ref(null);
 const isUpdating = ref(false);
 const isGlobalLoading = ref(false);
+const showChangeProviderModal = ref(false);
 
 const selectedFileName = computed(() => selectedFile.value?.name || "");
 
@@ -311,6 +313,10 @@ const handleFileDrop = async (event) => {
   processSelectedFile(event.dataTransfer.files[0]);
 };
 
+const handleGetNewQuotes = async () => {
+  showChangeProviderModal.value = true;
+};
+
 </script>
 
 <template>
@@ -506,6 +512,12 @@ const handleFileDrop = async (event) => {
             </Form>
             <ul class="list-inline p-0 m-0">
               <li class="list-inline-item">
+                <button @click="handleGetNewQuotes()" type="button" class="btn btn-info"
+                  v-if="!isQuoteAccepted()">
+                  Get New Quotes
+                </button>
+              </li>
+              <li class="list-inline-item">
                 <button @click="handleEmailQuotes()" type="button" class="btn btn-info"
                   v-if="!isQuoteAccepted() && !isEmailQuotesSelected()">
                   Email Quotes
@@ -542,6 +554,51 @@ const handleFileDrop = async (event) => {
   <div v-if="isGlobalLoading" class="overlay-spinner">
     <div class="spinner-border spinner-color" role="status"></div>
     <p class="mt-3 spinner-text-color fs-4">Please wait, processing your request...</p>
+  </div>
+  <!-- Modal Change Provider -->
+  <div v-if="showChangeProviderModal && !isQuoteAccepted()">
+    <div
+      class="modal fade"
+      :class="{ show: showChangeProviderModal }"
+      style="display: block"
+      tabindex="-1"
+      role="dialog"
+    >
+      <div class="modal-dialog" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Change Provider</h5>
+            <button
+              type="button"
+              class="btn-close"
+              @click="showChangeProviderModal = false"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p>
+              <label>Provider: </label>
+              <select class="form-select" v-model="selectedProvider">              
+                <option :value="capital_and_others">Capital and others</option>
+                <option value="first_insurance">FIRST Insurance</option>
+              </select>
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              @click="showChangeProviderModal = false"
+            >
+              Cancel
+            </button>
+            <button type="button" class="btn btn-primary" @click="handleGetNewQuotes">
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
