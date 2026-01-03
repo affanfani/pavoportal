@@ -1066,19 +1066,19 @@ export const useApplicationStore = defineStore("application", {
       }
     },
     // Requote Application For Provider
-    async requoteApplicationforProvider(applicationData, isFirstInsurance) {
+    async requoteApplicationforProvider(applicationData, firstlink_provider) {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       let isLoading = true;
 
-      if (isFirstInsurance === "first_insurance"){
-        isFirstInsurance = true
+      if (firstlink_provider === "first_insurance"){
+        firstlink_provider = true
       } else{
-        isFirstInsurance = false
+        firstlink_provider = false
       }
 
       try {
-        const payload = { ...applicationData, isFirstInsurance };
+        const payload = { ...applicationData, firstlink_provider };
         console.log(payload, "payload nuevo")
 
         const res = await axios.post(
