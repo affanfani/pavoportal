@@ -378,23 +378,27 @@ const mapApplicationDetailsToPhoenixRequest = (app) => {
 };
 // Save New Provider Quotes
 const saveNewProviderQuotes = async () => {
-  console.log("intermediary value:", policy.value.intermediary);
-
   if (!policy.value.intermediary) { 
     toastStore.showToastNotification("Error", "Please select an intermediary.", "error");
     return;
   }
 
   try {
-    updateLoading.value = true;
-
     const app = applicationStore.applicationDetailsData;
     const payload = mapApplicationDetailsToPhoenixRequest(app);
-    console.log("payload: ", payload)
+
+    updateLoading.value = true;
     const response = await applicationStore.requoteApplicationforProvider(payload, policy.value.intermediary.uid);
+
     if (response.status === 200) {
-      toastStore.showToastNotification("Success", "Provider changed successfully!");
-      //await reloadData();
+      await applicationStore.getApplication(app.uid);
+      showChangeProviderModal.value = false;
+      updateLoading.value = false;
+      
+      toastStore.showToastNotification(
+        "Success", 
+        "Provider changed successfully!"
+      );      
     } else {
       throw new Error("Failed to change provider");
     }
@@ -685,8 +689,12 @@ const saveNewProviderQuotes = async () => {
             >
               Cancel
             </button>
-            <button type="button" class="btn btn-primary" @click="saveNewProviderQuotes()">
-              Save
+            <button 
+              :disabled="updateLoading"
+              type="button" 
+              class="btn btn-primary" 
+              @click="saveNewProviderQuotes()">
+              {{ updateLoading ? "Updating quote..." : "Save" }}
             </button>
           </div>
         </div>
