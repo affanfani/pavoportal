@@ -1066,23 +1066,23 @@ export const useApplicationStore = defineStore("application", {
       }
     },
     // Requote Application For Provider
-    async requoteApplicationforProvider(applicationData, firstlink_provider) {
+    async requoteApplicationforProvider(applicationData, isFirstInsurance) {
       const authStore = useAuthStore();
       const authToken = authStore.getAuthToken;
       let isLoading = true;
 
-      if (firstlink_provider === "first_insurance"){
-        firstlink_provider = true
+      if (isFirstInsurance === "first_insurance"){
+        isFirstInsurance = true
       } else{
-        firstlink_provider = false
+        isFirstInsurance = false
       }
 
       try {
-        const payload = { ...applicationData, firstlink_provider };
+        const payload = { ...applicationData, isFirstInsurance };
         console.log(payload, "payload nuevo")
 
         const res = await axios.post(
-          `${import.meta.env.VITE_PAVO_API_URL}/api/v2/admin/applications/requote`,
+          `${import.meta.env.VITE_PAVO_API_URL}/api/v1/applications/requote`,
           payload,
           {
             headers: { Authorization: "Bearer " + authToken },

@@ -56,6 +56,10 @@ const props = defineProps({
   },
 });
 
+const policy = ref({
+  intermediary: null,
+});
+
 const emit = defineEmits(["update-finance"]);
 const localFinanceDetails = reactive({ ...props.financeDetails });
 watch(
@@ -65,8 +69,6 @@ watch(
   },
   { deep: true }
 );
-
-
 
 const filteredQuotes = computed(() => {
   return props.applicationData.quotes.filter((quote) => quote.verified);
@@ -85,7 +87,6 @@ const isEmailQuotesSelected = () => {
   }
   return false;
 };
-
 
 const isSending = (quoteUid) => {
   if (selectedQuote.value == quoteUid && quoteSend.value) {
@@ -378,24 +379,24 @@ const mapApplicationDetailsToPhoenixRequest = (app) => {
 const saveNewProviderQuotes = async () => {
   console.log("Hello this is saveNewProvderQuotes");
 
-  /*if (!policy.value.intermediary) {
+  if (!policy.value.intermediary) {
     toastStore.showToastNotification("Error", "Please select an intermediary.", "error");
     return;
-  }*/
+  }
 
   try {
     updateLoading.value = true;
 
     const app = applicationStore.applicationDetails;
     const payload = mapApplicationDetailsToPhoenixRequest(app);
-    
-    const response = await applicationStore.requoteApplicationforProvider(payload, policy.value.intermediary.uid);
+    console.log("payload: ", payload)
+    /*const response = await applicationStore.requoteApplicationforProvider(payload, policy.value.intermediary.uid);
     if (response.status === 200) {
       toastStore.showToastNotification("Success", "Provider changed successfully!");
-      await reloadData();
+      //await reloadData();
     } else {
       throw new Error("Failed to change provider");
-    }
+    }*/
   } catch (error) {
     toastStore.showToastNotification("Error", error.message || "Failed to change provider", "error");
   } finally {
@@ -667,9 +668,10 @@ const saveNewProviderQuotes = async () => {
                 <label class="col-form-label">Provider: </label>
               </div>
               <div class="col">
-                <select class="form-select" v-model="selectedProvider">              
-                  <option value="capital_and_others">Capital and others</option>
-                  <option value="first_insurance">FIRST Insurance</option>
+                <select class="form-select" v-model="policy.intermediary">
+                  <option disabled :value="null">Select provider</option>           
+                  <option :value="{ name: 'Capital and others', uid: 'capital_and_others' }">Capital and others</option>
+                  <option :value="{ name: 'FIRST Insurance', uid: 'first_insurance' }">FIRST Insurance</option>
                 </select>
               </div>
             </div>
