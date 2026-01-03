@@ -39,6 +39,7 @@ const selectedFile = ref(null);
 const isUpdating = ref(false);
 const isGlobalLoading = ref(false);
 const showChangeProviderModal = ref(false);
+const updateLoading = ref(false)
 
 const selectedFileName = computed(() => selectedFile.value?.name || "");
 
@@ -344,9 +345,9 @@ const mapPolicies = (policies) =>
     effective_date: p.effectiveDate.split("T")[0],
     expiration_date: p.expirationDate?.split("T")[0] ?? null,
     fees: {
-      policyFee: p.fees.find(fee => fee.feeTypeName === 'Policy Fee')?.feeAmount ?? 0,
-      taxStampFee: p.fees.find(fee => fee.feeTypeName === 'Tax or Stamp Fee')?.feeAmount ?? 0,
-      brokerFee: p.fees.find(fee => fee.feeTypeName === 'Broker Fee')?.feeAmount ?? 0,
+      policyFee: p.fees?.policyFee ?? 0,
+      taxStampFee: p.fees?.taxStampFee ?? 0,
+      brokerFee: p.fees?.brokerFee ?? 0,
     },
     hasFilings: p.hasFilings ?? false,
     hasShortRateTerms: p.hasShortRateTerms ?? false,
@@ -365,21 +366,21 @@ const mapPolicies = (policies) =>
 const mapApplicationDetailsToPhoenixRequest = (app) => {
   // Payload
   return {
-    uid: props.applicationData.uid,
-    brokerSignatureEmail: props.applicationData.brokerEmail ?? null,
-    agencyUid: props.applicationData.agencyUid,
-    type: props.applicationData.type,
-    insured: mapInsured(props.applicationData.insured),
-    policies: mapPolicies(props.applicationData.policies),
+    uid: app.uid,
+    brokerSignatureEmail: app.brokerEmail ?? null,
+    agencyUid: app.agencyUid,
+    type: app.type,
+    insured: mapInsured(app.insured),
+    policies: mapPolicies(app.policies),
     confirmation_date: new Date().toISOString(),
-    insuredSignatureEmail: props.applicationData.insuredSignatureEmail    
+    insuredSignatureEmail: app.insuredSignatureEmail    
   };
 };
 // Save New Provider Quotes
 const saveNewProviderQuotes = async () => {
-  console.log("Hello this is saveNewProvderQuotes");
+  console.log("intermediary value:", policy.value.intermediary);
 
-  if (!policy.value.intermediary) {
+  if (!policy.value.intermediary) { 
     toastStore.showToastNotification("Error", "Please select an intermediary.", "error");
     return;
   }
@@ -387,16 +388,16 @@ const saveNewProviderQuotes = async () => {
   try {
     updateLoading.value = true;
 
-    const app = applicationStore.applicationDetails;
+    const app = applicationStore.applicationDetailsData;
     const payload = mapApplicationDetailsToPhoenixRequest(app);
     console.log("payload: ", payload)
-    /*const response = await applicationStore.requoteApplicationforProvider(payload, policy.value.intermediary.uid);
+    const response = await applicationStore.requoteApplicationforProvider(payload, policy.value.intermediary.uid);
     if (response.status === 200) {
       toastStore.showToastNotification("Success", "Provider changed successfully!");
       //await reloadData();
     } else {
       throw new Error("Failed to change provider");
-    }*/
+    }
   } catch (error) {
     toastStore.showToastNotification("Error", error.message || "Failed to change provider", "error");
   } finally {
