@@ -1079,8 +1079,7 @@ export const useApplicationStore = defineStore("application", {
 
       try {
         const payload = { ...applicationData, firstlink_provider };
-        console.log(payload, "payload nuevo")
-
+        
         const res = await axios.post(
           `${import.meta.env.VITE_PAVO_API_URL}/api/v1/applications/requote`,
           payload,
