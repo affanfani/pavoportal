@@ -158,11 +158,11 @@ const handleAssistance = () => {
                   Get Assistance
                 </button>
               </li>
-              <li class="nav-item">
+              <!--<li class="nav-item">
                 <button @click="handleNewQuote" class="btn btn-info me-4">
                   Start New Quote
                 </button>
-              </li>
+              </li>-->
               <li class="nav-item dropdown">
                 <a
                   class="nav-link dropdown-toggle"

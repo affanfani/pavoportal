@@ -129,11 +129,11 @@ const handleUpdateLimit = (newLimit) => {
   <div class="card my-5 boxShadow cardPavo">
     <h5 class="card-header">
       <div class="float-start">Applications</div>
-      <div class="float-end">
+     <!-- <div class="float-end">
         <button @click="handleNewQuote" class="btn btn-info btn-sm">
           Start New Quote
         </button>
-      </div>
+      </div>-->
     </h5>
     <div class="card-body">
       <ApplicationsSearch 
