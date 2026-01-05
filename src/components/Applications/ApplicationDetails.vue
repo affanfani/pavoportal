@@ -243,12 +243,12 @@ onMounted(async () => {
 });
 
 // Handle Edit Application
-const handleEditApplication = (applicationUid) => {
-  router.push({
-    name: "applicationedit",
-    params: { uid: applicationUid },
-  });
-};
+//const handleEditApplication = (applicationUid) => {
+//  router.push({
+//    name: "applicationedit",
+//    params: { uid: applicationUid },
+//  });
+//};
 
 const financeDetails = ref({
   quoteAccepted: false,
@@ -531,7 +531,7 @@ watch(
           statusText["activated"]
         }}</span>
       </div>
-      <div v-if="openToEdit" class="float-end xs-text">
+      <!--<div v-if="openToEdit" class="float-end xs-text">
         <ul class="list-inline p-0 my-0">
           <li class="list-inline-item">
             <button
@@ -543,7 +543,7 @@ watch(
             </button>
           </li>
         </ul>
-      </div>
+      </div>-->
     </h5>
     <div class="card-body">
       <!-- stepper -->
