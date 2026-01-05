@@ -408,7 +408,7 @@ const handleFileDrop = async (event) => {
                     </li>
                   </ul>
                   <ul class="list-inline p-0 my-0 mb-2">
-                    <li class="list-inline-item">
+                    <!--<li class="list-inline-item">
                       <button @click="handleSelectQuote(quote.uid)" type="button" class="btn btn-primary"
                         :id="'selectQuoteButton_' + quote.uid">
                         Sign in PAVO
@@ -417,7 +417,7 @@ const handleFileDrop = async (event) => {
                     <li class="list-inline-item mt-2">
                       <button type="button" class="btn btn-primary" @click="setActiveQuote(quote.uid)">Upload
                         Signed</button>
-                    </li>
+                    </li>-->
                   </ul>
                   <button @click="handleDownloadQuote(quote.pfa)" type="button" class="btn btn-link"
                     :id="'DownloadQuoteButton_' + quote.uid">
