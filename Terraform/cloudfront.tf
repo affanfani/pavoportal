@@ -20,8 +20,11 @@ resource "aws_cloudfront_function" "redirect_function" {
       var request = event.request;
       var uri = request.uri;
 
-      // Redirect /portal/applications/create and /portal/applications/edit
-      if (uri === '/portal/applications/create' || uri === '/portal/applications/edit') {
+      // Redirect /portal/applications/create and /portal/applications/edit (including dynamic paths)
+      if (uri === '/portal/applications/create' ||
+          uri.startsWith('/portal/applications/create/') ||
+          uri === '/portal/applications/edit' ||
+          uri.startsWith('/portal/applications/edit/')) {
         return {
           statusCode: 302,
           statusDescription: 'Found',
